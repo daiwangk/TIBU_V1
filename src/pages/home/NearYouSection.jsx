@@ -11,14 +11,13 @@ import BusinessRowSkeleton from './BusinessRowSkeleton';
 // matches CONTRACT §radiusKm (SQL default 15) and the mock's DEFAULT_RADIUS_KM; change both together.
 const PARAMS = { sort: 'distance', limit: 8 };
 
-/** "Near you" row — only rendered once a location is set, and hidden if nothing is nearby. */
+/** "Near you" row — only rendered once a location is set. */
 export default function NearYouSection() {
   const navigate = useNavigate();
   const origin = useSearchOrigin();
   const query = useBusinessSearch(PARAMS, { enabled: !!origin });
 
   if (!origin) return null;
-  if (!query.isPending && !query.isError && (query.data?.length ?? 0) === 0) return null;
 
   return (
     <HomeSection
@@ -31,7 +30,8 @@ export default function NearYouSection() {
       errorMessage="We couldn't load businesses near you."
       empty={{
         icon: <MapPin size={28} strokeWidth={1.75} aria-hidden="true" />,
-        title: 'Nothing nearby yet',
+        title: 'Nothing near you yet — more shops are joining.',
+        text: 'Browse all of Mumbai below.',
         action: { label: 'Explore Tibu', onClick: () => navigate('/search') },
       }}
       renderItem={(b) => (
