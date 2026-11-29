@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { QueryClient } from '@tanstack/react-query';
+import { QueryClient, QueryObserver } from '@tanstack/react-query';
+import { qk } from '../queries/keys.js';
 import { useAuthStore } from '../stores/auth.js';
 import { selectVisibleLocation, useLocationStore } from '../stores/location.js';
 import { resolveProfileLocationDefault } from '../lib/profileLocation.js';
@@ -160,6 +161,32 @@ describe('startAuthSync', () => {
     startAuthSync(setup().deps);
     await flush();
     expect(useAuthStore.getState().status).toBe('guest');
+  });
+
+  it('lets a mounted category query finish after the initial session is restored', async () => {
+    const client = new QueryClient();
+    const { deps, emit } = setup({ queryClient: client });
+    const stop = startAuthSync(deps);
+    let resolveCategories;
+    const categories = [{ slug: 'handmade', name: 'Handmade', parentSlug: null, sortOrder: 30 }];
+    const queryFn = vi.fn(() => new Promise((resolve) => { resolveCategories = resolve; }));
+    const observer = new QueryObserver(client, { queryKey: qk.categories, queryFn });
+    const unsubscribe = observer.subscribe(() => {});
+
+    try {
+      expect(observer.getCurrentResult()).toMatchObject({ status: 'pending', fetchStatus: 'fetching' });
+      emit(A, 'INITIAL_SESSION');
+      resolveCategories(categories);
+      await flush();
+
+      expect(useAuthStore.getState()).toMatchObject({ session: A, sessionVersion: 0 });
+      expect(observer.getCurrentResult()).toMatchObject({ status: 'success', data: categories });
+      expect(queryFn).toHaveBeenCalledTimes(1);
+    } finally {
+      unsubscribe();
+      stop();
+      client.clear();
+    }
   });
 
   it('a failing getSession leaves the user a guest, not stuck on loading', async () => {

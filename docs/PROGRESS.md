@@ -22,6 +22,10 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-11-30 · Auth cache on startup
+- Preserved in-flight public queries during the first session restore. Audited the private query hooks, which wait for authenticated status. Later identity changes still clear cached queries and mutations.
+- The deferred categories regression reproduced the stuck Home skeleton before the fix. `npm run check` passed 581 tests and the build, including account-switch and sign-out isolation.
+
 ### 2026-11-29 · H8 follow-up — refresh the profile home area
 - A valid home area replaces an unset or profile-derived location. Saving “Not set” clears a profile-derived location in the current session. GPS and manually picked locations still take precedence.
 - Added a regression proving the existing sign-out path clears the profile coordinates and owner before publishing the guest session. The sign-out implementation is unchanged.
