@@ -6,7 +6,7 @@ import { useLocationStore } from '../stores/location.js';
  *
  * - not the supabase data source (mock): status 'guest', Supabase is never touched
  * - otherwise: subscribe first, then ask for the current session (an event that arrives meanwhile wins)
- * - an identity change cancels queries and clears the cache before the next session is published
+ * - after initial restore, an identity change clears the cache before the next session is published
  * - same-account SIGNED_IN / USER_UPDATED refetch the profile
  *
  * @param {{
@@ -26,12 +26,13 @@ export function startAuthSync({ dataSource, getSession, onAuthChange, queryClien
   function syncSession(session) {
     const userId = session?.userId ?? null;
     const changed = userId !== currentUserId;
-    if (changed) {
+    // Private queries wait for auth. Clearing on a cold restore strands mounted public queries.
+    if (changed && (identityResolved || currentUserId !== null)) {
       void queryClient.cancelQueries();
       // Clears query and mutation records. Mutation callbacks must still guard late results.
       queryClient.clear();
-      currentUserId = userId;
     }
+    currentUserId = userId;
     if (!identityResolved || changed) {
       useLocationStore.getState().reconcileProfileOwner(userId);
       identityResolved = true;
