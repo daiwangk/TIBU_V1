@@ -22,6 +22,11 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-11-29 · H8 follow-up — refresh the profile home area
+- A valid home area replaces an unset or profile-derived location. Saving “Not set” clears a profile-derived location in the current session. GPS and manually picked locations still take precedence.
+- Added a regression proving the existing sign-out path clears the profile coordinates and owner before publishing the guest session. The sign-out implementation is unchanged.
+- Verified: The six new profile regressions failed before the fix. `npm run check` passed 578 tests across 58 files and built successfully. A local Chrome test with simulated accounts also checked profile edits, removal, account switching, and preserving a manually picked area.
+
 ### 2026-11-27 · H8 profile location ownership
 - Profile-derived locations are saved with their account ID. Auth restoration and identity changes clear mismatched locations. A profile location without a saved owner is discarded during the storage upgrade and re-derived from the current profile after sign-in.
 - The location UI and search origin wait for a confirmed owner. Explicit GPS and area-picker choices remain device-wide, including for guests.

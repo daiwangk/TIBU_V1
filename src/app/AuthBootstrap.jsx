@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { dataSource, getSession, onAuthChange } from '../services/index.js';
 import { useAuthStore } from '../stores/auth.js';
@@ -12,8 +12,9 @@ export default function AuthBootstrap() {
   const queryClient = useQueryClient();
   const authStatus = useAuthStore((s) => s.status);
   const userId = useAuthStore((s) => s.session?.userId);
+  const sessionVersion = useAuthStore((s) => s.sessionVersion);
   const { data: profile } = useMe();
-  const locationAppliedFor = useRef(null);
+  const { id: profileId, homeLat, homeLng, homeLocality } = profile ?? {};
 
   useEffect(() => startAuthSync({
     dataSource,
@@ -24,22 +25,20 @@ export default function AuthBootstrap() {
     setSession: useAuthStore.getState().setSession,
   }), [queryClient]);
 
-  // Default search location from profile home area when authenticated and location is empty
+  // Apply the signed-in profile's default on login and when its saved home area changes.
   useEffect(() => {
-    if (authStatus !== 'authenticated') {
-      locationAppliedFor.current = null;
-      return;
-    }
+    if (authStatus !== 'authenticated' || !userId || profileId !== userId) return;
+    const currentAuth = useAuthStore.getState();
+    if (currentAuth.session?.userId !== userId || currentAuth.sessionVersion !== sessionVersion) return;
 
-    if (!profile || profile.id !== userId || locationAppliedFor.current === userId) return;
-
-    locationAppliedFor.current = userId;
     const locationStore = useLocationStore.getState();
-    const defaultLocation = resolveProfileLocationDefault(locationStore, profile);
-    if (defaultLocation) {
+    const defaultLocation = resolveProfileLocationDefault(locationStore, { homeLat, homeLng, homeLocality });
+    if (defaultLocation === 'clear') {
+      locationStore.clear();
+    } else if (defaultLocation) {
       locationStore.setFromProfile({ ...defaultLocation, ownerId: userId });
     }
-  }, [authStatus, userId, profile]);
+  }, [authStatus, userId, sessionVersion, profileId, homeLat, homeLng, homeLocality]);
 
   return null;
 }

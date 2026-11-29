@@ -77,6 +77,33 @@ describe('startAuthSync', () => {
     }
   });
 
+  it('clears the profile location before publishing SIGNED_OUT', () => {
+    const { deps, emit } = setup();
+    const stop = startAuthSync(deps);
+    const guestLocation = vi.fn();
+    const unsubscribe = useAuthStore.subscribe(({ status }) => {
+      if (status === 'guest') guestLocation(useLocationStore.getState());
+    });
+
+    try {
+      emit(A, 'SIGNED_IN');
+      useLocationStore.getState().setFromProfile(AREA_A);
+      expect(useLocationStore.getState().profileOwnerId).toBe(A.userId);
+      emit(null, 'SIGNED_OUT');
+
+      expect(guestLocation).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+        lat: null,
+        lng: null,
+        label: null,
+        source: null,
+        profileOwnerId: null,
+      }));
+    } finally {
+      unsubscribe();
+      stop();
+    }
+  });
+
   it('ignores a stale profile write after another account signs in', () => {
     const { deps, emit } = setup();
     const stop = startAuthSync(deps);

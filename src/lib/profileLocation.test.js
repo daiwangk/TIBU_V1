@@ -32,27 +32,38 @@ describe('resolveProfileLocationDefault', () => {
     expect(resultUndef?.label).toBe('Home area');
   });
 
-  it('skips when a location exists (lat/lng or source set)', () => {
-    expect(
-      resolveProfileLocationDefault({ lat: 19.1, lng: 72.8, source: 'gps' }, validProfile),
-    ).toBeNull();
+  it.each([null, 'profile'])('uses the current profile area when location source is %s', (source) => {
+    const previous = { lat: 19.1, lng: 72.8, source };
+    expect(resolveProfileLocationDefault(previous, validProfile)).toEqual({
+      lat: 19.0596,
+      lng: 72.8295,
+      label: 'Bandra West',
+    });
+  });
 
-    expect(
-      resolveProfileLocationDefault({ lat: 19.1, lng: 72.8, source: 'area' }, validProfile),
-    ).toBeNull();
+  it.each([
+    { homeLat: null, homeLng: null },
+    { homeLat: 19.0596, homeLng: null },
+    { homeLat: NaN, homeLng: 72.8295 },
+    { homeLat: 91, homeLng: 72.8295 },
+  ])('clears a profile location if the saved area is removed or invalid (%j)', (profile) => {
+    const previous = { lat: 19.1, lng: 72.8, source: 'profile' };
+    expect(resolveProfileLocationDefault(previous, profile)).toBe('clear');
+  });
 
-    expect(
-      resolveProfileLocationDefault({ lat: 19.1, lng: 72.8, source: 'profile' }, validProfile),
-    ).toBeNull();
+  it('keeps the current profile location while the profile is unavailable', () => {
+    const previous = { lat: 19.1, lng: 72.8, source: 'profile' };
+    expect(resolveProfileLocationDefault(previous, undefined)).toBeNull();
+    expect(resolveProfileLocationDefault(previous, null)).toBeNull();
+  });
 
-    expect(
-      resolveProfileLocationDefault({ lat: 19.1, lng: null, source: null }, validProfile),
-    ).toBeNull();
+  it.each(['gps', 'area'])('keeps a %s choice when the profile area changes or is removed', (source) => {
+    const chosen = { lat: 19.1, lng: 72.8, source };
+    expect(resolveProfileLocationDefault(chosen, validProfile)).toBeNull();
+    expect(resolveProfileLocationDefault(chosen, { homeLat: null, homeLng: null })).toBeNull();
+  });
 
-    expect(
-      resolveProfileLocationDefault({ lat: null, lng: 72.8, source: null }, validProfile),
-    ).toBeNull();
-
+  it('skips an explicit choice even without coordinates', () => {
     expect(
       resolveProfileLocationDefault({ lat: null, lng: null, source: 'area' }, validProfile),
     ).toBeNull();
