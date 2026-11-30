@@ -65,3 +65,13 @@ Chrome 131 CDP traces on the production-optimized G0 mock build, with a fresh ca
 The Search and Product route requests started 351 and 304 ms after the entry JS response, respectively. In a matched-route-only preload probe with the same app build and mock query delay, those requests started at 217 and 219 ms. Search LCP moved from 3,216 to 2,742 ms and Product from 3,122 to 2,698 ms. Each comparison is one cold run per variant. Both LCP candidates were text; the preload improved paint without changing data, images or fonts. The trace does not isolate the remaining time into individual render and query costs.
 
 **G2 follow-up:** test matched-route module discovery on cold Search and Product links. Keep the route split and measure both routes again alongside Home. Accept the change only if it reduces the measured cold-load wait without raising Home's initial JavaScript or deferring its first paint.
+
+### G1a production gzip
+
+| Asset group | Before | After | Delta |
+|---|---:|---:|---:|
+| Initial JavaScript | 235,079 B | 235,067 B | −12 B |
+| Other JavaScript | 154,002 B | 154,622 B | +620 B |
+| CSS | 10,490 B | 10,791 B | +301 B |
+
+The native gallery and its keyboard and thumbnail logic stay with the Product route and the development gallery. Shared media, controls and category icons follow their existing consumers. G1a adds no dependencies and lowers the initial JavaScript ceiling to 235,067 B.

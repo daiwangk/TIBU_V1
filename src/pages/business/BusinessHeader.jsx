@@ -26,15 +26,15 @@ export default function BusinessHeader({ business }) {
     <section className="bg-surface border-b border-border pb-4">
       {/* Banner */}
       <div className="relative w-full aspect-video bg-lavender">
-        {business.bannerUrl ? (
-          <img
-            src={business.bannerUrl}
-            alt={`${business.name} banner`}
-            className="w-full h-full object-cover"
-          />
-        ) : (
-          <ImagePlaceholder aspect="16/9" bg="blush" iconSize={48} />
-        )}
+        <ImagePlaceholder
+          src={business.bannerUrl}
+          alt={`${business.name} banner`}
+          aspect="16/9"
+          bg="blush"
+          iconSize={48}
+          eager
+          fetchPriority="high"
+        />
         {/* Soft bottom gradient for readability if needed, though logo overlap usually handles it */}
         <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/20 to-transparent" aria-hidden="true" />
       </div>

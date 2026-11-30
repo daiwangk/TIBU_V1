@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useId } from 'react';
 import { MessageSquareDashed, RefreshCw } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Avatar from '../../components/ui/Avatar.jsx';
@@ -52,6 +52,7 @@ function InboxSkeleton() {
  */
 export default function InboxPage({ as = 'customer' }) {
   const [params, setParams] = useSearchParams();
+  const tabsId = useId();
   const profile = useMe();
   const hasShopTab = as === 'seller' || profile.data?.role === 'seller';
   const shopping = useMyThreads({ poll: true });
@@ -88,6 +89,7 @@ export default function InboxPage({ as = 'customer' }) {
       {hasShopTab && (
         <Tabs
           className="bg-surface px-screen"
+          id={tabsId}
           label="Messages"
           value={tab}
           items={[
@@ -98,8 +100,7 @@ export default function InboxPage({ as = 'customer' }) {
         />
       )}
       <main className="pb-8">
-        {hasShopTab && <div hidden role="tabpanel" id={`tabpanel-${isSeller ? 'shopping' : 'shop'}`} aria-labelledby={`tab-${isSeller ? 'shopping' : 'shop'}`} />}
-        <section {...(hasShopTab ? { role: 'tabpanel', id: `tabpanel-${tab}`, 'aria-labelledby': `tab-${tab}` } : {})}>
+        <section {...(hasShopTab ? { role: 'tabpanel', id: `${tabsId}-panel-${tab}`, 'aria-labelledby': `${tabsId}-tab-${tab}`, tabIndex: 0 } : {})}>
         {isLoading && <InboxSkeleton />}
 
         {isError && (

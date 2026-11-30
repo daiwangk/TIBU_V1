@@ -22,6 +22,11 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-11-30 · G1a shared components
+- Recorded cold Search and Product waterfalls and text LCP elements before editing components. A matched-route preload improved the single-run probe by about 0.4–0.5 s. G2 owns the routing change and repeated verification.
+- Simplified the wordmark and favicon. Updated card images and fallbacks, category icons, switch targets, tabs, and motion-safe interaction feedback. The native product gallery now has visible thumbnail navigation, active-image announcements and motion-aware keyboard controls.
+- Reduced initial JavaScript by 12 gzip bytes and lowered the CI ceiling to 235,067 bytes. The Dialog and Sheet work is scoped to G1b.
+
 ### 2026-11-30 · G0 responsive foundation
 - Recorded D41, added responsive/type/icon/motion tokens and the reduced-motion hook. G0 adds no dependencies.
 - Rebuilt the production payload at 235,079 initial JS gzip bytes before and after. The CI check rejected the same payload when tested against a ceiling one byte lower.

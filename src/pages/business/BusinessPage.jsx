@@ -1,5 +1,5 @@
 import { MessageCircle, Share2, Store } from 'lucide-react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useBusiness } from '../../queries/catalog';
@@ -24,6 +24,7 @@ import ReviewsTab from './ReviewsTab';
 
 export default function BusinessPage() {
   const { slug } = useParams();
+  const tabsId = useId();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   
@@ -124,6 +125,8 @@ export default function BusinessPage() {
 
         <div className="sticky top-14 z-10 bg-surface">
           <Tabs
+            id={tabsId}
+            label="Shop content"
             value={activeTab}
             onChange={handleTabChange}
             items={[
@@ -134,7 +137,7 @@ export default function BusinessPage() {
           />
         </div>
 
-        <div className="px-screen" role="tabpanel" id={`tabpanel-${activeTab}`} aria-labelledby={`tab-${activeTab}`}>
+        <div className="px-screen" role="tabpanel" id={`${tabsId}-panel-${activeTab}`} aria-labelledby={`${tabsId}-tab-${activeTab}`} tabIndex={0}>
           {activeTab === 'products' && <ProductsTab products={business.products} />}
           {activeTab === 'videos' && <VideosTab videos={business.videos} />}
           {activeTab === 'reviews' && <ReviewsTab business={business} />}

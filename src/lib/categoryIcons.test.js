@@ -1,4 +1,4 @@
-import { Tag } from 'lucide-react';
+import { CookingPot, Ribbon, Spool, Tag } from 'lucide-react';
 import { describe, expect, it } from 'vitest';
 import { CATEGORY_ICONS, getCategoryIcon } from './categoryIcons.js';
 
@@ -25,6 +25,12 @@ describe('category icons', () => {
       expect(getCategoryIcon(slug)).not.toBe(Tag);
       expect(getCategoryIcon(slug)).toBe(CATEGORY_ICONS[slug]);
     }
+  });
+
+  it('uses the approved icons for home food, crochet, and embroidery', () => {
+    expect(getCategoryIcon('food')).toBe(CookingPot);
+    expect(getCategoryIcon('crochet')).toBe(Spool);
+    expect(getCategoryIcon('embroidery')).toBe(Ribbon);
   });
 
   it('falls back to Tag for unknown slugs', () => {

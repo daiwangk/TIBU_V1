@@ -11,7 +11,7 @@ export default function Spinner({ size = 20, className = '' }) {
       size={size}
       strokeWidth={2}
       aria-hidden="true"
-      className={`animate-spin text-primary ${className}`}
+      className={`motion-safe:animate-spin text-primary ${className}`}
     />
   );
 }

@@ -16,7 +16,7 @@ import SearchField from '../../components/SearchField';
  *   onBack: () => void,
  *   onOpenFilters: () => void,
  *   filterCount: number,
- *   tabs?: { value: string, onChange: (value: string) => void, items: Array<{ value: string, label: string }> },
+ *   tabs?: { id: string, value: string, onChange: (value: string) => void, items: Array<{ value: string, label: string }> },
  * }} props
  */
 export default function SearchHeader({ value, onValueChange, onEnter, onClear, onBack, onOpenFilters, filterCount, tabs }) {
@@ -61,7 +61,7 @@ export default function SearchHeader({ value, onValueChange, onEnter, onClear, o
           <LocationChip />
         </div>
 
-        {tabs && <Tabs value={tabs.value} onChange={tabs.onChange} items={tabs.items} />}
+        {tabs && <Tabs id={tabs.id} label="Search results" value={tabs.value} onChange={tabs.onChange} items={tabs.items} />}
       </div>
     </header>
   );

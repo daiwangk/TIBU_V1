@@ -69,3 +69,17 @@
   --motion-slow: 300ms;
   --ease-ui: cubic-bezier(0.2, 0, 0, 1);
 }
+
+@utility press-feedback {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var(--motion-fast) var(--ease-ui), opacity var(--motion-fast) var(--ease-ui);
+
+    &:active:not(:disabled):not([aria-disabled="true"]) {
+      transform: scale(0.98);
+    }
+  }
+}
+
+@utility control-focus {
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none;
+}

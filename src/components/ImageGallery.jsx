@@ -1,122 +1,104 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useReducedMotion } from '../lib/useReducedMotion';
+import IconButton from './ui/IconButton';
 import ImagePlaceholder from './ui/ImagePlaceholder';
 
-/**
- * Swipeable scroll-snap image gallery with dot indicators, keyboard arrow navigation and prev/next buttons.
- *
- * @param {{
- *   images?: Array<{ url: string, alt?: string, sortOrder?: number }>,
- *   name?: string,
- *   className?: string,
- * }} props
- */
-export default function ImageGallery({ images = [], name = 'Product', className = '' }) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const scrollerRef = useRef(null);
+/** Full-width scroll-snap slides with keyboard navigation and labelled thumbnails. */
+export default function ImageGallery({ images, name = 'Product', className = '' }) {
+  const [index, setIndex] = useState(0);
+  const scroller = useRef(null);
+  const reduceMotion = useReducedMotion();
+  const count = images?.length ?? 0;
+  const current = Math.min(index, count - 1);
+  const multiple = count > 1;
 
-  if (!images || images.length === 0) {
-    return (
-      <div className={`overflow-hidden rounded-card ${className}`}>
-        <ImagePlaceholder aspect="1/1" />
-      </div>
-    );
-  }
+  useEffect(() => {
+    const viewport = scroller.current;
+    if (!multiple || !viewport) return;
 
-  function handleScroll(e) {
-    const width = e.currentTarget.clientWidth;
-    if (width > 0) {
-      const nextIndex = Math.round(e.currentTarget.scrollLeft / width);
-      if (nextIndex !== activeIndex) {
-        setActiveIndex(nextIndex);
-      }
+    function syncIndex() {
+      const { scrollLeft, clientWidth } = viewport;
+      if (clientWidth > 0) setIndex(Math.max(0, Math.min(count - 1, Math.round(scrollLeft / clientWidth))));
     }
-  }
 
-  function scrollTo(index) {
-    const el = scrollerRef.current;
-    if (!el) return;
-    const target = Math.max(0, Math.min(index, images.length - 1));
-    el.scrollTo({ left: target * el.clientWidth, behavior: 'smooth' });
-  }
-
-  function handleKeyDown(e) {
-    if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      scrollTo(activeIndex - 1);
-    } else if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      scrollTo(activeIndex + 1);
+    if (!('IntersectionObserver' in window)) {
+      viewport.addEventListener('scroll', syncIndex, { passive: true });
+      return () => viewport.removeEventListener('scroll', syncIndex);
     }
+
+    const observer = new IntersectionObserver(syncIndex, { root: viewport, threshold: 0.51 });
+    for (const slide of viewport.children) observer.observe(slide);
+    return () => observer.disconnect();
+  }, [count, images, multiple]);
+
+  if (!count) {
+    return <div className={`overflow-hidden rounded-card ${className}`}><ImagePlaceholder /></div>;
   }
+
+  function goTo(index) {
+    const viewport = scroller.current;
+    if (index < 0 || index >= count || !viewport) return;
+    viewport.scrollTo({ left: viewport.clientWidth * index, behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
+
+  function onKeyDown(event) {
+    const targets = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: count - 1 };
+    if (!Object.hasOwn(targets, event.key)) return;
+    event.preventDefault();
+    goTo(targets[event.key]);
+  }
+
+  const arrow = 'absolute top-1/2 -translate-y-1/2 rounded-full bg-surface/95 shadow-sm';
 
   return (
-    <div className={`relative overflow-hidden rounded-card bg-surface ${className}`}>
-      <div
-        ref={scrollerRef}
-        onScroll={handleScroll}
-        onKeyDown={handleKeyDown}
-        className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
-        tabIndex={0}
-        aria-label={`${name} images. Use arrow keys to navigate.`}
-      >
-        {images.map((img, i) => (
-          <div
-            key={`${img.id ?? img.url}-${i}`}
-            className="min-w-full flex-shrink-0 snap-center aspect-square bg-surface"
-          >
-            <img
-              src={img.url}
-              alt={img.alt || `${name} - image ${i + 1}`}
-              className="w-full h-full object-cover"
-              loading={i === 0 ? 'eager' : 'lazy'}
-            />
-          </div>
-        ))}
-      </div>
-
-      {images.length > 1 && (
-        <>
-          {/* Previous / Next buttons for mouse and touch access */}
-          <button
-            type="button"
-            onClick={() => scrollTo(activeIndex - 1)}
-            disabled={activeIndex === 0}
-            aria-label="Previous image"
-            className="absolute left-2 top-1/2 -translate-y-1/2 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-surface/80 text-ink shadow-sm backdrop-blur-sm transition-opacity hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-0 disabled:pointer-events-none"
-          >
-            <ChevronLeft size={20} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollTo(activeIndex + 1)}
-            disabled={activeIndex === images.length - 1}
-            aria-label="Next image"
-            className="absolute right-2 top-1/2 -translate-y-1/2 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-surface/80 text-ink shadow-sm backdrop-blur-sm transition-opacity hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-0 disabled:pointer-events-none"
-          >
-            <ChevronRight size={20} aria-hidden="true" />
-          </button>
-
-          {/* Dot indicators */}
-          <div
-            className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-ink/40 backdrop-blur-sm pointer-events-none"
-            aria-hidden="true"
-          >
-            {images.map((_, i) => (
-              <span
-                key={i}
-                className={`h-1.5 rounded-full transition-all duration-200 ${
-                  i === activeIndex ? 'w-4 bg-surface' : 'w-1.5 bg-surface/60'
-                }`}
+    <div className={className}>
+      <div className="relative rounded-card bg-surface">
+        <div
+          ref={scroller}
+          role="group"
+          aria-label={`${name} images`}
+          tabIndex={multiple ? 0 : undefined}
+          onKeyDown={multiple ? onKeyDown : undefined}
+          className="flex snap-x snap-mandatory overflow-x-auto rounded-card no-scrollbar focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          {images.map((image, i) => (
+            <div key={`${image.id ?? image.url}-${i}`} className="relative aspect-square w-full shrink-0 snap-start">
+              <ImagePlaceholder
+                src={image.url}
+                alt={image.alt || `${name} — image ${i + 1}`}
+                eager={i === 0}
+                fetchPriority={i === 0 ? 'high' : undefined}
               />
-            ))}
-          </div>
-
-          {/* Count badge */}
-          <div className="absolute bottom-3 right-3 px-2 py-0.5 rounded-full bg-ink/60 text-white text-xs font-medium backdrop-blur-sm pointer-events-none">
-            {activeIndex + 1}/{images.length}
-          </div>
-        </>
+            </div>
+          ))}
+        </div>
+        {multiple && (
+          <>
+            <IconButton label="Previous image" className={`${arrow} left-2`} onClick={() => goTo(current - 1)} disabled={current === 0}>
+              <ChevronLeft className="size-icon-md" strokeWidth={1.75} aria-hidden="true" />
+            </IconButton>
+            <IconButton label="Next image" className={`${arrow} right-2`} onClick={() => goTo(current + 1)} disabled={current === count - 1}>
+              <ChevronRight className="size-icon-md" strokeWidth={1.75} aria-hidden="true" />
+            </IconButton>
+            <p aria-live="polite" className="sr-only">Image {current + 1} of {count}</p>
+          </>
+        )}
+      </div>
+      {multiple && (
+        <div role="group" aria-label="Image thumbnails" className="mt-2 flex gap-2 overflow-x-auto p-1">
+          {images.map((image, i) => (
+            <IconButton
+              key={`${image.id ?? image.url}-${i}`}
+              label={`Show image ${i + 1} of ${count}`}
+              aria-current={i === current ? 'true' : undefined}
+              onClick={() => goTo(i)}
+              className="relative size-11 shrink-0 overflow-hidden ring-1 ring-border aria-[current=true]:ring-2 aria-[current=true]:ring-primary"
+            >
+              <ImagePlaceholder src={image.url} alt="" iconSize={16} />
+            </IconButton>
+          ))}
+        </div>
       )}
     </div>
   );

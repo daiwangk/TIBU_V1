@@ -47,49 +47,28 @@ export default function Button({
   };
 
   const sizeClasses = {
-    sm: 'px-3 py-1.5 text-sm min-h-[44px]',
-    md: 'px-4 py-2.5 text-sm min-h-[44px]',
-    lg: 'px-6 py-3 text-base min-h-[52px]',
+    sm: 'px-3 py-1.5 text-sm min-h-11',
+    md: 'px-4 py-2.5 text-sm min-h-11',
+    lg: 'px-6 py-3 text-base min-h-13',
   };
 
   const base = `
     inline-flex items-center justify-center gap-2
     rounded-full font-body font-semibold
-    transition-opacity duration-150
-    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2
-    disabled:opacity-50 disabled:pointer-events-none
+    press-feedback control-focus
     ${variantClasses[variant] ?? variantClasses.primary}
     ${sizeClasses[size] ?? sizeClasses.md}
     ${className}
   `;
 
   const isDisabled = disabled || loading;
-  const content = (
-    <>
-      {loading && <Spinner size={16} className="text-current" />}
-      {children}
-    </>
-  );
-
-  if (href) {
-    return (
-      <a href={href} className={base} aria-disabled={isDisabled} {...rest}>
-        {content}
-      </a>
-    );
-  }
-
-  if (to) {
-    return (
-      <Link to={to} className={base} aria-disabled={isDisabled} {...rest}>
-        {content}
-      </Link>
-    );
-  }
+  const Tag = href ? 'a' : to ? Link : 'button';
+  const elementProps = href ? { href } : to ? { to } : { type: 'button', disabled: isDisabled };
 
   return (
-    <button type="button" disabled={isDisabled} className={base} {...rest}>
-      {content}
-    </button>
+    <Tag {...elementProps} aria-disabled={Tag === 'button' ? undefined : isDisabled} className={base} {...rest}>
+      {loading && <Spinner size={16} className="text-current" />}
+      {children}
+    </Tag>
   );
 }
