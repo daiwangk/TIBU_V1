@@ -51,3 +51,17 @@ Record LCP, CLS and TBT as medians of three cold navigation runs per route for t
 The Frontend performance workflow runs the comparison in isolated Chromium and writes the metrics in its job summary. The fixture product uses the existing mock media placeholder, so its LCP comparison covers rendering of that fixture.
 
 G0 measured these medians using Lighthouse 13.6.0 and Headless Chrome 158 on Linux. The run also passed 54 route/width smoke checks across all nine sizes. See the [workflow run](https://github.com/daiwangk/TIBU_V1/actions/runs/46448234365).
+
+## G1a pre-change cold-load trace
+
+Chrome 131 CDP traces on the production-optimized G0 mock build, with a fresh cache per navigation, a 412 × 823 mobile viewport, 150 ms request latency, 200 kB/s down and 4× CPU throttling. These are live-throttled timings. The G0 table above uses Lighthouse's simulation.
+
+| Route | Initial entry JS response end | Route JS request start → end | LCP element | LCP | Above-fold image requests |
+|---|---:|---:|---|---:|---:|
+| Home | 1,639 ms | Bundled with entry | `h1#home-title`, “Find your next favourite, close to home.” | 2,380 ms | 0 |
+| Search | 1,591 ms | 1,942 → 2,270 ms | Product-card paragraph, “Coffee Scent Candle” | 3,216 ms | 0 |
+| Product | 1,613 ms | 1,917 → 2,224 ms | Product `h1`, “Vanilla Soy Candle” | 3,122 ms | 0 |
+
+The Search and Product route requests started 351 and 304 ms after the entry JS response, respectively. In a matched-route-only preload probe with the same app build and mock query delay, those requests started at 217 and 219 ms. Search LCP moved from 3,216 to 2,742 ms and Product from 3,122 to 2,698 ms. Each comparison is one cold run per variant. Both LCP candidates were text; the preload improved paint without changing data, images or fonts. The trace does not isolate the remaining time into individual render and query costs.
+
+**G2 follow-up:** test matched-route module discovery on cold Search and Product links. Keep the route split and measure both routes again alongside Home. Accept the change only if it reduces the measured cold-load wait without raising Home's initial JavaScript or deferring its first paint.
