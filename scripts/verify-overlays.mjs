@@ -58,7 +58,7 @@ async function verifyConsumers(browserContext, url) {
       for (const width of [390, 767, 768, 1440]) {
         await page.setViewport({ width, height: 844, isMobile: true, hasTouch: true });
         const response = await page.goto(url + fixture);
-        assert.ok(response?.ok(), `Overlay fixture returned HTTP ${response?.status()}`);
+        assert.ok(response?.ok() || response?.status() === 304, `Overlay fixture returned HTTP ${response?.status()}`);
         await page.waitForSelector('#login').catch((error) => {
           throw new Error(`Overlay fixture did not mount: ${errors.join('; ') || error.message}`);
         });
@@ -203,41 +203,42 @@ async function verifyStateAndKeyboard(context, url) {
 export default async function verifyOverlays(root, browser) {
   const require = createRequire(resolve(root, 'package.json'));
   const { createServer } = await import(pathToFileURL(require.resolve('vite')));
-  const app = await createServer({
-    root: resolve(root),
-    envDir: false,
-    define: {
-      // The production fixture builds in the same process set NODE_ENV.
-      'import.meta.env.PROD': 'false',
-      'import.meta.env.VITE_DATA_SOURCE': '"mock"',
-      'import.meta.env.VITE_SENTRY_DSN': '""',
-    },
-    server: { host: '127.0.0.1', port: 0 },
-    logLevel: 'error',
-    plugins: [{
-      name: 'overlay-test-mock',
-      transform(source, id) {
-        if (!id.replaceAll('\\', '/').endsWith('/src/services/mock/index.js')) return;
-        return source.replace('export const sendEnquiry = unavailable;', `
-          let enquiryAttempts = 0;
-          export async function sendEnquiry() {
-            await delay();
-            if (++enquiryAttempts === 1) return unavailable();
-            return 'overlay-thread';
-          }
-        `);
-      },
-    }],
-  });
-  const context = await browser.createBrowserContext();
+  // Prior Vite builds in the same process leave NODE_ENV as production.
+  const previousNodeEnv = process.env.NODE_ENV;
+  process.env.NODE_ENV = 'development';
+  let app;
+  let context;
   try {
+    app = await createServer({
+      root: resolve(root),
+      envDir: false,
+      define: { 'import.meta.env.VITE_DATA_SOURCE': '"mock"', 'import.meta.env.VITE_SENTRY_DSN': '""' },
+      server: { host: '127.0.0.1', port: 0, hmr: false },
+      logLevel: 'error',
+      plugins: [{
+        name: 'overlay-test-mock',
+        transform(source, id) {
+          if (!id.replaceAll('\\', '/').endsWith('/src/services/mock/index.js')) return;
+          return source.replace('export const sendEnquiry = unavailable;', `
+            let enquiryAttempts = 0;
+            export async function sendEnquiry() {
+              await delay();
+              if (++enquiryAttempts === 1) return unavailable();
+              return 'overlay-thread';
+            }
+          `);
+        },
+      }],
+    });
+    context = await browser.createBrowserContext();
     await app.listen();
     const url = `http://127.0.0.1:${app.httpServer.address().port}`;
     await verifyConsumers(context, url);
     await verifyStateAndKeyboard(context, url);
     console.log('Native overlay checks passed across modal consumers, motion modes, nine widths, keyboard viewport, nested and route cleanup, and app Back.');
   } finally {
-    await context.close();
-    await app.close();
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previousNodeEnv;
+    await Promise.all([context?.close(), app?.close()]);
   }
 }
