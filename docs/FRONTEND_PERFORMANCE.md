@@ -42,10 +42,12 @@ These are actual bundle chunks. Their generated filenames often describe only on
 
 Record LCP, CLS and TBT as medians of three cold navigation runs per route for the PR base and head. Use the same Lighthouse/browser versions, local production-optimized guest fixtures, mobile emulation and simulated Slow 4G with 4× CPU slowdown. Disable telemetry and serve the app on localhost. Keep production gzip measurement on the Supabase adapter independently of the fixture build.
 
-| Route | Fixture | G0 before | G0 after |
-|---|---|---|---|
-| Home | `/` | Pending | Pending |
-| Search | `/search?q=candle` | Pending | Pending |
-| Product | `/p/aura-candles-vanilla-soy-candle` | Pending | Pending |
+| Route | Fixture | LCP before → after | CLS before → after | TBT before → after |
+|---|---|---:|---:|---:|
+| Home | `/` | 751 → 752 ms | 0.001 → 0.001 | 10 → 11 ms |
+| Search | `/search?q=candle` | 3,070 → 3,069 ms | 0.000 → 0.000 | 17 → 17 ms |
+| Product | `/p/aura-candles-vanilla-soy-candle` | 3,066 → 3,067 ms | 0.000 → 0.000 | 13 → 14 ms |
 
 The Frontend performance workflow runs the comparison in isolated Chromium and writes the metrics in its job summary. The fixture product uses the existing mock media placeholder, so its LCP comparison covers rendering of that fixture.
+
+G0 measured these medians using Lighthouse 13.6.0 and Headless Chrome 158 on Linux. The run also passed 54 route/width smoke checks across all nine sizes. See the [workflow run](https://github.com/daiwangk/TIBU_V1/actions/runs/46448234365).

@@ -26,11 +26,7 @@ jobs:
       - name: Dependency audit (production, high+)
         run: npm audit --omit=dev --audit-level=high
         continue-on-error: true   # advisory for now: shows as a warning, does not block
-      - name: Structural guards
-        run: node scripts/check-guards.mjs
-      - name: Lint
-        run: npm run lint
-      - name: Unit tests
-        run: npm run test --if-present
+      - name: Repository checks
+        run: npm run check
       - name: Production build and initial JavaScript gzip budget
         run: npm run check:size
