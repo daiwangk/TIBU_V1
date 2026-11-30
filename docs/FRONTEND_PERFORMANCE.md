@@ -48,4 +48,4 @@ Record LCP, CLS and TBT as medians of three cold navigation runs per route for t
 | Search | `/search?q=candle` | Pending | Pending |
 | Product | `/p/aura-candles-vanilla-soy-candle` | Pending | Pending |
 
-The Windows executor disconnected before the Lighthouse runs completed. An initial tool setup attempt also triggered an automatic block on a Sentry ingestion request. The table remains open until measurements are available. The fixture product uses the existing mock media placeholder, so its LCP comparison covers rendering of that fixture.
+The Frontend performance workflow runs the comparison in isolated Chromium and writes the metrics in its job summary. The fixture product uses the existing mock media placeholder, so its LCP comparison covers rendering of that fixture.
