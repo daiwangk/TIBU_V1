@@ -57,8 +57,11 @@ async function verifyConsumers(browserContext, url) {
     for (const mode of ['animated', 'no-starting-style', 'no-discrete-transition', 'reduced']) {
       for (const width of [390, 767, 768, 1440]) {
         await page.setViewport({ width, height: 844, isMobile: true, hasTouch: true });
-        await page.goto(url + fixture);
-        await page.waitForSelector('#login');
+        const response = await page.goto(url + fixture);
+        assert.ok(response?.ok(), `Overlay fixture returned HTTP ${response?.status()}`);
+        await page.waitForSelector('#login').catch((error) => {
+          throw new Error(`Overlay fixture did not mount: ${errors.join('; ') || error.message}`);
+        });
         await setMode(page, mode);
         const entry = await page.evaluate(() => ({ url: location.href, index: history.state.idx, length: history.length }));
         for (const selector of cases) {
@@ -201,9 +204,14 @@ export default async function verifyOverlays(root, browser) {
   const require = createRequire(resolve(root, 'package.json'));
   const { createServer } = await import(pathToFileURL(require.resolve('vite')));
   const app = await createServer({
-    root,
+    root: resolve(root),
     envDir: false,
-    define: { 'import.meta.env.VITE_DATA_SOURCE': '"mock"', 'import.meta.env.VITE_SENTRY_DSN': '""' },
+    define: {
+      // The production fixture builds in the same process set NODE_ENV.
+      'import.meta.env.PROD': 'false',
+      'import.meta.env.VITE_DATA_SOURCE': '"mock"',
+      'import.meta.env.VITE_SENTRY_DSN': '""',
+    },
     server: { host: '127.0.0.1', port: 0 },
     logLevel: 'error',
     plugins: [{
