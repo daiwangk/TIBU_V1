@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tibu overlay integration tests</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module">
+      import { createElement as h, StrictMode, useState } from 'react';
+      import { createRoot } from 'react-dom/client';
+      import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+      import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+      import { GateResumer } from '/src/app/GateResumer.jsx';
+      import AreaPickerSheet from '/src/components/AreaPickerSheet.jsx';
+      import ConfirmDialog from '/src/components/ConfirmDialog.jsx';
+      import EnquirySheet from '/src/components/EnquirySheet.jsx';
+      import LoginSheet from '/src/components/LoginSheet.jsx';
+      import ReviewSheet from '/src/components/ReviewSheet.jsx';
+      import Sheet from '/src/components/ui/Sheet.jsx';
+      import ReasonDialog from '/src/pages/admin/ReasonDialog.jsx';
+      import ThreadPage from '/src/pages/enquiries/ThreadPage.jsx';
+      import LogoutButton from '/src/pages/profile/LogoutButton.jsx';
+      import SearchFiltersSheet from '/src/pages/search/SearchFiltersSheet.jsx';
+      import useAppBack from '/src/lib/useAppBack.js';
+      import { dataSource } from '/src/services/index.js';
+      import { useAuthStore } from '/src/stores/auth.js';
+      import { registerGateHandler, useLoginGateStore } from '/src/stores/loginGate.js';
+      import '/src/index.css';
+
+      if (dataSource !== 'mock') throw Error('The overlay test requires the mock adapter.');
+      const business = { id: 'aura-candles', name: 'Aura Candles' };
+      const blankFilters = { category: '', availableToday: false, sort: '', price: '' };
+      let replayCount = 0;
+      registerGateHandler('save', () => { replayCount += 1; });
+      useAuthStore.getState().setSession(null);
+
+      function Screen() {
+        const [overlay, setOverlay] = useState('');
+        const [filters, setFilters] = useState(blankFilters);
+        const [busy, setBusy] = useState(false);
+        const close = () => setOverlay('');
+        const open = (name) => ({ open: overlay === name, onClose: close });
+        const trigger = (name) => h('button', { id: name, onClick: () => setOverlay(name) }, name);
+        const navigate = useNavigate();
+        const back = useAppBack('?screen=fallback');
+        window.overlayTest = {
+          navigate,
+          authenticate: () => useAuthStore.getState().setSession({ userId: 'overlay-fixture', email: 'fixtures@example.invalid' }),
+          replayCount: () => replayCount,
+        };
+
+        return h('main', { className: 'min-h-[150vh] p-screen' },
+          h('button', { id: 'app-back', onClick: back }, 'App Back'),
+          h('button', {
+            id: 'login',
+            onClick: () => useLoginGateStore.getState().request({ type: 'save', payload: {}, returnTo: location.pathname + location.search }),
+          }, 'Log in to save'),
+          ...['location', 'filters', 'enquiry', 'new-review', 'review', 'seller', 'admin', 'keyboard'].map(trigger),
+          h('output', { id: 'chosen-filters', hidden: true }, JSON.stringify(filters)),
+          h(LoginSheet),
+          h(AreaPickerSheet, open('location')),
+          h(SearchFiltersSheet, { ...open('filters'), filters, onChange: setFilters, tab: 'products' }),
+          h(EnquirySheet, { ...open('enquiry'), business }),
+          h(ReviewSheet, { open: ['new-review', 'review'].includes(overlay), onClose: close, businessId: business.id,
+            existing: overlay === 'review' ? { id: 'review-fixture', rating: 4, body: 'Existing review' } : null }),
+          h(ConfirmDialog, { open: overlay === 'seller', onCancel: close, onConfirm: () => setBusy(true),
+            loading: busy, title: 'Delete product?', text: 'Confirm deletion', confirmLabel: 'Delete' }),
+          h(ReasonDialog, { open: overlay === 'admin', onCancel: close, onConfirm: close, title: 'Reject application?', confirmLabel: 'Reject' }),
+          h(LogoutButton),
+          h(Sheet, { ...open('keyboard'), title: 'Keyboard probe' },
+            h('div', { className: 'h-screen' }),
+            h('input', { id: 'keyboard-input', 'aria-label': 'Keyboard probe input', className: 'mb-6' })),
+        );
+      }
+
+      function Fixture() {
+        return useLocation().search === '?screen=unmount' ? h('main', { id: 'unmounted' }, 'Other route') : h(Screen);
+      }
+
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+      createRoot(document.querySelector('#root')).render(h(StrictMode, null, h(QueryClientProvider, { client },
+        h(BrowserRouter, null, h(GateResumer), h(Routes, null,
+          h(Route, { path: '/enquiries/:threadId', element: h(ThreadPage) }),
+          h(Route, { path: '*', element: h(Fixture) }))))));
+    </script>
+  </body>
+</html>

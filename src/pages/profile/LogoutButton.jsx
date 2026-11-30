@@ -30,11 +30,11 @@ export default function LogoutButton() {
         Log out
       </button>
 
-      <Dialog open={confirming} onClose={() => setConfirming(false)} title="Log out?">
+      <Dialog open={confirming} onClose={() => setConfirming(false)} title="Log out?" busy={signOut.isPending}>
         <div className="px-4 pb-4">
           <p className="font-body text-sm text-body">You can log back in any time with your email and password.</p>
           <div className="mt-4 flex gap-3">
-            <Button variant="secondary" className="flex-1" onClick={() => setConfirming(false)}>
+            <Button variant="secondary" className="flex-1" onClick={() => setConfirming(false)} disabled={signOut.isPending}>
               Cancel
             </Button>
             <Button variant="primary" className="flex-1" loading={signOut.isPending} onClick={confirm}>

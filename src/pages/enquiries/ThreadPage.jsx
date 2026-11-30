@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { ArrowDown, ArrowLeft, ChevronRight, RefreshCw } from 'lucide-react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import Button from '../../components/ui/Button.jsx';
 import ErrorState from '../../components/ui/ErrorState.jsx';
 import EmptyState from '../../components/ui/EmptyState.jsx';
@@ -35,6 +35,11 @@ export default function ThreadPage({ as = 'customer' }) {
 }
 
 function Conversation({ as, threadId }) {
+  const { state } = useLocation();
+  const headerRef = useRef(null);
+  useEffect(() => {
+    if (state?.focusThread) headerRef.current?.focus({ preventScroll: true });
+  }, [state]);
   const isSeller = as === 'seller';
   const fallbackRoute = isSeller ? '/seller/enquiries' : '/enquiries';
   const handleBack = useAppBack(fallbackRoute);
@@ -65,7 +70,7 @@ function Conversation({ as, threadId }) {
 
   return (
     <div ref={viewportRef} className="flex h-[calc(var(--chat-height,100dvh)-env(safe-area-inset-top))] min-h-0 flex-col overflow-hidden bg-bg">
-      <header className="z-20 flex shrink-0 flex-col border-b border-border bg-surface">
+      <header ref={headerRef} tabIndex={-1} className="z-20 flex shrink-0 flex-col border-b border-border bg-surface">
         <div className="flex min-h-14 items-center gap-2 px-3">
           <IconButton label="Back" onClick={handleBack}>
             <ArrowLeft size={20} aria-hidden="true" />

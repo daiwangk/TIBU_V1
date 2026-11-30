@@ -1,11 +1,9 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { gateTitle, signupHref } from '../lib/gateTitle';
 import { useAuthStore } from '../stores/auth';
 import { handlePendingStorageEvent, useLoginGateStore } from '../stores/loginGate';
 import Button from './ui/Button';
-import IconButton from './ui/IconButton';
 import Sheet from './ui/Sheet';
 import Spinner from './ui/Spinner';
 
@@ -41,17 +39,9 @@ export default function LoginSheet() {
   }
 
   return (
-    <Sheet open={visible} onClose={cancel} label={title}>
-      <div className="px-screen pb-[calc(24px+env(safe-area-inset-bottom))]">
-        <div className="flex items-start gap-2">
-          <div className="flex-1 pt-2">
-            <h2 className="font-heading text-xl font-bold leading-tight text-ink">{title}</h2>
-            <p className="mt-1 font-body text-sm text-body">Browsing is free. Log in once and we&apos;ll pick up right where you left off.</p>
-          </div>
-          <IconButton label="Close" onClick={cancel} className="-mr-2">
-            <X size={20} aria-hidden="true" />
-          </IconButton>
-        </div>
+    <Sheet open={visible} onClose={cancel} title={title}>
+      <div className="px-screen pb-6">
+        <p className="font-body text-sm text-body">Browsing is free. Log in once and we&apos;ll pick up right where you left off.</p>
 
         <div className="mt-4">
           {visible && (
