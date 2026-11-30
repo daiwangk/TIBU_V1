@@ -8,7 +8,7 @@ This repo delivers Phase 1 (MVP) as scoped in `docs/Tibu_SoW_Phase1_Rev2.md` (Re
 - react-router-dom 7 · @tanstack/react-query · zustand · @supabase/supabase-js · Tailwind CSS v4 (tokens in `src/styles/theme.css`) · lucide-react · sonner (toasts) · vitest.
 - Backend: Supabase (Postgres + PostGIS, Auth, Storage, pg_cron). The SQL in `supabase/migrations/` is the source of truth.
 - Hosting: Cloudflare Pages. Link-preview functions live in `functions/`. TypeScript is allowed in `functions/` (Cloudflare) and `supabase/functions/` (Edge Functions), nowhere else.
-- Adding any dependency requires my explicit OK in your plan.
+- D41 defines the only dependency candidates for the frontend refresh. Propose each addition with the concrete use and measured gzip cost. Motion requires a specific interaction that CSS cannot provide. The UI kit stays in-house.
 
 ## 2. Documents
 - `docs/CONTRACT.md` — every data shape and service function. Your code MUST match it. If you think it's wrong, stop and say so.
@@ -36,7 +36,7 @@ This repo delivers Phase 1 (MVP) as scoped in `docs/Tibu_SoW_Phase1_Rev2.md` (Re
 ## 5. Code rules
 - New code goes in lowercase folders only: `src/app/`, `src/pages/<area>/`, `src/components/`, `src/components/ui/`, `src/queries/`, `src/stores/`, `src/lib/`, `src/services/`.
 - Components are PascalCase `.jsx`, one per file, under 250 lines. Hooks are `useX.js`.
-- Styling: Tailwind classes built on the theme tokens (`bg-bg`, `bg-surface`, `bg-primary`, `text-primary-fg`, `text-ink`, `text-body`, `text-muted`, `bg-lavender`, `bg-blush`, `bg-lime`, `bg-mint`, `bg-sage`, `bg-sage-strong`, `text-sage-strong`, `text-error`, `text-coral`, `border-border`, `rounded-card`, `rounded-card-lg`, `rounded-btn`, `font-heading`, `font-body`, `font-script`, `px-screen`). Since D40, `mint` = soft sage, `lime` = soft peach, `lavender` = mauve tint (names kept). `sage` is for decor and field borders, never behind text; `coral` is for decor and the rating star, never text; `font-script` (Caveat) is for taglines only. Banned text pairs are listed in D40. No `style={{}}` in the new folders (CI fails). Mobile-first; above 640px the app sits in the centred 480px column from AppShell.
+- Styling: use Tailwind classes and the tokens in `src/styles/theme.css`. D40 still defines palette usage and banned text pairs. New JSX uses zero inline styles. Follow the D41 phone, tablet and desktop rules and layer in the responsive shell in G2.
 - Icons: lucide-react only. No emoji as UI icons or product images — use `ImagePlaceholder`.
 - Every data view handles 4 states: loading (skeleton), empty (`EmptyState`), error (`ErrorState` with retry), data.
 - Accessibility: real `<button>`/`<a>` elements, `aria-label` on icon buttons, touch targets ≥ 44px, `alt` on images, visible focus rings.
@@ -48,7 +48,7 @@ This repo delivers Phase 1 (MVP) as scoped in `docs/Tibu_SoW_Phase1_Rev2.md` (Re
 - Never run commands against production. The seed script runs against dev only.
 
 ## 7. Scope
-- Phase 2 — do NOT build: cart, checkout, payments, UPI/QR, offers/coupons, a Discover/reels feed, saved reels, real-time chat/typing/presence/read receipts, advanced analytics, a desktop redesign, an address book.
+- Phase 2 — do NOT build: cart, checkout, payments, UPI/QR, offers/coupons, a Discover/reels feed, saved reels, real-time chat/typing/presence/read receipts, advanced analytics, an address book. Desktop layout is in scope for the approved D41 frontend refresh.
 - Must keep even if a mockup lacks it: Call + WhatsApp buttons on Product and Business pages; a pre-filled WhatsApp message containing the product name, price and its `/p/` link; guests browse freely but contacting requires login; enquiries are non-real-time; in-app chat (the enquiry system, D34); push only through the Notification settings switch (D33).
 
 ## 8. How to work (every task)
@@ -57,5 +57,6 @@ This repo delivers Phase 1 (MVP) as scoped in `docs/Tibu_SoW_Phase1_Rev2.md` (Re
 3. Run `npm run check` (guards + lint + tests + build) and fix until it's green. Paste the last lines of the output.
 4. UI tasks only: open the page at 390×844, check all 4 states, compare once with the matching mockup and fix obvious gaps (spacing, radius, colour, type). Skip this for non-UI tasks.
 5. Finish with: what you did, files changed, how I can verify it by hand, what you left out and why. Append an entry to `docs/PROGRESS.md` using its template.
+6. Frontend refresh (G0–G8): one approved PR per group. Report before/after production gzip and throttled Lighthouse mobile LCP, CLS and TBT for Home, Search and Product. Check 360/390/430/767/768/1023/1024/1280/1440px and name verification gaps. The initial JS ceiling starts at 235,079 gzip bytes. Run `npm run check:size` and lower the ceiling in the same PR whenever the measured size falls. Route-level lazy loading belongs to G2. See `docs/FRONTEND_PERFORMANCE.md`.
 
 If something is unclear, ask. If a task conflicts with these rules, stop and tell me instead of working around it.

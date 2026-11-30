@@ -22,6 +22,11 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-11-30 · G0 responsive foundation
+- Recorded D41, added responsive/type/icon/motion tokens and the reduced-motion hook. G0 adds no dependencies.
+- Rebuilt the production payload at 235,079 initial JS gzip bytes before and after. The CI check rejected the same payload when tested against a ceiling one byte lower.
+- See [frontend performance](FRONTEND_PERFORMANCE.md) for the 12 static imports, G2 split candidates and the measured Lighthouse matrix. The Lighthouse workflow also passed 54 Chromium viewport checks at 360/390/430/767/768/1023/1024/1280/1440px.
+
 ### 2026-11-30 · Auth cache on startup
 - Preserved in-flight public queries during the first session restore. Audited the private query hooks, which wait for authenticated status. Later identity changes still clear cached queries and mutations.
 - The deferred categories regression reproduced the stuck Home skeleton before the fix. `npm run check` passed 581 tests and the build, including account-switch and sign-out isolation.
