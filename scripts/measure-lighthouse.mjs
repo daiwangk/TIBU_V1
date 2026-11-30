@@ -100,6 +100,51 @@ async function navigate(server, chrome, route) {
   return { data, version: lhr.lighthouseVersion, browser: lhr.environment.hostUserAgent };
 }
 
+async function checkContactBarClearance(page, origin, failures) {
+  const cases = [
+    ['/p/aura-candles-vanilla-soy-candle', 'main > section:last-child p'],
+    ['/b/aura-candles?tab=reviews', 'main [role="tabpanel"] ul li:last-child > p'],
+  ];
+
+  for (const [route, finalText] of cases) {
+    for (const width of [360, 390, 430]) {
+      await page.setViewport({ width, height: 660, isMobile: true, hasTouch: true });
+      await page.goto(origin + route);
+      await page.waitForSelector(finalText, { visible: true, timeout: 8000 });
+      for (const fontSize of [100, 150]) {
+        const result = await page.evaluate(async (selector, size) => {
+          document.documentElement.style.fontSize = `${size}%`;
+          await document.fonts.ready;
+          const root = document.scrollingElement;
+          const footer = document.querySelector('footer');
+          window.scrollTo(0, 0);
+          const pinnedAtStart = Math.abs(footer.getBoundingClientRect().bottom - innerHeight) < 1;
+
+          window.scrollTo(0, root.scrollHeight);
+          await new Promise((done) => requestAnimationFrame(done));
+          const atBottom = root.scrollTop > 0 && Math.abs(root.scrollHeight - root.clientHeight - root.scrollTop) < 1;
+          const main = document.querySelector('main');
+          const contentBottom = main.getBoundingClientRect().bottom - parseFloat(getComputedStyle(main).paddingBottom);
+          const bar = footer.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(document.querySelector(selector));
+          const lastLine = Array.from(range.getClientRects()).at(-1);
+          return {
+            atBottom,
+            pinnedAtStart,
+            pinnedAtEnd: Math.abs(bar.bottom - innerHeight) < 1,
+            visible: Boolean(lastLine && lastLine.top >= 0 && lastLine.bottom <= bar.top),
+            gap: bar.top - contentBottom,
+          };
+        }, finalText, fontSize);
+        if (!result.atBottom || !result.pinnedAtStart || !result.pinnedAtEnd || !result.visible || result.gap < 15.5) {
+          failures.push(`${route} at ${width}px and ${fontSize}% text: ${JSON.stringify(result)}`);
+        }
+      }
+    }
+  }
+}
+
 async function smokeTest(server, chrome) {
   const browser = await connect({ browserURL: `http://127.0.0.1:${chrome.port}` });
   const context = await browser.createBrowserContext();
@@ -129,6 +174,9 @@ async function smokeTest(server, chrome) {
     }
     if (failures.length) throw new Error(failures.join('\n'));
     console.log(`Desktop Chromium smoke passed ${cases.length * widths.length} route/width checks at ${widths.join('/')}px.`);
+    await checkContactBarClearance(page, `http://127.0.0.1:${server.address().port}`, failures);
+    if (failures.length) throw new Error(failures.join('\n'));
+    console.log('Contact bars passed 12 scroll checks at 360/390/430px with default and 150% text.');
   } finally {
     await context.close();
     browser.disconnect();

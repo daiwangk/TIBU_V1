@@ -1,8 +1,8 @@
 import { gzipSync } from 'node:zlib';
 import { build } from 'vite';
 
-// Ratchet this down when a PR reduces the initial JS. G0 baseline: main at a0bcbcc.
-const maxInitialBytes = 235_079;
+// Ratchet this down when a PR reduces the initial JS.
+const maxInitialBytes = 235_061;
 
 // Exercise the production adapter with deterministic placeholders. This build
 // is measured in memory and is never served or deployed.

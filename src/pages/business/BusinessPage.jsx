@@ -116,10 +116,10 @@ export default function BusinessPage() {
   );
 
   return (
-    <div className="min-h-screen bg-bg pb-28">
+    <div className="flex min-h-dvh flex-col bg-bg">
       <PageHeader title={business.name} titleAs="p" fallbackTo="/" actions={headerActions} />
 
-      <main>
+      <main className="flex-1 pb-4">
         <BusinessHeader business={business} />
 
         <div className="sticky top-14 z-10 bg-surface">
@@ -141,8 +141,8 @@ export default function BusinessPage() {
         </div>
       </main>
 
-      {/* Sticky Bottom Bar */}
-      <footer className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-surface/95 backdrop-blur-sm border-t border-border px-screen py-3 z-20 flex flex-col gap-2">
+      {/* Keep the bar in flow so it reserves its rendered height as it sticks. */}
+      <footer className="sticky bottom-0 z-20 flex flex-col gap-2 border-t border-border bg-surface/95 px-screen pt-3 pb-[calc(--spacing(3)+env(safe-area-inset-bottom,0px))] backdrop-blur-sm">
         {!isOwner && (
           <Button
             variant="secondary"
