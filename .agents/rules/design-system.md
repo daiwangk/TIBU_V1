@@ -6,7 +6,7 @@ description: Tibu visual design system — colours, type, components. Apply when
 
 # Tibu design system
 
-Values and reasons: `docs/DECISIONS.md` D40 (17 Oct 2026). Tokens live in `src/styles/theme.css`; never hard-code hex in components.
+The palette and font choices come from `docs/DECISIONS.md` D40. D41 defines the responsive layout, type, spacing, icons and motion for the refresh. Use the tokens in `src/styles/theme.css`.
 
 - Background: warm cream `bg-bg` (#F6F1EB) for the page and the app column. Cards and sheets `bg-surface` (#FFFDF9, warm white), radius 16–24px (`rounded-card`, `rounded-card-lg`), hairline `border-border` (#E8E0D6) or a very soft shadow. No harsh shadows.
 - Primary: plum `bg-primary` (#71244F) for the logo, headings, active nav, icons, links and the primary button.
@@ -18,7 +18,7 @@ Values and reasons: `docs/DECISIONS.md` D40 (17 Oct 2026). Tokens live in `src/s
 - Empty / error states: icon on a soft-sage `Blob` with a coral `Spark` (EmptyState, optional `illustration`, `action.to`, `actionVariant`); error icon in `text-error` on a blush blob. Toasts are warm white with ink text; the icon carries the type (styled in `src/index.css`, no `richColors`).
 - Category circles: 72px, blush / peach / mint (not lavender next to blush — they read the same).
 - Colour bands: a full-width pastel block (e.g. the Home hero in `bg-blush`) ends in `ScallopEdge` in the same colour. Text sits in its own column; decor (Blob, Flower, Leaf, Spark) sits beside it, `aria-hidden`, never under text. Soft-sage cards (`bg-mint`, e.g. LocationPrompt) use ink/body text and warm-white icon circles.
-- Lists: product results and saved products are a 2-column `ProductCard` grid; businesses are a `BusinessCard` list. Large page titles (Saved) are plum Nunito 800.
+- Lists: for <768px / 768–1023px / 1024–1279px / ≥1280px, products use 2/3/4/4 columns and businesses use 1/2/2/3 columns. Home rows use CSS scroll-snap below 1024px, with the next card partly visible. At 1024px they become grids. Long grids can use `content-visibility: auto` with reserved intrinsic space. Reserve image space using dimensions or an aspect ratio and prioritize only likely LCP media.
 - Pastel surfaces (names kept, meanings changed in D40): blush #F2E6EA (`bg-blush`, pale pink hero tint), mint #DCDED3 (`bg-mint`, **soft sage**: chips, strips, "Available today"), lime #F6E4D8 (`bg-lime`, **soft peach** accent), lavender #F1E7EE (`bg-lavender`, **mauve tint**: hovers, info banners).
 - Sage: `sage` #748E83 for decor fills and field borders (3.15:1), **never behind text**. `sage-strong` #566E63 for the accent button fill (white text, 5.5:1) and sage-coloured text on `bg`/`surface`.
 - Coral `coral` #E5735F: decor strokes and the rating star only, **never text**.
@@ -29,11 +29,13 @@ Values and reasons: `docs/DECISIONS.md` D40 (17 Oct 2026). Tokens live in `src/s
 - Success pill: `bg-mint` with `text-ink` ("In stock", "Available today").
 - Fonts (self-hosted via Fontsource, imported in `src/index.css`): Nunito 800 for headings (`font-heading`), Nunito 900 for the wordmark, Nunito Sans 400/600/700 for body (`font-body`), Caveat 600 for taglines only (`font-script`). Never Arial. Don't add a weight without importing it.
 - Prices: `formatPrice()` → ₹1,250 (en-IN grouping), rendered with `Price` (plum, Nunito 800). Large on the product page.
-- Icons: lucide-react, stroke ~1.75, line style, often inside a pastel circle. Category shortcuts map slug → lucide icon in `src/lib/categoryIcons.js` (pastel circles until the client sends photos, `TODO(category-photos)`).
+- Icons: named Lucide imports, 16/20/24/28px with a 1.75 stroke. Label unfamiliar icon-only actions. Review all 12 category visuals in `src/lib/categoryIcons.js` without changing slugs, including CookingPot for Home Food, Spool for Crochet and Ribbon for Embroidery. Use original SVG or sized local AVIF/WebP for approved category visuals and flag placeholders.
 - Save is always a **heart** (nav and cards). A bookmark appears only inside the Saved empty-state illustration.
-- Decor: `src/components/decor/` (Spark, Leaf, Flower, HeartDoodle, Squiggle, Blob, ScallopEdge, BookmarkHeart — the Saved empty-state illustration). Inline SVG, `aria-hidden`, `currentColor`, no animation. Sparingly: hero and modal corners, empty states, behind icons. Never behind text, never copied from reference artwork. No hero photo.
-- 4px spacing grid, 16–20px screen padding (`px-screen`), generous whitespace.
+- Decor: use sparse, original, decorative inline SVG with `aria-hidden` in illustrations. Any CSS motion uses transform or opacity and respects the motion preference. Client media and copy come from approved inputs.
+- Type: 14px metadata, 16px body/inputs, 20px section headings, 28px mobile page titles and 36px desktop page titles. Spacing steps are 4/8/12/16/24/32/48px.
 - Touch targets ≥ 44px, visible focus rings, `aria-label` on icon buttons, respect `prefers-reduced-motion`.
-- Layout: mobile-first. Above 640px render inside the centred max-w-[480px] cream column (AppShell) on a `bg-mint` gutter. Never stretch the phone UI full width.
+- Layout: 16px phone, 24px tablet and 32px desktop gutters. At 1024px, use a sticky header with the wordmark, search, location, bell, profile and Saved, a 1280px content cap and shared sticky offsets. BottomNav is limited to eligible routes below 1024px. Detail pages use two columns at 1024px and reserve safe-area space for mobile actions.
+- Overlays: native `<dialog>`, bottom sheet below 768px and centred at 768px and above. Use CSS `@starting-style`, discrete transitions and `::backdrop` with a fully functional fallback. Keep focus return, Escape, a visible close control and a scrollable body.
+- Motion: use 120/200/300ms with one easing curve, animate transform/opacity only and keep controls immediately interactive. Under reduced motion, disable movement or use opacity alone. Use native router View Transitions where supported, with a CSS-only fallback. Motion library use is conditional under D41.
 - Logo: always `src/components/brand/Logo.jsx`. It renders the placeholder `Wordmark` ("TIBU", optional tagline) until the client's final logo arrives (`TODO(logo)`).
 - References: `design/references/client-2026-10-17/` (mood only; they win over the mockups where they differ). Mockups: `design/mockups/` — welcome-modal, product-page, chat-compose, chat-sent, chat-empty.
