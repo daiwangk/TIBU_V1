@@ -21,7 +21,7 @@ import SearchField from '../../components/SearchField';
  */
 export default function SearchHeader({ value, onValueChange, onEnter, onClear, onBack, onOpenFilters, filterCount, tabs }) {
   return (
-    <header className="sticky top-0 z-30 flex flex-col border-b border-border bg-bg/95 px-screen pt-4 pb-2 backdrop-blur-[14px]">
+    <header data-sticky-header className="route-sticky z-30 flex flex-col border-b border-border bg-bg/95 px-screen pt-4 pb-2 backdrop-blur-[14px]">
       <h1 className="sr-only">Search</h1>
       <div className="flex flex-col gap-3">
         <div className="flex items-center gap-2">

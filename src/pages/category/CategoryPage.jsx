@@ -1,3 +1,4 @@
+import useRouteTitle from '../../layouts/useRouteTitle';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import { Tag } from 'lucide-react';
 import { useCategory, useCategories } from '../../queries/catalog';
@@ -58,6 +59,7 @@ export default function CategoryPage() {
     isError: catError,
     refetch: catRefetch,
   } = useCategory(slug);
+  useRouteTitle(category?.name);
 
   // All categories — to find children of this category
   const { data: allCategories } = useCategories();

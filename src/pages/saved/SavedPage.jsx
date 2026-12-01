@@ -112,7 +112,7 @@ export default function SavedPage() {
 
   return (
     <div className="min-h-svh bg-bg">
-      <header className="sticky top-0 z-10 bg-bg/95 backdrop-blur-[14px]">
+      <header data-sticky-header className="route-sticky z-10 bg-bg/95 backdrop-blur-[14px]">
         <h1 className="px-screen pt-5 pb-2 font-heading text-3xl font-extrabold text-primary">Saved</h1>
         <Tabs
           id={tabsId}

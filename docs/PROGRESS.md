@@ -22,6 +22,11 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-01 · G2a responsive shell
+- Added a sticky desktop header and an in-flow mobile BottomNav, a keyboard skip link, sticky-header scroll clearance, document titles, and a CSS page-entry fade under the motion preference.
+- Production gzip against main after the contact-bar fix: initial JS 235,062 → 235,032 B, other JS 155,948 B on both builds, CSS 11,120 → 12,564 B. Lowered the CI ceiling to 235,032 B.
+- Android Back across the G1b sheets, nested confirmation, keyboard, and scroll locking passed on a real Android phone per Daiwang. Mobile Safari remains untested.
+
 ### 2026-12-01 · Product and business contact bars
 - Kept contact bars sticky and in document flow so their rendered height sets the clearance. Added bottom safe-area padding and 16px of space below the main content.
 - Confirmed that the browser regression fails on the previous layout and passes on both routes at 360/390/430px with default and 150% text.
