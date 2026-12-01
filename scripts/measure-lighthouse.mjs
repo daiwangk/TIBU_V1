@@ -27,23 +27,25 @@ const contentTypes = {
   '.png': 'image/png',
 };
 
-async function buildFixture(root, outDir) {
+async function buildFixture(root, outDir, production = false) {
   const requireFromCheckout = createRequire(resolve(root, 'package.json'));
   const { build } = await import(pathToFileURL(requireFromCheckout.resolve('vite')));
-  await build({
+  return build({
     root: resolve(root),
     envDir: false,
     logLevel: 'error',
     define: {
-      'import.meta.env.PROD': 'false',
-      'import.meta.env.VITE_DATA_SOURCE': '"mock"',
-      'import.meta.env.VITE_SENTRY_DSN': '""',
+      ...(!production && {
+        'import.meta.env.PROD': 'false',
+        'import.meta.env.VITE_DATA_SOURCE': '"mock"',
+        'import.meta.env.VITE_SENTRY_DSN': '""',
+      }),
     },
-    build: { outDir },
+    build: { outDir, write: !production },
   });
 }
 
-function staticServer(directory) {
+function staticServer(directory, transform = (raw) => raw) {
   const cache = new Map();
   return createServer(async (req, res) => {
     const filename = new URL(req.url, 'http://127.0.0.1').pathname;
@@ -54,7 +56,8 @@ function staticServer(directory) {
     }
     try {
       if (!cache.has(file)) {
-        const raw = await readFile(file);
+        const source = await readFile(file);
+        const raw = extname(file) === '.css' ? transform(source) : source;
         const zipped = ['.html', '.js', '.css', '.svg'].includes(extname(file)) ? gzipSync(raw) : null;
         cache.set(file, { raw, zipped });
       }
@@ -102,17 +105,110 @@ function format([lcp, cls, tbt]) {
   return `${Math.round(lcp)} ms | ${cls.toFixed(3)} | ${Math.round(tbt)} ms`;
 }
 
+
+const requireFromHead = createRequire(resolve(headDirectory, 'package.json'));
+const postcss = requireFromHead('postcss');
+const headerSelectors = new Set([
+  '.shell-header', '.shell-toolbar', '.header-brand', '.header-tagline',
+  '.header-action', '.header-badge', '.shell-header>.header-search',
+  '.app-shell:not(:has(.shell-header)) .shell-body', '.header-search',
+  '.route-sticky', '.route-sticky-tabs',
+]);
+const normal = (selector) => selector.trim().replace(/\s*>\s*/g, '>');
+const counters = {};
+function cssVariant({ fade, sticky }, name) {
+  return (source) => {
+    const css = postcss.parse(source.toString());
+    let fadeCount = 0;
+    let stickyCount = 0;
+    if (fade) {
+      css.walkRules((rule) => {
+        if (rule.selectors.includes('.shell-content>:not(.route-loading)') ||
+          rule.selectors.some((selector) => normal(selector) === '.shell-content>:not(.route-loading)')) {
+          rule.remove();
+          fadeCount += 1;
+        }
+      });
+      css.walkAtRules('keyframes', (rule) => {
+        if (rule.params === 'page-entry') { rule.remove(); fadeCount += 1; }
+      });
+    }
+    if (sticky) {
+      css.walkRules((rule) => {
+        const keep = rule.selectors.filter((selector) => !headerSelectors.has(normal(selector)));
+        if (keep.length !== rule.selectors.length) {
+          stickyCount += rule.selectors.length - keep.length;
+          if (keep.length) rule.selectors = keep;
+          else rule.remove();
+        }
+      });
+      css.walkDecls('scroll-padding-block-start', (decl) => {
+        if (decl.value.includes('--shell-top')) { decl.remove(); stickyCount += 1; }
+      });
+    }
+    const prev = counters[name] ?? [0, 0];
+    counters[name] = [prev[0] + fadeCount, prev[1] + stickyCount];
+    return Buffer.from(css.toString());
+  };
+}
+
+async function reportDesktopCss(outDir) {
+  Object.assign(process.env, {
+    VITE_DATA_SOURCE: 'supabase',
+    VITE_SUPABASE_URL: 'https://supabase.example.invalid',
+    VITE_SUPABASE_ANON_KEY: 'size-measurement-placeholder',
+    VITE_SITE_URL: 'https://tibu.example.invalid',
+    VITE_SENTRY_DSN: 'size-measurement-placeholder',
+  });
+  const { output } = await buildFixture(headDirectory, outDir, true);
+  const original = output.filter((item) => item.fileName.endsWith('.css'));
+  let common = 0;
+  let desktop = '';
+  let found = 0;
+  for (const asset of original) {
+    const css = postcss.parse(asset.source.toString());
+    css.walkAtRules('media', (rule) => {
+      if (!rule.params.includes('64rem')) return;
+      const node = rule.nodes.find((child) =>
+        child.type === 'rule' && child.selector === ':root' &&
+        child.nodes.some((decl) => decl.prop === '--shell-top' && decl.value.includes('--spacing-desktop-header')));
+      if (!node) return;
+      const specific = rule.clone({ nodes: [] });
+      const selectors = new Set([':root','.app-shell','.shell-body','.shell-header','.shell-toolbar','.header-search']);
+      for (const child of [...rule.nodes]) {
+        const selected = child.type === 'rule' && selectors.has(child.selector);
+        if (!selected) continue;
+        specific.append(child.clone());
+        child.remove();
+        found += 1;
+      }
+      desktop += specific.toString();
+      if (rule.nodes.length === 0) rule.remove();
+    });
+    common += gzipSync(css.toString()).length;
+  }
+  if (found !== 6) throw Error('Expected six desktop shell rules, found '+found);
+  const emitted = original.reduce((sum, asset) => sum + gzipSync(asset.source).length, 0);
+  console.log('Desktop CSS gzip '+JSON.stringify({emitted, common, desktop:gzipSync(desktop).length, removed:emitted-common, raw:Buffer.byteLength(desktop)}));
+}
+
 const scratch = await mkdtemp(join(tmpdir(), 'tibu-lighthouse-'));
 const base = join(scratch, 'base');
 const head = join(scratch, 'head');
 const baseServer = staticServer(base);
-const headServer = staticServer(head);
+const variants = {
+  'unchanged': staticServer(head),
+  'fade-off': staticServer(head, cssVariant({ fade: true }, 'fade-off')),
+  'sticky-off': staticServer(head, cssVariant({ sticky: true }, 'sticky-off')),
+  'both-off': staticServer(head, cssVariant({ fade: true, sticky: true }, 'both-off')),
+};
 let chrome;
 try {
+  await reportDesktopCss(join(scratch, 'size'));
   await buildFixture(baseDirectory, base);
   await buildFixture(headDirectory, head);
   await listen(baseServer);
-  await listen(headServer);
+  for (const server of Object.values(variants)) await listen(server);
   chrome = await launch({
     port: 9222,
     chromeFlags: [
@@ -124,26 +220,34 @@ try {
       '--no-sandbox',
     ],
   });
-
   const route = '/search?q=candle';
-  const results = { base: [], head: [] };
-  const servers = { base: baseServer, head: headServer };
-  let environment;
-  for (let pair = 1; pair <= 5; pair += 1) {
-    for (const side of (pair % 2 ? ['base', 'head'] : ['head', 'base'])) {
-      const result = await navigate(servers[side], chrome, route);
-      results[side].push(result.data);
-      environment = result;
-      console.log(`| Search run ${pair} | ${side} | ${format(result.data)} |`);
+  await navigate(baseServer, chrome, route);
+  for (const [variant, server] of Object.entries(variants)) {
+    const results = { base: [], head: [] };
+    const servers = { base: baseServer, head: server };
+    for (let pair = 1; pair <= 5; pair += 1) {
+      for (const side of (pair % 2 ? ['base', 'head'] : ['head', 'base'])) {
+        const result = await navigate(servers[side], chrome, route);
+        results[side].push(result.data);
+        console.log('| Search run '+pair+' | '+variant+' | '+side+' | '+format(result.data)+' |');
+      }
+      const diff = results.head.at(-1)[0] - results.base.at(-1)[0];
+      console.log('Search delta '+variant+' '+pair+' '+Math.round(diff));
+    }
+    for (const side of ['base', 'head']) {
+      console.log('| Search median | '+variant+' | '+side+' | '+format(median(results[side]))+' |');
+    }
+    if (variant !== 'unchanged') {
+      const [fade, sticky] = counters[variant] ?? [];
+      if ((variant !== 'sticky-off' && fade !== 2) || (variant !== 'fade-off' && !(sticky >= 10))) {
+        throw Error('CSS substitutions missing for '+variant+': '+JSON.stringify(counters));
+      }
+      console.log('CSS substitutions '+variant+' '+JSON.stringify([fade,sticky]));
     }
   }
-  for (const side of ['base', 'head']) {
-    console.log(`| Search median | ${side} | ${format(median(results[side]))} |`);
-  }
-  console.log(`Lighthouse ${environment.version}, simulated mobile throttling, optimized loopback fixtures. ${environment.browser}`);
 } finally {
   await chrome?.kill();
   baseServer.close();
-  headServer.close();
+  for (const server of Object.values(variants)) server.close();
   await rm(scratch, { recursive: true, force: true });
 }
