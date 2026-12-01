@@ -106,10 +106,6 @@ function ReviewSheetContent({ businessId, existing, onClose, onSaved, onDeleted 
   return (
     <>
       <div className="px-5 pb-8 space-y-5">
-        <h2 className="font-heading text-lg font-semibold text-ink pt-1">
-          {isEdit ? 'Edit your review' : 'Write a review'}
-        </h2>
-
         {/* Star rating */}
         <div className="space-y-1">
           <span id="review-rating-label" className="font-body text-sm text-muted">
@@ -174,34 +170,36 @@ function ReviewSheetContent({ businessId, existing, onClose, onSaved, onDeleted 
         </div>
       </div>
 
-      {/* Confirm delete — outside Sheet so it isn't clipped */}
       <Dialog
         open={confirmOpen}
         onClose={() => setConfirmOpen(false)}
         title="Delete review?"
+        busy={deleteReview.isPending}
       >
-        <p className="font-body text-sm text-body mb-6">
-          Your review will be permanently removed. This cannot be undone.
-        </p>
-        <div className="flex gap-3">
-          <Button
-            id="review-delete-cancel-btn"
-            variant="secondary"
-            className="flex-1"
-            onClick={() => setConfirmOpen(false)}
-            disabled={deleteReview.isPending}
-          >
-            Cancel
-          </Button>
-          <Button
-            id="review-delete-confirm-btn"
-            variant="danger"
-            className="flex-1"
-            onClick={handleDeleteConfirmed}
-            loading={deleteReview.isPending}
-          >
-            Delete
-          </Button>
+        <div className="px-screen pb-6">
+          <p className="mb-6 font-body text-sm text-body">
+            Your review will be permanently removed. This cannot be undone.
+          </p>
+          <div className="flex gap-3">
+            <Button
+              id="review-delete-cancel-btn"
+              variant="secondary"
+              className="flex-1"
+              onClick={() => setConfirmOpen(false)}
+              disabled={deleteReview.isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              id="review-delete-confirm-btn"
+              variant="danger"
+              className="flex-1"
+              onClick={handleDeleteConfirmed}
+              loading={deleteReview.isPending}
+            >
+              Delete
+            </Button>
+          </div>
         </div>
       </Dialog>
     </>
@@ -223,7 +221,7 @@ export default function ReviewSheet({ open, onClose, businessId, existing, onSav
     <Sheet
       open={open}
       onClose={onClose}
-      label={existing ? 'Edit your review' : 'Write a review'}
+      title={existing ? 'Edit your review' : 'Write a review'}
     >
       {open && (
         // key resets all local state on each open cycle

@@ -32,7 +32,9 @@ describe('Messages inbox', () => {
   it('shows the seller conversation when the profile link arrives with only shop unread', () => {
     const html = render();
     expect(html).toContain('My shop (1)');
-    expect(html).toContain('id="tabpanel-shop" aria-labelledby="tab-shop"');
+    const [, tabId, panelId] = html.match(/role="tab" id="([^"]+-tab-shop)" aria-selected="true" aria-controls="([^"]+)"/) ?? [];
+    expect(panelId).toBeTruthy();
+    expect(html).toContain(`id="${panelId}" aria-labelledby="${tabId}"`);
     expect(html).toContain('href="/seller/enquiries/shop-chat"');
     expect(html).not.toContain('No messages yet');
   });

@@ -1,8 +1,8 @@
-import { ImageOff } from 'lucide-react';
+import { Image } from 'lucide-react';
 
 /**
- * Placeholder shown when no image is available.
- * Uses a pastel background token and the lucide ImageOff icon.
+ * Reserved media with a fallback for missing or failed URLs.
+ * The aspect ratio reserves space while the image loads.
  *
  * Aspect ratio is controlled via a Tailwind class on the parent or
  * one of the built-in `aspect` presets below.
@@ -12,6 +12,10 @@ import { ImageOff } from 'lucide-react';
  *   bg?: 'lavender' | 'blush' | 'lime' | 'mint',
  *   iconSize?: number,
  *   className?: string,
+ *   src?: string|null,
+ *   alt?: string,
+ *   eager?: boolean,
+ *   fetchPriority?: 'high'|'low'|'auto',
  * }} props
  */
 export default function ImagePlaceholder({
@@ -19,6 +23,10 @@ export default function ImagePlaceholder({
   bg = 'lavender',
   iconSize = 24,
   className = '',
+  src,
+  alt = '',
+  eager,
+  fetchPriority,
 }) {
   const bgClass = {
     lavender: 'bg-lavender',
@@ -35,11 +43,20 @@ export default function ImagePlaceholder({
   }[aspect] ?? 'aspect-square';
 
   return (
-    <span
-      aria-hidden="true"
-      className={`flex items-center justify-center w-full ${bgClass} ${aspectClass} ${className}`}
-    >
-      <ImageOff size={iconSize} strokeWidth={1.5} className="text-muted" />
+    <span className={`relative flex w-full items-center justify-center text-muted ${bgClass} ${aspectClass} ${className}`}>
+      <Image size={iconSize} strokeWidth={1.75} aria-hidden="true" />
+      {src && (
+        <img
+          key={src}
+          src={src}
+          alt={alt}
+          className="absolute inset-0 size-full object-cover"
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+          fetchPriority={fetchPriority}
+          onError={(event) => { event.currentTarget.hidden = true; }}
+        />
+      )}
     </span>
   );
 }

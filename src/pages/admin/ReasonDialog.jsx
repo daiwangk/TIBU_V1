@@ -50,7 +50,7 @@ function ReasonForm({ confirmLabel, onConfirm, onCancel, loading, serverError })
  */
 export default function ReasonDialog({ open, title, confirmLabel, onConfirm, onCancel, loading = false, serverError = null }) {
   return (
-    <Dialog open={open} onClose={loading ? () => {} : onCancel} title={title}>
+    <Dialog open={open} onClose={onCancel} title={title} busy={loading}>
       {open && (
         <ReasonForm
           confirmLabel={confirmLabel}

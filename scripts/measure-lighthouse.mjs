@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { extname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import verifyOverlays from './verify-overlays.mjs';
 
 const [toolsDirectory, baseDirectory, headDirectory] = process.argv.slice(2);
 if (!toolsDirectory || !baseDirectory || !headDirectory) {
@@ -213,6 +214,12 @@ try {
   });
 
   await smokeTest(headServer, chrome);
+  const browser = await connect({ browserURL: `http://127.0.0.1:${chrome.port}` });
+  try {
+    await verifyOverlays(headDirectory, browser);
+  } finally {
+    browser.disconnect();
+  }
   console.log('');
   console.log('## Lighthouse mobile · three cold runs per route');
   console.log('');

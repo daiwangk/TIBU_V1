@@ -80,97 +80,95 @@ export default function SearchFiltersSheet({ open, onClose, tab, filters, onChan
   }
 
   return (
-    <Sheet open={open} onClose={onClose} label="Filters">
-      <div className="flex h-full flex-col bg-surface sm:mx-auto sm:max-w-[480px]">
-        <div className="flex items-center justify-between border-b border-border px-screen py-4">
-          <h2 className="font-heading text-lg font-bold text-ink">Filters</h2>
-          <Button variant="ghost" onClick={handleReset} className="h-auto p-1 text-sm font-semibold text-primary">
-            Reset
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title="Filters"
+      footer={!isCategoriesPending && !isCategoriesError && (
+        <div className="shrink-0 border-t border-border p-screen">
+          <Button type="submit" form="filters-form" className="w-full">
+            Apply filters
           </Button>
         </div>
-
-        {isCategoriesPending ? (
-          <div aria-busy="true" className="flex flex-1 flex-col gap-6 px-screen py-6">
-            <span className="block h-10 w-full rounded-btn bg-border motion-safe:animate-pulse" />
-            <span className="block h-11 w-full rounded-btn bg-border motion-safe:animate-pulse" />
-            <span className="block h-10 w-full rounded-btn bg-border motion-safe:animate-pulse" />
-          </div>
-        ) : isCategoriesError ? (
-          <ErrorState message="We couldn't load filter categories." onRetry={() => refetchCategories()} />
-        ) : (
-          <>
-            <div className="flex-1 overflow-y-auto px-screen py-6">
-              <form id="filters-form" onSubmit={handleSubmit} className="flex flex-col gap-8">
-                <Select
-                  id="category"
-                  name="category"
-                  label="Category"
-                  value={localCategory}
-                  onChange={e => setLocalCategory(e.target.value)}
-                >
-                  <option value="">All categories</option>
-                  {options.map(o => (
-                    <option key={o.value} value={o.value}>{o.label}</option>
-                  ))}
-                </Select>
-
-                <div className="flex min-h-11 items-center">
-                  <Switch
-                    id="availableToday"
-                    name="availableToday"
-                    label="Available today"
-                    checked={localAvailableToday}
-                    onChange={setLocalAvailableToday}
-                  />
-                </div>
-
-                <Select
-                  id="sort"
-                  name="sort"
-                  label="Sort by"
-                  value={localSort}
-                  onChange={e => setLocalSort(e.target.value)}
-                >
-                  <option value="">Recommended</option>
-                  <option value="newest">Newest</option>
-                  {origin ? (
-                    <option value="distance">Nearest</option>
-                  ) : (
-                    <option value="distance" disabled>Nearest (Set your location)</option>
-                  )}
-                  {tab === 'businesses' && <option value="rating">Top rated</option>}
-                  {tab === 'products' && (
-                    <>
-                      <option value="price_asc">Price: Low to High</option>
-                      <option value="price_desc">Price: High to Low</option>
-                    </>
-                  )}
-                </Select>
-
-                {tab === 'products' && (
-                  <Select
-                    id="price"
-                    name="price"
-                    label="Price range"
-                    value={localPrice}
-                    onChange={e => setLocalPrice(e.target.value)}
-                  >
-                    {PRICE_RANGES.map(r => (
-                      <option key={r.value} value={r.value}>{r.label}</option>
-                    ))}
-                  </Select>
-                )}
-              </form>
-            </div>
-
-            <div className="border-t border-border p-screen">
-              <Button type="submit" form="filters-form" className="w-full">
-                Apply filters
-              </Button>
-            </div>
-          </>
-        )}
+      )}
+    >
+      <div className="flex justify-end border-b border-border px-screen">
+        <Button variant="ghost" onClick={handleReset}>Reset</Button>
       </div>
+
+      {isCategoriesPending ? (
+        <div aria-busy="true" className="flex flex-1 flex-col gap-6 px-screen py-6">
+          <span className="block h-10 w-full rounded-btn bg-border motion-safe:animate-pulse" />
+          <span className="block h-11 w-full rounded-btn bg-border motion-safe:animate-pulse" />
+          <span className="block h-10 w-full rounded-btn bg-border motion-safe:animate-pulse" />
+        </div>
+      ) : isCategoriesError ? (
+        <ErrorState message="We couldn't load filter categories." onRetry={() => refetchCategories()} />
+      ) : (
+        <div className="px-screen py-6">
+          <form id="filters-form" onSubmit={handleSubmit} className="flex flex-col gap-8">
+            <Select
+              id="category"
+              name="category"
+              label="Category"
+              value={localCategory}
+              onChange={e => setLocalCategory(e.target.value)}
+            >
+              <option value="">All categories</option>
+              {options.map(o => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
+            </Select>
+
+            <div className="flex min-h-11 items-center">
+              <Switch
+                id="availableToday"
+                name="availableToday"
+                label="Available today"
+                checked={localAvailableToday}
+                onChange={setLocalAvailableToday}
+              />
+            </div>
+
+            <Select
+              id="sort"
+              name="sort"
+              label="Sort by"
+              value={localSort}
+              onChange={e => setLocalSort(e.target.value)}
+            >
+              <option value="">Recommended</option>
+              <option value="newest">Newest</option>
+              {origin ? (
+                <option value="distance">Nearest</option>
+              ) : (
+                <option value="distance" disabled>Nearest (Set your location)</option>
+              )}
+              {tab === 'businesses' && <option value="rating">Top rated</option>}
+              {tab === 'products' && (
+                <>
+                  <option value="price_asc">Price: Low to High</option>
+                  <option value="price_desc">Price: High to Low</option>
+                </>
+              )}
+            </Select>
+
+            {tab === 'products' && (
+              <Select
+                id="price"
+                name="price"
+                label="Price range"
+                value={localPrice}
+                onChange={e => setLocalPrice(e.target.value)}
+              >
+                {PRICE_RANGES.map(r => (
+                  <option key={r.value} value={r.value}>{r.label}</option>
+                ))}
+              </Select>
+            )}
+          </form>
+        </div>
+      )}
     </Sheet>
   );
 }

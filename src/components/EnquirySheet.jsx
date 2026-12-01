@@ -1,12 +1,11 @@
 import { useRef, useState } from 'react';
-import { Send, X } from 'lucide-react';
+import { Send } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { formatPrice } from '../lib/format.js';
 import { enquiryGateAction, useSendEnquiry } from '../queries/enquiries.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useLoginGateStore } from '../stores/loginGate.js';
 import Button from './ui/Button.jsx';
-import IconButton from './ui/IconButton.jsx';
 import ImagePlaceholder from './ui/ImagePlaceholder.jsx';
 import Sheet from './ui/Sheet.jsx';
 import Textarea from './ui/Textarea.jsx';
@@ -42,10 +41,6 @@ export default function EnquirySheet({ open, onClose, business, product = null }
     onClose();
   }
 
-  function requestClose() {
-    if (!submitting.current) handleClose();
-  }
-
   function handleSubmit(e) {
     e?.preventDefault();
     if (!isValid || submitting.current) return;
@@ -73,7 +68,7 @@ export default function EnquirySheet({ open, onClose, business, product = null }
         onSuccess: (threadId) => {
           submitting.current = false;
           handleClose();
-          navigate(`/enquiries/${encodeURIComponent(threadId)}`);
+          navigate(`/enquiries/${encodeURIComponent(threadId)}`, { state: { focusThread: true } });
         },
         onError: () => { submitting.current = false; },
       },
@@ -81,17 +76,9 @@ export default function EnquirySheet({ open, onClose, business, product = null }
   }
 
   return (
-    <Sheet open={open} onClose={requestClose} label={`Message ${business.name}`}>
-      <form onSubmit={handleSubmit} className="flex flex-col px-screen pb-[calc(24px+env(safe-area-inset-bottom))]">
-        <div className="flex items-start justify-between gap-3 pt-2">
-          <div>
-            <h2 className="font-heading text-lg font-bold text-ink">Send a message</h2>
-            <p className="font-body text-xs text-muted">to {business.name}</p>
-          </div>
-          <IconButton label="Close message composer" onClick={requestClose} disabled={sendEnquiry.isPending} className="-mr-2">
-            <X size={20} aria-hidden="true" />
-          </IconButton>
-        </div>
+    <Sheet open={open} onClose={handleClose} title="Send a message" busy={sendEnquiry.isPending}>
+      <form onSubmit={handleSubmit} className="flex flex-col px-screen pb-6">
+        <p className="font-body text-xs text-muted">to {business.name}</p>
 
         {product && (
           <div className="mt-3 flex items-center gap-3 rounded-card border border-border bg-bg/50 p-2.5">
@@ -143,7 +130,7 @@ export default function EnquirySheet({ open, onClose, business, product = null }
             variant="ghost"
             size="md"
             className="flex-1"
-            onClick={requestClose}
+            onClick={handleClose}
             disabled={sendEnquiry.isPending}
           >
             Cancel

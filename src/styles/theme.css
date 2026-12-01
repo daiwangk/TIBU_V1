@@ -57,6 +57,7 @@
   --breakpoint-md: 48rem;
   --breakpoint-lg: 64rem;
   --container-page: 80rem;
+  --container-dialog: 30rem;
 
   /* Icons and motion */
   --spacing-icon-sm: 1rem;
@@ -68,4 +69,110 @@
   --motion-standard: 200ms;
   --motion-slow: 300ms;
   --ease-ui: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@utility press-feedback {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var(--motion-fast) var(--ease-ui), opacity var(--motion-fast) var(--ease-ui);
+
+    &:active:not(:disabled):not([aria-disabled="true"]) {
+      transform: scale(0.98);
+    }
+  }
+}
+
+@utility control-focus {
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none;
+}
+
+.dialog-scroll-lock {
+  overflow: hidden;
+}
+
+.app-dialog {
+  @apply fixed m-0 w-full max-w-none max-h-none border-0 bg-transparent p-0;
+  inset: var(--dialog-top, 0px) 0 auto;
+  height: 100vh;
+  height: min(100dvh, var(--dialog-height, 100dvh));
+}
+
+.app-dialog[open] {
+  @apply grid items-end justify-items-center md:place-items-center md:px-gutter-tablet;
+}
+
+.app-dialog::backdrop {
+  background: color-mix(in oklab, var(--color-ink) 40%, transparent);
+}
+
+.app-dialog-panel {
+  @apply flex w-full max-w-dialog flex-col rounded-t-card-lg bg-surface outline-none md:rounded-card-lg;
+  max-height: calc(100% - var(--spacing-screen));
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.app-dialog-header {
+  @apply flex shrink-0 items-center gap-2 px-screen py-2;
+}
+
+.app-dialog-header > h2 {
+  @apply flex-1 font-heading text-section-title font-extrabold text-ink;
+}
+
+.app-dialog-body {
+  @apply min-h-0 overflow-y-auto overscroll-contain;
+}
+
+@supports (transition-behavior: allow-discrete) and (overlay: auto) {
+  @media (prefers-reduced-motion: no-preference) {
+    .app-dialog {
+      --dialog-entry: translateY(var(--spacing-screen));
+      opacity: 0;
+      transition: opacity var(--motion-standard) var(--ease-ui),
+        display var(--motion-standard) allow-discrete,
+        overlay var(--motion-standard) allow-discrete;
+    }
+
+    @media (width >= theme(--breakpoint-md)) {
+      .app-dialog {
+        --dialog-entry: scale(0.98);
+      }
+    }
+
+    .app-dialog-panel {
+      transform: var(--dialog-entry);
+      transition: transform var(--motion-standard) var(--ease-ui);
+    }
+
+    .app-dialog::backdrop {
+      opacity: 0;
+      transition: opacity var(--motion-standard) var(--ease-ui),
+        display var(--motion-standard) allow-discrete,
+        overlay var(--motion-standard) allow-discrete;
+    }
+
+    .app-dialog[open],
+    .app-dialog[open]::backdrop {
+      opacity: 1;
+    }
+
+    .app-dialog[open] > .app-dialog-panel {
+      transform: none;
+    }
+
+    .app-dialog:not([open]),
+    .app-dialog:not([open])::backdrop {
+      pointer-events: none;
+    }
+
+    @starting-style {
+      .app-dialog[open],
+      .app-dialog[open]::backdrop {
+        opacity: 0;
+      }
+
+      .app-dialog[open] > .app-dialog-panel {
+        transform: var(--dialog-entry);
+      }
+    }
+  }
 }

@@ -27,6 +27,16 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Confirmed that the browser regression fails on the previous layout and passes on both routes at 360/390/430px with default and 150% text.
 - Production gzip changed from 235,079 to 235,061 bytes of initial JavaScript, from 154,002 to 154,178 bytes of other JavaScript, and from 10,490 to 10,514 bytes of CSS. Lowered the initial JavaScript ceiling to 235,061 bytes.
 
+### 2026-11-30 · G1b native overlays
+- Unified Sheet and Dialog around native close requests, responsive viewport sizing, visible Close, and counted background scroll locking. The lock releases through nested closes, route changes, and unmount. Successful enquiry retry gives focus to the conversation header.
+- Added browser regressions for overlay consumers, nested confirmation, route changes, keyboard viewport resizing, animation fallbacks, and the existing app Back behavior. Device-level Android Back and native mobile keyboards remain open.
+- Kept initial JS at 235,067 gzip bytes. See [frontend performance](FRONTEND_PERFORMANCE.md#g1b-native-overlays) for exact deltas and Lighthouse results.
+
+### 2026-11-30 · G1a shared components
+- Recorded cold Search and Product waterfalls and text LCP elements before editing components. A matched-route preload improved the single-run probe by about 0.4–0.5 s. G2 owns the routing change and repeated verification.
+- Simplified the wordmark and favicon. Updated card images and fallbacks, category icons, switch targets, tabs, and motion-safe interaction feedback. The native product gallery now has visible thumbnail navigation, active-image announcements and motion-aware keyboard controls.
+- Reduced initial JavaScript by 12 gzip bytes and lowered the CI ceiling to 235,067 bytes. The Dialog and Sheet work is scoped to G1b.
+
 ### 2026-11-30 · G0 responsive foundation
 - Recorded D41, added responsive/type/icon/motion tokens and the reduced-motion hook. G0 adds no dependencies.
 - Rebuilt the production payload at 235,079 initial JS gzip bytes before and after. The CI check rejected the same payload when tested against a ceiling one byte lower.

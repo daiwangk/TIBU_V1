@@ -1,85 +1,108 @@
-import { useEffect, useRef } from 'react';
-import IconButton from './IconButton';
+import { useEffectEvent, useLayoutEffect, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import { X } from 'lucide-react';
+import IconButton from './IconButton';
+
+let openDialogs = 0;
+
+/** Keep the panel within the area above the on-screen keyboard. */
+function fitVisualViewport(dialog) {
+  const viewport = window.visualViewport;
+  if (!viewport) return;
+
+  function fit() {
+    if (viewport.scale !== 1) return;
+    dialog.style.setProperty('--dialog-height', `${viewport.height}px`);
+    dialog.style.setProperty('--dialog-top', `${viewport.offsetTop}px`);
+  }
+
+  function resize() {
+    fit();
+    const input = document.activeElement;
+    if (dialog.contains(input) && input.matches('input, textarea, [contenteditable]')) {
+      input.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  fit();
+  viewport.addEventListener('resize', resize);
+  viewport.addEventListener('scroll', fit);
+  return () => {
+    viewport.removeEventListener('resize', resize);
+    viewport.removeEventListener('scroll', fit);
+  };
+}
 
 /**
- * Centred modal dialog built on native `<dialog>`.
- *
- * - Same mechanics as Sheet (scroll lock, focus return, Escape/backdrop close).
- * - On screens wider than 480px it stays inside the centred 480px column.
+ * Responsive modal frame. The native top layer handles focus containment and
+ * platform close requests (Escape and Android Back).
  *
  * @param {{
  *   open: boolean,
  *   onClose: () => void,
- *   title?: string,
+ *   title: string,
  *   children: React.ReactNode,
- *   className?: string,
+ *   footer?: React.ReactNode,
+ *   busy?: boolean,
  * }} props
  */
-export default function Dialog({ open, onClose, title, children, className = '' }) {
+export default function Dialog({ open, onClose, title, children, footer, busy = false }) {
   const dialogRef = useRef(null);
-  const triggerRef = useRef(null);
+  const { key } = useLocation();
+  const routeRef = useRef(key);
+  const closeOnNavigation = useEffectEvent(onClose);
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    if (open) {
-      triggerRef.current = document.activeElement;
-      if (!dialog.open) dialog.showModal();
-      document.body.style.overflow = 'hidden';
-    } else {
-      if (dialog.open) dialog.close();
-      document.body.style.overflow = '';
-      if (triggerRef.current && document.body.contains(triggerRef.current)) triggerRef.current.focus();
+  useLayoutEffect(() => {
+    const routeChanged = routeRef.current !== key;
+    routeRef.current = key;
+    if (!open) return;
+    if (routeChanged) {
+      closeOnNavigation();
+      return;
     }
 
+    const dialog = dialogRef.current;
+    const opener = document.activeElement;
+    const root = document.documentElement;
+    dialog.showModal();
+    dialog.firstElementChild.focus({ preventScroll: true });
+    if (++openDialogs === 1) root.classList.add('dialog-scroll-lock');
+    const releaseViewport = fitVisualViewport(dialog);
+
     return () => {
-      document.body.style.overflow = '';
+      releaseViewport?.();
+      dialog.close();
+      if (--openDialogs === 0) root.classList.remove('dialog-scroll-lock');
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
     };
-  }, [open]);
+  }, [open, key]);
 
-  function handleDialogClick(e) {
-    if (e.target === dialogRef.current) onClose();
-  }
-
-  function handleCancel(e) {
-    e.preventDefault();
-    onClose();
+  function dismiss(event) {
+    if (event.target !== event.currentTarget) return;
+    event.preventDefault();
+    if (!busy || !event.cancelable) onClose();
   }
 
   return (
     <dialog
       ref={dialogRef}
       aria-label={title}
-      onClick={handleDialogClick}
-      onCancel={handleCancel}
-      className={`
-        m-0 p-0 border-0 bg-transparent max-h-none max-w-none w-full h-full
-        backdrop:bg-ink/40 backdrop:backdrop-blur-sm
-        open:flex open:items-center open:justify-center
-      `}
+      closedby="closerequest"
+      className="app-dialog"
+      onCancel={dismiss}
+      onClick={dismiss}
     >
-      {/* Inner panel — stays within 480px column */}
-      <div
-        className={`
-          w-full max-w-[480px] mx-4
-          bg-surface rounded-card-lg
-          overflow-y-auto overscroll-contain
-          max-h-[85dvh]
-          ${className}
-        `}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {title && (
-          <div className="flex items-center justify-between px-4 pt-4 pb-2">
-            <h2 className="font-heading font-bold text-ink text-base">{title}</h2>
-            <IconButton label="Close dialog" onClick={onClose} className="-mr-2">
-              <X size={20} strokeWidth={2} aria-hidden="true" />
-            </IconButton>
-          </div>
-        )}
-        {children}
+      <div tabIndex={-1} className="app-dialog-panel">
+        <div className="app-dialog-header">
+          <h2>{title}</h2>
+          <IconButton label="Close dialog" onClick={onClose} disabled={busy}>
+            <X size={20} strokeWidth={1.75} aria-hidden="true" />
+          </IconButton>
+        </div>
+        <div className="app-dialog-body">
+          {children}
+        </div>
+        {footer}
       </div>
     </dialog>
   );
