@@ -23,15 +23,14 @@ function clearStickyHeaders(target) {
   let bottom = 0;
   for (const header of document.querySelectorAll('[data-sticky-header]')) {
     const rect = header.getBoundingClientRect();
-    if (rect.height && rect.top <= bottom + 1) bottom = Math.max(bottom, rect.bottom);
+    if (rect.top <= bottom + 1 && rect.bottom > bottom) bottom = rect.bottom;
   }
   const top = target.getBoundingClientRect().top;
-  if (top < bottom) {
-    window.scrollBy(0, top - bottom - 8);
-  }
+  if (top < bottom) window.scrollBy(0, top - bottom - 8);
 }
 
-function RouteContent({ hash, pathname }) {
+function RouteContent() {
+  const { hash, pathname } = useLocation();
   useEffect(() => {
     if (!hash) return;
     let id;
@@ -56,7 +55,7 @@ function RouteContent({ hash, pathname }) {
 }
 
 export default function AppShell() {
-  const { pathname, hash } = useLocation();
+  const { pathname } = useLocation();
   const desktop = useSyncExternalStore(watchDesktop, isDesktop);
   const home = pathname === '/';
   const sessionVersion = useAuthStore((state) => state.sessionVersion);
@@ -80,7 +79,7 @@ export default function AppShell() {
           }}
         >
           <Suspense key={sessionVersion} fallback={<div className="route-loading" role="status" aria-label="Loading"><Spinner size={32} /></div>}>
-            <RouteContent hash={hash} pathname={pathname} />
+            <RouteContent />
           </Suspense>
         </div>
         {!desktop && !isBottomNavHidden(pathname) && <BottomNav key={sessionVersion} hasEnquiryUnread={Boolean(unread?.enquiries)} />}
