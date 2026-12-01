@@ -164,3 +164,20 @@ Three simulated mobile navigations per route and build, Lighthouse 13.6.0 with C
 | Product | 3,128 → 3,474 ms | 0.000 → 0.000 | 226 → 285 ms |
 
 A separate three-run unthrottled Chromium probe measured Search at 812 → 708 ms and Product at 724 → 712 ms. The head requested three more JS files before these pages settled, despite the unchanged initial gzip total. The local simulated slowdown was absent in the unthrottled probe. G2 will measure the route chain under both conditions.
+
+## G2a Search LCP follow-up
+
+On revision `79ab645`, each Search variant had five cold Lighthouse pairs against `9ad3fe1` (#80), alternating order. The runner served all variants from one #82 mock build and removed only the specified compiled CSS.
+
+| Variant | #80 LCP median | #82 variant LCP median | Median paired delta |
+|---|---:|---:|---:|
+| Unchanged #82 | 3,304 ms | 3,413 ms | +105 ms |
+| Fade off | 3,441 ms | 3,414 ms | −30 ms |
+| Header/sticky CSS off | 3,400 ms | 3,410 ms | +14 ms |
+| Both off | 3,404 ms | 3,436 ms | +32 ms |
+
+A second run rotated all five conditions to control for the baseline drift between groups. It measured #80 at 3,073 ms and #82 at 3,224 ms. The three CSS variants stayed within 4 ms of #82. Observed browser LCP was 582 → 592 ms. Both initial graphs made the same number of requests. The follow-up trace selected the “Coffee Scent Candle” product title in every run and showed the Nunito Sans 600 request move earlier on #82. [Paired CSS tests](https://github.com/daiwangk/TIBU_V1/actions/runs/46677677628) · [Interleaved tests](https://github.com/daiwangk/TIBU_V1/actions/runs/46679040699) · [Trace diagnostics](https://github.com/daiwangk/TIBU_V1/actions/runs/46680146784)
+
+Applying the skip link's semibold weight only when focused moved the median font request start on #82 from 72 to 379 ms. In that run, the median simulated LCP was 3,064 ms on #80, 3,216 ms on unchanged #82 and 3,063 ms with the correction. The focused link retains its semibold style, focus ring, and target. [Skip-link isolation](https://github.com/daiwangk/TIBU_V1/actions/runs/46680764944)
+
+The six desktop-only shell rules occupy 596 raw bytes. On the original #82 production build, extracting them would save 97 gzip bytes on the common CSS and add a 306 B gzip desktop stylesheet, costing 209 extra bytes and another request on desktop. The rules stay in the shared stylesheet.

@@ -1,52 +1,89 @@
-import { Suspense } from 'react';
+import { Suspense, useEffect, useSyncExternalStore } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Spinner from '../components/ui/Spinner';
+import { useUnreadCounts } from '../queries/notifications';
 import { useAuthStore } from '../stores/auth.js';
 import BottomNav from './BottomNav';
+import DesktopHeader from './DesktopHeader';
 import { isBottomNavHidden } from './navVisibility';
+import { useShellTitle } from './useRouteTitle';
 
-/**
- * AppShell — centered mobile column layout.
- *
- * On desktop (≥640px): renders a centered 480px cream column on a soft-sage
- * gutter. On mobile: full-width, matching the phone UI as designed.
- *
- * Provides:
- * - Safe-area padding via env(safe-area-inset-*)
- * - Bottom padding so content is not hidden under BottomNav (~76px) — only on routes that show it
- * - BottomNav (conditionally shown based on route)
- */
+const desktopQuery = window.matchMedia('(min-width: 64rem)');
+const isDesktop = () => desktopQuery.matches;
+
+function watchDesktop(change) {
+  desktopQuery.addEventListener('change', change);
+  return () => desktopQuery.removeEventListener('change', change);
+}
+
+// Chromium can leave keyboard focus behind a sticky row when it considers the
+// target inside the viewport. Clear the actual visible header stack.
+function clearStickyHeaders(target) {
+  if (target.closest('[data-sticky-header], dialog')) return;
+  let bottom = 0;
+  for (const header of document.querySelectorAll('[data-sticky-header]')) {
+    const rect = header.getBoundingClientRect();
+    if (rect.top <= bottom + 1 && rect.bottom > bottom) bottom = rect.bottom;
+  }
+  const top = target.getBoundingClientRect().top;
+  if (top < bottom) window.scrollBy(0, top - bottom - 8);
+}
+
+function RouteContent() {
+  const { hash, pathname } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    let id;
+    try {
+      id = decodeURIComponent(hash.slice(1));
+    } catch {
+      return;
+    }
+    const observer = new MutationObserver(reveal);
+    function reveal() {
+      const target = document.getElementById(id);
+      if (!target) return;
+      observer.disconnect();
+      target.scrollIntoView();
+      clearStickyHeaders(target);
+    }
+    observer.observe(document.getElementById('main-content'), { childList: true, subtree: true });
+    reveal();
+    return () => observer.disconnect();
+  }, [hash, pathname]);
+  return <Outlet />;
+}
+
 export default function AppShell() {
   const { pathname } = useLocation();
-  const navVisible = !isBottomNavHidden(pathname);
+  const desktop = useSyncExternalStore(watchDesktop, isDesktop);
+  const home = pathname === '/';
   const sessionVersion = useAuthStore((state) => state.sessionVersion);
+  const { data: unread } = useUnreadCounts();
+  useShellTitle(pathname);
 
   return (
-    <>
-      {/* Outer full-viewport layer — soft-sage gutter on desktop */}
-      <div className="flex min-h-svh justify-center bg-mint">
-        {/* Inner 480px column — cream; cards sit on it in warm white */}
+    <div className="app-shell">
+      <a href="#main-content" className="skip-link">Skip to content</a>
+      {(desktop || home) && <DesktopHeader key={sessionVersion} desktop={desktop} unread={unread} />}
+      <div className="shell-body">
         <div
-          className={`relative min-h-svh w-full max-w-[480px] bg-bg pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] ${
-            navVisible ? 'pb-[76px]' : ''
-          }`}
+          id="main-content"
+          tabIndex={-1}
+          className="shell-content"
+          onFocus={(event) => {
+            const { target } = event;
+            requestAnimationFrame(() => {
+              if (document.activeElement === target) clearStickyHeaders(target);
+            });
+          }}
         >
-          {/* Lazy pages show a spinner here while their chunk downloads; the nav stays put. */}
-          <Suspense
-            key={sessionVersion}
-            fallback={
-              <div className="flex min-h-[60vh] items-center justify-center" role="status" aria-label="Loading">
-                <Spinner size={32} />
-              </div>
-            }
-          >
-            <Outlet />
+          <Suspense key={sessionVersion} fallback={<div className="route-loading" role="status" aria-label="Loading"><Spinner size={32} /></div>}>
+            <RouteContent />
           </Suspense>
         </div>
+        {!desktop && !isBottomNavHidden(pathname) && <BottomNav key={sessionVersion} hasEnquiryUnread={Boolean(unread?.enquiries)} />}
       </div>
-
-      {/* BottomNav renders inside its own fixed positioning */}
-      <BottomNav key={sessionVersion} />
-    </>
+    </div>
   );
 }

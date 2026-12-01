@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { extname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import verifyShell from './verify-shell.mjs';
 import verifyOverlays from './verify-overlays.mjs';
 
 const [toolsDirectory, baseDirectory, headDirectory] = process.argv.slice(2);
@@ -173,6 +174,7 @@ async function smokeTest(server, chrome) {
         if (overflow) failures.push(`${route} at ${width}px: document overflows horizontally`);
       }
     }
+    await verifyShell(page, `http://127.0.0.1:${server.address().port}`);
     if (failures.length) throw new Error(failures.join('\n'));
     console.log(`Desktop Chromium smoke passed ${cases.length * widths.length} route/width checks at ${widths.join('/')}px.`);
     await checkContactBarClearance(page, `http://127.0.0.1:${server.address().port}`, failures);
