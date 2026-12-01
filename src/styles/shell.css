@@ -1,4 +1,23 @@
 @layer components {
+  .icon-button {
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-btn text-body hover:bg-lavender active:bg-lavender press-feedback control-focus;
+  }
+
+  .wordmark {
+    @apply inline-flex flex-col items-start;
+  }
+
+  .wordmark-name {
+    @apply inline-flex items-start font-heading text-[1.75rem] leading-none font-black tracking-wide text-primary select-none;
+  }
+
+  .wordmark-name[data-size="sm"] { @apply text-2xl; }
+  .wordmark-name[data-size="lg"] { @apply text-4xl; }
+
+  .tagline {
+    @apply block font-script text-lg leading-tight font-semibold text-sage-strong;
+  }
+
   .search-icon {
     @apply pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted;
   }
@@ -192,7 +211,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .page-entry > * {
+  .shell-content > :not(.route-loading) {
     animation: page-entry var(--motion-fast) var(--ease-ui);
   }
 

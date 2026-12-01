@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useSyncExternalStore } from 'react';
-import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import Spinner from '../components/ui/Spinner';
 import { useUnreadCounts } from '../queries/notifications';
 import { useAuthStore } from '../stores/auth.js';
@@ -8,13 +8,12 @@ import DesktopHeader from './DesktopHeader';
 import { isBottomNavHidden } from './navVisibility';
 import { useShellTitle } from './useRouteTitle';
 
-const desktopQuery = () => window.matchMedia('(min-width: 64rem)');
-const isDesktop = () => desktopQuery().matches;
+const desktopQuery = window.matchMedia('(min-width: 64rem)');
+const isDesktop = () => desktopQuery.matches;
 
 function watchDesktop(change) {
-  const media = desktopQuery();
-  media.addEventListener('change', change);
-  return () => media.removeEventListener('change', change);
+  desktopQuery.addEventListener('change', change);
+  return () => desktopQuery.removeEventListener('change', change);
 }
 
 // Chromium can leave keyboard focus behind a sticky row when it considers the
@@ -60,7 +59,6 @@ export default function AppShell() {
   const { pathname, hash } = useLocation();
   const desktop = useSyncExternalStore(watchDesktop, isDesktop);
   const home = pathname === '/';
-  const animate = useNavigationType() === 'PUSH';
   const sessionVersion = useAuthStore((state) => state.sessionVersion);
   const { data: unread } = useUnreadCounts();
   useShellTitle(pathname);
@@ -73,7 +71,7 @@ export default function AppShell() {
         <div
           id="main-content"
           tabIndex={-1}
-          className={animate ? 'shell-content page-entry' : 'shell-content'}
+          className="shell-content"
           onFocus={(event) => {
             const { target } = event;
             requestAnimationFrame(() => {

@@ -5,7 +5,7 @@
  */
 export default function Tagline({ className = '' }) {
   return (
-    <span className={`block font-script text-lg font-semibold leading-tight text-sage-strong ${className}`}>
+    <span className={`tagline ${className}`}>
       Discover Homegrown Businesses around you.
     </span>
   );

@@ -71,9 +71,9 @@ export default async function verifyShell(page, origin) {
   await page.type('.shell-header input', 'candle');
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => location.search === '?q=candle' && document.title === 'Search · Tibu');
-  assert.equal(await page.$eval('.page-entry', (node) => node.classList.contains('shell-content')), true);
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.shell-content > :not(.route-loading)')).animationName === 'page-entry');
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
-  assert.equal(await page.$eval('.page-entry > *', (node) => getComputedStyle(node).animationName), 'none');
+  assert.equal(await page.$eval('.shell-content > :not(.route-loading)', (node) => getComputedStyle(node).animationName), 'none');
 
   const client = await page.createCDPSession();
   try {
