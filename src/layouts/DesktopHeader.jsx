@@ -6,37 +6,34 @@ import LocationChip from '../components/LocationChip';
 import SearchField from '../components/SearchField';
 import { formatBadgeCount } from '../pages/notifications/notificationsModel';
 
-function HeaderSearch({ mobile = false }) {
+/** The desktop header also provides the compact Home header on phones. */
+export default function DesktopHeader({ desktop, unread }) {
   const navigate = useNavigate();
+  const count = unread?.notifications ?? 0;
+  const badge = formatBadgeCount(count);
   function submit(event) {
     event.preventDefault();
     const query = event.currentTarget.elements.q.value.trim();
     navigate(query ? `/search?q=${encodeURIComponent(query)}` : '/search');
   }
 
-  return (
+  const search = (
     <form role="search" className="header-search" onSubmit={submit}>
       <SearchField
         name="q"
         label="Search products and businesses"
-        placeholder="Search cakes, crochet, candles."
+        placeholder="Search cakes, crochet, candles…"
         enterKeyHint="search"
         autoComplete="off"
-        onClick={mobile ? (event) => { if (!event.currentTarget.value.trim()) navigate('/search'); } : undefined}
+        onClick={(event) => { if (!desktop && !event.currentTarget.value.trim()) navigate('/search'); }}
       />
     </form>
   );
-}
-
-/** The desktop header also provides the compact Home header on phones. */
-export default function DesktopHeader({ desktop, unread }) {
-  const count = unread?.notifications ?? 0;
-  const badge = formatBadgeCount(count);
   return (
     <header className="shell-header" data-sticky-header>
       <div className="shell-toolbar">
         <Link to="/" aria-label="Tibu home" className="header-brand"><Logo size="md" /></Link>
-        {desktop && <HeaderSearch />}
+        {desktop && search}
         <LocationChip />
         {desktop && <Link to="/saved" className="header-action"><Heart size={20} strokeWidth={1.75} aria-hidden="true" />Saved</Link>}
         <Link
@@ -59,7 +56,7 @@ export default function DesktopHeader({ desktop, unread }) {
         )}
         {!desktop && <Tagline className="header-tagline" />}
       </div>
-      {!desktop && <HeaderSearch mobile />}
+      {!desktop && search}
     </header>
   );
 }
