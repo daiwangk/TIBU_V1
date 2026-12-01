@@ -114,10 +114,12 @@ try {
   await listen(baseServer);
   await listen(headServer);
   chrome = await launch({
+    port: 9222,
     chromeFlags: [
       '--headless=new',
       '--disable-background-networking',
       '--disable-dev-shm-usage',
+      '--disable-gpu',
       '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1',
       '--no-sandbox',
     ],
