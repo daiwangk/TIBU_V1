@@ -131,8 +131,36 @@ Three cold runs per route and variant with Lighthouse 13.6.0, Chrome 158 on Wind
 
 The simulated gap against Home was 2,444 → 2,369 ms for Search and 2,418 → 2,356 ms for Product, calculated from unrounded medians. At the normal delay, all three simulated first paints were 752 ms. The gap is therefore entirely after first contentful paint in these medians. Setting the mock timer to zero shifted the modeled gap by only about 74 ms on Search and 62 ms on Product. The zero-delay runs reproduced the same LCP nodes. The trace shows what remains on their path: late lazy module discovery, the route dependency responses, and rendering the populated UI after the query. Search’s font had already loaded before the candidate mounted in the normal-delay live traces, and Product painted before its font finished. The simulator does not assign exact milliseconds to each of these app stages. The live stage timings above and the G0 preload probe quantify them separately.
 
-G2 owns the late route-discovery optimization. Preserve lazy loading, test early matched-route discovery, and repeat the cold checks on Home, Search and Product with the normal mock timing.
+G2 owns matched-route preloading and flattening the serial dependency chain. Repeat cold Home, Search and Product runs with normal mock timing in Lighthouse simulation and on an unthrottled network. Compare observed route discovery, dependency completion, and text paint alongside modeled LCP.
 
 #### Native gallery fallback
 
 `src/components/ImageGallery.jsx` uses `IntersectionObserver` for active-index updates and attaches a passive viewport `scroll` listener when that API is absent. It has no `scrollend` dependency. In a 390px reduced-motion Chromium run, removing `IntersectionObserver` before app startup and scrolling the gallery directly updated the active thumbnail, including its `aria-current` state. Thumbnail and arrow-key navigation passed in the same run. Physical phone verification is still the merge gate.
+
+## G1b native overlays
+
+G1b shares the native modal frame across Sheet and Dialog. The document scroll lock counts open dialogs, including the nested review confirmation. Route changes close persistent overlays and unmount cleanup releases locks. Sheet geometry uses `dvh` with a visual viewport cap and scrollable content, including when an emulated keyboard shrinks only the visual viewport.
+
+The frame uses the browser's platform close request with `closedby="closerequest"`. The browser suite exercises the same `cancel` event with `requestClose()`, and covers Escape, backdrop dismissal, focus return, nested confirmation, both route transitions and unmount, reduced motion, and removal of the starting-style or discrete-transition rules. It checks that closing an overlay preserves the URL and history index and that `useAppBack` retains its direct-link fallback. Android OS-level Back and the real mobile keyboard still need device verification.
+
+### G1b production gzip
+
+| Asset group | Before | After | Delta |
+|---|---:|---:|---:|
+| Initial JavaScript | 235,067 B | 235,067 B | 0 B |
+| Other JavaScript | 154,622 B | 155,806 B | +1,184 B |
+| CSS | 10,791 B | 11,088 B | +297 B |
+
+The shared frame remains available on first open. The location picker's content is split out and loads when someone opens it. There are no dependency additions.
+
+### G1b local Lighthouse comparison
+
+Three simulated mobile navigations per route and build, Lighthouse 13.6.0 with Chrome 158 on Windows. The local machine showed substantial TBT variance. The Linux PR workflow runs the release comparison independently.
+
+| Route | LCP before → after | CLS before → after | TBT before → after |
+|---|---:|---:|---:|
+| Home | 754 → 754 ms | 0.026 → 0.027 | 699 → 285 ms |
+| Search | 3,212 → 3,300 ms | 0.000 → 0.001 | 197 → 155 ms |
+| Product | 3,128 → 3,474 ms | 0.000 → 0.000 | 226 → 285 ms |
+
+A separate three-run unthrottled Chromium probe measured Search at 812 → 708 ms and Product at 724 → 712 ms. The head requested three more JS files before these pages settled, despite the unchanged initial gzip total. The local simulated slowdown was absent in the unthrottled probe. G2 will measure the route chain under both conditions.

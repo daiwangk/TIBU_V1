@@ -447,14 +447,12 @@ export default function UiGalleryPage() {
         <div className="px-screen">
           <Button onClick={() => setSheetOpen(true)}>Open bottom sheet</Button>
         </div>
-        <Sheet open={sheetOpen} onClose={() => setSheetOpen(false)}>
+        <Sheet open={sheetOpen} onClose={() => setSheetOpen(false)} title="Sheet content">
           <div className="px-4 pb-8 pt-2 flex flex-col gap-4">
-            <h3 className="font-heading font-bold text-ink text-base">Sheet content</h3>
             <p className="font-body text-body text-sm">
               This is a bottom sheet using the native &lt;dialog&gt; element.
               Tap the backdrop or press Escape to close.
             </p>
-            <Button onClick={() => setSheetOpen(false)}>Close</Button>
           </div>
         </Sheet>
       </Section>
@@ -467,7 +465,7 @@ export default function UiGalleryPage() {
         <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} title="Confirm action">
           <div className="px-4 pb-6 pt-2 flex flex-col gap-4">
             <p className="font-body text-body text-sm">
-              This is a centred modal dialog. Tap the backdrop or Escape to close.
+              This is a responsive modal dialog. Tap the backdrop or Escape to close.
             </p>
             <div className="flex gap-2">
               <Button variant="secondary" className="flex-1" onClick={() => setDialogOpen(false)}>
