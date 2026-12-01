@@ -19,11 +19,11 @@ function watchDesktop(change) {
 // Chromium can leave keyboard focus behind a sticky row when it considers the
 // target inside the viewport. Clear the actual visible header stack.
 function clearStickyHeaders(target) {
-  if (target.closest('[data-sticky-header], dialog')) return;
+  if (target.closest('[data-sticky-header],dialog')) return;
   let bottom = 0;
   for (const header of document.querySelectorAll('[data-sticky-header]')) {
-    const rect = header.getBoundingClientRect();
-    if (rect.top <= bottom + 1 && rect.bottom > bottom) bottom = rect.bottom;
+    const { top, bottom: edge } = header.getBoundingClientRect();
+    if (top <= bottom + 1) bottom = Math.max(bottom, edge);
   }
   const top = target.getBoundingClientRect().top;
   if (top < bottom) window.scrollBy(0, top - bottom - 8);
@@ -57,7 +57,6 @@ function RouteContent() {
 export default function AppShell() {
   const { pathname } = useLocation();
   const desktop = useSyncExternalStore(watchDesktop, isDesktop);
-  const home = pathname === '/';
   const sessionVersion = useAuthStore((state) => state.sessionVersion);
   const { data: unread } = useUnreadCounts();
   useShellTitle(pathname);
@@ -65,7 +64,7 @@ export default function AppShell() {
   return (
     <div className="app-shell">
       <a href="#main-content" className="skip-link">Skip to content</a>
-      {(desktop || home) && <DesktopHeader key={sessionVersion} desktop={desktop} unread={unread} />}
+      {(desktop || pathname === '/') && <DesktopHeader key={sessionVersion} desktop={desktop} unread={unread} />}
       <div className="shell-body">
         <div
           id="main-content"

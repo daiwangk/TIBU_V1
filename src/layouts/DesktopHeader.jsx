@@ -32,16 +32,16 @@ export default function DesktopHeader({ desktop, unread }) {
   return (
     <header className="shell-header" data-sticky-header>
       <div className="shell-toolbar">
-        <Link to="/" aria-label="Tibu home" className="header-brand"><Logo size="md" /></Link>
+        <Link to="/" aria-label="Tibu home" className="header-brand"><Logo /></Link>
         {desktop && search}
         <LocationChip />
-        {desktop && <Link to="/saved" className="header-action"><Heart size={20} strokeWidth={1.75} aria-hidden="true" />Saved</Link>}
+        {desktop && <Link to="/saved" className="header-action"><Heart size={20} aria-hidden="true" />Saved</Link>}
         <Link
           to="/notifications"
           aria-label={count ? `Notifications, ${count} unread` : 'Notifications'}
           className="header-action"
         >
-          <Bell size={22} strokeWidth={1.75} aria-hidden="true" />
+          <Bell size={22} aria-hidden="true" />
           {badge && <span className="header-badge" aria-hidden="true">{badge}</span>}
         </Link>
         {desktop && (
@@ -51,7 +51,7 @@ export default function DesktopHeader({ desktop, unread }) {
             className="header-action"
             data-unread={unread?.enquiries ? '' : undefined}
           >
-            <User size={22} strokeWidth={1.75} aria-hidden="true" />
+            <User size={22} aria-hidden="true" />
           </Link>
         )}
         {!desktop && <Tagline className="header-tagline" />}

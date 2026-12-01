@@ -127,6 +127,10 @@
   @apply relative inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full px-2 font-semibold text-primary hover:bg-lavender control-focus;
 }
 
+.header-action svg {
+  stroke-width: 1.75;
+}
+
 .header-badge {
   @apply absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-none font-bold text-primary-fg;
 }
