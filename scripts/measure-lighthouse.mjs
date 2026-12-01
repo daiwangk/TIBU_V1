@@ -41,7 +41,7 @@ async function buildFixture(root, outDir, production = false) {
         'import.meta.env.VITE_SENTRY_DSN': '""',
       }),
     },
-    build: { outDir, write: !production },
+    build: { outDir, write: !production, manifest: true },
   });
 }
 
@@ -94,7 +94,12 @@ async function navigate(server, chrome, route) {
   if (lhr.runtimeError) throw new Error(`${route}: ${lhr.runtimeError.message}`);
   const data = metricIds.map((id) => lhr.audits[id]?.numericValue);
   if (data.some((value) => !Number.isFinite(value))) throw new Error(`Missing Lighthouse metrics for ${route}.`);
-  return { data, version: lhr.lighthouseVersion, browser: lhr.environment.hostUserAgent };
+  const observed = lhr.audits.metrics?.details?.items?.[0]?.observedLargestContentfulPaint;
+  const hits = (lhr.audits['network-requests']?.details?.items ?? []).filter((r) =>
+    /\/assets\/(?:index|SearchPage|Tabs|Switch|Select|Skeleton|arrow-left)-.*\.(css|js)$/.test(r.url));
+  const chain = hits.map(({ url, networkRequestTime, networkEndTime, transferSize }) =>
+    [url.split('/').at(-1), networkRequestTime, networkEndTime, transferSize]);
+  return { data, observed, chain, version: lhr.lighthouseVersion, browser: lhr.environment.hostUserAgent };
 }
 
 function median(samples) {
@@ -152,44 +157,27 @@ function cssVariant({ fade, sticky }, name) {
   };
 }
 
-async function reportDesktopCss(outDir) {
-  Object.assign(process.env, {
-    VITE_DATA_SOURCE: 'supabase',
-    VITE_SUPABASE_URL: 'https://supabase.example.invalid',
-    VITE_SUPABASE_ANON_KEY: 'size-measurement-placeholder',
-    VITE_SITE_URL: 'https://tibu.example.invalid',
-    VITE_SENTRY_DSN: 'size-measurement-placeholder',
-  });
-  const { output } = await buildFixture(headDirectory, outDir, true);
-  const original = output.filter((item) => item.fileName.endsWith('.css'));
-  let common = 0;
-  let desktop = '';
-  let found = 0;
-  for (const asset of original) {
-    const css = postcss.parse(asset.source.toString());
-    css.walkAtRules('media', (rule) => {
-      if (!rule.params.includes('64rem')) return;
-      const node = rule.nodes.find((child) =>
-        child.type === 'rule' && child.selector === ':root' &&
-        child.nodes.some((decl) => decl.prop === '--shell-top' && decl.value.includes('--spacing-desktop-header')));
-      if (!node) return;
-      const specific = rule.clone({ nodes: [] });
-      const selectors = new Set([':root','.app-shell','.shell-body','.shell-header','.shell-toolbar','.header-search']);
-      for (const child of [...rule.nodes]) {
-        const selected = child.type === 'rule' && selectors.has(child.selector);
-        if (!selected) continue;
-        specific.append(child.clone());
-        child.remove();
-        found += 1;
-      }
-      desktop += specific.toString();
-      if (rule.nodes.length === 0) rule.remove();
-    });
-    common += gzipSync(css.toString()).length;
+
+async function reportManifest(side, directory) {
+  const data = JSON.parse(await readFile(join(directory, '.vite', 'manifest.json'), 'utf8'));
+  function imports(root, seen = new Set()) {
+    if (seen.has(root)) return seen;
+    seen.add(root);
+    for (const child of data[root].imports ?? []) imports(child, seen);
+    return seen;
   }
-  if (found !== 6) throw Error('Expected six desktop shell rules, found '+found);
-  const emitted = original.reduce((sum, asset) => sum + gzipSync(asset.source).length, 0);
-  console.log('Desktop CSS gzip '+JSON.stringify({emitted, common, desktop:gzipSync(desktop).length, removed:emitted-common, raw:Buffer.byteLength(desktop)}));
+  const entry = Object.keys(data).find((key) => data[key].isEntry);
+  const search = Object.keys(data).find((key) => key.endsWith('/SearchPage.jsx'));
+  const initial = imports(entry);
+  for (const [scope, members] of [
+    ['initial', [...initial]], ['search-only', [...imports(search)].filter((key) => !initial.has(key))],
+  ]) {
+    const sizes = await Promise.all(members.map(async (key) => {
+      const file = data[key].file;
+      return { file, gzip: gzipSync(await readFile(join(directory, file))).length };
+    }));
+    console.log('Search graph '+side+' '+scope+' '+JSON.stringify(sizes));
+  }
 }
 
 const scratch = await mkdtemp(join(tmpdir(), 'tibu-lighthouse-'));
@@ -204,9 +192,10 @@ const variants = {
 };
 let chrome;
 try {
-  await reportDesktopCss(join(scratch, 'size'));
   await buildFixture(baseDirectory, base);
   await buildFixture(headDirectory, head);
+  await reportManifest('base', base);
+  await reportManifest('head', head);
   await listen(baseServer);
   for (const server of Object.values(variants)) await listen(server);
   chrome = await launch({
@@ -222,29 +211,27 @@ try {
   });
   const route = '/search?q=candle';
   await navigate(baseServer, chrome, route);
-  for (const [variant, server] of Object.entries(variants)) {
-    const results = { base: [], head: [] };
-    const servers = { base: baseServer, head: server };
-    for (let pair = 1; pair <= 5; pair += 1) {
-      for (const side of (pair % 2 ? ['base', 'head'] : ['head', 'base'])) {
-        const result = await navigate(servers[side], chrome, route);
-        results[side].push(result.data);
-        console.log('| Search run '+pair+' | '+variant+' | '+side+' | '+format(result.data)+' |');
-      }
-      const diff = results.head.at(-1)[0] - results.base.at(-1)[0];
-      console.log('Search delta '+variant+' '+pair+' '+Math.round(diff));
-    }
-    for (const side of ['base', 'head']) {
-      console.log('| Search median | '+variant+' | '+side+' | '+format(median(results[side]))+' |');
-    }
-    if (variant !== 'unchanged') {
-      const [fade, sticky] = counters[variant] ?? [];
-      if ((variant !== 'sticky-off' && fade !== 2) || (variant !== 'fade-off' && !(sticky >= 10))) {
-        throw Error('CSS substitutions missing for '+variant+': '+JSON.stringify(counters));
-      }
-      console.log('CSS substitutions '+variant+' '+JSON.stringify([fade,sticky]));
+
+  const control = ['base','unchanged','fade-off','sticky-off','both-off'];
+  const servers = { base: baseServer, ...variants };
+  const groups = Object.fromEntries(control.map((name) => [name, []]));
+  let environment;
+  // Each condition occupies each slot once across the five rounds.
+  for (let pair = 0; pair < 5; pair += 1) {
+    const order = control.slice(pair).concat(control.slice(0, pair));
+    for (const name of order) {
+      const result = await navigate(servers[name], chrome, route);
+      groups[name].push(result.data);
+      environment = result;
+      console.log('Search sample '+JSON.stringify({ round:pair+1, name, lcp:result.data[0],
+        cls:result.data[1], tbt:result.data[2], observed:result.observed, chain:result.chain }));
     }
   }
+  for (const name of control) {
+    console.log('| Direct median | '+name+' | '+format(median(groups[name]))+' |');
+  }
+  console.log('CSS substitutions '+JSON.stringify(counters));
+  console.log('Lighthouse '+environment.version+' '+environment.browser);
 } finally {
   await chrome?.kill();
   baseServer.close();
