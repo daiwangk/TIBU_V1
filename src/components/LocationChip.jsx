@@ -24,9 +24,9 @@ export default function LocationChip({ className = '' }) {
         className={`location-trigger ${className}`}
       >
         <span className="location-pill">
-          <MapPin size={16} strokeWidth={2} aria-hidden="true" className="flex-shrink-0 text-primary" />
+          <MapPin size={16} aria-hidden="true" />
           <span className="truncate">{label === undefined ? 'Checking location…' : label ?? 'Set location'}</span>
-          <ChevronDown size={14} strokeWidth={2} aria-hidden="true" className="flex-shrink-0 text-body" />
+          <ChevronDown size={14} aria-hidden="true" />
         </span>
       </button>
       <AreaPickerSheet open={open} onClose={() => setOpen(false)} />

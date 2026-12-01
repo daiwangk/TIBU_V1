@@ -49,6 +49,9 @@
     @apply inline-flex min-w-0 items-center gap-1 rounded-full bg-mint py-1.5 pr-2.5 pl-2 font-body text-sm font-semibold text-ink motion-safe:transition motion-safe:duration-150;
   }
 
+  .location-pill > svg:first-child { @apply shrink-0 text-primary; }
+  .location-pill > svg:last-child { @apply shrink-0 text-body; }
+
   .location-trigger:hover .location-pill,
   .location-trigger:active .location-pill {
     @apply brightness-95;

@@ -2,10 +2,11 @@ import { useEffect, useLayoutEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
 const titles = {
+  __proto__: null,
   p: 'Product', b: 'Business', enquiries: 'Messages', recent: 'Recently viewed',
   connected: 'Previously connected', sell: 'Sell on Tibu', seller: 'Seller dashboard',
   auth: 'Signing in', dev: 'UI gallery', login: 'Log in', signup: 'Sign up',
-  'profile/edit': 'Edit profile', 'notifications/settings': 'Notification settings',
+  'profile/edit': 'Edit profile',
 };
 
 export function useShellTitle(pathname) {
@@ -15,8 +16,8 @@ export function useShellTitle(pathname) {
       document.title = 'Tibu';
       return;
     }
-    const key = section === 'notifications' && subpage ? 'notifications/settings' : section;
-    const title = titles[`${section}/${subpage}`] ?? (Object.hasOwn(titles, key) ? titles[key] : section[0].toUpperCase() + section.slice(1).replace('-', ' '));
+    const title = section === 'notifications' && subpage ? 'Notification settings'
+      : titles[`${section}/${subpage}`] ?? titles[section] ?? section[0].toUpperCase() + section.slice(1).replace('-', ' ');
     document.title = `${title} · Tibu`;
   }, [pathname]);
 }
