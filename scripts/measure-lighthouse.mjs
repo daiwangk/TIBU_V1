@@ -95,11 +95,13 @@ async function navigate(server, chrome, route) {
   const data = metricIds.map((id) => lhr.audits[id]?.numericValue);
   if (data.some((value) => !Number.isFinite(value))) throw new Error(`Missing Lighthouse metrics for ${route}.`);
   const observed = lhr.audits.metrics?.details?.items?.[0]?.observedLargestContentfulPaint;
-  const hits = (lhr.audits['network-requests']?.details?.items ?? []).filter((r) =>
-    /\/assets\/(?:index|SearchPage|Tabs|Switch|Select|Skeleton|arrow-left)-.*\.(css|js)$/.test(r.url));
+  const hits = lhr.audits['network-requests']?.details?.items ?? [];
   const chain = hits.map(({ url, networkRequestTime, networkEndTime, transferSize }) =>
     [url.split('/').at(-1), networkRequestTime, networkEndTime, transferSize]);
-  return { data, observed, chain, version: lhr.lighthouseVersion, browser: lhr.environment.hostUserAgent };
+  const audits = Object.fromEntries(Object.entries(lhr.audits).filter(([key]) =>
+    ['metrics','lcp-breakdown-insight','lcp-discovery-insight','network-dependency-tree-insight',
+      'render-blocking-insight','font-display-insight'].includes(key)).map(([key, value]) => [key,value.details]));
+  return { data, observed, chain, audits, version: lhr.lighthouseVersion, browser: lhr.environment.hostUserAgent };
 }
 
 function median(samples) {
@@ -212,19 +214,19 @@ try {
   const route = '/search?q=candle';
   await navigate(baseServer, chrome, route);
 
-  const control = ['base','unchanged','fade-off','sticky-off','both-off'];
+  const control = ['base','unchanged'];
   const servers = { base: baseServer, ...variants };
   const groups = Object.fromEntries(control.map((name) => [name, []]));
   let environment;
   // Each condition occupies each slot once across the five rounds.
-  for (let pair = 0; pair < 5; pair += 1) {
-    const order = control.slice(pair).concat(control.slice(0, pair));
+  for (let pair = 0; pair < 3; pair += 1) {
+    const order = pair % 2 ? [...control].reverse() : control;
     for (const name of order) {
       const result = await navigate(servers[name], chrome, route);
       groups[name].push(result.data);
       environment = result;
-      console.log('Search sample '+JSON.stringify({ round:pair+1, name, lcp:result.data[0],
-        cls:result.data[1], tbt:result.data[2], observed:result.observed, chain:result.chain }));
+      console.log('Search trace '+JSON.stringify({ round:pair+1, name, lcp:result.data[0],
+        cls:result.data[1], tbt:result.data[2], observed:result.observed, chain:result.chain, audits:result.audits }));
     }
   }
   for (const name of control) {
