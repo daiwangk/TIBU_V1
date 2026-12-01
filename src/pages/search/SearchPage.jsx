@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useId } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import SearchHeader from './SearchHeader';
 import SearchResults from './SearchResults';
@@ -14,6 +14,7 @@ export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const origin = useSearchOrigin();
+  const tabsId = useId();
 
   // URL State extraction
   const q = (searchParams.get('q') || '').trim();
@@ -185,6 +186,7 @@ export default function SearchPage() {
         onOpenFilters={() => setFiltersOpen(true)}
         filterCount={filterCount}
         tabs={isSearching ? {
+          id: tabsId,
           value: tab,
           onChange: handleTabChange,
           items: [
@@ -194,7 +196,9 @@ export default function SearchPage() {
         } : undefined}
       />
 
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 flex flex-col" {...(isSearching ? {
+        role: 'tabpanel', id: `${tabsId}-panel-${tab}`, 'aria-labelledby': `${tabsId}-tab-${tab}`, tabIndex: 0,
+      } : {})}>
         {!isSearching ? (
           <RecentSearches onSelect={handleSearchInputSelect} />
         ) : (

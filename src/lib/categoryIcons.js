@@ -9,16 +9,17 @@ import {
   Sparkles,
   Spool,
   Tag,
-  UtensilsCrossed,
+  CookingPot,
+  Ribbon,
 } from 'lucide-react';
 
 /** @type {Record<string, import('react').ComponentType>} */
 export const CATEGORY_ICONS = {
   desserts: CakeSlice,
-  food: UtensilsCrossed,
+  food: CookingPot,
   handmade: Scissors,
   crochet: Spool,
-  embroidery: Shirt,
+  embroidery: Ribbon,
   'resin-art': Droplets,
   candles: Flame,
   fashion: Shirt,

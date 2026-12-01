@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import BusinessCard from '../../components/BusinessCard';
@@ -103,6 +104,7 @@ function SavedList({ query, savedIds, kind }) {
 /** /saved (RequireAuth) — Products | Businesses, chosen with ?tab=. */
 export default function SavedPage() {
   const [params, setParams] = useSearchParams();
+  const tabsId = useId();
   const tab = parseSavedTab(params.get('tab'));
   const { data: savedIds } = useSavedIds();
   const products = useSavedProducts();
@@ -113,6 +115,7 @@ export default function SavedPage() {
       <header className="sticky top-0 z-10 bg-bg/95 backdrop-blur-[14px]">
         <h1 className="px-screen pt-5 pb-2 font-heading text-3xl font-extrabold text-primary">Saved</h1>
         <Tabs
+          id={tabsId}
           label="Saved content"
           value={tab}
           onChange={(value) => setParams({ tab: value }, { replace: true })}
@@ -122,12 +125,14 @@ export default function SavedPage() {
           ]}
         />
       </header>
-      <main className="px-screen pt-4 pb-8" role="tabpanel" id={`tabpanel-${tab}`} aria-labelledby={`tab-${tab}`}>
-        {tab === 'products' ? (
-          <SavedList query={products} savedIds={savedIds?.productIds} kind="product" />
-        ) : (
-          <SavedList query={businesses} savedIds={savedIds?.businessIds} kind="business" />
-        )}
+      <main>
+        <section className="px-screen pt-4 pb-8" role="tabpanel" id={`${tabsId}-panel-${tab}`} aria-labelledby={`${tabsId}-tab-${tab}`} tabIndex={0}>
+          {tab === 'products' ? (
+            <SavedList query={products} savedIds={savedIds?.productIds} kind="product" />
+          ) : (
+            <SavedList query={businesses} savedIds={savedIds?.businessIds} kind="business" />
+          )}
+        </section>
       </main>
     </div>
   );

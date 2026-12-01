@@ -27,21 +27,21 @@ export default function Switch({ id, checked, onChange, label, disabled = false,
         onClick={() => onChange(!checked)}
         className={`
           relative inline-flex items-center
-          w-11 h-6 rounded-full flex-shrink-0
-          transition-colors duration-200
-          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2
-          disabled:opacity-50 disabled:pointer-events-none
-          ${checked ? 'bg-primary' : 'bg-border'}
+          size-11 rounded-full shrink-0
+          control-focus
         `}
       >
         <span
           aria-hidden="true"
           className={`
-            block w-5 h-5 rounded-full bg-surface shadow-sm
-            transition-transform duration-200
-            ${checked ? 'translate-x-5' : 'translate-x-0.5'}
+            flex h-6 w-full items-center rounded-full px-0.5
+            ${checked ? 'bg-primary' : 'bg-border'}
           `}
-        />
+        >
+          <span
+            className={`size-5 rounded-full bg-surface shadow-sm motion-safe:transition-transform duration-(--motion-standard) ease-ui ${checked ? 'translate-x-5' : ''}`}
+          />
+        </span>
       </button>
     </div>
   );

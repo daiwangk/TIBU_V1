@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import {
   ShoppingBag, Info, Heart,
 } from 'lucide-react';
@@ -123,6 +123,7 @@ export default function UiGalleryPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [switchOn, setSwitchOn] = useState(false);
   const [chipActive, setChipActive] = useState(false);
+  const tabsId = useId();
   const [tabValue, setTabValue] = useState('all');
   const [catFilter, setCatFilter] = useState(null);
   const [inputVal, setInputVal] = useState('');
@@ -205,8 +206,8 @@ export default function UiGalleryPage() {
 
       {/* ── Tabs ── */}
       <Section id="tabs" title="Tabs">
-        <Tabs value={tabValue} onChange={setTabValue} items={TAB_ITEMS} />
-        <p className="px-screen text-muted text-sm font-body">
+        <Tabs id={tabsId} label="Tab examples" value={tabValue} onChange={setTabValue} items={TAB_ITEMS} />
+        <p role="tabpanel" id={`${tabsId}-panel-${tabValue}`} aria-labelledby={`${tabsId}-tab-${tabValue}`} tabIndex={0} className="px-screen text-muted text-sm font-body">
           Selected tab: <strong>{tabValue}</strong>
         </p>
       </Section>

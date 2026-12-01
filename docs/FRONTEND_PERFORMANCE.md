@@ -51,3 +51,88 @@ Record LCP, CLS and TBT as medians of three cold navigation runs per route for t
 The Frontend performance workflow runs the comparison in isolated Chromium and writes the metrics in its job summary. The fixture product uses the existing mock media placeholder, so its LCP comparison covers rendering of that fixture.
 
 G0 measured these medians using Lighthouse 13.6.0 and Headless Chrome 158 on Linux. The run also passed 54 route/width smoke checks across all nine sizes. See the [workflow run](https://github.com/daiwangk/TIBU_V1/actions/runs/46448234365).
+
+## G1a pre-change cold-load trace
+
+Chrome 131 CDP traces on the production-optimized G0 mock build, with a fresh cache per navigation, a 412 × 823 mobile viewport, 150 ms request latency, 200 kB/s down and 4× CPU throttling. These are live-throttled timings. The G0 table above uses Lighthouse's simulation.
+
+| Route | Initial entry JS response end | Route JS request start → end | LCP element | LCP | Above-fold image requests |
+|---|---:|---:|---|---:|---:|
+| Home | 1,639 ms | Bundled with entry | `h1#home-title`, “Find your next favourite, close to home.” | 2,380 ms | 0 |
+| Search | 1,591 ms | 1,942 → 2,270 ms | Product-card paragraph, “Coffee Scent Candle” | 3,216 ms | 0 |
+| Product | 1,613 ms | 1,917 → 2,224 ms | Product `h1`, “Vanilla Soy Candle” | 3,122 ms | 0 |
+
+The Search and Product route requests started 351 and 304 ms after the entry JS response, respectively. In a matched-route-only preload probe with the same app build and mock query delay, those requests started at 217 and 219 ms. Search LCP moved from 3,216 to 2,742 ms and Product from 3,122 to 2,698 ms. Each comparison is one cold run per variant. Both LCP candidates were text; the preload improved paint without changing data, images or fonts. The trace does not isolate the remaining time into individual render and query costs.
+
+**G2 follow-up:** test matched-route module discovery on cold Search and Product links. Keep the route split and measure both routes again alongside Home. Accept the change only if it reduces the measured cold-load wait without raising Home's initial JavaScript or deferring its first paint.
+
+### G1a production gzip
+
+| Asset group | Before | After | Delta |
+|---|---:|---:|---:|
+| Initial JavaScript | 235,079 B | 235,067 B | −12 B |
+| Other JavaScript | 154,002 B | 154,622 B | +620 B |
+| CSS | 10,490 B | 10,791 B | +301 B |
+
+The native gallery and its keyboard and thumbnail logic stay with the Product route and the development gallery. Shared media, controls and category icons follow their existing consumers. G1a adds no dependencies and lowers the initial JavaScript ceiling to 235,067 B.
+
+### G1a cold-load follow-up and zero-delay control
+
+The original G0 Lighthouse simulation put Search 2,319 ms and Product 2,315 ms behind Home. The G1a CI comparison reproduced gaps of 2,321 and 2,317 ms. The live Chrome trace timings below use a different throttling method and are measured from navigation start.
+
+- **Search `/search?q=candle`.** The final LCP node was the product-name `<p class="font-body text-sm font-semibold text-ink line-clamp-2 leading-snug">Lavender Jar Candle</p>` rendered by `src/components/ProductCard.jsx` on all twelve G1a runs. The earlier G0 trace selected the same element type with the text “Coffee Scent Candle”. Search starts `searchProducts` after the lazy route mounts and swaps out the loading-results skeleton when it renders the product cards. The URL initializes the search term immediately. The input debounce does not gate this direct link. Nunito Sans 600 had downloaded before the node mounted in every 150 ms run, and was ready by the LCP notification in all variants.
+- **Product `/p/aura-candles-vanilla-soy-candle`.** The final LCP node was `<h1 class="font-heading font-bold text-ink text-xl leading-snug">Vanilla Soy Candle</h1>` in `src/pages/product/ProductPage.jsx` on all twelve runs. The lazy route mounts `ProductSkeleton`, runs `getProductById`, and swaps in the heading. The heading paints in fallback type. Nunito 800 arrived 283–357 ms after LCP in the 150 ms runs.
+- **Home `/`.** The eager route mounts `h1#home-title`, “Find your next favourite, close to home.”, before its catalog queries start. Its LCP can paint in fallback type as well. All three fixtures made zero above-the-fold image requests.
+
+#### Cold waterfall on the same G1a build
+
+Six fresh browser contexts per route and delay, alternating order. Chrome 131, 412 × 823, 150 ms request latency, 200 kB/s download, 4× CPU throttling. One Vite mock build used a test-only switch for the shared timer and trace markers. The 0 ms variant kept the same asynchronous timer call. No application code carries these markers.
+
+| Stage at the normal 150 ms mock delay | Search | Product |
+|---|---:|---:|
+| Entry JS response ends | 1,301 ms | 1,311 ms |
+| Lazy route JS request begins → response ends | 1,562 → 1,843 ms | 1,539 → 1,822 ms |
+| Last lazy JS dependency response ends | 1,985 ms | 2,126 ms |
+| Shell fallback swaps to page skeleton | 2,127 ms | 2,151 ms |
+| Query starts → mock timer resumes | 2,170 → 2,328 ms | 2,167 → 2,327 ms |
+| Page skeleton swaps to LCP text | 2,485 ms | 2,462 ms |
+| Relevant Latin font response ends | 2,366 ms | 2,924 ms |
+| Final LCP | 2,553 ms | 2,584 ms |
+
+Each timestamp is a rounded median. Calculate interval medians within each navigation rather than subtracting medians across separate rows.
+
+| Per-navigation interval | Search, 150 → 0 ms delay | Product, 150 → 0 ms delay |
+|---|---:|---:|
+| Entry response end → lazy request start | 249 → 220 ms | 232 → 236 ms |
+| Lazy request start → last lazy dependency response | 430 → 424 ms | 588 → 586 ms |
+| Lazy dependency response → skeleton mount | 125 → 102 ms | 27 → 31 ms |
+| Skeleton mount → query start | 41 → 27 ms | 17 → 8 ms |
+| Query start → timer resumes | 173 → 23 ms | 160 → 20 ms |
+| Timer resumes → skeleton swap and text mount | 148 → 156 ms | 146 → 169 ms |
+| Text mount → LCP | 69 → 79 ms | 122 → 121 ms |
+
+| Route | LCP at 150 ms mock delay | LCP at 0 ms mock delay | Change |
+|---|---:|---:|---:|
+| Home | 1,859 ms | 1,900 ms | +41 ms |
+| Search | 2,553 ms | 2,360 ms | −193 ms |
+| Product | 2,584 ms | 2,491 ms | −93 ms |
+
+In the live trace runs, Search and Product were about 694 ms and 725 ms behind Home at normal delay. At 0 ms, they still trailed Home by 460 and 591 ms. The controlled timer change removed about 151 ms of measured Search wait and 140 ms of Product wait. The late route discovery and its dependency fetch remained. The post-timer interval includes local data work and query/React scheduling through the skeleton swap. The swap has no separate animation delay. Home’s timer-independent LCP moved by 41 ms between groups, illustrating why the total LCP change need not equal the measured timer change.
+
+#### Lighthouse check against the original gap
+
+Three cold runs per route and variant with Lighthouse 13.6.0, Chrome 158 on Windows, simulated Slow 4G and 4× CPU slowdown. The scratch runner used the English performance configuration. These are diagnostic mock runs. The CI Lighthouse table above remains the release baseline.
+
+| Route | Simulated FCP at 150 → 0 ms | Simulated LCP at 150 → 0 ms | Observed trace LCP at 150 → 0 ms | CLS at 150 → 0 ms | TBT at 150 → 0 ms |
+|---|---:|---:|---:|---:|---:|
+| Home | 752 → 753 ms | 752 → 753 ms | 272 → 260 ms | 0.0271 → 0.0271 | 223 → 128 ms |
+| Search | 752 → 752 ms | 3,196 → 3,122 ms | 653 → 524 ms | 0.0006 → 0.0000 | 91 → 96 ms |
+| Product | 752 → 753 ms | 3,170 → 3,108 ms | 674 → 529 ms | 0.0000 → 0.0000 | 107 → 116 ms |
+
+The simulated gap against Home was 2,444 → 2,369 ms for Search and 2,418 → 2,356 ms for Product, calculated from unrounded medians. At the normal delay, all three simulated first paints were 752 ms. The gap is therefore entirely after first contentful paint in these medians. Setting the mock timer to zero shifted the modeled gap by only about 74 ms on Search and 62 ms on Product. The zero-delay runs reproduced the same LCP nodes. The trace shows what remains on their path: late lazy module discovery, the route dependency responses, and rendering the populated UI after the query. Search’s font had already loaded before the candidate mounted in the normal-delay live traces, and Product painted before its font finished. The simulator does not assign exact milliseconds to each of these app stages. The live stage timings above and the G0 preload probe quantify them separately.
+
+G2 owns the late route-discovery optimization. Preserve lazy loading, test early matched-route discovery, and repeat the cold checks on Home, Search and Product with the normal mock timing.
+
+#### Native gallery fallback
+
+`src/components/ImageGallery.jsx` uses `IntersectionObserver` for active-index updates and attaches a passive viewport `scroll` listener when that API is absent. It has no `scrollend` dependency. In a 390px reduced-motion Chromium run, removing `IntersectionObserver` before app startup and scrolling the gallery directly updated the active thumbnail, including its `aria-current` state. Thumbnail and arrow-key navigation passed in the same run. Physical phone verification is still the merge gate.
