@@ -21,8 +21,11 @@ export default async function verifyShell(page, origin) {
     assert.equal(shell.header, desktop ? 'sticky' : 'static', `header at ${width}px`);
     assert.equal(shell.bottomNav, !desktop, `bottom nav at ${width}px`);
     assert.equal(shell.toolbarWidth, Math.min(shell.viewportWidth, desktop ? 1280 : 480));
+    const skipWeight = () => page.$eval('.skip-link', (link) => getComputedStyle(link).fontWeight);
+    assert.equal(await skipWeight(), '400');
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Skip to content');
+    assert.equal(await skipWeight(), '600');
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => document.activeElement.id === 'main-content');
     if (desktop) {

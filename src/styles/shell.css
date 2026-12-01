@@ -90,12 +90,12 @@
 }
 
 .skip-link {
-  @apply sr-only rounded-btn bg-surface px-4 py-2 font-semibold text-primary control-focus;
+  @apply sr-only rounded-btn bg-surface px-4 py-2 text-primary control-focus;
   z-index: 80;
 }
 
 .skip-link:focus {
-  @apply not-sr-only fixed;
+  @apply not-sr-only fixed font-semibold;
   inset-block-start: max(.5rem, env(safe-area-inset-top));
   inset-inline-start: max(.5rem, env(safe-area-inset-left));
 }
