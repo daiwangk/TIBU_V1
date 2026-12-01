@@ -21,11 +21,11 @@ export default function PageHeader({ title, titleAs: TitleTag = 'h1', fallbackTo
   const handleBack = useAppBack(fallbackTo);
 
   return (
-    <header
+    <header data-sticky-header
       className={`
         flex h-14 items-center gap-2 px-screen
         bg-bg/95 backdrop-blur-[14px] border-b border-border
-        sticky top-0 z-10
+        route-sticky z-10
         ${className}
       `}
     >

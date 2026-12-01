@@ -1,8 +1,10 @@
+import useRouteTitle from '../layouts/useRouteTitle';
 import { SearchX } from 'lucide-react';
 import Button from '../components/ui/Button';
 
 /** 404 page for any unknown route. */
 export default function NotFoundPage() {
+  useRouteTitle('Page not found');
   return (
     <main className="flex min-h-[60vh] flex-col items-center justify-center gap-6 py-12">
       <div className="flex flex-col items-center gap-4 px-screen text-center">

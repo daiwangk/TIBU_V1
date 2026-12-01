@@ -7,7 +7,7 @@ export default function ProductSkeleton() {
   return (
     <div className="min-h-screen bg-bg pb-24">
       {/* Top bar skeleton */}
-      <div className="flex items-center justify-between px-screen py-3 bg-surface border-b border-border sticky top-0 z-10">
+      <div data-sticky-header className="flex items-center justify-between px-screen py-3 bg-surface border-b border-border route-sticky z-10">
         <Skeleton variant="circle" size="sm" />
         <Skeleton variant="rect" className="h-5 w-24 rounded" />
         <Skeleton variant="circle" size="sm" />

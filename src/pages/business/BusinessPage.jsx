@@ -1,3 +1,4 @@
+import useRouteTitle from '../../layouts/useRouteTitle';
 import { MessageCircle, Share2, Store } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -33,6 +34,7 @@ export default function BusinessPage() {
   const activeTab = validTabs.includes(rawTab) ? rawTab : 'products';
 
   const { data: business, isLoading, isError, error, refetch } = useBusiness(slug);
+  useRouteTitle(business?.name);
   // slug is the local id (for guest localStorage); business.id is the UUID (for the RPC).
   useTrackView('business', slug, { enabled: !!business, serverId: business?.id });
   const { start: startContact, pendingChannel, ready: contactReady } = useContactAction();
@@ -123,7 +125,7 @@ export default function BusinessPage() {
       <main>
         <BusinessHeader business={business} />
 
-        <div className="sticky top-14 z-10 bg-surface">
+        <div data-sticky-header className="route-sticky route-sticky-tabs z-10 bg-surface">
           <Tabs
             id={tabsId}
             label="Shop content"

@@ -22,6 +22,10 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-01 · G2a responsive shell
+- Added a sticky desktop header and an in-flow mobile BottomNav, a keyboard skip link, sticky-header scroll clearance, document titles, and a CSS page-entry fade under the motion preference.
+- Android Back across the G1b sheets, nested confirmation, keyboard, and scroll locking passed on a real Android phone per Daiwang. Mobile Safari remains untested.
+
 ### 2026-11-30 · G1b native overlays
 - Unified Sheet and Dialog around native close requests, responsive viewport sizing, visible Close, and counted background scroll locking. The lock releases through nested closes, route changes, and unmount. Successful enquiry retry gives focus to the conversation header.
 - Added browser regressions for overlay consumers, nested confirmation, route changes, keyboard viewport resizing, animation fallbacks, and the existing app Back behavior. Device-level Android Back and native mobile keyboards remain open.

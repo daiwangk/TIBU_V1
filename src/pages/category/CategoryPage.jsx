@@ -1,3 +1,4 @@
+import useRouteTitle from '../../layouts/useRouteTitle';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import { Tag } from 'lucide-react';
 import { useCategory, useCategories } from '../../queries/catalog';

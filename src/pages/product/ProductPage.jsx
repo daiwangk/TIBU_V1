@@ -1,3 +1,4 @@
+import useRouteTitle from '../../layouts/useRouteTitle';
 import { MessageCircle, PackageX, Share2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -33,6 +34,7 @@ export default function ProductPage() {
   const { productId } = useParams();
   const navigate = useNavigate();
   const { data: product, isLoading, isError, error, refetch } = useProduct(productId);
+  useRouteTitle(product?.name);
   useTrackView('product', productId, { enabled: !!product });
   const { start: startContact, pendingChannel, ready: contactReady } = useContactAction();
   const { data: myBusiness } = useMyBusiness();

@@ -1,0 +1,106 @@
+import assert from 'node:assert/strict';
+
+function paneClearance(selector) {
+  const top = document.querySelector(selector).getBoundingClientRect().top;
+  return top >= document.querySelector('.shell-header').getBoundingClientRect().bottom - 1;
+}
+
+export default async function verifyShell(page, origin) {
+  for (const width of [1023, 1024, 1280, 1440]) {
+    await page.setViewport({ width, height: 844 });
+    await page.goto(origin);
+    await page.waitForSelector('main');
+    const desktop = width >= 1024;
+    assert.equal(await page.title(), 'Tibu');
+    const shell = await page.evaluate(() => ({
+      header: getComputedStyle(document.querySelector('.shell-header')).position,
+      bottomNav: Boolean(document.querySelector('.bottom-nav')),
+      toolbarWidth: document.querySelector('.shell-toolbar').offsetWidth,
+    }));
+    assert.equal(shell.header, desktop ? 'sticky' : 'static', `header at ${width}px`);
+    assert.equal(shell.bottomNav, !desktop, `bottom nav at ${width}px`);
+    assert.equal(shell.toolbarWidth, Math.min(width, desktop ? 1280 : 480));
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Skip to content');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.activeElement.id === 'main-content');
+    if (desktop) {
+      await page.waitForFunction(paneClearance, {}, '#main-content');
+      for (const selector of ['form[role=search] input', 'a[href="/saved"]',
+        'a[href="/notifications"]', 'a[href="/profile"]', 'button']) {
+        await page.waitForSelector(`.shell-header ${selector}`, { visible: true });
+      }
+    }
+  }
+
+  await page.goto(`${origin}/p/aura-candles-vanilla-soy-candle`);
+  await page.waitForFunction(() => document.title === 'Vanilla Soy Candle · Tibu');
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForFunction(() => {
+    const header = document.querySelector('.shell-header').getBoundingClientRect();
+    const route = document.querySelector('.route-sticky').getBoundingClientRect();
+    return Math.abs(header.bottom - route.top) < 1;
+  });
+  // Put a test target inside the scrollable content, underneath both sticky rows.
+  await page.evaluate(() => {
+    const target = document.createElement('button');
+    target.id = 'sticky-clearance';
+    target.textContent = 'Sticky clearance target';
+    const main = document.querySelector('#main-content main');
+    main.append(target);
+    window.scrollTo(0, window.scrollY + target.getBoundingClientRect().top - 20);
+    target.focus({ preventScroll: true });
+  });
+  await page.waitForFunction(() => {
+    const target = document.querySelector('#sticky-clearance').getBoundingClientRect();
+    return target.top >= document.querySelector('.route-sticky').getBoundingClientRect().bottom - 1;
+  });
+  await page.evaluate(() => {
+    const target = document.getElementById('sticky-clearance');
+    target.blur();
+    window.scrollTo(0, window.scrollY + target.getBoundingClientRect().top - 20);
+    location.hash = target.id;
+  });
+  await page.waitForFunction(() => {
+    const target = document.querySelector('#sticky-clearance').getBoundingClientRect();
+    return target.top >= document.querySelector('.route-sticky').getBoundingClientRect().bottom - 1;
+  });
+
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+  await page.type('.shell-header input', 'candle');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => location.search === '?q=candle' && document.title === 'Search · Tibu');
+  assert.equal(await page.$eval('.page-entry', (node) => node.classList.contains('shell-content')), true);
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  assert.equal(await page.$eval('.page-entry > *', (node) => getComputedStyle(node).animationName), 'none');
+
+  const client = await page.createCDPSession();
+  try {
+    for (const width of [360, 390, 430]) {
+      await page.setViewport({ width, height: 844, isMobile: true, hasTouch: true });
+      await client.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: 0 } });
+      await page.goto(origin);
+      await page.waitForSelector('.bottom-nav');
+      const padding = () => page.$eval('.bottom-nav', (nav) => parseFloat(getComputedStyle(nav).paddingBottom));
+      const base = await padding();
+      await client.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: 34 } });
+      assert.equal(await padding() - base, 34, `safe-area padding at ${width}px`);
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = '150%';
+        window.scrollTo(0, document.documentElement.scrollHeight);
+      });
+      await page.waitForFunction(() => {
+        const nav = document.querySelector('.bottom-nav').getBoundingClientRect();
+        const content = document.querySelector('.shell-content').getBoundingClientRect();
+        return content.bottom <= nav.top + 1 && Math.abs(innerHeight - nav.bottom) <= 1;
+      });
+      await page.goto(`${origin}/p/aura-candles-vanilla-soy-candle`);
+      await page.waitForFunction(() => document.title === 'Vanilla Soy Candle · Tibu');
+      assert.equal(await page.$('.bottom-nav'), null);
+    }
+  } finally {
+    await client.send('Emulation.setSafeAreaInsetsOverride', { insets: {} });
+    await client.detach();
+  }
+  console.log('G2a shell passed desktop breakpoint, keyboard/anchor clearance, route-title, motion and phone safe-area checks.');
+}

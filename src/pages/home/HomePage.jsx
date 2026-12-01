@@ -1,5 +1,3 @@
-import HomeHeader from './HomeHeader';
-import HomeSearch from './HomeSearch';
 import HomeHero from './HomeHero';
 import LocationPrompt from './LocationPrompt';
 import SectionHeader from '../../components/SectionHeader';
@@ -14,9 +12,7 @@ import NearYouSection from './NearYouSection';
  */
 export default function HomePage() {
   return (
-    <div className="flex flex-col gap-4 w-full min-w-0 max-w-full overflow-x-hidden">
-      <HomeHeader />
-      <HomeSearch />
+    <div className="w-full min-w-0 max-w-full overflow-x-hidden">
       <main className="flex flex-col gap-6 pb-6 w-full min-w-0">
         <HomeHero />
         <LocationPrompt />
