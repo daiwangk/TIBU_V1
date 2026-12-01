@@ -59,6 +59,7 @@ export default function CategoryPage() {
     isError: catError,
     refetch: catRefetch,
   } = useCategory(slug);
+  useRouteTitle(category?.name);
 
   // All categories — to find children of this category
   const { data: allCategories } = useCategories();

@@ -15,11 +15,12 @@ export default async function verifyShell(page, origin) {
     const shell = await page.evaluate(() => ({
       header: getComputedStyle(document.querySelector('.shell-header')).position,
       bottomNav: Boolean(document.querySelector('.bottom-nav')),
+      viewportWidth: document.documentElement.clientWidth,
       toolbarWidth: document.querySelector('.shell-toolbar').offsetWidth,
     }));
     assert.equal(shell.header, desktop ? 'sticky' : 'static', `header at ${width}px`);
     assert.equal(shell.bottomNav, !desktop, `bottom nav at ${width}px`);
-    assert.equal(shell.toolbarWidth, Math.min(width, desktop ? 1280 : 480));
+    assert.equal(shell.toolbarWidth, Math.min(shell.viewportWidth, desktop ? 1280 : 480));
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Skip to content');
     await page.keyboard.press('Enter');
