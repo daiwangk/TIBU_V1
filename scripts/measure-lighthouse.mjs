@@ -95,13 +95,11 @@ async function navigate(server, chrome, route) {
   const data = metricIds.map((id) => lhr.audits[id]?.numericValue);
   if (data.some((value) => !Number.isFinite(value))) throw new Error(`Missing Lighthouse metrics for ${route}.`);
   const observed = lhr.audits.metrics?.details?.items?.[0]?.observedLargestContentfulPaint;
-  const hits = lhr.audits['network-requests']?.details?.items ?? [];
+  const hits = (lhr.audits['network-requests']?.details?.items ?? []).filter((r) =>
+    /\/assets\/(?:index|SearchPage|Tabs|Switch|Select|Skeleton|arrow-left|nunito-sans-latin-600-normal)-.*\.(css|js|woff2)$/.test(r.url));
   const chain = hits.map(({ url, networkRequestTime, networkEndTime, transferSize }) =>
     [url.split('/').at(-1), networkRequestTime, networkEndTime, transferSize]);
-  const audits = Object.fromEntries(Object.entries(lhr.audits).filter(([key]) =>
-    ['metrics','lcp-breakdown-insight','lcp-discovery-insight','network-dependency-tree-insight',
-      'render-blocking-insight','font-display-insight'].includes(key)).map(([key, value]) => [key,value.details]));
-  return { data, observed, chain, audits, version: lhr.lighthouseVersion, browser: lhr.environment.hostUserAgent };
+  return { data, observed, chain, version: lhr.lighthouseVersion, browser: lhr.environment.hostUserAgent };
 }
 
 function median(samples) {
@@ -160,6 +158,25 @@ function cssVariant({ fade, sticky }, name) {
 }
 
 
+function moveSkipLinkWeight(source) {
+  const css = postcss.parse(source.toString());
+  const weights = [];
+  let focus;
+  css.walkRules((rule) => {
+    if (rule.selector === '.skip-link:focus') focus = rule;
+    if (rule.selector !== '.skip-link') return;
+    for (const node of [...rule.nodes]) {
+      if (node.type === 'decl' && ['--tw-font-weight','font-weight'].includes(node.prop)) {
+        weights.push(node);
+        node.remove();
+      }
+    }
+  });
+  if (!focus || weights.length === 0) throw Error('Skip link weight rules missing');
+  focus.append(...weights);
+  return Buffer.from(css.toString());
+}
+
 async function reportManifest(side, directory) {
   const data = JSON.parse(await readFile(join(directory, '.vite', 'manifest.json'), 'utf8'));
   function imports(root, seen = new Set()) {
@@ -188,9 +205,7 @@ const head = join(scratch, 'head');
 const baseServer = staticServer(base);
 const variants = {
   'unchanged': staticServer(head),
-  'fade-off': staticServer(head, cssVariant({ fade: true }, 'fade-off')),
-  'sticky-off': staticServer(head, cssVariant({ sticky: true }, 'sticky-off')),
-  'both-off': staticServer(head, cssVariant({ fade: true, sticky: true }, 'both-off')),
+  'weight-on-focus': staticServer(head, moveSkipLinkWeight),
 };
 let chrome;
 try {
@@ -214,19 +229,19 @@ try {
   const route = '/search?q=candle';
   await navigate(baseServer, chrome, route);
 
-  const control = ['base','unchanged'];
+  const control = ['base','unchanged','weight-on-focus'];
   const servers = { base: baseServer, ...variants };
   const groups = Object.fromEntries(control.map((name) => [name, []]));
   let environment;
   // Each condition occupies each slot once across the five rounds.
-  for (let pair = 0; pair < 3; pair += 1) {
-    const order = pair % 2 ? [...control].reverse() : control;
+  for (let pair = 0; pair < 5; pair += 1) {
+    const order = control.slice(pair).concat(control.slice(0, pair));
     for (const name of order) {
       const result = await navigate(servers[name], chrome, route);
       groups[name].push(result.data);
       environment = result;
-      console.log('Search trace '+JSON.stringify({ round:pair+1, name, lcp:result.data[0],
-        cls:result.data[1], tbt:result.data[2], observed:result.observed, chain:result.chain, audits:result.audits }));
+      console.log('Search sample '+JSON.stringify({ round:pair+1, name, lcp:result.data[0],
+        cls:result.data[1], tbt:result.data[2], observed:result.observed, chain:result.chain }));
     }
   }
   for (const name of control) {
