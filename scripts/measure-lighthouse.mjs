@@ -1,8 +1,9 @@
 import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { extname, join, resolve, sep } from 'node:path';
+import { dirname, extname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
@@ -31,53 +32,36 @@ const index = 'src/index.css';
 const sheet = 'src/components/LoginSheet.jsx';
 const code = Object.fromEntries(await Promise.all([service,adapter,app,index,sheet].map(async (p) => [p,await readFile(join(root,p),'utf8')])));
 
-function serviceCandidate(names) {
-  let entry = code[service], barrel = code[adapter];
-  for (const feature of names) {
-    const rx = new RegExp("^import \\{\\n([^}]+)\\} from './"+feature+"\\.js';\\n",'m');
-    const match = barrel.match(rx);
-    if (!match) throw Error('Adapter import block missing '+feature);
-    const functions = match[1].split(',').map(s=>s.trim()).filter(Boolean);
-    const saved = new Set(functions);
-    barrel = barrel.replace(rx,'').replace(/^export \{([^}]+)\};\n/gm,(text, exports) =>
-      exports.split(',').map(s=>s.trim()).filter(Boolean).every(s=>saved.has(s))?'':text);
-    for (const name of functions) entry = entry.replace(new RegExp('^  '+name+',\\n','m'),'');
-    entry += '\nconst load' + feature + " = () => useSupabase ? import('./supabase/" + feature + ".js') : Promise.resolve(mock);\n";
-    entry += functions.map((name)=>'export const '+name+' = async (...args) => (await load'+feature+'()).'+name+'(...args);\n').join('');
-  }
-  return {[service]:entry,[adapter]:barrel};
+const fontCssFiles = [...code[index].matchAll(/@import "(@fontsource\/(?:nunito(?:-sans)?|caveat)\/\d+\.css)";/g)].map(m=>m[1]);
+const withoutFonts = code[index].replace(/^@import "@fontsource\/[^"]+";\r?\n/gm,'');
+const insertFaces=faces=>withoutFonts.replace('@import "./styles/shell.css";','@import "./styles/shell.css";\n'+faces);
+function keepRanges(name) {
+  const file = fromApp.resolve(name);
+  const original = readFile(file,'utf8');
+  return original.then(text=>[...text.matchAll(/@font-face\s*\{[^}]*\}/g)]
+    .map(x=>x[0]).filter(face=>/\/[^/]+-latin(?:-ext)?-/.test(face) && face.includes('unicode-range:'))
+    .map(face=>face.replace(/url\(['"]?(\.\/files\/[^'")]+)['"]?\)/g,(_,src)=>'url("'+resolve(dirname(file),src).replaceAll('\\','/')+'")')).join('\n'));
 }
-const lazyFull = code[app].replace("import { lazy, Suspense } from 'react';", "import { lazy, Suspense, useEffect } from 'react';").replace("import LoginSheet from './components/LoginSheet';",
-  "import { handlePendingStorageEvent, useLoginGateStore } from './stores/loginGate';\nconst LazyLoginSheet = lazy(() => import('./components/LoginSheet'));\nfunction LoginSheet() {\n  const open = useLoginGateStore((state) => state.open);\n  useEffect(() => { window.addEventListener('storage', handlePendingStorageEvent); return () => window.removeEventListener('storage', handlePendingStorageEvent); }, []);\n  return open && <Suspense fallback={null}><LazyLoginSheet /></Suspense>;\n}");
-if (lazyFull === code[app]) throw Error('LoginSheet import missing');
-const login = code[sheet];
-const widget = 'src/components/G2bMeasuredLoginBody.jsx';
-const content = login.slice(login.indexOf('      <div className="px-screen pb-6">'),login.lastIndexOf('    </Sheet>'));
-if (!content.includes('LoginForm')) throw Error('Login sheet body not found');
-const bodyFile = [
-  "import { lazy, Suspense } from 'react';",
-  "import Button from './ui/Button';",
-  "import Spinner from './ui/Spinner';",
-  "const LoginForm = lazy(() => import('../pages/auth/LoginForm'));",
-  "export default function G2bMeasuredLoginBody({ close, createAccount, visible }) { return (",
-  content,"); }",
-].join('\n');
-const eagerFrame = login.replace("import Button from './ui/Button';\n",'')
-  .replace("import Spinner from './ui/Spinner';\n",'')
-  .replace(/const LoginForm = lazy\([^\n]*/,"const LazyBody = lazy(() => import('./G2bMeasuredLoginBody'));")
-  .replace(content,'      {visible && <Suspense fallback={null}><LazyBody close={close} createAccount={createAccount} visible={visible} /></Suspense>}\n');
-const variants = {
-  baseline: {},
-  seller:serviceCandidate(['seller']),
-  admin:serviceCandidate(['admin']),
-  sellerAdmin:serviceCandidate(['seller','admin']),
-  loginSheet:{[app]:lazyFull,[sheet]:login.replace('useEffect }', '}').replace('handlePendingStorageEvent, ', '').replace(/  \/\/ Another tab[^\n]*\n  useEffect[\s\S]+?\}, \[\]\);\n\n/,'')},
-  loginBody:{[sheet]:eagerFrame,[widget]:bodyFile},
-  adaptersBody:{...serviceCandidate(['seller','admin']),[sheet]:eagerFrame,[widget]:bodyFile},
-  withoutCaveat:{[index]:code[index].replace('@import "@fontsource/caveat/600.css";','')+'\n.tagline { font-family: var(--font-body); }\n'},
-  oneHeadingWeight:{[index]:code[index].replace('@import "@fontsource/nunito/900.css";','')+'\n.wordmark-name { font-weight: 800; }\n'},
-  latinSubsets:{[index]:code[index].replace(/@import "(@fontsource\/(?:nunito(?:-sans)?|caveat))\/(\d+)\.css";/g,
-    (_,family,weight)=>'@import "'+family+'/latin-'+weight+'.css";\n@import "'+family+'/latin-ext-'+weight+'.css";')},
+const safeRanges=await Promise.all(fontCssFiles.map(keepRanges));
+if(safeRanges.filter(Boolean).length!==fontCssFiles.length)throw Error('A unicode-range font group was lost');
+const subset='src/g2b-probe-caveat.woff2';
+const subsetFile=join(scratch,'fixed-copy-caveat.woff2');
+const deps=join(scratch,'fonttools');
+execFileSync('python3',['-m','pip','install','--disable-pip-version-check','--quiet','--target',deps,'fonttools[woff]==4.61.1'],{stdio:'inherit'});
+const originalCaveat=join(dirname(fromApp.resolve('@fontsource/caveat/600.css')),'files','caveat-latin-600-normal.woff2');
+const phrase='Discover Homegrown Businesses around you.\nSupport local';
+execFileSync('python3',['-m','fontTools.subset',originalCaveat,'--text='+phrase,'--layout-features=*',
+  '--name-IDs=*','--name-legacy','--name-languages=*','--flavor=woff2','--output-file='+subsetFile],
+  {env:{...process.env,PYTHONPATH:deps},stdio:'inherit'});
+const font=await readFile(subsetFile);
+print('SUBSET_FILE',{before:(await readFile(originalCaveat)).length,after:font.length,phrase});
+const noCaveat = code[index].replace('@import "@fontsource/caveat/600.css";','');
+const subsetCss=noCaveat.replace('@import "./styles/shell.css";', '@import "./styles/shell.css";\n'+
+  '@font-face { font-family:"Caveat"; font-style:normal; font-display:swap; font-weight:600; src:url("./g2b-probe-caveat.woff2") format("woff2"); }');
+const variants={
+  baseline:{},
+  caveatFixedCopy:{[index]:subsetCss,[subset]:font},
+  latinRanges:{[index]:insertFaces(safeRanges.join('\n'))},
 };
 const productionEnv = {
   VITE_DATA_SOURCE:'supabase', VITE_SUPABASE_URL:'https://supabase.example.invalid',
@@ -96,8 +80,8 @@ async function fixture(name, mock, mutate) {
   const outDir = join(scratch,name+(mock?'-mock':'-prod'));
   for (const [p,c] of Object.entries(changes)) await writeFile(join(root,p),c);
   try {
-    const opts = {root,envDir:false,logLevel:'error',build:{manifest:true,outDir,write:mock},
-      ...(mock?{define:mockDefine}:{}), ...(mutate?{plugins:[mutate]}:{})};
+    const opts = {root,envDir:false,logLevel:'error',build:{manifest:true,outDir,write:mock,...(mutate==='map'?{sourcemap:'hidden'}:{})},
+      ...(mock?{define:mockDefine}:{})};
     const { output } = await build(opts);
     const manifest = JSON.parse(output.find(a=>a.fileName==='.vite/manifest.json').source);
     const assets = new Map(output.map(a=>[a.fileName,a]));
@@ -178,6 +162,54 @@ try {
   throw error;
 }
 
+
+function attribution(info) {
+  const entry=Object.values(info.manifest).find(x=>x.isEntry).file;
+  const chunk=info.assets.get(entry);
+  if(!chunk.map)throw Error('The emitted entry map is missing');
+  const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  const byOwner=new Map();
+  const sourceMap=chunk.map;
+  const textLines=chunk.code.split('\n');
+  const rowMaps=sourceMap.mappings.split(';');
+  let prevSource=0;
+  let mappedBytes=0;
+  function storeSlice(owner, data){
+    if(!owner||!data)return;
+    const label=family(owner.replaceAll('\\','/')).replace(/^(\.\.\/)+/,'');
+    const bucket=byOwner.get(label)??[];
+    if(data.trim())bucket.push(data);
+    mappedBytes+=Buffer.byteLength(data);
+    byOwner.set(label,bucket);
+  }
+  for(const [lineIndex,line] of rowMaps.entries()){
+    let generated=0,col=0;
+    let owner;
+    const text=textLines[lineIndex]??'';
+    for(const segment of line.split(',')){
+      if(!segment)continue;
+      let values=[],value=0,shift=0;
+      for(const char of segment){
+        const d=alphabet.indexOf(char);
+        value+=(d&31)<<shift;
+        if(d&32) shift+=5;
+        else {values.push(value&1?-(value>>1):(value>>1));value=0;shift=0;}
+      }
+      generated+=values[0];
+      storeSlice(owner,text.slice(col,generated));
+      if(values.length>=4) {
+        prevSource+=values[1];
+        owner=sourceMap.sources[prevSource];
+      }else owner=undefined;
+      col=generated;
+    }
+    storeSlice(owner,text.slice(col));
+  }
+  const rows=[...byOwner.entries()].map(([label,slices])=>[label,Buffer.byteLength(slices.join('')),zip(slices.join(''))])
+    .sort((a,b)=>b[1]-a[1]);
+  print('MINIFIED_ATTRIBUTION',{entry,whole:Buffer.byteLength(chunk.code),gzip:zip(chunk.code),mappedBytes,rows});
+}
+attribution(await fixture('baseline',false,'map'));
 const mime = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff':'font/woff',
   '.woff2':'font/woff2','.png':'image/png','.svg':'image/svg+xml','.webp':'image/webp','.avif':'image/avif'};
 const routeKey = {
@@ -383,49 +415,31 @@ async function simulated(name, route) {
     counts:count(requests),chain:routeChain(info,route,requests)};
 }
 
+
 try{
   for(const name of Object.keys(variants)){
     mocks[name]=await fixture(name,true);
     await setup(name,mocks[name]);
   }
   await setup('control',mocks.baseline);
-  await setup('hints',mocks.baseline,'route');
-  await setup('heroPreload',mocks.baseline,'font');
   chrome=await launch({port:9222,chromeFlags:['--headless=new','--no-sandbox','--disable-gpu',
     '--disable-dev-shm-usage','--disable-background-networking',
     '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1']});
   browser=await connect({browserURL:'http://127.0.0.1:'+chrome.port});
-  print('BROWSER',{version:await browser.version(),app:appDirectory});
   for(const width of [390,1280]){
-    for(const name of ['baseline','seller','admin','sellerAdmin','loginSheet','loginBody','adaptersBody','hints','heroPreload'])
+    for(const name of Object.keys(variants)){
       for(const route of Object.keys(routes)){
-        const fonts=name==='baseline'&&route==='Home';
-        print('STARTUP',{name,route,width,...await actual(name,route,width,fonts)});
+        print('REFINED_STARTUP',{name,route,width,...await actual(name,route,width,route==='Home')});
       }
-    for(const name of ['withoutCaveat','oneHeadingWeight','latinSubsets']){
-      print('STARTUP',{name,route:'Home',width,...await actual(name,'Home',width,true)});
     }
   }
-  for(const name of ['baseline','loginSheet','loginBody']){
-    try{print('GATED_TAP',{name,...await gatedTap(name)});}catch(error){print('GATED_TAP_ERROR',{name,error:error.message});}
-  }
-  await simulated('baseline','Home'); // Chrome warm-up; navigation caches still reset per audit.
+  await simulated('baseline','Home');
+  const names=['baseline','control','caveatFixedCopy','latinRanges'];
   for(let round=1;round<=5;round++){
-    const schedule=Object.keys(routes);
-    const order=schedule.slice(round%3).concat(schedule.slice(0,round%3));
-    for(const mode of ['live','simulated']){
-      for(const route of order){
-        const variant=route==='Home'?'control':'hints';
-        const arms=round%2?['baseline',variant]:[variant,'baseline'];
-        for(const name of arms){
-          const data=mode==='live'?await actual(name,route,390):await simulated(name,route);
-          print('PAIR',{round,mode,route,name,...data});
-        }
-      }
-      for(const name of round%2?['baseline','heroPreload']:['heroPreload','baseline']){
-        const data=mode==='live'?await actual(name,'Home',390):await simulated(name,'Home');
-        print('FONT_PAIR',{round,mode,route:'Home',name,...data});
-      }
+    const order=names.slice(round%4).concat(names.slice(0,round%4));
+    for(const mode of ['live','simulated']) for(const name of order){
+      const data=mode==='live'?await actual(name,'Home',390):await simulated(name,'Home');
+      print('REFINED_PAIR',{round,mode,route:'Home',name,...data});
     }
   }
 } finally {
