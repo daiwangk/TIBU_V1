@@ -25,7 +25,7 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 ### 2026-12-01 · Product and business contact bars
 - Kept contact bars sticky and in document flow so their rendered height sets the clearance. Added bottom safe-area padding and 16px of space below the main content.
 - Confirmed that the browser regression fails on the previous layout and passes on both routes at 360/390/430px with default and 150% text.
-- Production gzip changed from 235,079 to 235,061 bytes of initial JavaScript, from 154,002 to 154,178 bytes of other JavaScript, and from 10,490 to 10,514 bytes of CSS. Lowered the initial JavaScript ceiling to 235,061 bytes.
+- After integrating G1b, production gzip changed from 235,067 to 235,062 bytes of initial JavaScript, from 155,806 to 155,948 bytes of other JavaScript, and from 11,088 to 11,120 bytes of CSS. Lowered the initial JavaScript ceiling to 235,062 bytes.
 
 ### 2026-11-30 · G1b native overlays
 - Unified Sheet and Dialog around native close requests, responsive viewport sizing, visible Close, and counted background scroll locking. The lock releases through nested closes, route changes, and unmount. Successful enquiry retry gives focus to the conversation header.
