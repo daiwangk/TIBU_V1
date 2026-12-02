@@ -192,11 +192,11 @@ async function verifyStateAndKeyboard(context, url) {
     const expected = before === 5 ? 4 : before + 1;
     assert.equal(await page.$eval(checkedRating, (star) => Number(star.value)), expected);
     assert.equal(await page.evaluate(() => Number(document.activeElement.value)), expected);
-    assert.ok(await page.$eval('dialog[open] label:has(input[name="review-rating"])', (labels) =>
-      labels.length === 5 && labels.every((label) => {
-        const { width, height } = label.getBoundingClientRect();
-        return width >= 44 && height >= 44;
-      })));
+    const starTargets = await page.$$eval('dialog[open] label:has(input[name="review-rating"])', (labels) =>
+      labels.map((label) => [label.offsetWidth, label.offsetHeight]));
+    assert.equal(starTargets.length, 5);
+    assert.ok(starTargets.every(([width, height]) => width >= 44 && height >= 44),
+      'Expected 44px square star targets, got ' + JSON.stringify(starTargets));
     await page.click('#review-delete-btn');
     await expectOpen(page, 2);
     await page.evaluate(() => window.overlayTest.navigate('?screen=unmount'));
