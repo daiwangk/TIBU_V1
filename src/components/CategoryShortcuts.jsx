@@ -28,10 +28,10 @@ export default function CategoryShortcuts() {
             <div
               key={i}
               aria-hidden="true"
-              className="flex w-[72px] flex-shrink-0 flex-col items-center gap-2 py-1"
+              className="category-tile-skeleton"
             >
-              <span className="block h-[72px] w-[72px] rounded-full bg-border motion-safe:animate-pulse" />
-              <span className="block h-3 w-12 rounded bg-border motion-safe:animate-pulse" />
+              <span className="category-disc-skeleton" />
+              <span className="category-label-skeleton" />
             </div>
           ))}
         </HorizontalScroller>
@@ -61,14 +61,14 @@ export default function CategoryShortcuts() {
             <Link
               key={cat.slug}
               to={`/category/${cat.slug}`}
-              className="group flex w-[72px] flex-shrink-0 snap-start flex-col items-center gap-2 rounded-card py-1 no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="group category-tile"
             >
               <span
-                className={`flex h-[72px] w-[72px] items-center justify-center rounded-full text-primary ${TILE_BG[i % TILE_BG.length]} group-active:opacity-80 motion-safe:transition-opacity motion-safe:duration-150`}
+                className={`category-disc ${TILE_BG[i % TILE_BG.length]} group-active:opacity-80 motion-safe:transition-opacity motion-safe:duration-150`}
               >
                 <Icon size={28} strokeWidth={1.75} aria-hidden="true" />
               </span>
-              <span className="line-clamp-2 text-center font-body text-xs font-semibold leading-tight text-ink">
+              <span className="category-label">
                 {cat.name}
               </span>
             </Link>

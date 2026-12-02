@@ -1,4 +1,25 @@
 @layer components {
+  .category-tile-skeleton { @apply flex w-[72px] flex-shrink-0 flex-col items-center gap-2 py-1; }
+  .category-disc-skeleton { @apply block h-[72px] w-[72px] rounded-full bg-border motion-safe:animate-pulse; }
+  .category-label-skeleton { @apply block h-3 w-12 rounded bg-border motion-safe:animate-pulse; }
+  .category-tile { @apply flex w-[72px] shrink-0 snap-start flex-col items-center gap-2 rounded-card py-1 no-underline control-focus; }
+  .category-disc { @apply flex h-[72px] w-[72px] items-center justify-center rounded-full text-primary; }
+  .category-label { @apply line-clamp-2 text-center font-body text-xs font-semibold leading-tight text-ink; }
+  .product-row-skeleton { @apply flex w-40 flex-shrink-0 flex-col overflow-hidden rounded-card border border-border bg-surface; }
+  .product-media-skeleton { @apply block aspect-square w-full bg-border motion-safe:animate-pulse; }
+  .business-row-skeleton { @apply flex w-72 flex-shrink-0 items-center gap-3 rounded-card border border-border bg-surface p-3; }
+  .business-logo-skeleton { @apply block h-14 w-14 flex-shrink-0 rounded-card bg-border motion-safe:animate-pulse; }
+  .business-card-copy { @apply flex flex-col gap-0.5 flex-1 min-w-0; }
+  .business-card-place { @apply flex items-center gap-1.5 flex-wrap mt-0.5; }
+  .product-card-copy { @apply flex flex-col gap-1 p-2.5; }
+  .product-card-shop { @apply flex items-center gap-1 flex-wrap; }
+  .state-layout { @apply flex flex-col items-center justify-center gap-4 py-12 px-screen text-center; }
+  .state-mark { @apply relative flex h-24 w-24 items-center justify-center; }
+  .state-blob { @apply absolute inset-0 h-full w-full text-mint; }
+  .state-spark { @apply absolute -top-1 -right-1 h-6 w-6 text-coral; }
+  .error-mark { @apply relative flex h-20 w-20 items-center justify-center; }
+  .error-blob { @apply absolute inset-0 h-full w-full text-blush; }
+
   .product-link, .business-link {
     @apply flex h-full rounded-card border border-border bg-surface text-inherit no-underline press-feedback hover:border-sage control-focus;
   }

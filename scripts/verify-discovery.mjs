@@ -25,11 +25,13 @@ export default async function verifyDiscovery(page, origin, widths) {
 
   await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
   await page.goto(origin + '/search?q=candle');
+  await page.waitForSelector('button[aria-label="Go back"]', { visible: true });
   await page.click('button[aria-label="Go back"]');
   await page.waitForFunction(() => location.pathname === '/');
 
   await page.click('form[role="search"] input');
   await page.waitForFunction(() => location.pathname === '/search');
+  await page.waitForSelector('button[aria-label="Go back"]', { visible: true });
   await page.click('button[aria-label="Go back"]');
   await page.waitForFunction(() => location.pathname === '/');
 

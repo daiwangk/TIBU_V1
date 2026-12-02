@@ -24,10 +24,10 @@ export default function ErrorState({
 }) {
   return (
     <div
-      className={`flex flex-col items-center justify-center gap-4 py-12 px-screen text-center ${className}`}
+      className={`state-layout ${className}`}
     >
-      {illustration ?? <span className="relative flex h-20 w-20 items-center justify-center" aria-hidden="true">
-        <Blob variant={3} className="absolute inset-0 h-full w-full text-blush" />
+      {illustration ?? <span className="error-mark" aria-hidden="true">
+        <Blob variant={3} className="error-blob" />
         <AlertCircle size={28} strokeWidth={1.75} className="relative text-error" />
       </span>}
       <p className="font-body text-body text-sm">{message ?? userMessage(error)}</p>

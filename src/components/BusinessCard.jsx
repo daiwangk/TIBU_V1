@@ -38,10 +38,10 @@ export default function BusinessCard({ business, action, className = '', eager =
         </div>
 
         {/* Info */}
-        <div className="flex flex-col gap-0.5 flex-1 min-w-0">
+        <div className="business-card-copy">
           <p className="business-name">{name}</p>
           <p className="business-category">{categoryName}</p>
-          <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
+          <div className="business-card-place">
             <span className="font-body text-sm text-muted">{locality}</span>
             {distanceM != null && (
               <>

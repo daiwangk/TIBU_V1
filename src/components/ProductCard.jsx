@@ -46,12 +46,12 @@ export default function ProductCard({ product, variant = 'grid', action, classNa
         </div>
 
         {/* Body: name in ink, price as the stronger plum element */}
-        <div className="flex flex-col gap-1 p-2.5">
+        <div className="product-card-copy">
           <p className="product-title">
             {name}
           </p>
           <Price value={price} size="md" />
-          <div className="flex items-center gap-1 flex-wrap">
+          <div className="product-card-shop">
             <span className="product-shop">{businessName}</span>
             {distanceM != null && (
               <>

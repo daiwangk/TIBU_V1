@@ -30,12 +30,12 @@ export default function EmptyState({
 }) {
   return (
     <div
-      className={`flex flex-col items-center justify-center gap-4 py-12 px-screen text-center ${className}`}
+      className={`state-layout ${className}`}
     >
       {illustration ?? (
-        <span className="relative flex h-24 w-24 items-center justify-center" aria-hidden="true">
-          <Blob variant={2} className="absolute inset-0 h-full w-full text-mint" />
-          <Spark className="absolute -top-1 -right-1 h-6 w-6 text-coral" />
+        <span className="state-mark" aria-hidden="true">
+          <Blob variant={2} className="state-blob" />
+          <Spark className="state-spark" />
           <span className="relative text-primary">{icon}</span>
         </span>
       )}

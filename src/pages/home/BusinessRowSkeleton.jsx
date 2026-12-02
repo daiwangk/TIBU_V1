@@ -9,9 +9,9 @@ export default function BusinessRowSkeleton({ count = 2 }) {
     <div
       key={i}
       aria-hidden="true"
-      className="flex w-72 flex-shrink-0 items-center gap-3 rounded-card border border-border bg-surface p-3"
+      className="business-row-skeleton"
     >
-      <span className="block h-14 w-14 flex-shrink-0 rounded-card bg-border motion-safe:animate-pulse" />
+      <span className="business-logo-skeleton" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className={`${PULSE} h-5 w-3/4`} />
         <span className={`${PULSE} h-3 w-1/2`} />
