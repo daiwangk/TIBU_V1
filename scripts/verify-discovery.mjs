@@ -36,6 +36,7 @@ export default async function verifyDiscovery(page, origin, widths) {
   await page.waitForFunction(() => location.pathname === '/');
 
   await page.goto(origin + '/search?q=candle&price=999-100');
+  await page.waitForSelector('button[aria-label^="Open filters"]', { visible: true });
   await page.click('button[aria-label^="Open filters"]');
   await page.waitForSelector('dialog[open] #price', { visible: true });
   assert.equal(await page.$eval('dialog[open] #price', (select) => select.value), '100-999');

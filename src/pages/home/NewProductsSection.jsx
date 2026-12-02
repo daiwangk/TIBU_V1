@@ -1,4 +1,3 @@
-import { useNavigate } from 'react-router-dom';
 import { PackageOpen, ShoppingBag } from 'lucide-react';
 import ProductCard from '../../components/ProductCard';
 import SaveButton from '../../components/SaveButton';
@@ -12,7 +11,6 @@ const PARAMS = { sort: 'newest', limit: 8, radiusKm: null };
 
 /** "New products" row. */
 export default function NewProductsSection() {
-  const navigate = useNavigate();
   const query = useProductSearch(PARAMS);
 
   return (
@@ -28,7 +26,7 @@ export default function NewProductsSection() {
         icon: <PackageOpen size={28} strokeWidth={1.75} aria-hidden="true" />,
         title: 'No new products yet',
         text: 'Sellers are adding new items. Check back soon.',
-        action: { label: 'Search products', onClick: () => navigate('/search?tab=products') },
+        action: { label: 'Search products', to: '/search?tab=products' },
       }}
       renderItem={(p) => (
         <ProductCard key={p.id} product={p} action={<SaveButton kind="product" id={p.id} overlay />} />

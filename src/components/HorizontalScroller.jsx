@@ -5,12 +5,13 @@
  * @param {{
  *   children: React.ReactNode,
  *   className?: string,
+ *   busy?: boolean,
  *   kind?: 'products' | 'businesses',
  * }} props
  */
-export default function HorizontalScroller({ children, kind, className = '' }) {
+export default function HorizontalScroller({ children, kind, busy, className = '' }) {
   return (
-    <div data-kind={kind}
+    <div data-kind={kind} aria-busy={busy}
       className={`discovery-scroll ${className}`}
     >
       {children}

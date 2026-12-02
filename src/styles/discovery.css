@@ -1,4 +1,16 @@
 @layer components {
+  .ui-button { @apply inline-flex items-center justify-center gap-2 rounded-full font-body font-semibold press-feedback control-focus; }
+  .ui-button:not([data-variant="secondary"], [data-variant="accent"], [data-variant="ghost"], [data-variant="danger"]) {
+    @apply bg-primary text-primary-fg hover:opacity-90 active:opacity-80;
+  }
+  .ui-button[data-variant="secondary"] { @apply border border-primary bg-surface text-primary hover:bg-lavender active:bg-lavender; }
+  .ui-button[data-variant="accent"] { @apply bg-sage-strong text-primary-fg hover:opacity-90 active:opacity-80; }
+  .ui-button[data-variant="ghost"] { @apply bg-transparent text-body hover:bg-lavender active:bg-lavender; }
+  .ui-button[data-variant="danger"] { @apply border border-error bg-surface text-error hover:bg-blush active:bg-blush; }
+  .ui-button:not([data-size="sm"], [data-size="lg"]) { @apply min-h-11 px-4 py-2.5 text-sm; }
+  .ui-button[data-size="sm"] { @apply min-h-11 px-3 py-1.5 text-sm; }
+  .ui-button[data-size="lg"] { @apply min-h-13 px-6 py-3 text-base; }
+
   .category-tile-skeleton { @apply flex w-[72px] flex-shrink-0 flex-col items-center gap-2 py-1; }
   .category-disc-skeleton { @apply block h-[72px] w-[72px] rounded-full bg-border motion-safe:animate-pulse; }
   .category-label-skeleton { @apply block h-3 w-12 rounded bg-border motion-safe:animate-pulse; }
@@ -47,9 +59,9 @@
   }
 
   .home-row { @apply w-full min-w-0; }
-  .home-row > * { @apply shrink-0 snap-start; }
-  .home-row[data-kind="products"] > * { @apply w-40; }
-  .home-row[data-kind="businesses"] > * { @apply w-72; }
+  .home-row > :not(.sr-only) { @apply shrink-0 snap-start; }
+  .home-row[data-kind="products"] > :not(.sr-only) { @apply w-40; }
+  .home-row[data-kind="businesses"] > :not(.sr-only) { @apply w-72; }
 
   @media (width >= 64rem) {
     .home-row, .category-shortcuts {
@@ -58,7 +70,7 @@
     }
     .home-row[data-kind="products"] { @apply grid-cols-4; }
     .home-row[data-kind="businesses"] { @apply grid-cols-2 xl:grid-cols-3; }
-    .home-row[data-kind] > * { @apply w-full min-w-0; }
+    .home-row[data-kind] > :not(.sr-only) { @apply w-full min-w-0; }
     .category-shortcuts { grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr)); }
     .category-shortcuts > * { @apply justify-self-center; }
   }

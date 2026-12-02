@@ -17,7 +17,7 @@ import ErrorState from '../../components/ui/ErrorState';
  *   query: { data?: T[], isPending: boolean, isError: boolean, refetch: () => unknown },
  *   skeleton: React.ReactNode,
  *   errorMessage: string,
- *   empty: { icon: React.ReactNode, title: string, text?: string, action?: { label: string, onClick: () => void } },
+ *   empty: { icon: React.ReactNode, title: string, text?: string, action?: { label: string, to?: string, onClick?: () => void } },
  *   renderItem: (item: T) => React.ReactNode,
  * }} props
  */
@@ -37,19 +37,16 @@ export default function HomeSection({
   const hasData = !isPending && !isError && (data?.length ?? 0) > 0;
 
   let body;
-  if (isPending) {
+  if (isError) {
+    body = <ErrorState message={errorMessage} onRetry={refetch} />;
+  } else if (isPending || hasData) {
     body = (
-      <div aria-busy="true">
-        <span className="sr-only">Loading {title}</span>
-        <HorizontalScroller className="home-row py-1" kind={kind}>{skeleton}</HorizontalScroller>
-      </div>
+      <HorizontalScroller className="home-row py-1" kind={kind} busy={isPending || undefined}>
+        {isPending ? <><span className="sr-only">Loading {title}</span>{skeleton}</> : data.map(renderItem)}
+      </HorizontalScroller>
     );
-  } else if (isError) {
-    body = <ErrorState message={errorMessage} onRetry={() => refetch()} />;
-  } else if (!hasData) {
-    body = <EmptyState {...empty} />;
   } else {
-    body = <HorizontalScroller className="home-row py-1" kind={kind}>{data.map(renderItem)}</HorizontalScroller>;
+    body = <EmptyState {...empty} />;
   }
 
   return (
