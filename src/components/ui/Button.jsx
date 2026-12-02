@@ -32,12 +32,41 @@ export default function Button({
   className = '',
   ...rest
 }) {
+  // accent: white on sage-strong 5.5:1 (never white on plain `sage`, D40). danger: outlined, error on surface 6.4:1.
+  const variantClasses = {
+    primary:
+      'bg-primary text-primary-fg hover:opacity-90 active:opacity-80',
+    secondary:
+      'bg-surface text-primary border border-primary hover:bg-lavender active:bg-lavender',
+    accent:
+      'bg-sage-strong text-primary-fg hover:opacity-90 active:opacity-80',
+    ghost:
+      'bg-transparent text-body hover:bg-lavender active:bg-lavender',
+    danger:
+      'bg-surface text-error border border-error hover:bg-blush active:bg-blush',
+  };
+
+  const sizeClasses = {
+    sm: 'px-3 py-1.5 text-sm min-h-11',
+    md: 'px-4 py-2.5 text-sm min-h-11',
+    lg: 'px-6 py-3 text-base min-h-13',
+  };
+
+  const base = `
+    inline-flex items-center justify-center gap-2
+    rounded-full font-body font-semibold
+    press-feedback control-focus
+    ${variantClasses[variant] ?? variantClasses.primary}
+    ${sizeClasses[size] ?? sizeClasses.md}
+    ${className}
+  `;
+
   const isDisabled = disabled || loading;
   const Tag = href ? 'a' : to ? Link : 'button';
   const elementProps = href ? { href } : to ? { to } : { type: 'button', disabled: isDisabled };
 
   return (
-    <Tag {...elementProps} aria-disabled={Tag === 'button' ? undefined : isDisabled} data-variant={variant} data-size={size} className={`ui-button ${className}`} {...rest}>
+    <Tag {...elementProps} aria-disabled={Tag === 'button' ? undefined : isDisabled} className={base} {...rest}>
       {loading && <Spinner size={16} className="text-current" />}
       {children}
     </Tag>

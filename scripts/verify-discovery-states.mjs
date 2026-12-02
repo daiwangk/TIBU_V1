@@ -8,17 +8,16 @@ export const discoveryFixture = {
   transform(source, id) {
     const path = id.replaceAll('\\', '/').split('?')[0];
     if (path.endsWith('/src/app/authSync.js')) {
-      return source.replace(
-        "if (dataSource !== 'supabase') {\n    syncSession(null);",
-        "if (dataSource !== 'supabase') {\n    syncSession(window.discoveryFixture?.session ?? null);",
-      );
+      const guestBranch = /(\bif\s*\(\s*dataSource\s*!==\s*['"]supabase['"]\s*\)\s*\{\s*syncSession\(\s*)null(?=\s*\))/;
+      if (!guestBranch.test(source)) throw new Error('Could not inject the discovery test session.');
+      return source.replace(guestBranch, '$1window.discoveryFixture?.session ?? null');
     }
     if (!path.endsWith('/src/services/mock/index.js')) return;
 
     const fallbacks = {
       getMe: "{ id: 'discovery-viewer', role: window.discoveryFixture?.role ?? 'customer' }",
       getSavedIds: '{ businessIds: [], productIds: [] }',
-      getUnreadCounts: '{ messages: 0, notifications: 0 }',
+      getUnreadCounts: '{ enquiries: 0, notifications: 0 }',
       listSavedProducts: '[]',
       listSavedBusinesses: '[]',
       listMyThreads: '[]',
