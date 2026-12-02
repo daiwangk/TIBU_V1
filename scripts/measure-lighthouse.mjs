@@ -36,20 +36,44 @@ const contentTypes = {
   '.png': 'image/png',
 };
 
-async function buildFixture(root, outDir) {
+async function buildFixture(root, outDir, production = false) {
   const requireFromCheckout = createRequire(resolve(root, 'package.json'));
   const { build } = await import(pathToFileURL(requireFromCheckout.resolve('vite')));
-  await build({
+  const { output } = await build({
     root: resolve(root),
     envDir: false,
     logLevel: 'error',
-    define: {
+    define: production ? {} : {
       'import.meta.env.PROD': 'false',
       'import.meta.env.VITE_DATA_SOURCE': '"mock"',
       'import.meta.env.VITE_SENTRY_DSN': '""',
     },
-    build: { outDir },
+    build: { outDir, manifest: true, write: !production },
   });
+  if (!production) return;
+  const assets = new Map(output.map((asset) => [asset.fileName, asset]));
+  const manifest = JSON.parse(assets.get('.vite/manifest.json').source);
+  const initial = new Set();
+  function visit(key) {
+    if (initial.has(key)) return;
+    initial.add(key);
+    for (const dependency of manifest[key].imports ?? []) visit(dependency);
+  }
+  for (const [key, chunk] of Object.entries(manifest)) {
+    if (chunk.isEntry) visit(key);
+  }
+  console.log(`Initial production JS (${outDir}, ${initial.size} chunks)`);
+  for (const key of initial) {
+    const { file } = manifest[key];
+    const { name, code, modules } = assets.get(file);
+    const importers = [...initial].filter((entry) => manifest[entry].imports?.includes(key));
+    const sources = Object.entries(modules)
+      .filter(([, module]) => module.renderedLength)
+      .sort(([, a], [, b]) => b.renderedLength - a.renderedLength)
+      .slice(0, 8)
+      .map(([id]) => id.split(/[/\\\\](?:src|node_modules)[/\\\\]/).at(-1));
+    console.log(JSON.stringify({ key, name, file, gzip: gzipSync(code).length, importers, sources }));
+  }
 }
 
 function staticServer(directory) {
@@ -100,7 +124,17 @@ async function navigate(server, chrome, route) {
   if (lhr.runtimeError) throw new Error(`${route}: ${lhr.runtimeError.message}`);
   const data = metricIds.map((id) => lhr.audits[id]?.numericValue);
   if (data.some((value) => !Number.isFinite(value))) throw new Error(`Missing Lighthouse metrics for ${route}.`);
-  return { data, version: lhr.lighthouseVersion, browser: lhr.environment.hostUserAgent };
+  const requests = (lhr.audits['network-requests']?.details?.items ?? [])
+    .filter((item) => item.url.startsWith(new URL(url).origin) && /\.(js|css|woff2?)$/.test(item.url))
+    .map((item) => ({
+      file: new URL(item.url).pathname,
+      bytes: item.transferSize,
+      start: Math.round(item.networkRequestTime),
+      end: Math.round(item.networkEndTime),
+    }));
+  const observedLcp = lhr.audits.metrics?.details?.items[0].observedLargestContentfulPaint;
+  const lcpNode = lhr.audits['lcp-breakdown-insight']?.details?.items?.find((item) => item.type === 'node');
+  return { data, requests, observedLcp, lcpNode, version: lhr.lighthouseVersion, browser: lhr.environment.hostUserAgent };
 }
 
 async function checkContactBarClearance(page, origin, failures) {
@@ -204,6 +238,15 @@ const baseServer = staticServer(base);
 const headServer = staticServer(head);
 let chrome;
 try {
+  Object.assign(process.env, {
+    VITE_DATA_SOURCE: 'supabase',
+    VITE_SUPABASE_URL: 'https://supabase.example.invalid',
+    VITE_SUPABASE_ANON_KEY: 'size-measurement-placeholder',
+    VITE_SITE_URL: 'https://tibu.example.invalid',
+    VITE_SENTRY_DSN: 'size-measurement-placeholder',
+  });
+  await buildFixture(baseDirectory, base, true);
+  await buildFixture(headDirectory, head, true);
   await buildFixture(baseDirectory, base);
   await buildFixture(headDirectory, head);
   await listen(baseServer);
@@ -235,8 +278,15 @@ try {
     const before = [];
     const after = [];
     for (let run = 0; run < 3; run += 1) {
-      const previous = await navigate(baseServer, chrome, route);
-      const current = await navigate(headServer, chrome, route);
+      const order = run === 1 ? [['PR', headServer], ['main', baseServer]] : [['main', baseServer], ['PR', headServer]];
+      const samples = {};
+      for (const [label, server] of order) {
+        samples[label] = await navigate(server, chrome, route);
+        const { data, requests, observedLcp, lcpNode } = samples[label];
+        console.log(JSON.stringify({ route: name, label, run: run + 1, data, observedLcp, lcpNode,
+          ...(run === 0 ? { requests } : {}) }));
+      }
+      const { main: previous, PR: current } = samples;
       before.push(previous.data);
       after.push(current.data);
       environment = current;
