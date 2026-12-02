@@ -36,12 +36,11 @@ const contentTypes = {
   '.png': 'image/png',
 };
 
-async function buildFixture(root, outDir, production = false, plugins = []) {
+async function buildFixture(root, outDir, production = false) {
   const requireFromCheckout = createRequire(resolve(root, 'package.json'));
   const { build } = await import(pathToFileURL(requireFromCheckout.resolve('vite')));
   const { output } = await build({
     root: resolve(root),
-    plugins,
     envDir: false,
     logLevel: 'error',
     define: production ? {} : {
@@ -237,21 +236,6 @@ const base = join(scratch, 'base');
 const head = join(scratch, 'head');
 const baseServer = staticServer(base);
 const headServer = staticServer(head);
-const priority = join(scratch, 'css-first');
-const priorityServer = staticServer(priority);
-const prioritizeStylesheet = {
-  name: 'measure-css-before-module-preloads',
-  transformIndexHtml: {
-    order: 'post',
-    handler(html) {
-      const stylesheet = html.match(/^\s*<link rel="stylesheet"[^>]+>$/m)?.[0];
-      const firstScript = html.search(/^\s*<script type="module"[^>]+>/m);
-      if (!stylesheet || firstScript === -1) throw new Error('Generated stylesheet or script missing.');
-      const withoutStylesheet = html.replace(stylesheet, '');
-      return withoutStylesheet.slice(0, firstScript) + stylesheet + '\n' + withoutStylesheet.slice(firstScript);
-    },
-  },
-};
 let chrome;
 try {
   const productionEnv = {
@@ -274,8 +258,6 @@ try {
   }
   await buildFixture(baseDirectory, base);
   await buildFixture(headDirectory, head);
-  await buildFixture(headDirectory, priority, false, [prioritizeStylesheet]);
-  await listen(priorityServer);
   await listen(baseServer);
   await listen(headServer);
   chrome = await launch({
@@ -297,10 +279,8 @@ try {
   for (const [name, route] of routes) {
     const before = [];
     const after = [];
-    const prioritySamples = [];
     for (let run = 0; run < 3; run += 1) {
       const order = run === 1 ? [['PR', headServer], ['main', baseServer]] : [['main', baseServer], ['PR', headServer]];
-      if (name !== 'Product') order.splice(run, 0, ['CSS-first', priorityServer]);
       const samples = {};
       for (const [label, server] of order) {
         samples[label] = await navigate(server, chrome, route);
@@ -309,13 +289,11 @@ try {
           ...(run === 0 ? { requests } : {}) }));
       }
       const { main: previous, PR: current } = samples;
-      if (samples['CSS-first']) prioritySamples.push(samples['CSS-first'].data);
       before.push(previous.data);
       after.push(current.data);
       environment = current;
     }
     console.log(`| ${name} | ${format(median(before))} | ${format(median(after))} |`);
-    if (prioritySamples.length) console.log(`CSS-first ${name}: ${format(median(prioritySamples))}`);
   }
   console.log('');
   console.log(`Lighthouse ${environment.version}, simulated mobile throttling, optimized loopback fixtures. ${environment.browser}`);
@@ -330,6 +308,5 @@ try {
   await chrome?.kill();
   baseServer.close();
   headServer.close();
-  priorityServer.close();
   await rm(scratch, { recursive: true, force: true });
 }

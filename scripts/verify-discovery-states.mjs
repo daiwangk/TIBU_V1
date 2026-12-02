@@ -35,9 +35,16 @@ export const discoveryFixture = {
           if (window.discoveryFixture?.methods.includes('${name}') && !window.discoveryFixture.recover) return forced;`;
       },
     ).replace(
-      'videos: b.videos.map((v) => ({ ...v })),\n    products: bizProducts,',
-      'videos: window.discoveryFixture?.emptyBusiness ? [] : b.videos.map((v) => ({ ...v })),\n    products: window.discoveryFixture?.emptyBusiness ? [] : bizProducts,',
+      'export async function getBusinessBySlug(',
+      'async function loadBusiness(',
     ) + `
+      export async function getBusinessBySlug(...args) {
+        const business = await loadBusiness(...args);
+        return business && window.discoveryFixture?.emptyBusiness
+          ? { ...business, videos: [], products: [] }
+          : business;
+      }
+
       function discoveryResult(name, fallback) {
         const fixture = window.discoveryFixture;
         if (fixture?.methods.includes(name)) {
@@ -66,11 +73,11 @@ const emptyCases = [
   ['/', 'searchBusinesses', 'Nothing near you yet'],
   ['/', 'searchProducts', 'No new products yet'],
   ['/', 'searchProducts', 'Nothing marked for today yet'],
-  [category,'searchProducts', 'No products found', { art: true }],
-  [categoryBusinesses,'searchBusinesses', 'No businesses found', { art: true }],
-  [business, null,'No products yet', { emptyBusiness: true, art: true }],
-  [business + '?tab=videos', null,'No videos yet', { emptyBusiness: true }],
-  [reviews,'listReviews', 'No reviews yet', { art: true }],
+  [category, 'searchProducts', 'No products found', { art: true }],
+  [categoryBusinesses, 'searchBusinesses', 'No businesses found', { art: true }],
+  [business, null, 'No products yet', { emptyBusiness: true }],
+  [business + '?tab=videos', null, 'No videos yet', { emptyBusiness: true }],
+  [reviews, 'listReviews', 'No reviews yet', { art: true }],
   ['/saved', 'listSavedProducts', 'Nothing saved yet!', { role: 'customer', art: true }],
   ['/saved?tab=businesses', 'listSavedBusinesses', 'Nothing saved yet!', { role: 'customer', art: true }],
   ['/enquiries', 'listMyThreads', 'No messages yet', { role: 'customer', art: true }],
@@ -86,14 +93,14 @@ const errorCases = [
   ['/', 'searchBusinesses', "We couldn't load businesses near you."],
   ['/', 'searchProducts', "We couldn't load new products."],
   ['/', 'searchProducts', "We couldn't load today's products."],
-  [search,'searchProducts', "We couldn't load the search results.", { art: true }],
-  [businessSearch,'searchBusinesses', "We couldn't load the search results.", { art: true }],
-  [category,'getCategory', "We couldn't load this category.", { art: true }],
-  [category,'searchProducts', "We couldn't load products.", { art: true }],
-  [categoryBusinesses,'searchBusinesses', "We couldn't load businesses.", { art: true }],
-  [product,'getProductById', 'Something went wrong', { art: true }],
-  [business,'getBusinessBySlug', 'Something went wrong', { art: true }],
-  [reviews,'listReviews', 'Something went wrong'],
+  [search, 'searchProducts', "We couldn't load the search results.", { art: true }],
+  [businessSearch, 'searchBusinesses', "We couldn't load the search results.", { art: true }],
+  [category, 'getCategory', "We couldn't load this category.", { art: true }],
+  [category, 'searchProducts', "We couldn't load products.", { art: true }],
+  [categoryBusinesses, 'searchBusinesses', "We couldn't load businesses.", { art: true }],
+  [product, 'getProductById', 'Something went wrong', { art: true }],
+  [business, 'getBusinessBySlug', 'Something went wrong', { art: true }],
+  [reviews, 'listReviews', 'Something went wrong'],
   ['/saved', 'listSavedProducts', 'Something went wrong', { role: 'customer' }],
   ['/saved?tab=businesses', 'listSavedBusinesses', 'Something went wrong', { role: 'customer' }],
   ['/enquiries', 'listMyThreads', 'Something went wrong', { role: 'customer' }],
@@ -136,7 +143,8 @@ async function verifyCase(page, origin, [route, method, message, options = {}], 
     }
     console.log(`Discovery state passed: ${route} — ${message}${failure ? ' (including retry)' : ''}`);
   } catch (error) {
-    throw new Error(`Discovery state failed: ${route}, ${method}, ${message}: ${error.message}`, { cause: error });
+    const visible = await page.$eval('#root', (root) => root.innerText.slice(0, 480));
+    throw new Error(`Discovery state failed: ${route}, ${method}, ${message}: ${error.message}\n${visible}`, { cause: error });
   } finally {
     await page.removeScriptToEvaluateOnNewDocument(identifier);
   }
