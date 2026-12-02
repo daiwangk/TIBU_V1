@@ -130,8 +130,10 @@ export default async function verifyShell(page, origin) {
       const base = await padding();
       await client.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: 34 } });
       assert.equal(await padding() - base, 34, `safe-area padding at ${width}px`);
-      await page.evaluate(() => {
+      await page.waitForSelector('section[aria-label="New products"] article');
+      await page.evaluate(async () => {
         document.documentElement.style.fontSize = '150%';
+        await document.fonts.ready;
         window.scrollTo(0, document.documentElement.scrollHeight);
       });
       await page.waitForFunction(() => {

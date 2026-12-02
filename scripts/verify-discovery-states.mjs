@@ -73,6 +73,7 @@ const emptyCases = [
   ['/', 'searchBusinesses', 'Nothing near you yet'],
   ['/', 'searchProducts', 'No new products yet'],
   ['/', 'searchProducts', 'Nothing marked for today yet'],
+  [businessSearch, 'searchBusinesses', 'No results for these filters.', { art: true }],
   [category, 'searchProducts', 'No products found', { art: true }],
   [categoryBusinesses, 'searchBusinesses', 'No businesses found', { art: true }],
   [business, null, 'No products yet', { emptyBusiness: true }],
@@ -133,13 +134,15 @@ async function verifyCase(page, origin, [route, method, message, options = {}], 
       message), 'Missing decorative illustration for ' + message);
     }
     if (failure) {
-      await page.evaluate((text) => {
+      const attempts = await page.evaluate((text) => {
+        const attemptsBeforeRetry = window.discoveryFixture.calls;
         window.discoveryFixture.recover = true;
         const state = [...document.querySelectorAll('.state-layout')].find((item) => item.textContent.includes(text));
         [...state.querySelectorAll('button')].find((button) => button.textContent.trim() === 'Try again').click();
+        return attemptsBeforeRetry;
       }, message);
-      await page.waitForFunction((text) => window.discoveryFixture.calls >= 2 && ![...document.querySelectorAll('.state-layout')].some((state) =>
-        state.textContent.includes(text)), { timeout: 8000 }, message);
+      await page.waitForFunction((text, before) => window.discoveryFixture.calls > before && ![...document.querySelectorAll('.state-layout')].some((state) =>
+        state.textContent.includes(text)), { timeout: 8000 }, message, attempts);
     }
     console.log(`Discovery state passed: ${route} — ${message}${failure ? ' (including retry)' : ''}`);
   } catch (error) {
