@@ -1,3 +1,4 @@
+import verifyDiscoveryStates, { discoveryFixture } from './verify-discovery-states.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -227,7 +228,7 @@ export default async function verifyOverlays(root, browser) {
       define: { 'import.meta.env.VITE_DATA_SOURCE': '"mock"', 'import.meta.env.VITE_SENTRY_DSN': '""' },
       server: { host: '127.0.0.1', port: 0, hmr: false },
       logLevel: 'error',
-      plugins: [{
+      plugins: [discoveryFixture, {
         name: 'overlay-test-mock',
         transform(source, id) {
           if (!id.replaceAll('\\', '/').endsWith('/src/services/mock/index.js')) return;
@@ -247,6 +248,7 @@ export default async function verifyOverlays(root, browser) {
     const url = `http://127.0.0.1:${app.httpServer.address().port}`;
     await verifyConsumers(context, url);
     await verifyStateAndKeyboard(context, url);
+    await verifyDiscoveryStates(context, url);
     console.log('Native overlay checks passed across modal consumers, motion modes, nine widths, keyboard viewport, nested and route cleanup, and app Back.');
   } finally {
     if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
