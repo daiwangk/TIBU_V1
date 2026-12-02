@@ -16,11 +16,11 @@ export default function NewBusinessesSection() {
   const query = useBusinessSearch(PARAMS);
 
   return (
-    <HomeSection
+    <HomeSection kind="businesses"
       title="New businesses"
       icon={<Store size={20} strokeWidth={1.75} />}
       subtitle="Fresh on Tibu"
-      viewAllTo="/search?tab=businesses&sort=newest"
+      viewAllTo="/search?tab=businesses&sort=newest&scope=city"
       query={query}
       skeleton={<BusinessRowSkeleton />}
       errorMessage="We couldn't load new businesses."
@@ -35,7 +35,6 @@ export default function NewBusinessesSection() {
           key={b.id}
           business={b}
           eager={index === 0}
-          className="w-72 flex-shrink-0 snap-start"
           action={<SaveButton kind="business" id={b.id} />}
         />
       )}

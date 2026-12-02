@@ -20,7 +20,7 @@ export default function NewProductsSection() {
       title="New products"
       icon={<ShoppingBag size={20} strokeWidth={1.75} />}
       subtitle="Just listed"
-      viewAllTo="/search?tab=products&sort=newest"
+      viewAllTo="/search?tab=products&sort=newest&scope=city"
       query={query}
       skeleton={<ProductRowSkeleton />}
       errorMessage="We couldn't load new products."
@@ -31,7 +31,7 @@ export default function NewProductsSection() {
         action: { label: 'Search products', onClick: () => navigate('/search?tab=products') },
       }}
       renderItem={(p) => (
-        <ProductCard key={p.id} product={p} variant="row" action={<SaveButton kind="product" id={p.id} overlay />} />
+        <ProductCard key={p.id} product={p} action={<SaveButton kind="product" id={p.id} overlay />} />
       )}
     />
   );

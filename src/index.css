@@ -6,6 +6,7 @@
 @import "@fontsource/nunito-sans/700.css";
 @import "./styles/theme.css";
 @import "./styles/shell.css";
+@import "./styles/discovery.css";
 
 /* Fixed-copy Caveat for the brand tagline and “Support local”. See docs/FRONTEND_PERFORMANCE.md. */
 @font-face {

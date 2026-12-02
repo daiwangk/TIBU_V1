@@ -11,6 +11,7 @@ import Spark from '../decor/Spark';
  *   icon?: React.ReactNode,
  *   illustration?: React.ReactNode,
  *   title: string,
+ *   heading?: 'p' | 'h1',
  *   text?: string,
  *   action?: { label: React.ReactNode, onClick?: () => void, to?: string, replace?: boolean },
  *   actionVariant?: 'primary' | 'secondary' | 'accent',
@@ -21,6 +22,7 @@ export default function EmptyState({
   icon,
   illustration,
   title,
+  heading: Title = 'p',
   text,
   action,
   actionVariant = 'primary',
@@ -38,7 +40,7 @@ export default function EmptyState({
         </span>
       )}
       <div className="flex flex-col gap-1">
-        <p className="font-heading font-extrabold text-primary text-lg">{title}</p>
+        <Title className="section-heading">{title}</Title>
         {text && <p className="font-body text-muted text-sm">{text}</p>}
       </div>
       {action && (

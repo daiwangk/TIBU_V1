@@ -1,9 +1,9 @@
-import { PackageOpen } from 'lucide-react';
+import StateArt from '../../components/decor/StateArt';
 import ProductCard from '../../components/ProductCard';
 import SaveButton from '../../components/SaveButton';
 import EmptyState from '../../components/ui/EmptyState';
 import ErrorState from '../../components/ui/ErrorState';
-import Skeleton from '../../components/ui/Skeleton';
+import SearchResultsSkeleton from '../search/SearchResultsSkeleton';
 import Button from '../../components/ui/Button';
 import { useInfiniteProductSearch } from '../../queries/catalog';
 
@@ -23,23 +23,12 @@ export default function ProductGrid({ params }) {
     isFetchingNextPage,
   } = useInfiniteProductSearch(params);
 
-  if (isPending) {
-    return (
-      <div className="grid grid-cols-2 gap-3 px-screen" aria-busy="true" aria-label="Loading products">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="flex flex-col gap-2" aria-hidden="true">
-            <Skeleton variant="rect" className="w-full aspect-square rounded-card" />
-            <Skeleton variant="text" lines={2} />
-          </div>
-        ))}
-      </div>
-    );
-  }
+  if (isPending) return <SearchResultsSkeleton tab="products" />;
 
   if (isError) {
     return (
       <ErrorState
-        message="We couldn't load products. Please try again."
+        illustration={<StateArt kind="error" />} message="We couldn't load products. Please try again."
         onRetry={() => refetch()}
       />
     );
@@ -50,7 +39,7 @@ export default function ProductGrid({ params }) {
   if (allProducts.length === 0) {
     return (
       <EmptyState
-        icon={<PackageOpen size={28} strokeWidth={1.5} aria-hidden="true" />}
+        illustration={<StateArt kind="results" />}
         title="No products found"
         text="Try changing the filters or check back later."
       />
@@ -59,7 +48,7 @@ export default function ProductGrid({ params }) {
 
   return (
     <section aria-label="Products" className="flex flex-col gap-4 pb-8">
-      <div className="grid grid-cols-2 gap-3 px-screen">
+      <div className="discovery-products px-screen">
         {allProducts.map((product) => (
           <ProductCard
             key={product.id}

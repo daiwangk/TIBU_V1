@@ -1,5 +1,7 @@
 import Chip from '../../components/ui/Chip';
 import Select from '../../components/ui/Select';
+import Tabs from '../../components/ui/Tabs';
+import { PRICE_BANDS, priceRangeLabel } from '../../lib/priceRange';
 import { useSearchOrigin } from '../../stores/location';
 
 /** Sort options per tab. */
@@ -16,18 +18,11 @@ const BUSINESS_SORTS = [
   { value: 'rating', label: 'Top Rated' },
 ];
 
-/** Price range options (products only). */
-const PRICE_RANGES = [
-  { value: '', label: 'Any price' },
-  { value: 'u500', label: 'Under ₹500' },
-  { value: '500-1000', label: '₹500–₹1,000' },
-  { value: 'a1000', label: 'Above ₹1,000' },
-];
-
 /**
  * Filters row: tab toggle, sub-category chips, sort, today, price range.
  *
  * @param {{
+ *   tabsId: string,
  *   tab: 'products' | 'businesses',
  *   onTabChange: (tab: 'products'|'businesses') => void,
  *   children: Array<{ slug: string, name: string }>,
@@ -42,6 +37,7 @@ const PRICE_RANGES = [
  * }} props
  */
 export default function CategoryFilters({
+  tabsId,
   tab,
   onTabChange,
   children,
@@ -60,27 +56,9 @@ export default function CategoryFilters({
 
   return (
     <div data-sticky-header className="flex flex-col gap-0 border-b border-border route-sticky route-sticky-tabs z-10 bg-bg">
-      {/* Tab toggle */}
-      <div className="flex gap-2 px-screen py-2" role="tablist" aria-label="View products or businesses">
-        <Chip
-          active={tab === 'products'}
-          onToggle={() => onTabChange('products')}
-          role="tab"
-          aria-selected={tab === 'products'}
-          id="tab-products"
-        >
-          Products
-        </Chip>
-        <Chip
-          active={tab === 'businesses'}
-          onToggle={() => onTabChange('businesses')}
-          role="tab"
-          aria-selected={tab === 'businesses'}
-          id="tab-businesses"
-        >
-          Businesses
-        </Chip>
-      </div>
+      <Tabs id={tabsId} value={tab} onChange={onTabChange} label="View products or businesses" className="px-screen"
+        items={[{ value: 'products', label: 'Products' }, { value: 'businesses', label: 'Businesses' }]}
+      />
 
       {/* Sub-category chips (only when children exist) */}
       {children.length > 0 && (
@@ -149,11 +127,11 @@ export default function CategoryFilters({
               onChange={(e) => onPriceChange(e.target.value)}
               aria-label="Price range"
             >
-              {PRICE_RANGES.map((p) => (
-                <option key={p.value} value={p.value}>
-                  {p.label}
-                </option>
-              ))}
+              <option value="">Any price</option>
+              {PRICE_BANDS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              {price && !PRICE_BANDS.some(([value]) => value === price) && (
+                <option value={price}>{priceRangeLabel(price)}</option>
+              )}
             </Select>
           </div>
         )}

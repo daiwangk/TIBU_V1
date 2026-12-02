@@ -13,6 +13,7 @@ import ErrorState from '../../components/ui/ErrorState';
  *   icon?: React.ReactNode,
  *   subtitle?: string,
  *   viewAllTo?: string,
+ *   kind?: 'products' | 'businesses',
  *   query: { data?: T[], isPending: boolean, isError: boolean, refetch: () => unknown },
  *   skeleton: React.ReactNode,
  *   errorMessage: string,
@@ -25,6 +26,7 @@ export default function HomeSection({
   icon,
   subtitle,
   viewAllTo,
+  kind = 'products',
   query,
   skeleton,
   errorMessage,
@@ -39,7 +41,7 @@ export default function HomeSection({
     body = (
       <div aria-busy="true">
         <span className="sr-only">Loading {title}</span>
-        <HorizontalScroller className="py-1">{skeleton}</HorizontalScroller>
+        <HorizontalScroller className="home-row py-1" kind={kind}>{skeleton}</HorizontalScroller>
       </div>
     );
   } else if (isError) {
@@ -47,7 +49,7 @@ export default function HomeSection({
   } else if (!hasData) {
     body = <EmptyState {...empty} />;
   } else {
-    body = <HorizontalScroller className="py-1">{data.map(renderItem)}</HorizontalScroller>;
+    body = <HorizontalScroller className="home-row py-1" kind={kind}>{data.map(renderItem)}</HorizontalScroller>;
   }
 
   return (

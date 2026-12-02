@@ -1,5 +1,7 @@
 import { useState, useEffect, useMemo, useId } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import useAppBack from '../../lib/useAppBack';
+import { parsePriceRange } from '../../lib/priceRange';
 import SearchHeader from './SearchHeader';
 import SearchResults from './SearchResults';
 import SearchFiltersSheet from './SearchFiltersSheet';
@@ -12,7 +14,7 @@ const STORAGE_KEY = 'tibu.recentSearches';
 
 export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const navigate = useNavigate();
+  const goBack = useAppBack('/');
   const origin = useSearchOrigin();
   const tabsId = useId();
 
@@ -23,7 +25,8 @@ export default function SearchPage() {
   const availableToday = searchParams.get('today') === '1';
   const sortParam = searchParams.get('sort') || undefined;
   const price = searchParams.get('price') || '';
-  const searchPrice = tab === 'products' && /^(\d{1,7})?-(\d{1,7})?$/.test(price) && price !== '-' ? price : '';
+  const { price: searchPrice = '', minPrice, maxPrice } = parsePriceRange(tab === 'products' ? price : '');
+  const cityWide = searchParams.get('scope') === 'city';
 
   // Local state
   const [localQ, setLocalQ] = useState(q);
@@ -56,17 +59,6 @@ export default function SearchPage() {
     return () => clearTimeout(handler);
   }, [localQ, q, searchParams, setSearchParams]);
 
-  // Parse price
-  const [minPrice, maxPrice] = useMemo(() => {
-    // Only "min-max", "min-" or "-max" with whole rupees; anything else is ignored.
-    const match = /^(\d{1,7})?-(\d{1,7})?$/.exec(price);
-    if (!match || tab !== 'products' || (!match[1] && !match[2])) return [undefined, undefined];
-    return [
-      match[1] ? parseInt(match[1], 10) : undefined,
-      match[2] ? parseInt(match[2], 10) : undefined,
-    ];
-  }, [price, tab]);
-
   // Sort sanitization
   const validSort = useMemo(() => {
     if (!sortParam) return undefined;
@@ -81,11 +73,12 @@ export default function SearchPage() {
   const businessSort = tab === 'businesses' ? validSort : undefined;
 
   // Queries — idle screen (recent searches) makes no requests
-  const isSearching = !!(q || category || availableToday || validSort || searchPrice);
+  const isSearching = !!(q || category || availableToday || validSort || searchPrice || cityWide);
   const productSearch = useInfiniteProductSearch({
     q: q || undefined,
     category: category || undefined,
     availableToday,
+    ...(cityWide ? { radiusKm: null } : {}),
     ...(productSort ? { sort: productSort } : {}),
     ...(minPrice !== undefined ? { minPrice } : {}),
     ...(maxPrice !== undefined ? { maxPrice } : {}),
@@ -96,6 +89,7 @@ export default function SearchPage() {
     q: q || undefined,
     category: category || undefined,
     availableToday,
+    ...(cityWide ? { radiusKm: null } : {}),
     ...(businessSort ? { sort: businessSort } : {}),
     limit: 20
   }, { enabled: isSearching });
@@ -149,6 +143,7 @@ export default function SearchPage() {
     next.delete('today');
     next.delete('sort');
     next.delete('price');
+    next.delete('scope');
     setSearchParams(next, { replace: true });
   }
 
@@ -182,7 +177,7 @@ export default function SearchPage() {
         onValueChange={setLocalQ}
         onEnter={() => saveRecent(localQ)}
         onClear={() => { setLocalQ(''); setSearchParams(prev => { prev.delete('q'); return prev; }, { replace: true }); }}
-        onBack={() => navigate(-1)}
+        onBack={goBack}
         onOpenFilters={() => setFiltersOpen(true)}
         filterCount={filterCount}
         tabs={isSearching ? {

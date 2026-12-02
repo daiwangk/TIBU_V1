@@ -23,9 +23,9 @@ export default function BusinessHeader({ business }) {
   }, [business.description]);
 
   return (
-    <section className="bg-surface border-b border-border pb-4">
+    <section className="business-header">
       {/* Banner */}
-      <div className="relative w-full aspect-video bg-lavender">
+      <div className="business-banner">
         <ImagePlaceholder
           src={business.bannerUrl}
           alt={`${business.name} banner`}
@@ -40,7 +40,7 @@ export default function BusinessHeader({ business }) {
       </div>
 
       {/* Info Content */}
-      <div className="px-screen -mt-10 relative z-10 flex flex-col items-start">
+      <div className="business-info">
         <Avatar
           src={business.logoUrl}
           name={business.name}
@@ -49,7 +49,7 @@ export default function BusinessHeader({ business }) {
         />
 
         <div className="mt-3 w-full">
-          <h1 className="font-heading font-bold text-ink text-2xl leading-tight">
+          <h1 className="font-heading font-bold text-ink text-2xl leading-tight lg:text-3xl">
             {business.name}
           </h1>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">

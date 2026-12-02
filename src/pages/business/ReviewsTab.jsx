@@ -12,7 +12,7 @@
  */
 
 import { useState } from 'react';
-import { MessageSquare, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { formatRating, formatRelativeTime } from '../../lib/format';
 import { useReviews } from '../../queries/catalog';
@@ -21,6 +21,7 @@ import { useMyBusiness } from '../../queries/seller';
 import { useAuthStore } from '../../stores/auth';
 import { useLoginGateStore } from '../../stores/loginGate';
 import Button from '../../components/ui/Button';
+import StateArt from '../../components/decor/StateArt';
 import EmptyState from '../../components/ui/EmptyState';
 import ErrorState from '../../components/ui/ErrorState';
 import ReviewSheet from '../../components/ReviewSheet';
@@ -91,14 +92,14 @@ export default function ReviewsTab({ business }) {
   return (
     <div className="pt-6 pb-8 space-y-6">
       {/* Summary Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="text-4xl font-heading font-bold text-ink">
+          <div className="text-4xl font-heading font-bold text-ink" aria-hidden="true">
             {formatRating(business.rating, business.reviewCount)}
           </div>
           <div className="flex flex-col">
             <span className="sr-only">
-              {formatRating(business.rating, business.reviewCount)} out of 5 stars — {business.reviewCount} {business.reviewCount === 1 ? 'review' : 'reviews'}
+              {business.reviewCount > 0 ? `${formatRating(business.rating, business.reviewCount)} out of 5 stars, ${business.reviewCount} ${business.reviewCount === 1 ? 'review' : 'reviews'}` : 'No reviews yet'}
             </span>
             <div className="flex text-primary" aria-hidden="true">
               {Array.from({ length: 5 }).map((_, i) => (
@@ -110,7 +111,7 @@ export default function ReviewsTab({ business }) {
                 />
               ))}
             </div>
-            <span className="text-sm font-body text-muted mt-1">
+            <span className="text-sm font-body text-muted mt-1" aria-hidden="true">
               {business.reviewCount} {business.reviewCount === 1 ? 'review' : 'reviews'}
             </span>
           </div>
@@ -152,7 +153,7 @@ export default function ReviewsTab({ business }) {
 
         {!isLoading && !isError && reviews?.length === 0 && (
           <EmptyState
-            icon={<MessageSquare size={32} aria-hidden="true" />}
+            illustration={<StateArt kind="messages" />}
             title="No reviews yet"
             text="Be the first to share your experience!"
           />
@@ -172,8 +173,8 @@ export default function ReviewsTab({ business }) {
                   <span className="text-muted text-xs mx-1" aria-hidden="true">•</span>
                   <span className="text-muted text-xs">{formatRelativeTime(rev.createdAt)}</span>
                 </div>
+                <span className="sr-only">{rev.rating} out of 5 stars</span>
                 <div className="flex text-primary" aria-hidden="true">
-                  <span className="sr-only">{`${rev.rating} out of 5 stars`}</span>
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Star
                       key={i}

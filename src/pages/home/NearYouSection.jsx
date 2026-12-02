@@ -20,7 +20,7 @@ export default function NearYouSection() {
   if (!origin) return null;
 
   return (
-    <HomeSection
+    <HomeSection kind="businesses"
       title="Near you"
       icon={<MapPin size={20} strokeWidth={1.75} />}
       subtitle="Within 15 km"
@@ -38,7 +38,6 @@ export default function NearYouSection() {
         <BusinessCard
           key={b.id}
           business={b}
-          className="w-72 flex-shrink-0 snap-start"
           action={<SaveButton kind="business" id={b.id} />}
         />
       )}

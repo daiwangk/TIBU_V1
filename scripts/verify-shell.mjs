@@ -88,8 +88,11 @@ export default async function verifyShell(page, origin) {
     const target = document.createElement('button');
     target.id = 'sticky-clearance';
     target.textContent = 'Sticky clearance target';
-    const main = document.querySelector('#main-content main');
-    main.append(target);
+    const details = document.querySelector('.product-info');
+    const spacer = document.createElement('div');
+    spacer.style.height = '100vh';
+    details.append(spacer, target, spacer.cloneNode());
+
     window.scrollTo(0, window.scrollY + target.getBoundingClientRect().top - 20);
     target.focus({ preventScroll: true });
   });

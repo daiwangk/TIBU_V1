@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { PRICE_BANDS, priceRangeLabel } from '../../lib/priceRange';
 import Sheet from '../../components/ui/Sheet';
 import Button from '../../components/ui/Button';
 import ErrorState from '../../components/ui/ErrorState';
@@ -6,13 +7,6 @@ import Select from '../../components/ui/Select';
 import Switch from '../../components/ui/Switch';
 import { useCategories } from '../../queries/catalog';
 import { useSearchOrigin } from '../../stores/location';
-
-const PRICE_RANGES = [
-  { value: '', label: 'Any' },
-  { value: '0-500', label: 'Under ₹500' },
-  { value: '500-1000', label: '₹500–₹1,000' },
-  { value: '1000-', label: 'Above ₹1,000' }
-];
 
 /**
  * @param {{
@@ -161,9 +155,11 @@ export default function SearchFiltersSheet({ open, onClose, tab, filters, onChan
                 value={localPrice}
                 onChange={e => setLocalPrice(e.target.value)}
               >
-                {PRICE_RANGES.map(r => (
-                  <option key={r.value} value={r.value}>{r.label}</option>
-                ))}
+                <option value="">Any price</option>
+                {PRICE_BANDS.map(([price, label]) => <option key={price} value={price}>{label}</option>)}
+                {localPrice && !PRICE_BANDS.some(([price]) => price === localPrice) && (
+                  <option value={localPrice}>{priceRangeLabel(localPrice)}</option>
+                )}
               </Select>
             )}
           </form>

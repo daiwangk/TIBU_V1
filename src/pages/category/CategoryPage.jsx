@@ -1,6 +1,8 @@
+import StateArt from '../../components/decor/StateArt';
+import { useId } from 'react';
+import { parsePriceRange } from '../../lib/priceRange';
 import useRouteTitle from '../../layouts/useRouteTitle';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
-import { Tag } from 'lucide-react';
 import { useCategory, useCategories } from '../../queries/catalog';
 import PageHeader from '../../components/ui/PageHeader';
 import LocationChip from '../../components/LocationChip';
@@ -15,20 +17,6 @@ import BusinessList from './BusinessList';
 /** Valid sort values per tab. Anything outside this set is dropped on tab change. */
 const PRODUCT_SORT_VALUES = new Set(['distance', 'newest', 'price_asc', 'price_desc']);
 const BUSINESS_SORT_VALUES = new Set(['distance', 'newest', 'rating']);
-const PRICE_VALUES = new Set(['u500', '500-1000', 'a1000']);
-
-/**
- * Parse a `?price=` param value into { minPrice, maxPrice } rupee numbers.
- * @param {string} priceParam
- * @returns {{ minPrice?: number, maxPrice?: number }}
- */
-function parsePriceParam(priceParam) {
-  if (priceParam === 'u500') return { maxPrice: 500 };
-  if (priceParam === '500-1000') return { minPrice: 500, maxPrice: 1000 };
-  if (priceParam === 'a1000') return { minPrice: 1000 };
-  return {};
-}
-
 /**
  * Category hub page — /category/:slug
  *
@@ -37,12 +25,13 @@ function parsePriceParam(priceParam) {
  *   ?tab=   — 'products' | 'businesses' (default 'products')
  *   ?sort=  — sort value; omitted = hook default (distance-if-near else newest)
  *   ?today= — '1' = availableToday: true
- *   ?price= — 'u500' | '500-1000' | 'a1000' (products only)
+ *   ?price= — inclusive bounds as min-max or legacy preset aliases (products only)
  */
 export default function CategoryPage() {
   const { slug } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+  const tabsId = useId();
 
   // URL param reads
   const subParam = searchParams.get('sub') || null;
@@ -72,7 +61,8 @@ export default function CategoryPage() {
   const sub = subParam && (allCategories === undefined || children.some((c) => c.slug === subParam)) ? subParam : null;
   const validSorts = tab === 'products' ? PRODUCT_SORT_VALUES : BUSINESS_SORT_VALUES;
   const sortParam = validSorts.has(rawSort) && !(rawSort === 'distance' && !origin) ? rawSort : '';
-  const priceParam = tab === 'products' && PRICE_VALUES.has(rawPrice) ? rawPrice : '';
+  const priceValue = rawPrice === 'u500' ? '0-500' : rawPrice === 'a1000' ? '1000-' : rawPrice;
+  const { price: priceParam = '', minPrice, maxPrice } = parsePriceRange(tab === 'products' ? priceValue : '');
 
   // ── URL param setters (all replace: true) ──
 
@@ -137,7 +127,7 @@ export default function CategoryPage() {
     return (
       <div className="flex flex-col">
         <div className="h-14 bg-surface border-b border-border animate-pulse" aria-hidden="true" />
-        <CategorySkeleton />
+        <CategorySkeleton tab={tab} />
       </div>
     );
   }
@@ -146,7 +136,7 @@ export default function CategoryPage() {
   if (catError) {
     return (
       <ErrorState
-        message="We couldn't load this category."
+        illustration={<StateArt kind="error" />} message="We couldn't load this category."
         onRetry={() => catRefetch()}
         className="mt-16"
       />
@@ -157,7 +147,7 @@ export default function CategoryPage() {
   if (category == null) {
     return (
       <EmptyState
-        icon={<Tag size={28} strokeWidth={1.5} aria-hidden="true" />}
+          illustration={<StateArt kind="missing" />}
         title="Category not found"
         text="This category doesn't exist or may have moved."
         action={{ label: 'Go Home', onClick: () => navigate('/') }}
@@ -181,7 +171,8 @@ export default function CategoryPage() {
 
   const productParams = {
     ...searchBase,
-    ...parsePriceParam(priceParam),
+    ...(minPrice !== undefined ? { minPrice } : {}),
+    ...(maxPrice !== undefined ? { maxPrice } : {}),
   };
 
   const businessParams = { ...searchBase };
@@ -191,6 +182,7 @@ export default function CategoryPage() {
       <PageHeader title={category.name} fallbackTo="/" actions={<LocationChip />} />
 
       <CategoryFilters
+        tabsId={tabsId}
         tab={tab}
         onTabChange={handleTabChange}
         children={children}
@@ -204,7 +196,7 @@ export default function CategoryPage() {
         onPriceChange={handlePriceChange}
       />
 
-      <div className="mt-4" role="tabpanel" aria-labelledby={tab === 'products' ? 'tab-products' : 'tab-businesses'}>
+      <div className="mt-4" role="tabpanel" id={`${tabsId}-panel-${tab}`} aria-labelledby={`${tabsId}-tab-${tab}`} tabIndex={0}>
         {tab === 'products' ? (
           <ProductGrid params={productParams} />
         ) : (

@@ -5,17 +5,13 @@
  * @param {{
  *   children: React.ReactNode,
  *   className?: string,
+ *   kind?: 'products' | 'businesses',
  * }} props
  */
-export default function HorizontalScroller({ children, className = '' }) {
+export default function HorizontalScroller({ children, kind, className = '' }) {
   return (
-    <div
-      className={`
-        flex gap-3 overflow-x-auto no-scrollbar
-        scroll-smooth snap-x snap-mandatory
-        px-screen w-full min-w-0
-        ${className}
-      `}
+    <div data-kind={kind}
+      className={`discovery-scroll ${className}`}
     >
       {children}
     </div>

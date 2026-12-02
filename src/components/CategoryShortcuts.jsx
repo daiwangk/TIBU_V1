@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import HorizontalScroller from './HorizontalScroller';
+import EmptyState from './ui/EmptyState';
 import ErrorState from './ui/ErrorState';
 import { useCategories } from '../queries/catalog';
 import { getCategoryIcon } from '../lib/categoryIcons';
@@ -14,7 +15,7 @@ const SKELETON_COUNT = 6;
 
 /**
  * Top-level category shortcuts (parentSlug === null) as round pastel tiles.
- * Hidden when there are no categories.
+ * Renders loading, error and empty states for the category query.
  */
 export default function CategoryShortcuts() {
   const { data, isPending, isError, refetch } = useCategories();
@@ -22,7 +23,7 @@ export default function CategoryShortcuts() {
   if (isPending) {
     return (
       <section aria-label="Categories" aria-busy="true" className="w-full min-w-0">
-        <HorizontalScroller className="py-1">
+        <HorizontalScroller className="category-shortcuts py-1">
           {Array.from({ length: SKELETON_COUNT }).map((_, i) => (
             <div
               key={i}
@@ -47,15 +48,13 @@ export default function CategoryShortcuts() {
   const topLevel = (data ?? []).filter((c) => c.parentSlug === null);
   if (topLevel.length === 0) {
     return (
-      <p className="px-screen font-body text-sm text-muted">
-        Categories aren't available right now.
-      </p>
+      <EmptyState title="No categories available" text="You can still search products and businesses." action={{ label: 'Search', to: '/search' }} />
     );
   }
 
   return (
     <section aria-label="Categories" className="w-full min-w-0">
-      <HorizontalScroller className="py-1">
+      <HorizontalScroller className="category-shortcuts py-1">
         {topLevel.map((cat, i) => {
           const Icon = getCategoryIcon(cat.slug);
           return (

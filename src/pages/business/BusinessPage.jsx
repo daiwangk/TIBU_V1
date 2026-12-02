@@ -1,5 +1,6 @@
+import StateArt from '../../components/decor/StateArt';
 import useRouteTitle from '../../layouts/useRouteTitle';
-import { MessageCircle, Share2, Store } from 'lucide-react';
+import { MessageCircle, Share2 } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -60,7 +61,7 @@ export default function BusinessPage() {
     return (
       <div className="min-h-screen bg-bg">
         <PageHeader title="Business" fallbackTo="/" />
-        <ErrorState error={error} onRetry={() => refetch()} />
+        <ErrorState illustration={<StateArt kind="error" />} error={error} onRetry={() => refetch()} />
       </div>
     );
   }
@@ -70,7 +71,7 @@ export default function BusinessPage() {
       <div className="min-h-screen bg-bg">
         <PageHeader title="Business" fallbackTo="/" />
         <EmptyState
-          icon={<Store size={32} aria-hidden="true" />}
+          illustration={<StateArt kind="missing" />}
           title="This business isn't available"
           text="The business you're looking for might have been removed or is no longer listed."
           action={{
@@ -122,10 +123,10 @@ export default function BusinessPage() {
     <div className="flex min-h-dvh flex-col bg-bg">
       <PageHeader title={business.name} titleAs="p" fallbackTo="/" actions={headerActions} />
 
-      <main className="flex-1 pb-4">
+      <main className="business-detail">
         <BusinessHeader business={business} />
 
-        <div data-sticky-header className="route-sticky route-sticky-tabs z-10 bg-surface">
+        <div data-sticky-header className="business-tabs route-sticky route-sticky-tabs z-10 bg-surface">
           <Tabs
             id={tabsId}
             label="Shop content"
@@ -139,28 +140,26 @@ export default function BusinessPage() {
           />
         </div>
 
-        <div className="px-screen" role="tabpanel" id={`${tabsId}-panel-${activeTab}`} aria-labelledby={`${tabsId}-tab-${activeTab}`} tabIndex={0}>
+        <div className="business-panel detail-end px-screen" role="tabpanel" id={`${tabsId}-panel-${activeTab}`} aria-labelledby={`${tabsId}-tab-${activeTab}`} tabIndex={0}>
           {activeTab === 'products' && <ProductsTab products={business.products} />}
           {activeTab === 'videos' && <VideosTab videos={business.videos} />}
           {activeTab === 'reviews' && <ReviewsTab business={business} />}
         </div>
+        <footer className="detail-contact">
+          {!isOwner && (
+            <Button
+              variant="secondary"
+              size="md"
+              className="w-full"
+              onClick={handleEnquiryClick}
+            >
+              <MessageCircle size={18} aria-hidden="true" />
+              Chat with seller
+            </Button>
+          )}
+          <ContactButtons onContact={handleContact} loadingChannel={pendingChannel} disabled={!contactReady} />
+        </footer>
       </main>
-
-      {/* Keep the bar in flow so it reserves its rendered height as it sticks. */}
-      <footer className="sticky bottom-0 z-20 flex flex-col gap-2 border-t border-border bg-surface/95 px-screen pt-3 pb-[calc(--spacing(3)+env(safe-area-inset-bottom,0px))] backdrop-blur-sm">
-        {!isOwner && (
-          <Button
-            variant="secondary"
-            size="md"
-            className="w-full"
-            onClick={handleEnquiryClick}
-          >
-            <MessageCircle size={18} aria-hidden="true" />
-            Chat with seller
-          </Button>
-        )}
-        <ContactButtons onContact={handleContact} loadingChannel={pendingChannel} disabled={!contactReady} />
-      </footer>
 
       {business && !isOwner && (
         <EnquirySheet
