@@ -1,4 +1,10 @@
 @layer components {
+  .location-prompt { @apply relative mx-screen flex flex-col gap-3 overflow-hidden rounded-card bg-mint p-4; }
+  .location-prompt-leaf { @apply pointer-events-none absolute -right-2 -bottom-2 h-14 w-14 rotate-12 text-sage; }
+  .location-prompt-copy { @apply relative flex items-start gap-3 pr-10; }
+  .location-prompt-icon { @apply flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-surface text-primary; }
+  .location-prompt-actions { @apply relative flex flex-wrap gap-2 pr-10; }
+
   .ui-button { @apply inline-flex items-center justify-center gap-2 rounded-full font-body font-semibold press-feedback control-focus; }
   .ui-button:not([data-variant="secondary"], [data-variant="accent"], [data-variant="ghost"], [data-variant="danger"]) {
     @apply bg-primary text-primary-fg hover:opacity-90 active:opacity-80;

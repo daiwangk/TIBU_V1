@@ -60,7 +60,7 @@ export default async function verifyDiscovery(page, origin, widths) {
     ['/b/aura-candles', '.business-banner', '.business-info'],
   ]) {
     await page.goto(origin + route);
-    await page.waitForSelector('.detail-contact');
+    await page.waitForSelector('footer.detail-contact', { visible: true });
     for (const width of [1024, 1280, 1440]) {
       await page.setViewport({ width, height: 844 });
       assert.ok(await page.evaluate((art, info) => {
