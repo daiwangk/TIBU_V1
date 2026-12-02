@@ -5,6 +5,44 @@ function paneClearance(selector) {
   return top >= document.querySelector('.shell-header').getBoundingClientRect().bottom - 1;
 }
 
+async function verifyCaveat(page, origin) {
+  const tagline = 'Discover Homegrown Businesses around you.';
+  const client = await page.createCDPSession();
+  try {
+    await client.send('DOM.enable');
+    await client.send('CSS.enable');
+    for (const width of [360, 390, 1280]) {
+      await page.setViewport({ width, height: 844, isMobile: width < 768, hasTouch: width < 768 });
+      await page.goto(origin);
+      await page.waitForSelector('.hero-note', { visible: true });
+      if (width === 1280) {
+        // The shell only shows the brand tagline on mobile. Check its glyphs at desktop size too.
+        await page.evaluate((text) => {
+          const specimen = document.createElement('span');
+          specimen.className = 'tagline';
+          specimen.textContent = text;
+          document.querySelector('main').prepend(specimen);
+        }, tagline);
+      }
+      await page.waitForSelector('.tagline', { visible: true });
+      await page.evaluate(() => document.fonts.ready);
+      const { root } = await client.send('DOM.getDocument');
+      for (const [selector, phrase] of [['.tagline', tagline], ['.hero-note', 'Support local']]) {
+        assert.equal(await page.$eval(selector, (element) => element.textContent.trim()), phrase);
+        const { nodeId } = await client.send('DOM.querySelector', { nodeId: root.nodeId, selector });
+        const { fonts } = await client.send('CSS.getPlatformFontsForNode', { nodeId });
+        const used = fonts.filter((font) => font.glyphCount > 0);
+        assert.ok(used.length && used.every((font) =>
+          font.isCustomFont && font.postScriptName === 'Caveat-SemiBold'),
+        `${phrase} at ${width}px uses a fallback font: ${JSON.stringify(used)}`);
+      }
+    }
+  } finally {
+    await client.detach();
+  }
+  console.log('Both fixed Caveat phrases rendered in Caveat Semibold at 360/390/1280px.');
+}
+
 export default async function verifyShell(page, origin) {
   for (const width of [1023, 1024, 1280, 1440]) {
     await page.setViewport({ width, height: 844 });
@@ -106,5 +144,6 @@ export default async function verifyShell(page, origin) {
     await client.send('Emulation.setSafeAreaInsetsOverride', { insets: {} });
     await client.detach();
   }
+  await verifyCaveat(page, origin);
   console.log('G2a shell passed desktop breakpoint, keyboard/anchor clearance, route-title, motion and phone safe-area checks.');
 }

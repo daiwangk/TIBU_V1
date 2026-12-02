@@ -22,6 +22,10 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-02 · G2b Caveat subset
+- Reduced Home’s Caveat Semibold download from 51,220 to 11,992 bytes using the exact copy of its two fixed phrases. The font test checks the rendered glyph face at 360px, 390px and 1280px.
+- Kept initial JavaScript at 235,032 gzip bytes. The regeneration command and evaluated candidates are in [Frontend performance](FRONTEND_PERFORMANCE.md#g2b-caveat-subset).
+
 ### 2026-12-01 · G2a responsive shell
 - Added a sticky desktop header and an in-flow mobile BottomNav, a keyboard skip link, sticky-header scroll clearance, document titles, and a CSS page-entry fade under the motion preference.
 - Production gzip against main after the contact-bar fix: initial JS 235,062 → 235,032 B, other JS 155,948 B on both builds, CSS 11,120 → 12,564 B. Lowered the CI ceiling to 235,032 B.
