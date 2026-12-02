@@ -1,13 +1,37 @@
-/* Self-hosted fonts (D40). Per-weight files include every subset by unicode-range,
-   so ₹ (latin-ext) renders in Nunito Sans and Caveat downloads only where a tagline shows. */
+/* Nunito and Nunito Sans keep their Unicode ranges for prices and names. */
 @import "@fontsource/nunito/800.css";
 @import "@fontsource/nunito/900.css";
 @import "@fontsource/nunito-sans/400.css";
 @import "@fontsource/nunito-sans/600.css";
 @import "@fontsource/nunito-sans/700.css";
-@import "@fontsource/caveat/600.css";
 @import "./styles/theme.css";
 @import "./styles/shell.css";
+
+/* Fixed-copy Caveat for the brand tagline and “Support local”. See docs/FRONTEND_PERFORMANCE.md. */
+@font-face {
+  font-family: Caveat;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./assets/fonts/caveat-fixed-copy-600.woff2") format("woff2");
+}
+
+@layer components {
+  .hero-copy {
+    @apply relative z-10 flex max-w-[62%] flex-col gap-2;
+  }
+
+  .hero-copy > h1 {
+    @apply font-heading text-2xl leading-tight font-extrabold text-primary;
+  }
+
+  .hero-description {
+    @apply font-body text-sm text-body;
+  }
+
+  .hero-note {
+    @apply font-script text-xl leading-none font-semibold text-primary;
+  }
+}
 
 *,
 *::before,

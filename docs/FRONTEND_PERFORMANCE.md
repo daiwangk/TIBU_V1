@@ -181,3 +181,31 @@ A second run rotated all five conditions to control for the baseline drift betwe
 Applying the skip link's semibold weight only when focused moved the median font request start on #82 from 72 to 379 ms. In that run, the median simulated LCP was 3,064 ms on #80, 3,216 ms on unchanged #82 and 3,063 ms with the correction. The focused link retains its semibold style, focus ring, and target. [Skip-link isolation](https://github.com/daiwangk/TIBU_V1/actions/runs/46680764944)
 
 The six desktop-only shell rules occupy 596 raw bytes. On the original #82 production build, extracting them would save 97 gzip bytes on the common CSS and add a 306 B gzip desktop stylesheet, costing 209 extra bytes and another request on desktop. The rules stay in the shared stylesheet.
+## G2b Caveat subset
+
+The self-hosted Caveat Semibold subset covers two fixed phrases: “Discover Homegrown Businesses around you.” and “Support local”. It replaces the 51,220 B Latin WOFF2 with an 11,992 B WOFF2. The original license is in `public/fonts/OFL-Caveat.txt`.
+
+The initial JS ceiling remains 235,032 B gzip. The shell browser check verifies both phrases at 360px, 390px, and 1280px. It renders a test-only tagline specimen at 1280px because the shell only displays the tagline on mobile.
+
+If either phrase changes, update the text below and the font test in `scripts/verify-shell.mjs`. Run from the repository root with the npm dependencies installed. The Python tools are only needed to regenerate the asset.
+
+```sh
+python -m pip install "fonttools==4.61.1" "brotli==1.1.0"
+python -m fontTools.subset node_modules/@fontsource/caveat/files/caveat-latin-600-normal.woff2 "--text=Discover Homegrown Businesses around you. Support local" "--layout-features=*" "--name-IDs=*" --name-legacy "--name-languages=*" --flavor=woff2 --output-file=src/assets/fonts/caveat-fixed-copy-600.woff2
+```
+
+### Evaluated, not shipped
+
+Measurements use `a046410` as the 235,032 B gzip baseline. [Candidate builds and paired runs](https://github.com/daiwangk/TIBU_V1/actions/runs/46698963796)
+
+| Candidate | Result |
+|---|---|
+| Seller adapter | Added 2,389 B initial JS gzip. |
+| Admin adapter | Added 1,501 B initial JS gzip. |
+| Both adapters | Saved 1,716 B initial JS gzip and added one startup JS request on Home, Search and Product. |
+| Full login sheet split | Saved 365 B initial JS gzip. Cold tap to visible dialog rose from 17 ms to 308 ms. |
+| Login body split | Saved 143 B initial JS gzip. Added a body request before the form could load. |
+| Both adapters and login body | Saved 1,879 B initial JS gzip, with both request trade-offs. |
+| Matched route preload | Saved 0 B initial JS gzip. Simulated median paired LCP improved by 227 ms on Search and 182 ms on Product, while unthrottled changes were 0 ms and 8 ms slower. Added 110 B and 209 B of gzip HTML. |
+| Hero font preload | Saved 0 B initial JS gzip and zero requests. Added 57 B of gzip HTML with 0 ms median paired LCP gain in either mode. |
+| Sentry deferral | The SDK stayed eager. The shipped saving is 0 B. |

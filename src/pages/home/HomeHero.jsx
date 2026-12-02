@@ -13,14 +13,14 @@ export default function HomeHero() {
   return (
     <section aria-labelledby="home-title">
       <div className="relative overflow-hidden bg-blush px-screen pt-6 pb-5">
-        <div className="relative z-10 flex max-w-[62%] flex-col gap-2">
-          <h1 id="home-title" className="font-heading text-2xl font-extrabold leading-tight text-primary">
+        <div className="hero-copy">
+          <h1 id="home-title">
             Find your next favourite, close to home.
           </h1>
-          <p className="font-body text-sm text-body">
+          <p className="hero-description">
             Handmade, home-cooked and one-of-a-kind finds from local sellers.
           </p>
-          <p className="font-script text-xl font-semibold leading-none text-primary">Support local</p>
+          <p className="hero-note">Support local</p>
         </div>
 
         {/* Decor cluster, right side */}
