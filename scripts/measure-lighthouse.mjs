@@ -19,10 +19,9 @@ const lighthouseEntry = resolveTools.resolve('lighthouse');
 const { default: lighthouse } = await import(pathToFileURL(lighthouseEntry));
 const { launch } = await import(pathToFileURL(createRequire(lighthouseEntry).resolve('chrome-launcher')));
 const { connect } = await import(pathToFileURL(createRequire(lighthouseEntry).resolve('puppeteer-core')));
+const { LanternFirstContentfulPaint } = await import(new URL('./computed/metrics/lantern-first-contentful-paint.js', pathToFileURL(lighthouseEntry)));
 const routes = [
   ['Home', '/'],
-  ['Search', '/search?q=candle'],
-  ['Product', '/p/aura-candles-vanilla-soy-candle'],
 ];
 const metricIds = ['largest-contentful-paint', 'cumulative-layout-shift', 'total-blocking-time'];
 const contentTypes = {
@@ -115,7 +114,7 @@ function listen(server) {
 
 async function navigate(server, chrome, route) {
   const url = `http://127.0.0.1:${server.address().port}${route}`;
-  const { lhr } = await lighthouse(url, {
+  const { lhr, artifacts } = await lighthouse(url, {
     port: chrome.port,
     onlyCategories: ['performance'],
     throttlingMethod: 'simulate',
@@ -136,8 +135,33 @@ async function navigate(server, chrome, route) {
   const observedLcp = lhr.audits.metrics?.details?.items[0].observedLargestContentfulPaint;
   const lcpNode = lhr.audits['lcp-breakdown-insight']?.details?.items?.find((item) => item.type === 'node');
   const fcp = lhr.audits['first-contentful-paint'].numericValue;
-  const lcpPhases = lhr.audits['lcp-breakdown-insight']?.details?.items?.find((item) => item.type === 'table')?.items;
-  return { data, requests, observedLcp, fcp, lcpPhases, lcpNode, version: lhr.lighthouseVersion, browser: lhr.environment.hostUserAgent };
+  let paintGraph;
+  try {
+    const result = await LanternFirstContentfulPaint.request({
+      trace: artifacts.Trace,
+      devtoolsLog: artifacts.DevtoolsLog,
+      gatherContext: artifacts.GatherContext,
+      settings: lhr.configSettings,
+      URL: artifacts.URL,
+      SourceMaps: artifacts.SourceMaps,
+      simulator: null,
+      HostDPR: artifacts.HostDPR,
+    }, { computedCache: new Map() });
+    const tail = (simulation) => [...simulation.nodeTimings]
+      .sort((a, b) => b[1].endTime - a[1].endTime)
+      .slice(0, 14)
+      .map(([node, timing]) => ({
+        type: node.type, start: timing.startTime, end: timing.endTime,
+        url: node.request?.url?.split('/').at(-1), priority: node.request?.priority,
+        initiator: node.request?.initiator?.type,
+        events: node.type === 'cpu' ? node.childEvents?.slice(0, 5).map((event) => event.name) : undefined,
+        deps: node.getDependencies().map((dep) => dep.request?.url?.split('/').at(-1) ?? dep.type),
+      }));
+    paintGraph = { optimistic: tail(result.optimisticEstimate), pessimistic: tail(result.pessimisticEstimate) };
+  } catch (error) {
+    paintGraph = { error: error.stack };
+  }
+  return { data, requests, observedLcp, fcp, paintGraph, lcpNode, version: lhr.lighthouseVersion, browser: lhr.environment.hostUserAgent };
 }
 
 async function checkContactBarClearance(page, origin, failures) {
@@ -239,32 +263,17 @@ const base = join(scratch, 'base');
 const head = join(scratch, 'head');
 const baseServer = staticServer(base);
 const headServer = staticServer(head);
-const homeFiles = [
-  'pages/home/LocationPrompt.jsx',
-  'pages/home/AvailableTodaySection.jsx',
-  'pages/home/NearYouSection.jsx',
-  'pages/home/NewBusinessesSection.jsx',
-  'pages/home/NewProductsSection.jsx',
-  'pages/home/BusinessRowSkeleton.jsx',
-  'pages/home/ProductRowSkeleton.jsx',
-  'components/CategoryShortcuts.jsx',
-  'components/HorizontalScroller.jsx',
-  'components/SectionHeader.jsx',
-  'components/BusinessCard.jsx',
-  'components/ProductCard.jsx',
-];
-const baselineHome = new Map(await Promise.all(homeFiles.map(async (file) => [
-  file, await readFile(resolve(baseDirectory, 'src', file), 'utf8'),
-])));
-const probes = [
-  ['home-layout', (path) => baselineHome.get(path)],
-  ['location-banner', (path) => path === homeFiles[0] ? baselineHome.get(path) : undefined],
-  ['no-mock-wait', (path, source) => path === 'services/mock/index.js' ? source.replace('const DELAY_MS = 150;', 'const DELAY_MS = 0;') : undefined],
-  ['skip-discovery-css', (path, source) => path === 'index.css' ? source.replace('@import "./styles/discovery.css";', '') : undefined],
-].map(([name, transform]) => {
-  const outDir = join(scratch, name);
-  return { name, transform, outDir, server: staticServer(outDir) };
-});
+const fadeOff = join(scratch, 'fade-off');
+const fadeOffServer = staticServer(fadeOff);
+const skipHomeFade = {
+  name: 'remove-page-fade-for-home-probe',
+  enforce: 'pre',
+  transform(source, id) {
+    if (id.replaceAll('\\\\', '/').endsWith('/src/styles/shell.css')) {
+      return source.replace('animation: page-entry var(--motion-fast) var(--ease-ui);', 'animation: none;');
+    }
+  },
+};
 let chrome;
 try {
   const productionEnv = {
@@ -287,6 +296,8 @@ try {
   }
   await buildFixture(baseDirectory, base);
   await buildFixture(headDirectory, head);
+  await buildFixture(headDirectory, fadeOff, false, [skipHomeFade]);
+  await listen(fadeOffServer);
   await listen(baseServer);
   await listen(headServer);
   chrome = await launch({
@@ -308,41 +319,28 @@ try {
   for (const [name, route] of routes) {
     const before = [];
     const after = [];
+    const noFade = [];
     for (let run = 0; run < 3; run += 1) {
       const order = run === 1 ? [['PR', headServer], ['main', baseServer]] : [['main', baseServer], ['PR', headServer]];
+      order.splice(run, 0, ['fade-off', fadeOffServer]);
       const samples = {};
       for (const [label, server] of order) {
         samples[label] = await navigate(server, chrome, route);
-        const { data, requests, observedLcp, fcp, lcpPhases, lcpNode } = samples[label];
-        console.log(JSON.stringify({ route: name, label, run: run + 1, data, observedLcp, fcp, lcpPhases, lcpNode,
+        const { data, requests, observedLcp, fcp, paintGraph, lcpNode } = samples[label];
+        console.log(JSON.stringify({ route: name, label, run: run + 1, data, observedLcp, fcp, paintGraph, lcpNode,
           ...(run === 0 ? { requests } : {}) }));
       }
       const { main: previous, PR: current } = samples;
       before.push(previous.data);
       after.push(current.data);
+      noFade.push(samples['fade-off'].data);
       environment = current;
     }
     console.log(`| ${name} | ${format(median(before))} | ${format(median(after))} |`);
+    console.log(`Fade-off ${name}: ${format(median(noFade))}`);
   }
   console.log('');
   console.log(`Lighthouse ${environment.version}, simulated mobile throttling, optimized loopback fixtures. ${environment.browser}`);
-  for (const { name, transform, outDir, server } of probes) {
-    await buildFixture(headDirectory, outDir, false, [{
-      name: 'home-lcp-' + name,
-      enforce: 'pre',
-      transform(source, id) {
-        const path = id.replaceAll('\\\\', '/').split('/src/').at(-1);
-        return transform(path, source);
-      },
-    }]);
-    await listen(server);
-    const values = [];
-    for (let index = 0; index < 2; index += 1) {
-      const { data, fcp, observedLcp, lcpNode, lcpPhases } = await navigate(server, chrome, '/');
-      values.push({ data, fcp, observedLcp, lcpNode, lcpPhases });
-    }
-    console.log(JSON.stringify({ homeProbe: name, values }));
-  }
   const browser = await connect({ browserURL: `http://127.0.0.1:${chrome.port}` });
   try {
     await verifyOverlays(headDirectory, browser);
@@ -351,9 +349,9 @@ try {
   }
   await smokeTest(headServer, chrome);
 } finally {
-  for (const { server } of probes) server.close();
   await chrome?.kill();
   baseServer.close();
   headServer.close();
+  fadeOffServer.close();
   await rm(scratch, { recursive: true, force: true });
 }

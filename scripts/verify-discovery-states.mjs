@@ -4,8 +4,9 @@ import assert from 'node:assert/strict';
 // retry actions and route guards are the same ones used in normal browsing.
 export const discoveryFixture = {
   name: 'discovery-state-test-mock',
+  enforce: 'pre',
   transform(source, id) {
-    const path = id.replaceAll('\\', '/');
+    const path = id.replaceAll('\\', '/').split('?')[0];
     if (path.endsWith('/src/app/authSync.js')) {
       return source.replace(
         "if (dataSource !== 'supabase') {\n    syncSession(null);",
