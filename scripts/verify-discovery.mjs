@@ -23,6 +23,22 @@ export default async function verifyDiscovery(page, origin, widths) {
     }
   }
 
+  await page.goto(origin);
+  for (const [title, tab, sort, today] of [
+    ['New businesses', 'businesses', 'newest', null],
+    ['New products', 'products', 'newest', null],
+    ['Available today', 'products', 'newest', '1'],
+  ]) {
+    const link = 'section[aria-label="' + title + '"] a.section-link';
+    await page.waitForSelector(link);
+    const href = await page.$eval(link, (element) => element.href);
+    const { searchParams } = new URL(href);
+    assert.equal(searchParams.get('scope'), 'city');
+    assert.equal(searchParams.get('tab'), tab);
+    assert.equal(searchParams.get('sort'), sort);
+    assert.equal(searchParams.get('today'), today);
+  }
+
   await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
   await page.goto(origin + '/search?q=candle');
   await page.waitForSelector('button[aria-label="Go back"]', { visible: true });
@@ -63,6 +79,7 @@ export default async function verifyDiscovery(page, origin, widths) {
     await page.waitForSelector('footer.detail-contact', { visible: true });
     for (const width of [1024, 1280, 1440]) {
       await page.setViewport({ width, height: 844 });
+      await page.waitForSelector('footer.detail-contact', { visible: true });
       assert.ok(await page.evaluate((art, info) => {
         const a = document.querySelector(art).getBoundingClientRect();
         const b = document.querySelector(info).getBoundingClientRect();
@@ -72,4 +89,10 @@ export default async function verifyDiscovery(page, origin, widths) {
       }, media, copy), route + ' details are two-column at ' + width + 'px');
     }
   }
+  await page.goto(origin + '/search?q=zz-no-matching-item');
+  await page.waitForFunction(() => document.querySelector('main')?.textContent.includes('No results for'));
+  assert.ok(await page.$('.state-layout svg[aria-hidden="true"]'));
+  await page.goto(origin + '/missing-g3-g4-verification');
+  await page.waitForSelector('main h1');
+  assert.equal(await page.$eval('main h1', (heading) => heading.textContent), 'Page not found');
 }
