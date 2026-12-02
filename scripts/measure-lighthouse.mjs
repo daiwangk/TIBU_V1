@@ -238,15 +238,24 @@ const baseServer = staticServer(base);
 const headServer = staticServer(head);
 let chrome;
 try {
-  Object.assign(process.env, {
+  const productionEnv = {
     VITE_DATA_SOURCE: 'supabase',
     VITE_SUPABASE_URL: 'https://supabase.example.invalid',
     VITE_SUPABASE_ANON_KEY: 'size-measurement-placeholder',
     VITE_SITE_URL: 'https://tibu.example.invalid',
     VITE_SENTRY_DSN: 'size-measurement-placeholder',
-  });
-  await buildFixture(baseDirectory, base, true);
-  await buildFixture(headDirectory, head, true);
+  };
+  const priorEnv = new Map(Object.keys(productionEnv).map((key) => [key, process.env[key]]));
+  try {
+    Object.assign(process.env, productionEnv);
+    await buildFixture(baseDirectory, base, true);
+    await buildFixture(headDirectory, head, true);
+  } finally {
+    for (const [key, value] of priorEnv) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
   await buildFixture(baseDirectory, base);
   await buildFixture(headDirectory, head);
   await listen(baseServer);
@@ -261,13 +270,6 @@ try {
     ],
   });
 
-  await smokeTest(headServer, chrome);
-  const browser = await connect({ browserURL: `http://127.0.0.1:${chrome.port}` });
-  try {
-    await verifyOverlays(headDirectory, browser);
-  } finally {
-    browser.disconnect();
-  }
   console.log('');
   console.log('## Lighthouse mobile · three cold runs per route');
   console.log('');
@@ -295,6 +297,13 @@ try {
   }
   console.log('');
   console.log(`Lighthouse ${environment.version}, simulated mobile throttling, optimized loopback fixtures. ${environment.browser}`);
+  await smokeTest(headServer, chrome);
+  const browser = await connect({ browserURL: `http://127.0.0.1:${chrome.port}` });
+  try {
+    await verifyOverlays(headDirectory, browser);
+  } finally {
+    browser.disconnect();
+  }
 } finally {
   await chrome?.kill();
   baseServer.close();

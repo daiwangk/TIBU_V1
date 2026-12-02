@@ -45,6 +45,7 @@ export default async function verifyDiscovery(page, origin, widths) {
   await page.click('button[aria-label="Go back"]');
   await page.waitForFunction(() => location.pathname === '/');
 
+  await page.waitForSelector('form[role="search"] input', { visible: true });
   await page.click('form[role="search"] input');
   await page.waitForFunction(() => location.pathname === '/search');
   await page.waitForSelector('button[aria-label="Go back"]', { visible: true });
