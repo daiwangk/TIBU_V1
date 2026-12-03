@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Package, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import Button from '../../../components/ui/Button';
 import EmptyState from '../../../components/ui/EmptyState';
+import StateArt from '../../../components/decor/StateArt';
 import ProductForm from '../product/ProductForm';
 import { byCreated } from '../product/productModel';
 import ProductRow from '../product/ProductRow';
@@ -42,7 +43,7 @@ export default function ProductsStep({ business, onBack, onSaved }) {
     <div className="flex flex-col gap-4">
       {products.length === 0 ? (
         <EmptyState
-          icon={<Package size={28} aria-hidden="true" />}
+          illustration={<StateArt kind="results" />}
           title="Add your first product"
           text="List at least one product with a photo so customers can see what you sell."
           action={{ label: 'Add product', onClick: () => setEditing('new') }}

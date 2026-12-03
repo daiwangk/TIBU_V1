@@ -8,10 +8,11 @@
  * All 4 states: loading (skeleton), empty (EmptyState), error (ErrorState + retry), data.
  */
 
-import { MessageSquare, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { formatRating, formatRelativeTime } from '../../lib/format';
 import { useReviews } from '../../queries/catalog';
 import EmptyState from '../../components/ui/EmptyState';
+import StateArt from '../../components/decor/StateArt';
 import ErrorState from '../../components/ui/ErrorState';
 import Skeleton from '../../components/ui/Skeleton';
 import SellerPage from './SellerPage';
@@ -67,8 +68,8 @@ function ReviewRow({ review }) {
         <span className="text-muted text-xs mx-1" aria-hidden="true">•</span>
         <span className="text-muted text-xs">{formatRelativeTime(review.createdAt)}</span>
       </div>
+      <span className="sr-only">{`${review.rating} out of 5 stars`}</span>
       <div className="flex text-primary" aria-hidden="true">
-        <span className="sr-only">{`${review.rating} out of 5 stars`}</span>
         {Array.from({ length: 5 }).map((_, i) => (
           <Star
             key={i}
@@ -116,7 +117,7 @@ function ReviewsContent({ business }) {
 
         {!isLoading && !isError && reviews?.length === 0 && (
           <EmptyState
-            icon={<MessageSquare size={32} aria-hidden="true" />}
+            illustration={<StateArt kind="messages" />}
             title="No reviews yet"
             text="Reviews from customers will appear here."
           />

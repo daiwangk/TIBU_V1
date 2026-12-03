@@ -1,4 +1,4 @@
-import { PackageX } from 'lucide-react';
+import StateArt from '../../components/decor/StateArt';
 import { useNavigate, useParams } from 'react-router-dom';
 import EmptyState from '../../components/ui/EmptyState';
 import ProductForm from './product/ProductForm';
@@ -14,7 +14,7 @@ export default function SellerProductPage() {
       {(business) =>
         id && !business.products.some((p) => p.id === id) ? (
           <EmptyState
-            icon={<PackageX size={28} aria-hidden="true" />}
+            illustration={<StateArt kind="missing" />}
             title="We couldn't find that product"
             text="It may have been deleted."
             action={{ label: 'Back to products', to: '/seller/products' }}

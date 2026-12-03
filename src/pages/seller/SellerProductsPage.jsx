@@ -1,6 +1,7 @@
-import { Package, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
+import StateArt from '../../components/decor/StateArt';
 import { byCreated } from './product/productModel';
 import SellerPage from './SellerPage';
 import SellerProductRow from './SellerProductRow';
@@ -14,7 +15,7 @@ export default function SellerProductsPage() {
         if (products.length === 0) {
           return (
             <EmptyState
-              icon={<Package size={28} aria-hidden="true" />}
+              illustration={<StateArt kind="results" />}
               title="Add your first product"
               text="Products with photos are what customers browse on your shop page."
               action={{ label: 'Add product', to: '/seller/products/new' }}

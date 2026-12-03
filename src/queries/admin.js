@@ -37,6 +37,7 @@ export function useDecideApplication() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input) => decideApplication(input),
+    meta: { silent: true },
     onSettled: (_data, _error, input) =>
       Promise.all(
         [['applications'], qk.application(input.businessId), ['business'], ['businesses'], ['products']].map((queryKey) =>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Camera } from 'lucide-react';
 import { fileToObjectUrl } from '../lib/image';
 import PendingUpload from './PendingUpload';
@@ -14,16 +14,18 @@ import ImagePlaceholder from './ui/ImagePlaceholder';
  *   hint?: string,
  *   imageUrl: string|null,
  *   alt: string,
+ *   photoName: string,
  *   shape?: 'square' | 'video',
  *   upload: (file: File) => Promise<unknown>,
  *   error?: string,
  *   onBusyChange?: (busy: boolean) => void,
  * }} props
  */
-export default function ImageSlot({ label, hint, imageUrl, alt, shape = 'square', upload, error, onBusyChange }) {
+export default function ImageSlot({ label, hint, imageUrl, alt, photoName, shape = 'square', upload, error, onBusyChange }) {
   const [picked, setPicked] = useState(null); // { file, preview } while a photo is on its way
   const [failed, setFailed] = useState(false);
   const pickedRef = useRef(null);
+  const nextKey = useRef(0);
   // A failed upload waits for Retry or Remove without locking the step's buttons.
   const busy = picked !== null && !failed;
 
@@ -38,7 +40,7 @@ export default function ImageSlot({ label, hint, imageUrl, alt, shape = 'square'
   function pick(file) {
     if (picked?.preview) URL.revokeObjectURL(picked.preview);
     setFailed(false);
-    setPicked({ file, preview: fileToObjectUrl(file) });
+    setPicked({ key: nextKey.current++, file, preview: fileToObjectUrl(file) });
   }
 
   function clear() {
@@ -47,7 +49,7 @@ export default function ImageSlot({ label, hint, imageUrl, alt, shape = 'square'
     setPicked(null);
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     onBusyChange?.(busy);
   }, [busy, onBusyChange]);
 
@@ -59,7 +61,7 @@ export default function ImageSlot({ label, hint, imageUrl, alt, shape = 'square'
       <p className="font-body text-sm font-semibold text-ink">{label}</p>
       <div className={picked ? 'w-full' : frame}>
         {picked ? (
-          <PendingUpload key={picked.file.name + picked.file.size} file={picked.file} preview={picked.preview} upload={upload} onStatusChange={(status) => setFailed(status === 'error')} onDone={clear} onDismiss={clear} />
+          <PendingUpload key={picked.key} file={picked.file} preview={picked.preview} upload={upload} onStatusChange={(status) => setFailed(status === 'error')} onDone={clear} onDismiss={clear} />
         ) : imageUrl ? (
           <img src={imageUrl} alt={alt} className={`${aspect} w-full rounded-card border border-border object-cover`} />
         ) : (
@@ -68,7 +70,7 @@ export default function ImageSlot({ label, hint, imageUrl, alt, shape = 'square'
       </div>
       <div className="flex flex-col items-start gap-1">
         <PhotoPicker
-          label={<><Camera size={18} aria-hidden="true" />{imageUrl ? 'Replace photo' : 'Choose photo'}</>}
+          label={<><Camera size={18} aria-hidden="true" />{imageUrl || picked ? 'Replace' : 'Choose'} {photoName}</>}
           disabled={busy}
           onPick={(files) => pick(files[0])}
         />

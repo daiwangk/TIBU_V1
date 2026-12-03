@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { toast } from 'sonner';
 import { fileToObjectUrl } from '../lib/image';
@@ -10,7 +10,7 @@ import IconButton from './ui/IconButton';
 /**
  * A grid of saved photos (each with a Remove button) plus the ones still uploading, and an "Add photos"
  * button until `max` is reached. Uploads run one at a time; a failed one waits for Retry or Remove without
- * holding up the rest. `onBusyChange(true)` while any upload is waiting or in flight.
+ * holding up the rest. `onBusyChange(true)` while an upload is queued or a photo change is in flight.
  *
  * @param {{
  *   images: Array<{ id: string, url: string }>,
@@ -35,10 +35,11 @@ export default function PhotoGrid({ images, max, upload, remove, noun = 'photo',
   // Preview URLs are made when files are chosen and revoked when their row goes, or with the grid.
   useEffect(() => () => pendingRef.current.forEach((p) => p.preview && URL.revokeObjectURL(p.preview)), []);
 
-  const busy = pending.some((p) => statuses[p.key] !== 'error');
+  const uploading = pending.some((p) => statuses[p.key] !== 'error');
+  const busy = uploading || removingId !== null;
   // One upload at a time: the one in flight, else the first waiting (a retried row queues behind it).
   const activeKey = (pending.find((p) => statuses[p.key] === 'uploading') ?? pending.find((p) => (statuses[p.key] ?? 'waiting') === 'waiting'))?.key;
-  useEffect(() => {
+  useLayoutEffect(() => {
     onBusyChange?.(busy);
   }, [busy, onBusyChange]);
 
@@ -51,6 +52,7 @@ export default function PhotoGrid({ images, max, upload, remove, noun = 'photo',
   }
 
   async function handleRemove(id) {
+    if (disabled || busy) return;
     setRemovingId(id);
     try {
       await remove(id);
@@ -77,7 +79,7 @@ export default function PhotoGrid({ images, max, upload, remove, noun = 'photo',
               <img src={image.url} alt={`${noun[0].toUpperCase()}${noun.slice(1)} ${i + 1}`} className="h-full w-full object-cover" />
               <IconButton
                 label={`Remove ${noun} ${i + 1}`}
-                disabled={removingId === image.id}
+                disabled={disabled || busy}
                 onClick={() => handleRemove(image.id)}
                 className="absolute right-0.5 top-0.5 bg-surface/90"
               >
@@ -96,6 +98,7 @@ export default function PhotoGrid({ images, max, upload, remove, noun = 'photo',
                 preview={p.preview}
                 upload={upload}
                 active={p.key === activeKey}
+                disabled={disabled || removingId !== null}
                 onStatusChange={(status) => setStatuses((s) => ({ ...s, [p.key]: status }))}
                 onDone={() => drop(p.key)}
                 onDismiss={() => drop(p.key)}
@@ -105,7 +108,7 @@ export default function PhotoGrid({ images, max, upload, remove, noun = 'photo',
         </ul>
       )}
       <div className="flex items-center gap-3">
-        <PhotoPicker label={`Add ${noun}s`} multiple disabled={disabled || room <= 0} onPick={handlePick} />
+        <PhotoPicker label={`Add ${noun}s`} multiple disabled={disabled || removingId !== null || room <= 0} onPick={handlePick} />
         <p className="font-body text-sm text-muted">{images.length} of {max}</p>
       </div>
     </div>

@@ -23,6 +23,7 @@ export default function BrandingStep({ business, onBack, onSaved, showFooter = t
 
   function handleSubmit(e) {
     e.preventDefault();
+    if (busy) return;
     if (!business.logoUrl) {
       setMissingLogo(true);
       return;
@@ -37,6 +38,7 @@ export default function BrandingStep({ business, onBack, onSaved, showFooter = t
         hint="A square photo works best. Customers see it on your shop card."
         imageUrl={business.logoUrl}
         alt="Your logo"
+        photoName="logo"
         error={missingLogo && !business.logoUrl ? 'Add a logo to continue' : undefined}
         upload={(file) => upload.mutateAsync({ kind: 'logo', file })}
         onBusyChange={setLogoBusy}
@@ -47,6 +49,7 @@ export default function BrandingStep({ business, onBack, onSaved, showFooter = t
         hint="A wide 16:9 photo shown at the top of your page."
         imageUrl={business.bannerUrl}
         alt="Your banner"
+        photoName="banner"
         shape="video"
         upload={(file) => upload.mutateAsync({ kind: 'banner', file })}
         onBusyChange={setBannerBusy}

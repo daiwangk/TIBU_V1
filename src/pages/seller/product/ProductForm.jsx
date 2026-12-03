@@ -73,11 +73,13 @@ export default function ProductForm({ business, productId, onClose }) {
   const set = (name, value) => setValue(name, value, { shouldDirty: true, shouldValidate: true });
 
   function requestClose() {
+    if (photosBusy || isSubmitting || deleteProduct.isPending) return;
     if (isDirty) setConfirmLeave(true);
     else onClose();
   }
 
   async function onValid(values) {
+    if (photosBusy || saveProduct.isPending || deleteProduct.isPending) return;
     setFailure(null);
     try {
       const saved = await saveProduct.mutateAsync(formToProductInput(values, currentId));
@@ -103,14 +105,14 @@ export default function ProductForm({ business, productId, onClose }) {
   }
 
   // The category select reads its value once, when it mounts, so wait until the options exist.
-  if (!categories.isSuccess) {
+  if (categories.data === undefined) {
     return <ProductFormLoading error={categories.isError ? categories.error : undefined} onRetry={() => categories.refetch()} onClose={onClose} />;
   }
 
   return (
-    <form onSubmit={handleSubmit(onValid)} noValidate className="flex flex-col gap-5">
+    <form onSubmit={handleSubmit(onValid)} noValidate className="mx-auto flex w-full lg:max-w-2xl flex-col gap-5">
       <div className="flex items-center gap-2">
-        <Button type="button" variant="ghost" onClick={requestClose} disabled={photosBusy}>
+        <Button type="button" variant="ghost" onClick={requestClose} disabled={photosBusy || isSubmitting || deleteProduct.isPending}>
           <ChevronLeft size={18} aria-hidden="true" />
           Products
         </Button>
@@ -165,6 +167,7 @@ export default function ProductForm({ business, productId, onClose }) {
             images={product?.images ?? []}
             max={PRODUCT_IMAGES_MAX}
             noun="photo"
+            disabled={isSubmitting || deleteProduct.isPending}
             upload={(file) => uploadImage.mutateAsync({ productId: currentId, file })}
             remove={(imageId) => removeImage.mutateAsync(imageId)}
             onBusyChange={setPhotosBusy}
@@ -198,18 +201,18 @@ export default function ProductForm({ business, productId, onClose }) {
       </div>
 
       <div className="flex gap-3">
-        <Button type="submit" size="lg" className="flex-[2]" loading={isSubmitting} disabled={photosBusy}>
+        <Button type="submit" size="lg" className="flex-[2]" loading={isSubmitting} disabled={photosBusy || deleteProduct.isPending}>
           {currentId ? 'Save changes' : 'Save product'}
         </Button>
         {currentId && (
-          <Button type="button" variant="secondary" size="lg" className="flex-1" onClick={requestClose} disabled={photosBusy || isSubmitting}>
+          <Button type="button" variant="secondary" size="lg" className="flex-1" onClick={requestClose} disabled={photosBusy || isSubmitting || deleteProduct.isPending}>
             Done
           </Button>
         )}
       </div>
 
       {currentId && (
-        <Button type="button" variant="danger" onClick={() => setConfirmDelete(true)} disabled={photosBusy}>
+        <Button type="button" variant="danger" onClick={() => setConfirmDelete(true)} disabled={photosBusy || isSubmitting || deleteProduct.isPending}>
           Delete product
         </Button>
       )}
