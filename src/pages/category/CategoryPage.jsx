@@ -125,34 +125,41 @@ export default function CategoryPage() {
   // ── Loading state ──
   if (catPending) {
     return (
-      <div className="flex flex-col">
+      <main className="flex flex-col" aria-busy="true">
+        <h1 className="sr-only">Loading category</h1>
         <div className="h-14 bg-surface border-b border-border animate-pulse" aria-hidden="true" />
         <CategorySkeleton tab={tab} />
-      </div>
+      </main>
     );
   }
 
   // ── Error fetching category ──
   if (catError) {
     return (
-      <ErrorState
-        illustration={<StateArt kind="error" />} message="We couldn't load this category."
-        onRetry={() => catRefetch()}
-        className="mt-16"
-      />
+      <main>
+        <h1 className="sr-only">Category</h1>
+        <ErrorState
+          illustration={<StateArt kind="error" />} message="We couldn't load this category."
+          onRetry={() => catRefetch()}
+          className="mt-16"
+        />
+      </main>
     );
   }
 
   // ── Not found (null returned by getCategory) ──
   if (category == null) {
     return (
-      <EmptyState
+      <main>
+        <EmptyState
+          heading="h1"
           illustration={<StateArt kind="missing" />}
-        title="Category not found"
-        text="This category doesn't exist or may have moved."
-        action={{ label: 'Go Home', onClick: () => navigate('/') }}
-        className="mt-16"
-      />
+          title="Category not found"
+          text="This category doesn't exist or may have moved."
+          action={{ label: 'Go Home', onClick: () => navigate('/') }}
+          className="mt-16"
+        />
+      </main>
     );
   }
 
@@ -178,7 +185,7 @@ export default function CategoryPage() {
   const businessParams = { ...searchBase };
 
   return (
-    <div className="flex flex-col pb-4">
+    <main className="flex flex-col pb-4">
       <PageHeader title={category.name} fallbackTo="/" actions={<LocationChip />} />
 
       <CategoryFilters
@@ -203,6 +210,6 @@ export default function CategoryPage() {
           <BusinessList params={businessParams} />
         )}
       </div>
-    </div>
+    </main>
   );
 }

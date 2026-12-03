@@ -26,6 +26,7 @@ import ImagePlaceholder from '../../components/ui/ImagePlaceholder';
 
 // Shared components
 import Logo from '../../components/brand/Logo';
+import Tagline from '../../components/brand/Tagline';
 import { formatPrice } from '../../lib/format';
 import TokenSwatches from './TokenSwatches';
 import DecorSet from './DecorSet';
@@ -135,7 +136,7 @@ export default function UiGalleryPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-bg font-body">
+    <main className="min-h-svh bg-bg font-body">
       <PageHeader title="UI Gallery" fallbackTo="/" />
 
       <div className="px-screen py-3 bg-lavender/60 border-b border-border text-xs text-body flex items-center justify-between">
@@ -359,7 +360,7 @@ export default function UiGalleryPage() {
         <div className="flex flex-col items-start gap-4 px-screen">
           <Logo size="sm" />
           <Logo size="md" />
-          <Logo size="lg" tagline />
+          <div><Logo size="lg" /><Tagline className="mt-1" /></div>
           <p id="rupee-check" className="font-body text-base text-body">
             Price glyph check: {formatPrice(1250)} · <strong className="font-bold text-ink">{formatPrice(12499)}</strong>
           </p>
@@ -481,6 +482,6 @@ export default function UiGalleryPage() {
 
       {/* Bottom spacer */}
       <div className="h-16" />
-    </div>
+    </main>
   );
 }

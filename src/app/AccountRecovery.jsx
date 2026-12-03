@@ -7,9 +7,10 @@ export default function AccountRecovery({ message, onRetry, canSignOut = true })
 
   if (!message) {
     return (
-      <div className="grid min-h-svh place-items-center" role="status" aria-label="Loading">
-        <Spinner size={32} />
-      </div>
+      <main className="grid min-h-svh place-items-center" aria-busy="true">
+        <h1 className="sr-only">Loading your account</h1>
+        <span role="status" aria-label="Loading"><Spinner size={32} /></span>
+      </main>
     );
   }
 

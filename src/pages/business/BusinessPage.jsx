@@ -59,16 +59,16 @@ export default function BusinessPage() {
 
   if (isError) {
     return (
-      <div className="min-h-screen bg-bg">
+      <main className="min-h-svh bg-bg">
         <PageHeader title="Business" fallbackTo="/" />
         <ErrorState illustration={<StateArt kind="error" />} error={error} onRetry={() => refetch()} />
-      </div>
+      </main>
     );
   }
 
   if (!business) {
     return (
-      <div className="min-h-screen bg-bg">
+      <main className="min-h-svh bg-bg">
         <PageHeader title="Business" fallbackTo="/" />
         <EmptyState
           illustration={<StateArt kind="missing" />}
@@ -79,7 +79,7 @@ export default function BusinessPage() {
             onClick: () => navigate('/'),
           }}
         />
-      </div>
+      </main>
     );
   }
 

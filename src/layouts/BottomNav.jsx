@@ -21,7 +21,7 @@ export default function BottomNav({ hasEnquiryUnread }) {
             aria-label={unread ? 'Profile, unread enquiries' : undefined}
             className="bottom-nav-link"
           >
-            <span data-unread={unread ? '' : undefined}><Icon size={22} aria-hidden="true" /></span>
+            <span data-unread={unread ? '' : undefined}><Icon size={24} strokeWidth={1.75} aria-hidden="true" /></span>
             {label}
           </NavLink>
         );

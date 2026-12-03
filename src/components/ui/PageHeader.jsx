@@ -25,7 +25,7 @@ export default function PageHeader({ title, titleAs: TitleTag = 'h1', fallbackTo
       className={`route-sticky page-header ${className}`}
     >
       <IconButton label="Go back" onClick={handleBack} className="-ml-2">
-        <ChevronLeft size={22} strokeWidth={2} aria-hidden="true" />
+        <ChevronLeft size={20} strokeWidth={1.75} aria-hidden="true" />
       </IconButton>
 
       <TitleTag className="page-heading">

@@ -138,7 +138,7 @@ export default function InboxPage({ as = 'customer' }) {
                   <Link
                     to={to}
                     state={{ focusThread: true }}
-                    className="flex min-h-[72px] items-start gap-3 px-screen py-3.5 hover:bg-lavender/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary motion-safe:transition-colors"
+                    className="flex min-h-18 items-start gap-3 px-screen py-3.5 hover:bg-lavender/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary motion-safe:transition-colors"
                   >
                     <Avatar
                       src={isSeller ? null : thread.businessLogoUrl}

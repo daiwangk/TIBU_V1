@@ -27,6 +27,9 @@ export const discoveryFixture = {
       removeProductImage: 'removeFixturePhoto(fixture.shop.products, args[0])',
       uploadBusinessImage: 'uploadFixtureBranding(fixture.shop, args[0])',
       removeBusinessImage: 'removeFixturePhoto([fixture.shop], args[0])',
+      listRecent: 'fixture?.recent ?? []',
+      listConnected: 'fixture?.connected ?? []',
+      getMyStats: 'fixture?.stats ?? null',
       getSavedIds: '{ businessIds: fixture?.savedBusinessIds ?? [], productIds: fixture?.savedProducts ?? [] }',
       getUnreadCounts: '{ enquiries: 0, notifications: 0 }',
       listSavedProducts: 'products.filter((row) => fixture?.savedProducts?.includes(row.id)).map((row) => copyProductSummary(row))',
@@ -44,7 +47,7 @@ export const discoveryFixture = {
       setSaved: 'removeFixtureSave(fixture, args[0])',
     };
     for (const [name, fallback] of Object.entries(fallbacks)) {
-      source = source.replace(`export const ${name} = unavailable;`,
+      source = source.replace(new RegExp(`export const ${name} = (?:unavailable|emptyActivity);`),
         `export async function ${name}(...args) {
           const fixture = window.discoveryFixture;
           if (fixture?.holdFor === '${name}') {
