@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 
 const widths = [360, 390, 430, 767, 768, 1023, 1024, 1280, 1440];
 const size = (page, width) => page.setViewport({ width, height: 844, isMobile: true, hasTouch: true });
+const settingsPaths = ['/notifications/settings', '/notifications/preferences'];
+const digestLabel = 'Grouped updates about new businesses near me';
 const testEmail = 'fixture@example.invalid';
 const password = 'test-password-123';
 
@@ -80,6 +82,14 @@ async function verifyAuth(page, origin) {
   await page.waitForFunction(() => document.activeElement.tagName === 'H1');
   await clickText(page, 'Resend email');
   await expectText(page, 'Sent again');
+  await clickText(page, 'Use a different email');
+  await expectText(page, 'Create your account');
+  await page.waitForFunction(() => document.activeElement.textContent === 'Create your account');
+  for (const [name, value] of [['fullName', 'Test customer'], ['email', testEmail], ['password', password], ['confirmPassword', password]]) {
+    await page.type('input[name="' + name + '"]', value);
+  }
+  await clickText(page, 'Create account');
+  await expectText(page, 'Check your inbox');
   await clickText(page, "I've confirmed — log in");
   await page.waitForSelector('input[autocomplete="current-password"]');
   assert.equal(await page.$eval('input[name="email"]', (input) => input.value), testEmail);
@@ -106,6 +116,48 @@ async function verifySwitch(page, selector = '[role="switch"]') {
   await page.focus(selector);
   await page.keyboard.press('Space');
   await page.waitForFunction((selector) => document.querySelector(selector)?.getAttribute('aria-checked') === 'false', {}, selector);
+}
+
+async function verifyPushUnavailable(context, origin, state) {
+  await fixturePage(context, state, async (page) => {
+    for (const mode of ['denied', 'unsupported']) {
+      const { identifier } = await page.evaluateOnNewDocument((mode) => {
+        window.pushPermissionRequests = 0;
+        if (mode === 'unsupported') {
+          Reflect.deleteProperty(window, 'Notification');
+          Reflect.deleteProperty(window, 'PushManager');
+        } else {
+          Object.defineProperty(Notification, 'permission', { configurable: true, value: 'denied' });
+          Notification.requestPermission = async () => {
+            window.pushPermissionRequests += 1;
+            return 'denied';
+          };
+        }
+      }, mode);
+      try {
+        for (const path of settingsPaths) {
+          await page.goto(origin + path);
+          await page.waitForSelector('main [role="switch"]', { visible: true });
+
+          // This build has one in-app digest preference and has no browser push enrollment control.
+          assert.deepEqual(await page.$eval('main [role="switch"]', (switches) => switches.map((button) => ({
+            label: [...button.labels].map((label) => label.textContent.trim()).join(' '),
+            checked: button.getAttribute('aria-checked'),
+          }))), [{ label: digestLabel, checked: 'true' }], mode + ' at ' + path);
+          assert.equal(await page.$eval('h1', (heading) => heading.textContent), 'Notification settings');
+          assert.ok(await page.evaluate((mode) => mode === 'denied'
+            ? Notification.permission === 'denied'
+            : !('Notification' in window) && !('PushManager' in window), mode));
+
+          await verifySwitch(page, 'main [role="switch"]');
+          assert.equal(await page.evaluate(() => window.pushPermissionRequests), 0);
+        }
+      } finally {
+        await page.removeScriptToEvaluateOnNewDocument(identifier);
+      }
+    }
+    console.log('Notification settings aliases matched with browser push denied and unsupported.');
+  });
 }
 
 async function verifySaved(page, origin) {
@@ -221,5 +273,6 @@ export default async function verifyAccount(context, origin) {
     await verifySaved(page, origin);
     await verifyThread(page, origin);
   });
+  await verifyPushUnavailable(context, origin, { session, profile });
   console.log('G5 auth, profile, Saved, messages and notifications passed across nine widths, including keyboard, focus and thread scroll.');
 }

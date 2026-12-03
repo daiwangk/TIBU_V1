@@ -121,7 +121,7 @@ function SavedList(props) {
     if (document.activeElement !== document.body) return;
 
     const next = [target.next, target.previous].find((button) => button?.isConnected);
-    const fallback = listRef.current?.querySelector('.state-layout a, .state-layout button');
+    const fallback = listRef.current?.querySelector('button[aria-pressed="true"], .state-layout a, .state-layout button');
     (next ?? fallback)?.focus();
   });
 
