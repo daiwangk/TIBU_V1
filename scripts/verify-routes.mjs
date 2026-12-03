@@ -203,9 +203,13 @@ async function verifyLayout(context, origin, strict) {
       await page.evaluate(() => document.fonts.ready);
       await page.waitForFunction(() => {
         const content = document.getElementById('main-content');
-        return content.querySelector('h1') && !content.querySelector('main[aria-busy=true]');
+        return content.querySelector('h1') && !content.querySelector('[aria-busy=true], [role=status][aria-label^="Loading"]');
       }, { timeout: 4000 }).catch(() => {});
       await page.focus('.skip-link');
+      if (!await page.$eval('.skip-link', (link) => {
+        const { width, height } = link.getBoundingClientRect();
+        return width > 1 && height > 1;
+      })) findings.push(path + ' did not reveal the focused skip link');
       await page.keyboard.press('Enter');
       if (!await page.evaluate(() => document.activeElement?.id === 'main-content')) findings.push(path + ' skipped to the wrong target');
       for (const width of routeWidths) {
@@ -232,6 +236,8 @@ async function verifyActivityStates(context, origin) {
   const cases = [
     ['/recent', 'Customer', 'listRecent', 'Loading recently viewed', 'Nothing viewed yet'],
     ['/connected', 'Customer', 'listConnected', 'Loading previously connected', 'No sellers contacted yet'],
+    ['/sell', 'Customer', 'getMe', 'Loading', "We couldn't find your profile.", { emptyProfile: true }],
+    ['/seller/reviews', 'Seller', 'listReviews', 'Loading reviews', 'No reviews yet'],
     ['/seller', 'Seller', 'getMyStats', 'Loading figures', 'No figures available yet', { stats: null }],
     ['/seller/enquiries', 'Seller', 'listMyThreads', 'Loading messages', 'No customer messages yet'],
     ['/seller/enquiries/audit-thread', 'Seller', 'getThread', 'Loading messages', 'Conversation unavailable'],

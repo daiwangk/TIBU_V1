@@ -246,7 +246,7 @@ export default async function verifyAccount(context, origin) {
     waitFor: 'listSavedProducts',
   }, async (page) => {
     await checkWidths(page, origin, [
-      ['/profile', 'main h1'],
+      ['/profile', 'main:not(.route-loading) h1'],
       ['/profile/edit', 'main form'],
       ['/saved', '.discovery-products article'],
       ['/enquiries', 'a[href="/enquiries/test-thread"]'],

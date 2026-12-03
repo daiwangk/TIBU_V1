@@ -64,6 +64,12 @@ export const discoveryFixture = {
       (declaration, name) => {
         const empty = name.startsWith('get') ? 'null' : '[]';
         return `${declaration}
+          const fixture = window.discoveryFixture;
+          if (fixture?.holdFor === '${name}') {
+            fixture.holdFor = null;
+            fixture.held = true;
+            await new Promise((resolve) => { fixture.release = resolve; });
+          }
           const forced = discoveryResult('${name}', ${empty});
           if (window.discoveryFixture?.methods.includes('${name}') && !window.discoveryFixture.recover) return forced;`;
       },
