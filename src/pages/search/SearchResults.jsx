@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react';
+import StateArt from '../../components/decor/StateArt';
 import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
 import ErrorState from '../../components/ui/ErrorState';
@@ -8,7 +8,7 @@ import SaveButton from '../../components/SaveButton';
 import SearchResultsSkeleton from './SearchResultsSkeleton';
 
 /**
- * Search results body with the four data states: products as a 2-column grid, businesses as a list,
+ * Search results body with the four data states: responsive product and business grids,
  * and "Load more" while there are further pages. Presentational only — SearchPage owns the queries.
  *
  * @param {{
@@ -27,7 +27,7 @@ export default function SearchResults({ tab, query, items, q, filterCount, onRes
   if (query.isError) {
     return (
       <div className="flex-1 flex items-center justify-center py-12">
-        <ErrorState message="We couldn't load the search results." onRetry={() => query.refetch()} />
+        <ErrorState illustration={<StateArt kind="error" />} message="We couldn't load the search results." onRetry={() => query.refetch()} />
       </div>
     );
   }
@@ -36,7 +36,7 @@ export default function SearchResults({ tab, query, items, q, filterCount, onRes
     return (
       <div className="flex-1 flex items-center justify-center py-12">
         <EmptyState
-          icon={<Search size={28} strokeWidth={1.75} aria-hidden="true" />}
+          illustration={<StateArt kind="results" />}
           title={q ? `No results for "${q}".` : 'No results for these filters.'}
           text="Try adjusting your filters or searching for something else."
           action={filterCount > 0 ? { label: 'Reset filters', onClick: onResetFilters } : undefined}
@@ -51,13 +51,13 @@ export default function SearchResults({ tab, query, items, q, filterCount, onRes
       onClickCapture={(e) => { if (e.target instanceof Element && e.target.closest('a')) onOpenResult(); }}
     >
       {tab === 'products' ? (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="discovery-products">
           {items.map((item) => (
             <ProductCard key={item.id} product={item} action={<SaveButton kind="product" id={item.id} overlay />} />
           ))}
         </div>
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="discovery-businesses">
           {items.map((item) => (
             <BusinessCard key={item.id} business={item} action={<SaveButton kind="business" id={item.id} />} />
           ))}

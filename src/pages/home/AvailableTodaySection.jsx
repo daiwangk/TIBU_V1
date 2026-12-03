@@ -1,4 +1,3 @@
-import { useNavigate } from 'react-router-dom';
 import { CalendarCheck } from 'lucide-react';
 import ProductCard from '../../components/ProductCard';
 import SaveButton from '../../components/SaveButton';
@@ -13,7 +12,6 @@ const PARAMS = { availableToday: true, limit: 8, radiusKm: null };
 
 /** "Available today" row. */
 export default function AvailableTodaySection() {
-  const navigate = useNavigate();
   const origin = useSearchOrigin();
   const query = useProductSearch({ ...PARAMS, sort: origin ? 'distance' : 'newest' });
 
@@ -22,7 +20,7 @@ export default function AvailableTodaySection() {
       title="Available today"
       icon={<CalendarCheck size={20} strokeWidth={1.75} />}
       subtitle="Ready today"
-      viewAllTo="/search?tab=products&today=1"
+      viewAllTo={`/search?tab=products&today=1&scope=city&sort=${origin ? 'distance' : 'newest'}`}
       query={query}
       skeleton={<ProductRowSkeleton />}
       errorMessage="We couldn't load today's products."
@@ -30,10 +28,10 @@ export default function AvailableTodaySection() {
         icon: <CalendarCheck size={28} strokeWidth={1.75} aria-hidden="true" />,
         title: 'Nothing marked for today yet',
         text: 'Sellers update this daily. Browse all products in the meantime.',
-        action: { label: 'Browse products', onClick: () => navigate('/search?tab=products') },
+        action: { label: 'Browse products', to: '/search?tab=products' },
       }}
       renderItem={(p) => (
-        <ProductCard key={p.id} product={p} variant="row" action={<SaveButton kind="product" id={p.id} overlay />} />
+        <ProductCard key={p.id} product={p} action={<SaveButton kind="product" id={p.id} overlay />} />
       )}
     />
   );

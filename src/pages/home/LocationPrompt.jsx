@@ -48,15 +48,15 @@ export default function LocationPrompt() {
       {showCard && (
         <section
           aria-label="Find businesses near you"
-          className="relative mx-screen flex flex-col gap-3 overflow-hidden rounded-card bg-mint p-4"
+          className="location-prompt"
         >
           {/* Soft-sage card (text ink/body on mint, D40); the leaf sits in the corner, away from the text. */}
-          <Leaf className="pointer-events-none absolute -right-2 -bottom-2 h-14 w-14 rotate-12 text-sage" />
+          <Leaf className="location-prompt-leaf" />
           <IconButton label="Dismiss" onClick={markAsked} className="absolute right-1 top-1 z-10">
             <X size={18} strokeWidth={1.75} aria-hidden="true" />
           </IconButton>
-          <div className="relative flex items-start gap-3 pr-10">
-            <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-surface text-primary">
+          <div className="location-prompt-copy">
+            <span className="location-prompt-icon">
               <MapPin size={20} strokeWidth={1.75} aria-hidden="true" />
             </span>
             <div className="flex flex-col gap-0.5">
@@ -64,7 +64,7 @@ export default function LocationPrompt() {
               <p className="font-body text-sm text-body">Find homegrown sellers close to you.</p>
             </div>
           </div>
-          <div className="relative flex flex-wrap gap-2 pr-10">
+          <div className="location-prompt-actions">
             <Button loading={locating} onClick={handleGps}>
               Use my location
             </Button>

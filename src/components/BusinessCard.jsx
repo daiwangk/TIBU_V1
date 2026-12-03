@@ -30,18 +30,18 @@ export default function BusinessCard({ business, action, className = '', eager =
     <article className={`relative ${className}`}>
       <Link
         to={`/b/${slug}`}
-        className={`flex items-center gap-3 rounded-card border border-border bg-surface p-3 text-inherit no-underline press-feedback hover:border-sage focus-visible:ring-2 focus-visible:ring-primary ${action ? 'pr-12' : ''}`}
+        className={`business-link ${action ? 'pr-12' : ''}`}
       >
         {/* Logo */}
-        <div className="relative size-14 shrink-0 overflow-hidden rounded-card">
+        <div className="business-logo">
           <ImagePlaceholder src={logoUrl} alt={`${name} logo`} eager={eager} bg="mint" iconSize={20} />
         </div>
 
         {/* Info */}
-        <div className="flex flex-col gap-0.5 flex-1 min-w-0">
-          <p className="font-heading font-bold text-ink text-base leading-tight truncate">{name}</p>
-          <p className="font-body text-sm text-muted truncate">{categoryName}</p>
-          <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
+        <div className="business-card-copy">
+          <p className="business-name">{name}</p>
+          <p className="business-category">{categoryName}</p>
+          <div className="business-card-place">
             <span className="font-body text-sm text-muted">{locality}</span>
             {distanceM != null && (
               <>

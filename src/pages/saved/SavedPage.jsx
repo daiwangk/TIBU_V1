@@ -1,10 +1,10 @@
+import StateArt from '../../components/decor/StateArt';
 import { useId } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import BusinessCard from '../../components/BusinessCard';
 import ProductCard from '../../components/ProductCard';
 import SaveButton from '../../components/SaveButton';
-import BookmarkHeart from '../../components/decor/BookmarkHeart';
 import EmptyState from '../../components/ui/EmptyState';
 import ErrorState from '../../components/ui/ErrorState';
 import Skeleton from '../../components/ui/Skeleton';
@@ -58,7 +58,7 @@ function SavedList({ query, savedIds, kind }) {
     // The only place a bookmark appears; save itself is always the heart (D40).
     return (
       <EmptyState
-        illustration={<BookmarkHeart className="h-28 w-36" />}
+        illustration={<StateArt kind="saved" />}
         title="Nothing saved yet!"
         text={
           isProducts

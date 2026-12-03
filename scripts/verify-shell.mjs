@@ -88,8 +88,11 @@ export default async function verifyShell(page, origin) {
     const target = document.createElement('button');
     target.id = 'sticky-clearance';
     target.textContent = 'Sticky clearance target';
-    const main = document.querySelector('#main-content main');
-    main.append(target);
+    const details = document.querySelector('.product-info');
+    const spacer = document.createElement('div');
+    spacer.style.height = '100vh';
+    details.append(spacer, target, spacer.cloneNode());
+
     window.scrollTo(0, window.scrollY + target.getBoundingClientRect().top - 20);
     target.focus({ preventScroll: true });
   });
@@ -127,8 +130,10 @@ export default async function verifyShell(page, origin) {
       const base = await padding();
       await client.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: 34 } });
       assert.equal(await padding() - base, 34, `safe-area padding at ${width}px`);
-      await page.evaluate(() => {
+      await page.waitForSelector('section[aria-label="New products"] article');
+      await page.evaluate(async () => {
         document.documentElement.style.fontSize = '150%';
+        await document.fonts.ready;
         window.scrollTo(0, document.documentElement.scrollHeight);
       });
       await page.waitForFunction(() => {

@@ -1,4 +1,3 @@
-import { useNavigate } from 'react-router-dom';
 import { MapPin } from 'lucide-react';
 import BusinessCard from '../../components/BusinessCard';
 import SaveButton from '../../components/SaveButton';
@@ -13,14 +12,13 @@ const PARAMS = { sort: 'distance', limit: 8 };
 
 /** "Near you" row — only rendered once a location is set. */
 export default function NearYouSection() {
-  const navigate = useNavigate();
   const origin = useSearchOrigin();
   const query = useBusinessSearch(PARAMS, { enabled: !!origin });
 
   if (!origin) return null;
 
   return (
-    <HomeSection
+    <HomeSection kind="businesses"
       title="Near you"
       icon={<MapPin size={20} strokeWidth={1.75} />}
       subtitle="Within 15 km"
@@ -32,13 +30,12 @@ export default function NearYouSection() {
         icon: <MapPin size={28} strokeWidth={1.75} aria-hidden="true" />,
         title: 'Nothing near you yet — more shops are joining.',
         text: 'Browse all of Mumbai below.',
-        action: { label: 'Explore Tibu', onClick: () => navigate('/search') },
+        action: { label: 'Explore Tibu', to: '/search' },
       }}
       renderItem={(b) => (
         <BusinessCard
           key={b.id}
           business={b}
-          className="w-72 flex-shrink-0 snap-start"
           action={<SaveButton kind="business" id={b.id} />}
         />
       )}

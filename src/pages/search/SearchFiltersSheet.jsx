@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { PRICE_BANDS, priceRangeLabel } from '../../lib/priceRange';
 import Sheet from '../../components/ui/Sheet';
 import Button from '../../components/ui/Button';
 import ErrorState from '../../components/ui/ErrorState';
@@ -7,23 +8,17 @@ import Switch from '../../components/ui/Switch';
 import { useCategories } from '../../queries/catalog';
 import { useSearchOrigin } from '../../stores/location';
 
-const PRICE_RANGES = [
-  { value: '', label: 'Any' },
-  { value: '0-500', label: 'Under ₹500' },
-  { value: '500-1000', label: '₹500–₹1,000' },
-  { value: '1000-', label: 'Above ₹1,000' }
-];
-
 /**
  * @param {{
  *   open: boolean,
  *   onClose: () => void,
  *   tab: 'products' | 'businesses',
  *   filters: { category: string, availableToday: boolean, sort: string, price: string },
- *   onChange: (filters: { category: string, availableToday: boolean, sort: string, price: string }) => void
+ *   onChange: (filters: { category: string, availableToday: boolean, sort: string, price: string }) => void,
+ *   onReset?: () => void
  * }} props
  */
-export default function SearchFiltersSheet({ open, onClose, tab, filters, onChange }) {
+export default function SearchFiltersSheet({ open, onClose, tab, filters, onChange, onReset }) {
   const {
     data: categories = [],
     isPending: isCategoriesPending,
@@ -75,7 +70,8 @@ export default function SearchFiltersSheet({ open, onClose, tab, filters, onChan
     setLocalAvailableToday(false);
     setLocalSort('');
     setLocalPrice('');
-    onChange({ category: '', availableToday: false, sort: '', price: '' });
+    if (onReset) onReset();
+    else onChange({ category: '', availableToday: false, sort: '', price: '' });
     onClose();
   }
 
@@ -161,9 +157,11 @@ export default function SearchFiltersSheet({ open, onClose, tab, filters, onChan
                 value={localPrice}
                 onChange={e => setLocalPrice(e.target.value)}
               >
-                {PRICE_RANGES.map(r => (
-                  <option key={r.value} value={r.value}>{r.label}</option>
-                ))}
+                <option value="">Any price</option>
+                {PRICE_BANDS.map(([price, label]) => <option key={price} value={price}>{label}</option>)}
+                {localPrice && !PRICE_BANDS.some(([price]) => price === localPrice) && (
+                  <option value={localPrice}>{priceRangeLabel(localPrice)}</option>
+                )}
               </Select>
             )}
           </form>

@@ -1,7 +1,8 @@
 import Skeleton from '../../components/ui/Skeleton';
+import SearchResultsSkeleton from '../search/SearchResultsSkeleton';
 
 /** Loading skeleton for the category page — chips + card grid. */
-export default function CategorySkeleton() {
+export default function CategorySkeleton({ tab }) {
   return (
     <div className="flex flex-col gap-4 pb-8">
       {/* Sub-category chips skeleton */}
@@ -24,15 +25,7 @@ export default function CategorySkeleton() {
         <Skeleton variant="rect" className="h-9 w-28 flex-shrink-0" />
       </div>
 
-      {/* Product grid skeleton */}
-      <div className="grid grid-cols-2 gap-3 px-screen" aria-hidden="true">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="flex flex-col gap-2">
-            <Skeleton variant="rect" className="w-full aspect-square rounded-card" />
-            <Skeleton variant="text" lines={2} />
-          </div>
-        ))}
-      </div>
+      <SearchResultsSkeleton tab={tab} />
     </div>
   );
 }

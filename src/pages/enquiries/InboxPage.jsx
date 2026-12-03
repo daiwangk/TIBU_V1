@@ -1,5 +1,6 @@
+import StateArt from '../../components/decor/StateArt';
 import { useEffect, useId } from 'react';
-import { MessageSquareDashed, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Avatar from '../../components/ui/Avatar.jsx';
 import Badge from '../../components/ui/Badge.jsx';
@@ -111,7 +112,7 @@ export default function InboxPage({ as = 'customer' }) {
 
         {!isLoading && !isError && threads && threads.length === 0 && (
           <EmptyState
-            icon={<MessageSquareDashed size={32} aria-hidden="true" />}
+            illustration={<StateArt kind="messages" />}
             title={isSeller ? 'No customer messages yet' : 'No messages yet'}
             text={
               isSeller

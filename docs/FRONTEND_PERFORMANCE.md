@@ -209,3 +209,14 @@ Measurements use `a046410` as the 235,032 B gzip baseline. [Candidate builds and
 | Matched route preload | Saved 0 B initial JS gzip. Simulated median paired LCP improved by 227 ms on Search and 182 ms on Product, while unthrottled changes were 0 ms and 8 ms slower. Added 110 B and 209 B of gzip HTML. |
 | Hero font preload | Saved 0 B initial JS gzip and zero requests. Added 57 B of gzip HTML with 0 ms median paired LCP gain in either mode. |
 | Sentry deferral | The SDK stayed eager. The shipped saving is 0 B. |
+
+
+## G3 and G4 cold Home and Search follow-up
+
+The original #86 production graph added two requests. `Blob-DRhud_HK.js` (401 B gzip) was shared by the Home hero and error-state fallback. `Dialog-DLVCJMMA.js` (903 B gzip) was shared by sheets, including the eagerly loaded login and Home location shells. Both modules already ran on the eager path on main. Home retained its seven font requests and did not fetch the route-only StateArt illustrations.
+
+Three repeat simulations measured Home at 753 → 902 ms and Search at 3,143 → 3,257 ms. Grouping the small eager shell UI modules reduced the initial production graph from 18 to 14 chunks and brought the Search comparison within 60 ms in two jobs.
+
+The remaining Home difference occurred at first contentful paint. Lighthouse’s optimistic and pessimistic graphs ended on the render-blocking stylesheet. In the second trace pair its modeled end was 752 ms on main and 902 ms on #86, while the browser observed the Home headline at 106 and 101 ms. The original cold stylesheet transferred 12,772 B on main and 14,619 B on #86. The latter crossed the simulator’s 14,600 B first TCP window. Reordering the stylesheet, removing the page fade, restoring earlier Home markup and zeroing the mock delay did not recover the 150 ms. Restoring Button’s existing Tailwind utility declarations removed duplicate component rules from the shared stylesheet without a second CSS request. The production stylesheet fell from 14,445 B to 14,190 B gzip. Initial production JS is 234,565 B gzip across 14 chunks, 467 B below main. That measurement is the new CI ceiling.
+
+[Original repeat and cold request inventory](https://github.com/daiwangk/TIBU_V1/actions/runs/46907233852) · [Search chunk comparison](https://github.com/daiwangk/TIBU_V1/actions/runs/46909306311) · [Home paint graph and forced browser states](https://github.com/daiwangk/TIBU_V1/actions/runs/46911679224)

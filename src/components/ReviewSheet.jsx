@@ -30,30 +30,35 @@ import Sheet from './ui/Sheet';
 
 const MAX_BODY = 1000;
 
-/** Star rating radio-group. */
+/** Native radios preserve browser keyboard selection and expose the checked value. */
 function StarPicker({ value, onChange }) {
   return (
-    <div role="radiogroup" aria-label="Star rating" className="flex gap-1">
-      {[1, 2, 3, 4, 5].map((n) => (
-        <button
-          key={n}
-          type="button"
-          role="radio"
-          aria-checked={value === n}
-          aria-label={`${n} star${n > 1 ? 's' : ''}`}
-          id={`review-star-${n}`}
-          onClick={() => onChange(n)}
-          className="p-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        >
-          <Star
-            size={34}
-            strokeWidth={1.5}
-            className={n <= (value ?? 0) ? 'text-coral fill-coral' : 'text-border fill-border'}
-            aria-hidden="true"
-          />
-        </button>
-      ))}
-    </div>
+    <fieldset className="min-w-0">
+      <legend className="font-body text-sm text-muted">Rating <span className="text-error" aria-hidden="true">*</span></legend>
+      <div className="flex flex-wrap">
+        {[1, 2, 3, 4, 5].map((n) => (
+          <label key={n} className="relative inline-flex size-11 cursor-pointer items-center justify-center rounded-btn">
+            <input
+              type="radio"
+              name="review-rating"
+              value={n}
+              checked={value === n}
+              onChange={() => onChange(n)}
+              required
+              className="peer sr-only"
+            />
+            <span className="sr-only">{n} {n === 1 ? 'star' : 'stars'}</span>
+            <span aria-hidden="true" className="absolute inset-0 rounded-btn peer-focus-visible:ring-2 peer-focus-visible:ring-inset peer-focus-visible:ring-primary" />
+            <Star
+              size={28}
+              strokeWidth={1.75}
+              className={n <= (value ?? 0) ? 'fill-coral text-coral' : 'text-muted'}
+              aria-hidden="true"
+            />
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 
@@ -108,10 +113,6 @@ function ReviewSheetContent({ businessId, existing, onClose, onSaved, onDeleted 
       <div className="px-5 pb-8 space-y-5">
         {/* Star rating */}
         <div className="space-y-1">
-          <span id="review-rating-label" className="font-body text-sm text-muted">
-            Rating
-            <span className="text-error ml-0.5" aria-hidden="true">*</span>
-          </span>
           <StarPicker value={rating} onChange={setRating} />
           {!rating && (
             <p className="font-body text-xs text-error" role="alert">

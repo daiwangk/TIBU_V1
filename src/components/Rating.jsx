@@ -1,31 +1,17 @@
 import { Star } from 'lucide-react';
 import { formatRating } from '../lib/format';
 
-/**
- * Star rating display. The coral star is decorative (the number carries the meaning), so coral is allowed here.
- *
- * @param {{
- *   rating: number,
- *   reviewCount?: number,
- *   className?: string,
- * }} props
- */
+/** Visible score and decorative star, with the full rating announced once. */
 export default function Rating({ rating, reviewCount, className = '' }) {
-  const label = formatRating(rating, reviewCount);
-
+  const score = formatRating(rating, reviewCount);
   return (
-    <span className={`inline-flex items-center gap-1 ${className}`}>
-      <Star
-        size={14}
-        strokeWidth={0}
-        fill="currentColor"
-        aria-hidden="true"
-        className="text-coral"
-      />
-      <span className="font-body text-sm font-semibold text-ink">{label}</span>
-      {reviewCount != null && reviewCount > 0 && (
-        <span className="font-body text-xs text-muted">({reviewCount})</span>
-      )}
+    <span className={`business-rating ${className}`}>
+      <Star size={14} strokeWidth={0} fill="currentColor" aria-hidden="true" className="text-coral" />
+      <span className="sr-only">
+        {score === 'New' ? 'No ratings yet' : `${score} out of 5${reviewCount > 0 ? `, ${reviewCount} review${reviewCount === 1 ? '' : 's'}` : ''}`}
+      </span>
+      <span aria-hidden="true" className="business-rating-score">{score}</span>
+      {reviewCount > 0 && <span aria-hidden="true" className="business-rating-count">({reviewCount})</span>}
     </span>
   );
 }

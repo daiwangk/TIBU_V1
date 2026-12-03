@@ -1,9 +1,9 @@
-import { Store } from 'lucide-react';
+import StateArt from '../../components/decor/StateArt';
 import BusinessCard from '../../components/BusinessCard';
 import SaveButton from '../../components/SaveButton';
 import EmptyState from '../../components/ui/EmptyState';
 import ErrorState from '../../components/ui/ErrorState';
-import Skeleton from '../../components/ui/Skeleton';
+import SearchResultsSkeleton from '../search/SearchResultsSkeleton';
 import Button from '../../components/ui/Button';
 import { useInfiniteBusinessSearch } from '../../queries/catalog';
 
@@ -23,25 +23,12 @@ export default function BusinessList({ params }) {
     isFetchingNextPage,
   } = useInfiniteBusinessSearch(params);
 
-  if (isPending) {
-    return (
-      <div className="flex flex-col gap-3 px-screen" aria-busy="true" aria-label="Loading businesses">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="flex items-center gap-3 p-3 rounded-card border border-border" aria-hidden="true">
-            <Skeleton variant="circle" size="lg" />
-            <div className="flex-1">
-              <Skeleton variant="text" lines={3} />
-            </div>
-          </div>
-        ))}
-      </div>
-    );
-  }
+  if (isPending) return <SearchResultsSkeleton tab="businesses" />;
 
   if (isError) {
     return (
       <ErrorState
-        message="We couldn't load businesses. Please try again."
+        illustration={<StateArt kind="error" />} message="We couldn't load businesses. Please try again."
         onRetry={() => refetch()}
       />
     );
@@ -52,7 +39,7 @@ export default function BusinessList({ params }) {
   if (allBusinesses.length === 0) {
     return (
       <EmptyState
-        icon={<Store size={28} strokeWidth={1.5} aria-hidden="true" />}
+        illustration={<StateArt kind="results" />}
         title="No businesses found"
         text="Try changing the filters or check back later."
       />
@@ -61,7 +48,7 @@ export default function BusinessList({ params }) {
 
   return (
     <section aria-label="Businesses" className="flex flex-col gap-4 pb-8">
-      <div className="flex flex-col gap-3 px-screen">
+      <div className="discovery-businesses px-screen">
         {allBusinesses.map((business) => (
           <BusinessCard key={business.id} business={business} action={<SaveButton kind="business" id={business.id} />} />
         ))}

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { extname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import verifyDiscovery from './verify-discovery.mjs';
 import verifyShell from './verify-shell.mjs';
 import verifyOverlays from './verify-overlays.mjs';
 
@@ -99,12 +100,23 @@ async function navigate(server, chrome, route) {
   if (lhr.runtimeError) throw new Error(`${route}: ${lhr.runtimeError.message}`);
   const data = metricIds.map((id) => lhr.audits[id]?.numericValue);
   if (data.some((value) => !Number.isFinite(value))) throw new Error(`Missing Lighthouse metrics for ${route}.`);
-  return { data, version: lhr.lighthouseVersion, browser: lhr.environment.hostUserAgent };
+  const requests = (lhr.audits['network-requests']?.details?.items ?? [])
+    .filter((item) => item.url.startsWith(new URL(url).origin) && /\.(js|css|woff2?)$/.test(item.url))
+    .map((item) => ({
+      file: new URL(item.url).pathname,
+      bytes: item.transferSize,
+      start: Math.round(item.networkRequestTime),
+      end: Math.round(item.networkEndTime),
+    }));
+  const observedLcp = lhr.audits.metrics?.details?.items?.[0]?.observedLargestContentfulPaint;
+  const fcp = lhr.audits['first-contentful-paint'].numericValue;
+  const lcpNode = lhr.audits['lcp-breakdown-insight']?.details?.items?.find((item) => item.type === 'node');
+  return { data, requests, observedLcp, fcp, lcpNode: lcpNode?.nodeLabel, version: lhr.lighthouseVersion, browser: lhr.environment.hostUserAgent };
 }
 
 async function checkContactBarClearance(page, origin, failures) {
   const cases = [
-    ['/p/aura-candles-vanilla-soy-candle', 'main > section:last-child p'],
+    ['/p/aura-candles-vanilla-soy-candle', '.product-info section:last-child p'],
     ['/b/aura-candles?tab=reviews', 'main [role="tabpanel"] ul li:last-child > p'],
   ];
 
@@ -125,8 +137,8 @@ async function checkContactBarClearance(page, origin, failures) {
           window.scrollTo(0, root.scrollHeight);
           await new Promise((done) => requestAnimationFrame(done));
           const atBottom = root.scrollTop > 0 && Math.abs(root.scrollHeight - root.clientHeight - root.scrollTop) < 1;
-          const main = document.querySelector('main');
-          const contentBottom = main.getBoundingClientRect().bottom - parseFloat(getComputedStyle(main).paddingBottom);
+          const end = document.querySelector('.detail-end');
+          const contentBottom = end.getBoundingClientRect().bottom - parseFloat(getComputedStyle(end).paddingBottom);
           const bar = footer.getBoundingClientRect();
           const range = document.createRange();
           range.selectNodeContents(document.querySelector(selector));
@@ -174,6 +186,8 @@ async function smokeTest(server, chrome) {
         if (overflow) failures.push(`${route} at ${width}px: document overflows horizontally`);
       }
     }
+    await verifyDiscovery(page, `http://127.0.0.1:${server.address().port}`, widths);
+    console.log('Discovery grids, Search Back, inclusive prices, Category tabs and desktop details passed.');
     await verifyShell(page, `http://127.0.0.1:${server.address().port}`);
     if (failures.length) throw new Error(failures.join('\n'));
     console.log(`Desktop Chromium smoke passed ${cases.length * widths.length} route/width checks at ${widths.join('/')}px.`);
@@ -215,6 +229,38 @@ try {
     ],
   });
 
+  console.log('');
+  console.log('## Lighthouse mobile · three cold runs per route');
+  console.log('');
+  const summaries = [];
+  let environment;
+  for (const [name, route] of routes) {
+    const before = [];
+    const after = [];
+    for (let run = 0; run < 3; run += 1) {
+      const order = run === 1 ? [['PR', headServer], ['main', baseServer]] : [['main', baseServer], ['PR', headServer]];
+      const samples = {};
+      for (const [label, server] of order) {
+        samples[label] = await navigate(server, chrome, route);
+        const { data, requests, observedLcp, fcp, lcpNode } = samples[label];
+        console.log(JSON.stringify({
+          route: name, label, run: run + 1, data, observedLcp, fcp, lcpNode,
+          ...(run === 0 ? { requests } : {}),
+        }));
+      }
+      const { main: previous, PR: current } = samples;
+      before.push(previous.data);
+      after.push(current.data);
+      environment = current;
+    }
+    summaries.push(`| ${name} | ${format(median(before))} | ${format(median(after))} |`);
+  }
+  console.log('');
+  console.log('| Route | Before LCP | Before CLS | Before TBT | After LCP | After CLS | After TBT |');
+  console.log('|---|---:|---:|---:|---:|---:|---:|');
+  for (const summary of summaries) console.log(summary);
+  console.log('');
+  console.log(`Lighthouse ${environment.version}, simulated mobile throttling, optimized loopback fixtures. ${environment.browser}`);
   await smokeTest(headServer, chrome);
   const browser = await connect({ browserURL: `http://127.0.0.1:${chrome.port}` });
   try {
@@ -222,26 +268,6 @@ try {
   } finally {
     browser.disconnect();
   }
-  console.log('');
-  console.log('## Lighthouse mobile · three cold runs per route');
-  console.log('');
-  console.log('| Route | Before LCP | Before CLS | Before TBT | After LCP | After CLS | After TBT |');
-  console.log('|---|---:|---:|---:|---:|---:|---:|');
-  let environment;
-  for (const [name, route] of routes) {
-    const before = [];
-    const after = [];
-    for (let run = 0; run < 3; run += 1) {
-      const previous = await navigate(baseServer, chrome, route);
-      const current = await navigate(headServer, chrome, route);
-      before.push(previous.data);
-      after.push(current.data);
-      environment = current;
-    }
-    console.log(`| ${name} | ${format(median(before))} | ${format(median(after))} |`);
-  }
-  console.log('');
-  console.log(`Lighthouse ${environment.version}, simulated mobile throttling, optimized loopback fixtures. ${environment.browser}`);
 } finally {
   await chrome?.kill();
   baseServer.close();

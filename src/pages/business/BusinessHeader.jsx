@@ -1,4 +1,4 @@
-import { useState, useRef, useLayoutEffect } from 'react';
+import { useState, useRef, useId, useLayoutEffect } from 'react';
 import { MapPin, ChevronDown, ChevronUp } from 'lucide-react';
 import Avatar from '../../components/ui/Avatar';
 import Badge from '../../components/ui/Badge';
@@ -14,18 +14,31 @@ export default function BusinessHeader({ business }) {
   const [isClamped, setIsClamped] = useState(true);
   const [showToggle, setShowToggle] = useState(false);
   const textRef = useRef(null);
+  const descriptionId = useId();
 
   useLayoutEffect(() => {
-    if (textRef.current) {
-      // If the scrollHeight is greater than clientHeight, text is clamped
-      setShowToggle(textRef.current.scrollHeight > textRef.current.clientHeight);
-    }
-  }, [business.description]);
+    const text = textRef.current;
+    if (!text || !isClamped) return;
+
+    const updateToggle = () => setShowToggle(text.scrollHeight > text.clientHeight);
+    updateToggle();
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(updateToggle) : null;
+    observer?.observe(text);
+
+    let active = true;
+    document.fonts?.ready.then(() => {
+      if (active) updateToggle();
+    });
+    return () => {
+      active = false;
+      observer?.disconnect();
+    };
+  }, [business.description, isClamped]);
 
   return (
-    <section className="bg-surface border-b border-border pb-4">
+    <section className="business-header">
       {/* Banner */}
-      <div className="relative w-full aspect-video bg-lavender">
+      <div className="business-banner">
         <ImagePlaceholder
           src={business.bannerUrl}
           alt={`${business.name} banner`}
@@ -40,7 +53,7 @@ export default function BusinessHeader({ business }) {
       </div>
 
       {/* Info Content */}
-      <div className="px-screen -mt-10 relative z-10 flex flex-col items-start">
+      <div className="business-info">
         <Avatar
           src={business.logoUrl}
           name={business.name}
@@ -49,7 +62,7 @@ export default function BusinessHeader({ business }) {
         />
 
         <div className="mt-3 w-full">
-          <h1 className="font-heading font-bold text-ink text-2xl leading-tight">
+          <h1 className="font-heading font-bold text-ink text-2xl leading-tight lg:text-3xl">
             {business.name}
           </h1>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -87,6 +100,7 @@ export default function BusinessHeader({ business }) {
             <div className="mt-4 space-y-1">
               <p
                 ref={textRef}
+                id={descriptionId}
                 className={`font-body text-sm text-body leading-relaxed whitespace-pre-line ${
                   isClamped ? 'line-clamp-4' : ''
                 }`}
@@ -97,6 +111,8 @@ export default function BusinessHeader({ business }) {
                 <button
                   type="button"
                   onClick={() => setIsClamped(!isClamped)}
+                  aria-expanded={!isClamped}
+                  aria-controls={descriptionId}
                   className="flex min-h-11 items-center gap-1 rounded-btn text-primary text-sm font-semibold hover:opacity-80 active:opacity-70 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   {isClamped ? (

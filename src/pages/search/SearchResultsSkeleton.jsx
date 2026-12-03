@@ -2,14 +2,14 @@ import Skeleton from '../../components/ui/Skeleton';
 
 /**
  * Loading skeleton shaped like the Search results:
- * a 2-column grid of `ProductCard`s (square image + name, price, seller) or a list of `BusinessCard`s (logo + text).
+ * responsive product and business grids matching the populated cards.
  *
  * @param {{ tab: 'products' | 'businesses' }} props
  */
 export default function SearchResultsSkeleton({ tab }) {
   return (
     <div
-      className={`px-screen py-6 ${tab === 'products' ? 'grid grid-cols-2 gap-3' : 'flex flex-col gap-3'}`}
+      className={`px-screen py-6 ${tab === 'products' ? 'discovery-products' : 'discovery-businesses'}`}
       aria-busy="true"
       aria-label="Loading results"
     >

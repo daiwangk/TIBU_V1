@@ -31,10 +31,10 @@ export default function ProductCard({ product, variant = 'grid', action, classNa
     <article className={`relative shrink-0 snap-start ${variant === 'row' ? 'w-40' : 'w-full'} ${className}`}>
       <Link
         to={`/p/${id}`}
-        className="flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface text-inherit no-underline press-feedback hover:border-sage focus-visible:ring-2 focus-visible:ring-primary"
+        className="product-link"
       >
         {/* Image */}
-        <div className="relative w-full aspect-square overflow-hidden">
+        <div className="product-media">
           <ImagePlaceholder src={imageUrl} alt={name} eager={eager} />
 
           {/* Available-today pill on the image (bottom-left; the save action owns the top-right corner) */}
@@ -46,13 +46,13 @@ export default function ProductCard({ product, variant = 'grid', action, classNa
         </div>
 
         {/* Body: name in ink, price as the stronger plum element */}
-        <div className="flex flex-col gap-1 p-2.5">
-          <p className="font-body text-sm font-semibold text-ink line-clamp-2 leading-snug">
+        <div className="product-card-copy">
+          <p className="product-title">
             {name}
           </p>
           <Price value={price} size="md" />
-          <div className="flex items-center gap-1 flex-wrap">
-            <span className="font-body min-w-0 text-sm text-muted truncate">{businessName}</span>
+          <div className="product-card-shop">
+            <span className="product-shop">{businessName}</span>
             {distanceM != null && (
               <>
                 <span className="text-muted text-xs">·</span>

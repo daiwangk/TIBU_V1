@@ -1,3 +1,4 @@
+import verifyDiscoveryStates, { discoveryFixture } from './verify-discovery-states.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -185,6 +186,18 @@ async function verifyStateAndKeyboard(context, url) {
     await page.waitForFunction(() => location.search === '');
     assert.equal(await page.evaluate(() => history.state.idx), 0);
     await open(page, '#review');
+    const checkedRating = 'dialog[open] input[name="review-rating"]:checked';
+    await page.focus(checkedRating);
+    const before = await page.$eval(checkedRating, (star) => Number(star.value));
+    await page.keyboard.press(before === 5 ? 'ArrowLeft' : 'ArrowRight');
+    const expected = before === 5 ? 4 : before + 1;
+    assert.equal(await page.$eval(checkedRating, (star) => Number(star.value)), expected);
+    assert.equal(await page.evaluate(() => Number(document.activeElement.value)), expected);
+    const starTargets = await page.$$eval('dialog[open] label:has(input[name="review-rating"])', (labels) =>
+      labels.map((label) => [label.offsetWidth, label.offsetHeight]));
+    assert.equal(starTargets.length, 5);
+    assert.ok(starTargets.every(([width, height]) => width >= 44 && height >= 44),
+      'Expected 44px square star targets, got ' + JSON.stringify(starTargets));
     await page.click('#review-delete-btn');
     await expectOpen(page, 2);
     await page.evaluate(() => window.overlayTest.navigate('?screen=unmount'));
@@ -215,7 +228,7 @@ export default async function verifyOverlays(root, browser) {
       define: { 'import.meta.env.VITE_DATA_SOURCE': '"mock"', 'import.meta.env.VITE_SENTRY_DSN': '""' },
       server: { host: '127.0.0.1', port: 0, hmr: false },
       logLevel: 'error',
-      plugins: [{
+      plugins: [discoveryFixture, {
         name: 'overlay-test-mock',
         transform(source, id) {
           if (!id.replaceAll('\\', '/').endsWith('/src/services/mock/index.js')) return;
@@ -235,6 +248,7 @@ export default async function verifyOverlays(root, browser) {
     const url = `http://127.0.0.1:${app.httpServer.address().port}`;
     await verifyConsumers(context, url);
     await verifyStateAndKeyboard(context, url);
+    await verifyDiscoveryStates(context, url);
     console.log('Native overlay checks passed across modal consumers, motion modes, nine widths, keyboard viewport, nested and route cleanup, and app Back.');
   } finally {
     if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
