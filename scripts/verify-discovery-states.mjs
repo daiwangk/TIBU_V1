@@ -50,7 +50,7 @@ export const discoveryFixture = {
       source = source.replace(new RegExp(`export const ${name} = (?:unavailable|emptyActivity);`),
         `export async function ${name}(...args) {
           const fixture = window.discoveryFixture;
-          if (fixture?.holdFor === '${name}') {
+          if (fixture?.holdFor === '${name}' && (!fixture.holdAs || args[0]?.as === fixture.holdAs)) {
             fixture.holdFor = null;
             fixture.held = true;
             await new Promise((resolve) => { fixture.release = resolve; });

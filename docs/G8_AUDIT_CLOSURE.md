@@ -58,7 +58,7 @@ The tracked baseline is [the original codebase audit](CODEBASE_AUDIT.md#5-bugs--
 | §8 Sensitive data in localStorage | Deferred | — | Session persistence and privacy policy require separate production sign-off. This frontend pass did not alter the auth model. |
 | §8 Minimal input validation | Fixed | #26, #55, #68 | Forms validate inputs and API paths enforce the service and database contract. This is not a general security sign-off. |
 | §8 Client-only role trust | Fixed | #58, #65, #88 | Role guard UX is backed by database access controls. |
-| §8 Dependency findings | Deferred | — | Dependency maintenance is separate. The CI advisory is checked without claiming the historical findings have all been remediated. |
+| §8 Dependency findings | Deferred | — | The advisory-only production dependency check reported high findings for React Router and Vite. Dependency changes and applicability review are outside this PR. |
 | §8 Missing installed dependencies in handoff | Fixed | #65 | A lockfile and CI install reproducibly before lint, tests and builds. |
 | §8 HTTPS/CORS/CSP production checks | Deferred | — | Deployment configuration and headers need environment verification before launch. |
 | §8 Demo PII and phone exposure | Fixed | #28, #65 | Public catalog response shapes exclude contact numbers; authenticated contact reveal is the supported flow. |

@@ -261,7 +261,7 @@ async function verifyActivityStates(context, origin) {
     ['/sell', 'Customer', 'getMe', 'Loading', "We couldn't find your profile.", { emptyProfile: true }],
     ['/seller/reviews', 'Seller', 'listReviews', 'Loading reviews', 'No reviews yet'],
     ['/seller', 'Seller', 'getMyStats', 'Loading figures', 'No figures available yet', { stats: null }],
-    ['/seller/enquiries', 'Seller', 'listMyThreads', 'Loading messages', 'No customer messages yet'],
+    ['/seller/enquiries', 'Seller', 'listMyThreads', 'Loading messages', 'No customer messages yet', { holdAs: 'seller' }],
     ['/seller/enquiries/audit-thread', 'Seller', 'getThread', 'Loading messages', 'Conversation unavailable'],
   ];
   const page = await context.newPage();
@@ -269,13 +269,15 @@ async function verifyActivityStates(context, origin) {
     await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
     for (const [path, role, method, loading, empty, overrides] of cases) {
       await loadFixture(page, origin, path, fixture(role, { ...overrides, methods: [method], holdFor: method, failure: true }));
-      await page.waitForFunction((label) => window.discoveryFixture.held && document.querySelector('[aria-label="' + label + '"]'), {}, loading);
+      await page.waitForFunction((label) => window.discoveryFixture.held && document.querySelector('[aria-label="' + label + '"]'), { timeout: 8000 }, loading)
+        .catch((error) => { throw new Error(path + ': fixture did not hold ' + method + ' in its loading state', { cause: error }); });
       await page.evaluate(() => window.discoveryFixture.release());
       await page.waitForFunction(() => document.querySelector('main')?.innerText.includes('Something went wrong'));
       await page.evaluate(() => { window.discoveryFixture.recover = true; });
       const retry = await page.waitForFunction(() => [...document.querySelectorAll('main button')].find(b => b.innerText === 'Try again'), { timeout: 5000 });
       await retry.asElement().click();
-      await page.waitForFunction((label) => document.querySelector('main')?.innerText.includes(label), {}, empty);
+      await page.waitForFunction((label) => [...document.querySelectorAll('main .state-layout')].some((state) => state.innerText.includes(label)), { timeout: 8000 }, empty)
+        .catch((error) => { throw new Error(path + ': fixture did not show ' + empty, { cause: error }); });
     }
   } finally {
     await page.close();
