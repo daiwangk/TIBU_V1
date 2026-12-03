@@ -105,7 +105,7 @@ export default function ProductForm({ business, productId, onClose }) {
   }
 
   // The category select reads its value once, when it mounts, so wait until the options exist.
-  if (!categories.isSuccess) {
+  if (categories.data === undefined) {
     return <ProductFormLoading error={categories.isError ? categories.error : undefined} onRetry={() => categories.refetch()} onClose={onClose} />;
   }
 

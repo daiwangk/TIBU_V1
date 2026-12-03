@@ -284,9 +284,9 @@ async function verifyStatesAndWidths(context, origin) {
     }, async (page) => {
       await page.waitForFunction(() => window.discoveryFixture.held && document.querySelector('[role=status][aria-label=Loading]'));
       await page.evaluate(() => window.discoveryFixture.release());
-      await waitText(page, 'Something went wrong', 'main');
+      await waitText(page, 'Something went wrong', '.state-layout');
       await recover(page);
-      await (await button(page, 'Retry', 'main')).click();
+      await (await button(page, 'Try again', '.state-layout')).click();
       await waitText(page, heading, 'main');
     });
   }

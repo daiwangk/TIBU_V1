@@ -26,7 +26,7 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Route guards show recovery for missing, failed and slow profiles. Guests go to login with their return path, and signed-in accounts without the required role go to Home.
 - The native moderation dialog confirms decisions and keeps the typed rejection reason through a failed request. The seller photo forms retain their drafts and block submission while a photo change is pending.
 - Seller and admin screens use constrained desktop widths, illustrated empty states and an overflow cue for the admin status tabs. Browser regressions cover denied deep links, all seven onboarding steps, upload and decision retries, and nine viewport widths.
-- Production gzip against main: initial JS 234,520 → 234,280 B, other JS 156,892 → 157,928 B, CSS 14,273 → 14,547 B. CI now enforces 234,280 B.
+- Production gzip against main: initial JS 234,520 → 234,288 B, other JS 156,892 → 157,963 B, CSS 14,273 → 14,547 B. CI now enforces 234,288 B.
 - Device checks pending: seller onboarding uploads from the phone camera and gallery, and admin approve/reject on a desktop against the dev backend.
 
 ### 2026-12-03 · G5 account and conversations

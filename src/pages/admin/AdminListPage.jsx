@@ -25,6 +25,7 @@ export default function AdminListPage() {
     label: data ? `${t.label} (${groups[t.status].length})` : t.label,
   }));
   const rows = groups[status];
+  const showError = isError && data === undefined;
 
   return (
     <div className="min-h-svh bg-bg">
@@ -46,8 +47,8 @@ export default function AdminListPage() {
               <Skeleton className="h-20 w-full" />
             </div>
           )}
-          {isError && data === undefined && <ErrorState error={error} onRetry={() => refetch()} />}
-          {!isLoading && !isError && rows.length === 0 && (
+          {showError && <ErrorState error={error} onRetry={() => refetch()} />}
+          {!isLoading && !showError && rows.length === 0 && (
             <EmptyState illustration={<StateArt kind="results" />} title={tab.emptyTitle} text={tab.emptyText} />
           )}
           {data && rows.length > 0 && (
