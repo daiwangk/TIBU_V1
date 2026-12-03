@@ -1,9 +1,7 @@
 import { useId, useState } from 'react';
-import { KeyRound, Unlink } from 'lucide-react';
+import { CircleCheck, KeyRound, Unlink } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useNavigate } from 'react-router-dom';
-import { toast } from 'sonner';
 import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
 import { useUpdatePassword } from '../../queries/auth';
@@ -21,9 +19,9 @@ import { resetPasswordSchema } from './schemas';
 export default function ResetPasswordPage() {
   const id = useId();
   const status = useAuthStore((s) => s.status);
-  const navigate = useNavigate();
   const update = useUpdatePassword();
   const [failure, setFailure] = useState(null);
+  const [complete, setComplete] = useState(false);
   const [linkError] = useState(() => linkErrorMessage(window.location.hash, window.location.search));
   const {
     register,
@@ -35,8 +33,7 @@ export default function ResetPasswordPage() {
     setFailure(null);
     try {
       await update.mutateAsync(password);
-      toast.success('Password updated');
-      navigate('/', { replace: true });
+      setComplete(true);
     } catch (err) {
       setFailure(err);
     }
@@ -55,6 +52,7 @@ export default function ResetPasswordPage() {
       <AuthLayout
         icon={<Unlink size={26} aria-hidden="true" />}
         title="Link not valid"
+        focusTitle
         text={`${linkError ?? 'This link is invalid or has expired.'} Ask for a new one below.`}
       >
         <Button to="/forgot-password" size="lg" className="w-full">
@@ -64,8 +62,16 @@ export default function ResetPasswordPage() {
     );
   }
 
+  if (complete) {
+    return (
+      <AuthLayout icon={<CircleCheck size={26} aria-hidden="true" />} title="Password updated" focusTitle>
+        <Button to="/" replace size="lg" className="w-full">Continue to Home</Button>
+      </AuthLayout>
+    );
+  }
+
   return (
-    <AuthLayout icon={<KeyRound size={26} aria-hidden="true" />} title="Choose a new password">
+    <AuthLayout icon={<KeyRound size={26} aria-hidden="true" />} title="Choose a new password" focusTitle>
       <form onSubmit={handleSubmit(onValid)} noValidate className="flex flex-col gap-4">
         {failure && <FormAlert>{authErrorMessage(failure)}</FormAlert>}
         <PasswordField
@@ -73,10 +79,10 @@ export default function ResetPasswordPage() {
           label="New password"
           autoComplete="new-password"
           enterKeyHint="next"
+          hint="At least 8 characters, including a number."
           error={errors.password?.message}
           {...register('password')}
         />
-        {!errors.password && <p className="-mt-3 font-body text-xs text-muted">At least 8 characters, including a number.</p>}
         <PasswordField
           id={`${id}-confirm`}
           label="Confirm new password"

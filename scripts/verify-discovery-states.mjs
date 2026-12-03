@@ -15,16 +15,30 @@ export const discoveryFixture = {
     if (!path.endsWith('/src/services/mock/index.js')) return;
 
     const fallbacks = {
-      getMe: "{ id: 'discovery-viewer', role: window.discoveryFixture?.role ?? 'customer' }",
-      getSavedIds: '{ businessIds: [], productIds: [] }',
+      getMe: "fixture?.emptyProfile ? null : fixture?.profile ?? { id: 'discovery-viewer', role: fixture?.role ?? 'customer', email: 'fixture@example.invalid', fullName: 'Test customer', notifyDigest: true }",
+      getSavedIds: '{ businessIds: fixture?.savedBusinessIds ?? [], productIds: fixture?.savedProducts ?? [] }',
       getUnreadCounts: '{ enquiries: 0, notifications: 0 }',
-      listSavedProducts: '[]',
-      listSavedBusinesses: '[]',
-      listMyThreads: '[]',
+      listSavedProducts: 'products.filter((row) => fixture?.savedProducts?.includes(row.id)).map((row) => copyProductSummary(row))',
+      listSavedBusinesses: 'businesses.filter((row) => fixture?.savedBusinessIds?.includes(row.id)).map((row) => copyBusinessSummary(row))',
+      listMyThreads: 'fixture?.threads ?? []',
+      getThread: 'fixture?.conversation ?? null',
+      listNotifications: 'fixture?.notifications ?? []',
+      markThreadRead: 'undefined',
+      signIn: 'null',
+      signUp: '{ needsEmailConfirmation: true }',
+      resendConfirmation: 'undefined',
+      sendPasswordReset: 'undefined',
+      updatePassword: 'undefined',
+      updateMe: 'Object.assign(fixture.profile, args[0])',
+      setSaved: 'removeFixtureSave(fixture, args[0])',
     };
     for (const [name, fallback] of Object.entries(fallbacks)) {
       source = source.replace(`export const ${name} = unavailable;`,
-        `export async function ${name}() { return discoveryResult('${name}', ${fallback}); }`);
+        `export async function ${name}(...args) {
+          const fixture = window.discoveryFixture;
+          if (fixture?.waitFor === '${name}') await new Promise((resolve) => setTimeout(resolve, 600));
+          return discoveryResult('${name}', () => (${fallback}), true);
+        }`);
     }
     return source.replace(
       /export async function (listCategories|getCategory|searchBusinesses|searchProducts|getBusinessBySlug|getProductById|listReviews)\([^\n]*\) \{/g,
@@ -48,7 +62,12 @@ export const discoveryFixture = {
           : business;
       }
 
-      function discoveryResult(name, fallback) {
+      function removeFixtureSave(fixture, { kind, id }) {
+        const field = kind === 'business' ? 'savedBusinessIds' : 'savedProducts';
+        fixture[field] = fixture[field].filter((savedId) => savedId !== id);
+      }
+
+      function discoveryResult(name, fallback, compute = false) {
         const fixture = window.discoveryFixture;
         if (fixture?.methods.includes(name)) {
           fixture.calls += 1;
@@ -56,7 +75,7 @@ export const discoveryFixture = {
             throw new AppError('unavailable_in_mock', 'Discovery fixture failed ' + name);
           }
         }
-        return fallback;
+        return compute ? fallback() : fallback;
       }
     `;
   },
@@ -86,6 +105,12 @@ const emptyCases = [
   ['/saved?tab=businesses', 'listSavedBusinesses', 'Nothing saved yet!', { role: 'customer', art: true }],
   ['/enquiries', 'listMyThreads', 'No messages yet', { role: 'customer', art: true }],
   ['/enquiries?tab=shop', 'listMyThreads', 'No customer messages yet', { role: 'seller', art: true }],
+  ['/enquiries/test-thread', 'getThread', 'Conversation unavailable', { role: 'customer' }],
+  ['/notifications', 'listNotifications', 'No notifications yet', { role: 'customer' }],
+  ['/notifications/settings', 'getMe', 'Notification settings unavailable', { role: 'customer', emptyProfile: true }],
+  ['/notifications/preferences', 'getMe', 'Notification settings unavailable', { role: 'customer', emptyProfile: true }],
+  ['/profile', 'getMe', "We couldn't find your profile", { role: 'customer', emptyProfile: true }],
+  ['/profile/edit', 'getMe', "We couldn't find your profile", { role: 'customer', emptyProfile: true }],
   ['/category/missing-discovery-category', null, 'Category not found', { art: true }],
   ['/p/missing-discovery-product', null, "This product isn't available", { art: true }],
   ['/b/missing-discovery-business', null, "This business isn't available", { art: true }],
@@ -110,12 +135,18 @@ const errorCases = [
   ['/enquiries', 'listMyThreads', 'Something went wrong', { role: 'customer' }],
   ['/enquiries?tab=shop', 'listMyThreads', 'Something went wrong', { role: 'seller' }],
   ['/enquiries', 'getMe', 'Something went wrong', { role: 'customer' }],
+  ['/enquiries/test-thread', 'getThread', 'Something went wrong', { role: 'customer' }],
+  ['/notifications', 'listNotifications', "We couldn't load your notifications.", { role: 'customer' }],
+  ['/notifications/settings', 'getMe', "We couldn't load your notification settings.", { role: 'customer' }],
+  ['/notifications/preferences', 'getMe', "We couldn't load your notification settings.", { role: 'customer' }],
+  ['/profile', 'getMe', 'Something went wrong', { role: 'customer' }],
+  ['/profile/edit', 'getMe', 'Something went wrong', { role: 'customer' }],
 ];
 
 async function verifyCase(page, origin, [route, method, message, options = {}], failure) {
-  const { identifier } = await page.evaluateOnNewDocument((method, failure, { role, emptyBusiness }) => {
+  const { identifier } = await page.evaluateOnNewDocument((method, failure, { role, emptyBusiness, emptyProfile }) => {
     window.discoveryFixture = {
-      methods: method ? [method] : [], failure, emptyBusiness, role, calls: 0,
+      methods: method ? [method] : [], failure, emptyBusiness, emptyProfile, role, calls: 0,
       session: role ? { userId: 'discovery-viewer', email: 'discovery@example.invalid' } : null,
     };
     if (location.pathname === '/') {

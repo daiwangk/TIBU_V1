@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 
-const BOTTOM_TOLERANCE = 48;
+const BOTTOM_TOLERANCE = 4;
 
 export default function useThreadViewport(latestId) {
   const viewportRef = useRef(null);
@@ -9,27 +9,30 @@ export default function useThreadViewport(latestId) {
   if (latestId == null && readingFrom !== null) setReadingFrom(null);
   const following = readingFrom === null;
 
-  useEffect(() => {
+  const keepLatestVisible = useEffectEvent(() => {
+    const messages = messagesRef.current;
+    if (following && messages) messages.scrollTop = messages.scrollHeight;
+  });
+
+  useLayoutEffect(() => {
     const viewport = window.visualViewport;
     const page = viewportRef.current;
     const messages = messagesRef.current;
     if (!page || !messages) return;
-    function keepLatestVisible() {
-      if (following) messages.scrollTop = messages.scrollHeight;
-    }
     function fitViewport() {
       if (viewport?.scale !== 1) return;
       page.style.setProperty('--chat-height', `${viewport.height}px`);
+      keepLatestVisible();
     }
     fitViewport();
     viewport?.addEventListener('resize', fitViewport);
-    const observer = new ResizeObserver(keepLatestVisible);
-    observer.observe(messages);
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(() => keepLatestVisible()) : null;
+    observer?.observe(messages);
     return () => {
-      observer.disconnect();
+      observer?.disconnect();
       viewport?.removeEventListener('resize', fitViewport);
     };
-  }, [following]);
+  }, []);
 
   useLayoutEffect(() => {
     const messages = messagesRef.current;

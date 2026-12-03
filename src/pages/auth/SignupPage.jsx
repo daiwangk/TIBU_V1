@@ -36,7 +36,7 @@ export default function SignupPage() {
     // takes the action.
     if (status === 'authenticated' && !hasPending) return <Navigate to={next ?? '/'} replace />;
     return (
-      <AuthLayout icon={<MailCheck size={26} aria-hidden="true" />} title="Check your inbox">
+      <AuthLayout icon={<MailCheck size={26} aria-hidden="true" />} title="Check your inbox" focusTitle>
         <CheckInbox
           email={sentTo}
           onLoginStart={() => setSubmitted(true)}

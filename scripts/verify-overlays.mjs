@@ -1,3 +1,4 @@
+import verifyAccount from './verify-account.mjs';
 import verifyDiscoveryStates, { discoveryFixture } from './verify-discovery-states.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -249,6 +250,7 @@ export default async function verifyOverlays(root, browser) {
     await verifyConsumers(context, url);
     await verifyStateAndKeyboard(context, url);
     await verifyDiscoveryStates(context, url);
+    await verifyAccount(context, url);
     console.log('Native overlay checks passed across modal consumers, motion modes, nine widths, keyboard viewport, nested and route cleanup, and app Back.');
   } finally {
     if (previousNodeEnv === undefined) delete process.env.NODE_ENV;

@@ -22,6 +22,11 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-03 · G5 account and conversations
+- Constrained the standalone auth, profile and notification content and kept existing account and notification routes. Added explicit focus and status for confirmation and recovery steps.
+- Shared the discovery grids and matching skeletons in Saved. Keyboard removals move focus to a nearby save action or the empty-state link.
+- Preserve reading position during thread refresh, keep the composer within the visible viewport and focus the thread heading area after opening from Messages.
+
 ### 2026-12-03 · Review of #86
 - Kept Search in results mode when switching tabs from a price-only search and made both filter reset actions clear citywide scope. Added a browser test that returns from Search to Product through in-app history.
 - Recheck the Business description clamp after responsive reflow and expose the expanded state to assistive technology. Added a desktop-to-mobile browser regression.

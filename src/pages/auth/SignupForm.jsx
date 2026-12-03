@@ -62,6 +62,7 @@ export default function SignupForm({ signupAs, onSubmitStart, onDone }) {
         inputMode="email"
         autoComplete="email"
         autoCapitalize="none"
+        spellCheck={false}
         enterKeyHint="next"
         error={errors.email?.message}
         {...register('email')}
@@ -71,10 +72,10 @@ export default function SignupForm({ signupAs, onSubmitStart, onDone }) {
         label="Password"
         autoComplete="new-password"
         enterKeyHint="next"
+        hint="At least 8 characters, including a number."
         error={errors.password?.message}
         {...register('password')}
       />
-      {!errors.password && <p className="-mt-3 font-body text-xs text-muted">At least 8 characters, including a number.</p>}
       <PasswordField
         id={`${id}-confirm`}
         label="Confirm password"

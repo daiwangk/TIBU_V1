@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { ArrowDown, ArrowLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import { Link, useLocation, useParams } from 'react-router-dom';
+import StateArt from '../../components/decor/StateArt.jsx';
 import Button from '../../components/ui/Button.jsx';
 import ErrorState from '../../components/ui/ErrorState.jsx';
 import EmptyState from '../../components/ui/EmptyState.jsx';
@@ -69,7 +70,7 @@ function Conversation({ as, threadId }) {
   }, [threadId, unreadCount, following, isError, isRefetching, markingRead, dataUpdatedAt, markRead]);
 
   return (
-    <div ref={viewportRef} className="flex h-[calc(var(--chat-height,100dvh)-env(safe-area-inset-top)-var(--shell-top,0px))] min-h-0 flex-col overflow-hidden bg-bg">
+    <div ref={viewportRef} className="mx-auto flex h-[calc(var(--chat-height,100dvh)-env(safe-area-inset-top,0px)-var(--shell-top,0px))] w-full max-w-3xl min-h-0 flex-col overflow-hidden bg-bg">
       <header ref={headerRef} tabIndex={-1} className="z-20 flex shrink-0 flex-col border-b border-border bg-surface">
         <div className="flex min-h-14 items-center gap-2 px-3">
           <IconButton label="Back" onClick={handleBack}>
@@ -82,12 +83,11 @@ function Conversation({ as, threadId }) {
                 {thread?.customerName || 'Customer'}
               </h1>
             ) : thread?.businessSlug ? (
-              <Link
-                to={`/b/${thread.businessSlug}`}
-                className="inline-block truncate font-heading text-base font-bold text-ink hover:underline"
-              >
-                {thread.businessName}
-              </Link>
+              <h1 className="truncate font-heading text-base font-bold text-ink">
+                <Link to={`/b/${thread.businessSlug}`} className="hover:underline control-focus">
+                  {thread.businessName}
+                </Link>
+              </h1>
             ) : (
               <h1 className="truncate font-heading text-base font-bold text-ink">
                 {thread?.businessName || 'Business'}
@@ -99,7 +99,7 @@ function Conversation({ as, threadId }) {
             label="Refresh conversation"
             onClick={() => refetch()}
             disabled={isRefetching}
-            className={isRefetching ? 'animate-spin text-primary' : ''}
+            className={isRefetching ? 'motion-safe:animate-spin text-primary' : ''}
           >
             <RefreshCw size={18} aria-hidden="true" />
           </IconButton>
@@ -141,10 +141,8 @@ function Conversation({ as, threadId }) {
         )}
 
         {!isLoading && !blockingError && thread && messages.length === 0 && (
-          <div className="flex flex-1 flex-col items-center justify-center px-4 py-12 text-center">
-            <p className="font-heading text-sm font-semibold text-ink">No messages yet</p>
-            <p className="mt-1 font-body text-xs text-muted">Send a message below to start the conversation.</p>
-          </div>
+          <EmptyState className="m-auto" illustration={<StateArt kind="messages" />}
+            title="No messages yet" text="Send a message below to start the conversation." />
         )}
 
         {!isLoading && !blockingError && messages.length > 0 && (

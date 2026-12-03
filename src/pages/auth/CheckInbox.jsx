@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Button from '../../components/ui/Button';
 import { useResendConfirmation } from '../../queries/auth';
 import { authErrorMessage } from './authHelpers';
@@ -20,11 +20,15 @@ import LoginForm from './LoginForm';
 export default function CheckInbox({ email, onLoggedIn, onLoginStart, onChangeEmail }) {
   const resend = useResendConfirmation();
   const [showLogin, setShowLogin] = useState(false);
+  const loginHint = useRef(null);
+  useEffect(() => {
+    if (showLogin) loginHint.current?.focus();
+  }, [showLogin]);
 
   if (showLogin) {
     return (
       <div className="flex flex-col gap-3">
-        <p className="font-body text-sm text-body">Confirmed your email? Log in to continue.</p>
+        <p ref={loginHint} tabIndex={-1} className="font-body text-sm text-body">Confirmed your email? Log in to continue.</p>
         <LoginForm defaultEmail={email} onSubmitStart={onLoginStart} onSuccess={onLoggedIn} />
       </div>
     );
