@@ -189,7 +189,7 @@ export default async function verifyAccount(context, origin) {
   }));
   await fixturePage(context, {
     session, profile, threads: [thread], conversation: { thread, messages },
-    notifications: [{ id: 'account-notice', title: 'Test notification', body: 'You have a reply.', type: 'enquiry', readAt: null, createdAt: thread.lastMessageAt }],
+    notifications: [{ id: 'account-notice', title: 'Test notification', body: 'You have a reply.', type: 'enquiry_reply', readAt: null, createdAt: thread.lastMessageAt }],
     savedProducts: ['aura-candles-vanilla-soy-candle', 'roast-glow-coffee-scent-candle'],
     waitFor: 'listSavedProducts',
   }, async (page) => {
