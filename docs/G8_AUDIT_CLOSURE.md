@@ -51,7 +51,7 @@ The tracked baseline is [the original codebase audit](CODEBASE_AUDIT.md#5-bugs--
 | §6.2 Small touch targets | Fixed | #90 | The route sweep checks rendered target dimensions. Inline text links retain their reading-flow exception. |
 | §6.2 No tablet layout | Fixed | #82, #86 | The shell and grids apply their responsive breakpoints. |
 | §6.2 Desktop stretched phone layout | Fixed | #82, #86, #88 | Desktop has its own header and content width, with dedicated card/detail layout. |
-| §6.3 Ad-hoc JSX inline styles | Fixed | #79, #80, G8 | Tailwind and CSS tokens cover layout and visuals. Measured viewport variables for dialogs and the composer remain dynamic. |
+| §6.3 Ad-hoc JSX inline styles | Fixed | #79, #80, #90 | Tailwind and CSS tokens cover layout and visuals. Measured viewport variables for dialogs and the composer remain dynamic. |
 | §8 Hardcoded API keys | Fixed | #65 | No client service-role key is introduced. Build guards cover unsafe environment configuration. |
 | §8 Prototype OTP and demo phone credentials | Fixed | #21, #26, #55 | The prototype credential handlers were replaced by Auth and seller services. Test fixtures are explicitly scoped. |
 | §8 Missing env setup | Fixed | #65 | The project has build bindings and an environment example. |

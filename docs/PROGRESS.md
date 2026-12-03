@@ -25,7 +25,7 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 ### 2026-12-04 · G8 final frontend pass
 - Added an App.jsx route matrix and a line-by-line audit closure table. Recorded launch inputs and the carried-forward physical device checklist.
 - Added landmarks to Category, detail, developer and recovery states, and exercised the missing activity states in preview. Standardized the touched controls and checked cream/plum contrast.
-- Full release checks and bundle measurements are linked from the G8 PR.
+- Repository CI passed 588 tests. Chromium passed the 369 route/width checks, forced states and overlay suite. Initial JavaScript fell from 234,210 to 234,192 gzip bytes and the CI ceiling follows it. See the [G8 release report](G8_RELEASE_REPORT.md).
 
 ### 2026-12-03 · G7 static client content
 - Help, Privacy and Terms use `src/lib/clientContent.js` for the support address, approved policies and client additions. Missing support has no email link, missing policies keep the draft banner, and production builds warn with each unconfigured field.
