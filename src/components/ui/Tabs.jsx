@@ -15,7 +15,9 @@ export default function Tabs({ id, value, onChange, items, label, className = ''
     event.preventDefault();
     const next = items[nextIndex].value;
     onChange(next);
-    document.getElementById(`${id}-tab-${next}`)?.focus();
+    const nextTab = document.getElementById(`${id}-tab-${next}`);
+    nextTab?.focus();
+    nextTab?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
   }
 
   return (

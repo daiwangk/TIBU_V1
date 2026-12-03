@@ -317,7 +317,14 @@ async function verifyStatesAndWidths(context, origin) {
           await page.keyboard.press('End');
           await page.waitForFunction(() => document.activeElement?.getAttribute('aria-selected') === 'true'
               && document.activeElement?.innerText.startsWith('Unpublished'));
-          assert.ok(await page.$eval(tabs, (list) => list.scrollLeft > 0), 'The last tab must scroll into view');
+          // Check visibility even when the only overflow is trailing padding.
+          await page.waitForFunction((selector) => {
+            const list = document.querySelector(selector);
+            const tab = list.querySelector('[aria-selected=true]');
+            const bounds = list.getBoundingClientRect();
+            const focused = tab.getBoundingClientRect();
+            return focused.left >= bounds.left - 1 && focused.right <= bounds.right + 1;
+          }, {}, tabs);
         }
       }, width);
     }
