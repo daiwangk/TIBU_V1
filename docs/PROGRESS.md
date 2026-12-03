@@ -25,6 +25,7 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 ### 2026-12-04 · npm advisory triage
 - Updated `react-router-dom` and `react-router` from 7.18.4 to 7.18.5 for [GHSA-2rq8-3rm6-2w8f](https://github.com/advisories/GHSA-2rq8-3rm6-2w8f) and [GHSA-qhgm-jj2j-75wj](https://github.com/advisories/GHSA-qhgm-jj2j-75wj). TIBU uses a client-side `BrowserRouter`. Cloudflare rewrites the static shell for Open Graph previews without React Router SSR, route discovery or Framework data decoding.
 - Updated the Vite build and dev tool from 8.1.2 to 8.1.6, with its required Rolldown patch and native bindings. npm counts Vite in the production audit through the `@tailwindcss/vite` peer, but Cloudflare serves built assets. The editor findings can matter to local Windows or WSL development under the advisory conditions. The other Vite findings require custom middleware or an exposed non-Windows dev server with a matching import path, neither of which is configured.
+- The production audit returned zero vulnerabilities and `npm run check` passed 588 tests. The initial JavaScript gzip size fell from 234,192 to 234,109 bytes, and the CI ceiling follows it.
 
 ### 2026-12-04 · G8 final frontend pass
 - Added an App.jsx route matrix and a line-by-line audit closure table. Recorded launch inputs and the carried-forward physical device checklist.
