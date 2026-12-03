@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Button from '../../components/ui/Button';
 import Textarea from '../../components/ui/Textarea';
-import { SUPPORT_EMAIL } from '../../lib/support';
+import { clientContent, configuredSupportEmail } from '../../lib/clientContent';
 import StaticPage from './StaticPage';
 
 const SECTIONS = [
@@ -25,32 +25,43 @@ const SECTIONS = [
   },
 ];
 
-export default function HelpPage() {
+function SupportMessage({ address }) {
   const [message, setMessage] = useState('');
-  const emailHref = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Tibu support')}&body=${encodeURIComponent(message)}`;
+  const recipient = encodeURIComponent(address).replace('%40', '@');
+  const emailHref = `mailto:${recipient}?subject=${encodeURIComponent('Tibu support')}&body=${encodeURIComponent(message)}`;
+
+  return (
+    <div className="flex flex-col gap-3">
+      <h2 className="font-heading text-lg font-bold text-ink">Send Us a Message</h2>
+      <Textarea
+        id="help-message"
+        label="Your message"
+        rows={6}
+        value={message}
+        placeholder="Write your complaint, suggestion, question, or feedback..."
+        onChange={(e) => setMessage(e.target.value)}
+      />
+      <Button href={emailHref} className="w-full">
+        Email Tibu support
+      </Button>
+      <p className="font-body text-sm text-muted">Your email app will open with this message ready to send.</p>
+    </div>
+  );
+}
+
+export default function HelpPage() {
+  const address = configuredSupportEmail(clientContent.supportEmail);
 
   return (
     <StaticPage
       title="Help & Feedback"
       intro="Need help, want to report a problem, or have a suggestion? We’re here to listen."
-      draft
+      draft={!address}
       sections={SECTIONS}
+      additions={clientContent.additions.help}
+      missingMessage={address ? undefined : 'Support email is not configured.'}
     >
-      <div className="flex flex-col gap-3">
-        <h2 className="font-heading text-lg font-bold text-ink">Send Us a Message</h2>
-        <Textarea
-          id="help-message"
-          label="Your message"
-          rows={6}
-          value={message}
-          placeholder="Write your complaint, suggestion, question, or feedback..."
-          onChange={(e) => setMessage(e.target.value)}
-        />
-        <Button href={emailHref} className="w-full">
-          Email Tibu support
-        </Button>
-        <p className="font-body text-sm text-muted">Your email app will open with this message ready to send.</p>
-      </div>
+      {address && <SupportMessage address={address} />}
     </StaticPage>
   );
 }

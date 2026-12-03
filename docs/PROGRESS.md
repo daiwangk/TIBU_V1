@@ -22,6 +22,12 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-03 · G7 static client content
+- Help, Privacy and Terms use `src/lib/clientContent.js` for the support address, approved policies and client additions. Missing support has no email link, missing policies keep the draft banner, and production builds warn with each unconfigured field.
+- The Product repeat against pre-G6 rose 160 ms in mobile simulation (3,072 → 3,232 ms). Keeping the two eager error helpers in one chunk restored the 14-chunk startup graph and left role recovery lazy.
+- Production gzip against main: initial JS 234,284 → 234,210 B, other JS 158,016 → 156,854 B, CSS 14,547 → 14,547 B. CI now enforces 234,210 B.
+- Open launch inputs: client-approved support address, policies and additions. The browser suite covers all three routes at nine widths, keyboard navigation and configured fixtures.
+
 ### 2026-12-03 · G6 seller and admin
 - Route guards show recovery for missing, failed and slow profiles. Guests go to login with their return path, and signed-in accounts without the required role go to Home.
 - The native moderation dialog confirms decisions and keeps the typed rejection reason through a failed request. The seller photo forms retain their drafts and block submission while a photo change is pending.

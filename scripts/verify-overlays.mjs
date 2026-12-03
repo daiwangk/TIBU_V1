@@ -1,3 +1,4 @@
+import verifyStaticContent, { clientContentFixture } from './verify-static-content.mjs';
 import verifyManagement from './verify-management.mjs';
 import verifyAccount from './verify-account.mjs';
 import verifyDiscoveryStates, { discoveryFixture } from './verify-discovery-states.mjs';
@@ -230,7 +231,7 @@ export default async function verifyOverlays(root, browser) {
       define: { 'import.meta.env.VITE_DATA_SOURCE': '"mock"', 'import.meta.env.VITE_SENTRY_DSN': '""' },
       server: { host: '127.0.0.1', port: 0, hmr: false },
       logLevel: 'error',
-      plugins: [discoveryFixture, {
+      plugins: [clientContentFixture, discoveryFixture, {
         name: 'overlay-test-mock',
         transform(source, id) {
           if (!id.replaceAll('\\', '/').endsWith('/src/services/mock/index.js')) return;
@@ -248,6 +249,7 @@ export default async function verifyOverlays(root, browser) {
     context = await browser.createBrowserContext();
     await app.listen();
     const url = `http://127.0.0.1:${app.httpServer.address().port}`;
+    await verifyStaticContent(context, url);
     await verifyConsumers(context, url);
     await verifyStateAndKeyboard(context, url);
     await verifyDiscoveryStates(context, url);

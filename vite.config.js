@@ -1,10 +1,24 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { missingClientContent } from './src/lib/clientContent.js'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    {
+      name: 'tibu-client-content',
+      apply: 'build',
+      buildStart() {
+        const missing = missingClientContent()
+        if (missing.length) {
+          this.warn(`CLIENT CONTENT NOT CONFIGURED: ${missing.join(', ')}. Set the approved values in src/lib/clientContent.js before launch.`)
+        }
+      },
+    },
+  ],
   build: {
     rolldownOptions: {
       output: {
@@ -14,6 +28,11 @@ export default defineConfig({
             // small modules together even when lazy routes also import them.
             name: 'shell-ui',
             test: /[\\/]src[\\/]components[\\/](?:ui[\\/](?:Dialog|Sheet|IconButton|Button|Spinner)|decor[\\/]Blob)\.jsx$|[\\/]lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/](?:loader-circle|x)\.mjs$/,
+            includeDependenciesRecursively: false,
+          }, {
+            // Both helpers are used at startup by the app's query provider.
+            name: 'client-errors',
+            test: /[\\/]src[\\/](?:lib|services)[\\/]errors\.js$/,
             includeDependenciesRecursively: false,
           }],
         },
