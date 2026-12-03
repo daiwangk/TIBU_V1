@@ -13,7 +13,8 @@ export default function ProductSkeleton() {
         <Skeleton variant="circle" size="sm" />
       </div>
 
-      <div className="product-detail" aria-busy="true" aria-label="Loading product">
+      <main className="product-detail" aria-busy="true">
+        <h1 className="sr-only">Loading product</h1>
         <div className="detail-media"><Skeleton variant="rect" className="aspect-square w-full rounded-card" /></div>
         <div className="product-info detail-end">
 
@@ -51,7 +52,7 @@ export default function ProductSkeleton() {
             <Skeleton variant="rect" className="h-11 rounded-btn" />
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

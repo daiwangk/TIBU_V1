@@ -10,10 +10,10 @@ import { linkErrorMessage, safeNextPath } from './authHelpers';
 
 function Waiting({ label }) {
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center gap-3 bg-bg px-screen text-center" role="status">
+    <main className="flex min-h-svh flex-col items-center justify-center gap-3 bg-bg px-screen text-center" aria-busy="true">
       <Spinner size={32} />
-      <p className="font-body text-sm text-body">{label}</p>
-    </div>
+      <h1 className="font-body text-sm text-body">{label}</h1>
+    </main>
   );
 }
 

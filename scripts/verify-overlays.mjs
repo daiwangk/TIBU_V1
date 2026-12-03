@@ -1,3 +1,4 @@
+import verifyRoutes from './verify-routes.mjs';
 import verifyStaticContent, { clientContentFixture } from './verify-static-content.mjs';
 import verifyManagement from './verify-management.mjs';
 import verifyAccount from './verify-account.mjs';
@@ -249,6 +250,7 @@ export default async function verifyOverlays(root, browser) {
     context = await browser.createBrowserContext();
     await app.listen();
     const url = `http://127.0.0.1:${app.httpServer.address().port}`;
+    await verifyRoutes(context, url, root);
     await verifyStaticContent(context, url);
     await verifyConsumers(context, url);
     await verifyStateAndKeyboard(context, url);

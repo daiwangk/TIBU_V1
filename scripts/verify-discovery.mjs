@@ -122,6 +122,6 @@ export default async function verifyDiscovery(page, origin, widths) {
   await page.waitForFunction(() => document.querySelector('main')?.textContent.includes('No results for'));
   assert.ok(await page.$('.state-layout svg[aria-hidden="true"]'));
   await page.goto(origin + '/missing-g3-g4-verification');
-  await page.waitForSelector('main h1');
-  assert.equal(await page.$eval('main h1', (heading) => heading.textContent), 'Page not found');
+  await page.waitForSelector('main:not(.route-loading) h1');
+  assert.equal(await page.$eval('main:not(.route-loading) h1', (heading) => heading.textContent), 'Page not found');
 }

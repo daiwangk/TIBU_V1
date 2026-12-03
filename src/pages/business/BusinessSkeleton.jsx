@@ -5,8 +5,9 @@ import SearchResultsSkeleton from '../search/SearchResultsSkeleton';
 export default function BusinessSkeleton() {
   return (
     <div className="flex min-h-dvh flex-col bg-bg">
-      <PageHeader title="Loading..." fallbackTo="/" />
-      <main className="business-detail" aria-busy="true" aria-label="Loading business">
+      <PageHeader title="Loading..." titleAs="p" fallbackTo="/" />
+      <main className="business-detail" aria-busy="true">
+        <h1 className="sr-only">Loading business</h1>
         <section className="business-header">
           <Skeleton variant="rect" className="business-banner" />
           <div className="business-info">

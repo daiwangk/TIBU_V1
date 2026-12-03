@@ -6,10 +6,10 @@
   .location-prompt-actions { @apply relative flex flex-wrap gap-2 pr-10; }
 
   .category-tile-skeleton { @apply flex w-[72px] flex-shrink-0 flex-col items-center gap-2 py-1; }
-  .category-disc-skeleton { @apply block h-[72px] w-[72px] rounded-full bg-border motion-safe:animate-pulse; }
+  .category-disc-skeleton { @apply block size-18 rounded-full bg-border motion-safe:animate-pulse; }
   .category-label-skeleton { @apply block h-3 w-12 rounded bg-border motion-safe:animate-pulse; }
   .category-tile { @apply flex w-[72px] shrink-0 snap-start flex-col items-center gap-2 rounded-card py-1 no-underline control-focus; }
-  .category-disc { @apply flex h-[72px] w-[72px] items-center justify-center rounded-full text-primary; }
+  .category-disc { @apply flex size-18 items-center justify-center rounded-full text-primary; }
   .category-label { @apply line-clamp-2 text-center font-body text-xs font-semibold leading-tight text-ink; }
   .product-row-skeleton { @apply flex w-40 flex-shrink-0 flex-col overflow-hidden rounded-card border border-border bg-surface; }
   .product-media-skeleton { @apply block aspect-square w-full bg-border motion-safe:animate-pulse; }

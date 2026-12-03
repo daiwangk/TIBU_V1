@@ -41,9 +41,10 @@ export default function ResetPasswordPage() {
 
   if (status === 'loading' && !linkError) {
     return (
-      <div className="flex min-h-svh items-center justify-center bg-bg" role="status" aria-label="Loading">
+      <main className="flex min-h-svh items-center justify-center bg-bg" aria-busy="true">
+        <h1 className="sr-only">Loading password reset</h1>
         <Spinner size={32} />
-      </div>
+      </main>
     );
   }
 

@@ -18,7 +18,7 @@
 
   /* ── Sage, error, decor ──────────────────────────── */
   --color-sage: #748e83;        /* decor fills and field borders; never behind text */
-  --color-sage-strong: #566e63; /* accent button fill and sage text */
+  --color-sage-strong: #4c6357; /* accent button fill and sage text */
   --color-error: #b3261e;
   --color-coral: #e5735f;       /* decor strokes and the rating star only; never text */
 
@@ -28,7 +28,7 @@
   /* ── Text ────────────────────────────────────────── */
   --color-ink: #3a1631;       /* names and strong text (deep plum-ink) */
   --color-body: #4a4556;      /* body text */
-  --color-muted: #6b6574;     /* captions / placeholder */
+  --color-muted: #625c6b;     /* captions / placeholder */
 
   /* ── Typography ──────────────────────────────────── */
   --font-heading: "Nunito", sans-serif;

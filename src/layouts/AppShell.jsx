@@ -77,7 +77,7 @@ export default function AppShell() {
             });
           }}
         >
-          <Suspense key={sessionVersion} fallback={<div className="route-loading" role="status" aria-label="Loading"><Spinner size={32} /></div>}>
+          <Suspense key={sessionVersion} fallback={<main className="route-loading"><h1 className="sr-only">Loading</h1><Spinner size={32} /></main>}>
             <RouteContent />
           </Suspense>
         </div>

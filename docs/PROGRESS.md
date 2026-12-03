@@ -16,11 +16,16 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Carry-overs: (1) DONE in B4.1: the "Sell on Tibu" / "Seller dashboard" profile rows are live; (2) DONE in B4.4: the Admin row on /profile resolves; (3) `src/pages/search/SearchPage.jsx` was 321 lines vs the 250-line limit — 222 after the D3 split (#40), carry-over closed; (4) `src/queries/contact.js` and the auth service now share `src/lib/siteUrl.js`.
 - Deferred follow-ups: none from Week 2 pages (the legacy Saved screen and its reel taps are gone with B3.5).
 - Blocked: SMTP / real-customer sign-up (needs the domain)
-- Waiting on client (8 Nov 2026): real domain and Resend access; final privacy and terms text; support email and phone (replace the `src/lib/support.js` placeholder); logo; launch sellers. Also awaiting D12 answer and reel links.
+- Waiting on client (8 Nov 2026): real domain and Resend access; final privacy and terms text; support email and phone (configure the approved values in `src/lib/clientContent.js`); logo; launch sellers. Also awaiting D12 answer and reel links.
 - Hosting: Cloudflare Pages project is `tibu-app` (`https://tibu-app.pages.dev`).
 - Unavailable evenings this week: —
 
 ## Log
+
+### 2026-12-04 · G8 final frontend pass
+- Added an App.jsx route matrix and a line-by-line audit closure table. Recorded launch inputs and the carried-forward physical device checklist.
+- Added landmarks to Category, detail, developer and recovery states, and exercised the missing activity states in preview. Standardized the touched controls and checked cream/plum contrast.
+- Repository CI passed 588 tests. Chromium passed the 369 route/width checks, forced states and overlay suite. Initial JavaScript fell from 234,210 to 234,192 gzip bytes and the CI ceiling follows it. See the [G8 release report](G8_RELEASE_REPORT.md).
 
 ### 2026-12-03 · G7 static client content
 - Help, Privacy and Terms use `src/lib/clientContent.js` for the support address, approved policies and client additions. Missing support has no email link, missing policies keep the draft banner, and production builds warn with each unconfigured field.

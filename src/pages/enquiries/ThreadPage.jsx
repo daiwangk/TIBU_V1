@@ -83,9 +83,9 @@ function Conversation({ as, threadId }) {
                 {thread?.customerName || 'Customer'}
               </h1>
             ) : thread?.businessSlug ? (
-              <h1 className="truncate font-heading text-base font-bold text-ink">
-                <Link to={`/b/${thread.businessSlug}`} className="hover:underline control-focus">
-                  {thread.businessName}
+              <h1 className="font-heading text-base font-bold text-ink">
+                <Link to={`/b/${thread.businessSlug}`} className="inline-flex min-h-11 min-w-11 max-w-full items-center rounded-btn hover:underline control-focus">
+                  <span className="truncate">{thread.businessName}</span>
                 </Link>
               </h1>
             ) : (

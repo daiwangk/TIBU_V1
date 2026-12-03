@@ -98,7 +98,7 @@
 }
 
 .skip-link:focus {
-  @apply not-sr-only fixed font-semibold;
+  @apply not-sr-only fixed inline-flex min-h-11 items-center font-semibold;
   inset-block-start: max(.5rem, env(safe-area-inset-top));
   inset-inline-start: max(.5rem, env(safe-area-inset-left));
 }

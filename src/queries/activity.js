@@ -10,7 +10,7 @@
  *   queries (skips items that return null).
  *
  * useConnected()
- *   authenticated + supabase only → service listConnected()
+ *   authenticated → service listConnected()
  *
  * flushLocalRecent(trackViewFn)
  *   Called by GateResumer on login. Pushes local items to the server oldest-first,
@@ -20,7 +20,7 @@
 import { useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useAuthStore } from '../stores/auth.js';
-import { dataSource, getBusinessBySlug, getProductById, listConnected, listRecent, trackView } from '../services/index.js';
+import { getBusinessBySlug, getProductById, listConnected, listRecent, trackView } from '../services/index.js';
 import { pushLocal, getLocal, clearLocal } from '../lib/recentLocal.js';
 import { qk } from './keys.js';
 
@@ -73,8 +73,7 @@ export function useTrackView(kind, id, { enabled = true, serverId } = {}) {
 
 /**
  * Recent views list.
- * - authenticated + supabase: server list
- * - authenticated + mock: disabled (mock throws unavailable_in_mock)
+ * - authenticated: the adapter’s list
  * - guest: resolves local ids through the catalog service (items gone from DB → null → skipped)
  *
  * @returns {import('@tanstack/react-query').UseQueryResult<import('../services/contract.js').RecentItem[]>}
@@ -82,13 +81,12 @@ export function useTrackView(kind, id, { enabled = true, serverId } = {}) {
 export function useRecent() {
   const authStatus = useAuthStore((s) => s.status);
   const isAuthenticated = authStatus === 'authenticated';
-  const isSupabase = dataSource === 'supabase';
 
-  // Server query — runs when authenticated and using supabase
+  // Account query — runs when authenticated
   const serverQuery = useQuery({
     queryKey: qk.recent,
     queryFn: () => listRecent({ limit: 30 }),
-    enabled: isAuthenticated && isSupabase,
+    enabled: isAuthenticated,
     staleTime: 30_000,
     meta: { silent: true },
   });
@@ -149,19 +147,18 @@ export function useRecent() {
 // ---------------------------------------------------------------------------
 
 /**
- * Previously-contacted businesses (authenticated + supabase only).
+ * Previously-contacted businesses (authenticated).
  *
  * @returns {import('@tanstack/react-query').UseQueryResult<import('../services/contract.js').ConnectedItem[]>}
  */
 export function useConnected() {
   const authStatus = useAuthStore((s) => s.status);
   const isAuthenticated = authStatus === 'authenticated';
-  const isSupabase = dataSource === 'supabase';
 
   return useQuery({
     queryKey: qk.connected,
     queryFn: () => listConnected({ limit: 30 }),
-    enabled: isAuthenticated && isSupabase,
+    enabled: isAuthenticated,
     staleTime: 30_000,
     meta: { silent: true },
   });

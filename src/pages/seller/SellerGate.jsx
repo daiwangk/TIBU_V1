@@ -24,7 +24,14 @@ function BusinessCheck() {
       />
     );
   }
-  if (showError) return <ErrorState error={error} onRetry={() => refetch()} />;
+  if (showError) {
+    return (
+      <main>
+        <h1 className="sr-only">Your shop</h1>
+        <ErrorState error={error} onRetry={() => refetch()} />
+      </main>
+    );
+  }
 
   const redirectTo = sellerGateRedirect(business, pathname);
   if (redirectTo) return <Navigate to={redirectTo} replace />;

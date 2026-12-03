@@ -27,7 +27,7 @@ const STEPS = [
 function CtaSkeleton() {
   return (
     <div role="status" aria-label="Loading">
-      <Skeleton className="h-[52px] w-full rounded-full" />
+      <Skeleton className="h-13 w-full rounded-full" />
     </div>
   );
 }

@@ -12,19 +12,17 @@ import NearYouSection from './NearYouSection';
  */
 export default function HomePage() {
   return (
-    <div className="w-full min-w-0 max-w-full overflow-x-hidden">
-      <main className="flex flex-col gap-6 pb-6 w-full min-w-0">
-        <HomeHero />
-        <LocationPrompt />
-        <section aria-label="Shop by category" className="flex flex-col gap-2 w-full min-w-0">
-          <SectionHeader title="Shop by category" />
-          <CategoryShortcuts />
-        </section>
-        <NewBusinessesSection />
-        <NewProductsSection />
-        <AvailableTodaySection />
-        <NearYouSection />
-      </main>
-    </div>
+    <main className="flex w-full min-w-0 max-w-full flex-col gap-6 overflow-x-hidden pb-6">
+      <HomeHero />
+      <LocationPrompt />
+      <section aria-label="Shop by category" className="flex flex-col gap-2 w-full min-w-0">
+        <SectionHeader title="Shop by category" />
+        <CategoryShortcuts />
+      </section>
+      <NewBusinessesSection />
+      <NewProductsSection />
+      <AvailableTodaySection />
+      <NearYouSection />
+    </main>
   );
 }

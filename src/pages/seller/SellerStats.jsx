@@ -1,3 +1,4 @@
+import EmptyState from '../../components/ui/EmptyState';
 import ErrorState from '../../components/ui/ErrorState';
 import Rating from '../../components/Rating';
 import Skeleton from '../../components/ui/Skeleton';
@@ -34,6 +35,7 @@ export default function SellerStats() {
         </div>
       )}
       {isError && !stats && <ErrorState error={error} onRetry={() => refetch()} className="py-4" />}
+      {!isLoading && !isError && !stats && <EmptyState title="No figures available yet" className="py-4" />}
       {stats && (
         <ul className="grid grid-cols-2 gap-3">
           <StatCard label="Contacts · 30 days" note={`${stats.contacts7d} in the last 7 days`}>{stats.contacts30d}</StatCard>

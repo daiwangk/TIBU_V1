@@ -5,7 +5,7 @@ const product = {
   id: 'fixture-product', name: 'Fixture product', price: 250, description: '', categorySlug: 'handmade',
   isActive: true, availableToday: false, details: [], images: [{ id: 'old-photo', url: '/favicon.svg' }],
 };
-const shop = {
+export const shop = {
   id: 'fixture-shop', slug: 'fixture-shop', name: 'Atelier', categorySlug: 'handmade',
   description: 'Fixture shop', status: 'approved', locality: 'Bandra West', city: 'Mumbai',
   lat: 19.06, lng: 72.83, contacts: { phone: '+919000000000', whatsapp: '+919000000000' },

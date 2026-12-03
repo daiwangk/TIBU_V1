@@ -312,8 +312,13 @@ export const listSavedBusinesses = unavailable;
 export const listSavedProducts = unavailable;
 export const setSaved = unavailable;
 export const trackView = unavailable;
-export const listRecent = unavailable;
-export const listConnected = unavailable;
+// Preview data has no authenticated activity history.
+async function emptyActivity() {
+  await delay();
+  return [];
+}
+export const listRecent = emptyActivity;
+export const listConnected = emptyActivity;
 export const becomeSeller = unavailable;
 export const getMyBusiness = unavailable;
 export const saveMyBusiness = unavailable;

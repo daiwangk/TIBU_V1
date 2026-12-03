@@ -39,7 +39,7 @@ export default function Button({
     secondary:
       'bg-surface text-primary border border-primary hover:bg-lavender active:bg-lavender',
     accent:
-      'bg-sage-strong text-primary-fg hover:opacity-90 active:opacity-80',
+      'bg-sage-strong text-primary-fg hover:bg-sage-strong/95 active:bg-sage-strong/90',
     ghost:
       'bg-transparent text-body hover:bg-lavender active:bg-lavender',
     danger:
