@@ -156,7 +156,10 @@ async function verifyModeration(context, origin) {
 }
 
 async function pickPhoto(page, selector, filename) {
-  await page.waitForSelector(selector + ':not(:disabled)');
+  await page.waitForFunction((query) => {
+    const input = document.querySelector(query);
+    return input && !input.disabled;
+  }, {}, selector);
   await page.$eval(selector, (input, name) => {
     const files = new DataTransfer();
     const png = atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jV9cAAAAASUVORK5CYII=');
