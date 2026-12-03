@@ -1,59 +1,75 @@
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import Button from '../../components/ui/Button';
 import Dialog from '../../components/ui/Dialog';
 import Textarea from '../../components/ui/Textarea';
 import { REASON_MIN, validateReason } from './adminModel';
 
-function ReasonForm({ confirmLabel, onConfirm, onCancel, loading, serverError }) {
+function DecisionForm({ confirmLabel, description, needsReason, onConfirm, onCancel, loading, serverError }) {
+  const id = useId();
+  const reasonField = useRef(null);
+  const confirmButton = useRef(null);
   const [reason, setReason] = useState('');
   const [error, setError] = useState(null);
 
+  useEffect(() => {
+    if (serverError) confirmButton.current?.focus();
+  }, [serverError]);
+
   function handleSubmit(e) {
     e.preventDefault();
-    const message = validateReason(reason);
+    if (loading) return;
+
+    const message = needsReason ? validateReason(reason) : null;
     setError(message);
-    if (!message) onConfirm(reason.trim());
+    if (message) {
+      reasonField.current?.focus();
+      return;
+    }
+    onConfirm(needsReason ? reason.trim() : null);
   }
 
   return (
     <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4 px-4 pb-4">
-      <Textarea
-        id="admin-reason"
-        label="Reason"
-        hint={`The seller sees this. At least ${REASON_MIN} characters.`}
-        error={error ?? serverError ?? undefined}
-        value={reason}
-        onChange={(e) => setReason(e.target.value)}
-        rows={4}
-      />
-      <div className="flex gap-3">
+      {description && <p className="text-muted">{description}</p>}
+      {needsReason && (
+        <Textarea
+          ref={reasonField}
+          id={id}
+          label="Reason"
+          hint={`The seller sees this. At least ${REASON_MIN} characters.`}
+          error={error ?? undefined}
+          value={reason}
+          disabled={loading}
+          required
+          onChange={(e) => {
+            setReason(e.target.value);
+            setError(null);
+          }}
+          rows={4}
+        />
+      )}
+      {serverError && <p role="alert" className="text-sm font-semibold text-error">{serverError}</p>}
+      <div className="flex flex-wrap gap-3">
         <Button type="button" variant="secondary" className="flex-1" onClick={onCancel} disabled={loading}>Cancel</Button>
-        <Button type="submit" variant="danger" className="flex-1" loading={loading}>{confirmLabel}</Button>
+        <Button ref={confirmButton} type="submit" variant={needsReason ? 'danger' : 'primary'} className="flex-1" loading={loading}>
+          {serverError ? `Retry ${confirmLabel.toLowerCase()}` : confirmLabel}
+        </Button>
       </div>
     </form>
   );
 }
 
-/**
- * Asks for the reason the seller will see when an application is rejected or a shop unpublished.
- * The form only exists while open, so every opening starts empty.
- *
- * @param {{
- *   open: boolean,
- *   title: string,
- *   confirmLabel: string,
- *   onConfirm: (reason: string) => void,
- *   onCancel: () => void,
- *   loading?: boolean,
- *   serverError?: string|null,
- * }} props
- */
-export default function ReasonDialog({ open, title, confirmLabel, onConfirm, onCancel, loading = false, serverError = null }) {
+/** Opens a native moderation dialog. The form resets each time it opens. */
+export default function ReasonDialog({
+  open, title, confirmLabel, description, onConfirm, onCancel, needsReason = true, loading = false, serverError = null,
+}) {
   return (
     <Dialog open={open} onClose={onCancel} title={title} busy={loading}>
       {open && (
-        <ReasonForm
+        <DecisionForm
           confirmLabel={confirmLabel}
+          description={description}
+          needsReason={needsReason}
           onConfirm={onConfirm}
           onCancel={onCancel}
           loading={loading}

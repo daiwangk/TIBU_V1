@@ -62,7 +62,7 @@ export default function OnboardingPage() {
   return (
     <div className="min-h-svh bg-bg">
       <PageHeader title={showStatus ? 'Your shop' : 'Set up your shop'} fallbackTo="/profile" />
-      <main className="flex flex-col gap-6 px-screen pt-6 pb-10">
+      <main className="mx-auto flex w-full lg:max-w-2xl flex-col gap-6 px-screen pt-6 pb-10">
         {isLoading && (
           <div className="flex flex-col gap-4" role="status" aria-label="Loading">
             <Skeleton className="h-16 w-full" />

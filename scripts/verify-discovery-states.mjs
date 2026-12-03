@@ -16,6 +16,17 @@ export const discoveryFixture = {
 
     const fallbacks = {
       getMe: "fixture?.emptyProfile ? null : fixture?.profile ?? { id: 'discovery-viewer', role: fixture?.role ?? 'customer', email: 'fixture@example.invalid', fullName: 'Test customer', notifyDigest: true }",
+      signOut: 'undefined',
+      getMyBusiness: 'structuredClone(fixture?.shop ?? null)',
+      getSubmitChecklist: '{ missing: [] }',
+      listApplications: 'structuredClone(fixture?.applications ?? [])',
+      getApplication: 'fixture?.shop ? { business: structuredClone(fixture.shop), row: { submittedAt: null }, history: [] } : null',
+      decideApplication: 'recordDecision(fixture, args[0])',
+      saveProduct: 'saveFixtureProduct(fixture, args[0])',
+      uploadProductImage: 'addFixturePhoto(fixture.shop.products.find((product) => product.id === args[0]), args[1])',
+      removeProductImage: 'removeFixturePhoto(fixture.shop.products, args[0])',
+      uploadBusinessImage: 'uploadFixtureBranding(fixture.shop, args[0])',
+      removeBusinessImage: 'removeFixturePhoto([fixture.shop], args[0])',
       getSavedIds: '{ businessIds: fixture?.savedBusinessIds ?? [], productIds: fixture?.savedProducts ?? [] }',
       getUnreadCounts: '{ enquiries: 0, notifications: 0 }',
       listSavedProducts: 'products.filter((row) => fixture?.savedProducts?.includes(row.id)).map((row) => copyProductSummary(row))',
@@ -36,6 +47,11 @@ export const discoveryFixture = {
       source = source.replace(`export const ${name} = unavailable;`,
         `export async function ${name}(...args) {
           const fixture = window.discoveryFixture;
+          if (fixture?.holdFor === '${name}') {
+            fixture.holdFor = null;
+            fixture.held = true;
+            await new Promise((resolve) => { fixture.release = resolve; });
+          }
           if (fixture?.waitFor === '${name}') await new Promise((resolve) => setTimeout(resolve, 600));
           return discoveryResult('${name}', () => (${fallback}), true);
         }`);
@@ -67,10 +83,43 @@ export const discoveryFixture = {
         fixture[field] = fixture[field].filter((savedId) => savedId !== id);
       }
 
+      function recordDecision(fixture, input) {
+        fixture.decision = input;
+        fixture.shop.status = input.action === 'reject' ? 'rejected' : 'approved';
+        fixture.shop.rejectionReason = input.reason;
+      }
+
+      function saveFixtureProduct(fixture, input) {
+        const existing = fixture.shop.products.find((product) => product.id === input.id);
+        const product = {
+          id: 'new-product', images: [], ...existing, ...input,
+          categorySlug: input.categorySlug ?? fixture.shop.categorySlug,
+        };
+        fixture.shop.products = fixture.shop.products.filter((item) => item.id !== product.id).concat(product);
+        return product;
+      }
+
+      function addFixturePhoto(owner, file) {
+        const image = { id: file.name, url: '/favicon.svg' };
+        owner.images.push(image);
+        return image;
+      }
+
+      function removeFixturePhoto(owners, id) {
+        owners.forEach((owner) => { owner.images = owner.images.filter((image) => image.id !== id); });
+      }
+
+      function uploadFixtureBranding(shop, { kind, file }) {
+        if (kind === 'gallery') return addFixturePhoto(shop, file);
+        shop[kind + 'Url'] = '/favicon.svg';
+        return { url: '/favicon.svg' };
+      }
+
       function discoveryResult(name, fallback, compute = false) {
         const fixture = window.discoveryFixture;
         if (fixture?.methods.includes(name)) {
           fixture.calls += 1;
+          if (fixture.byMethod) fixture.byMethod[name] = (fixture.byMethod[name] ?? 0) + 1;
           if (fixture.failure && !fixture.recover) {
             throw new AppError('unavailable_in_mock', 'Discovery fixture failed ' + name);
           }

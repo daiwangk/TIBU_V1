@@ -1,4 +1,5 @@
-import { Inbox } from 'lucide-react';
+import StateArt from '../../components/decor/StateArt';
+import './admin.css';
 import { useId, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import EmptyState from '../../components/ui/EmptyState';
@@ -34,9 +35,9 @@ export default function AdminListPage() {
         value={status}
         onChange={(value) => setParams({ status: value }, { replace: true })}
         items={items}
-        className="px-screen"
+        className="admin-status-tabs mx-auto w-full lg:max-w-4xl px-screen"
       />
-      <main>
+      <main className="mx-auto w-full lg:max-w-4xl">
         <section id={`${tabsId}-panel-${status}`} role="tabpanel" aria-labelledby={`${tabsId}-tab-${status}`} className="px-screen pt-4 pb-10" tabIndex={0}>
           {isLoading && (
             <div className="flex flex-col gap-3" role="status" aria-label="Loading">
@@ -46,8 +47,8 @@ export default function AdminListPage() {
             </div>
           )}
           {isError && data === undefined && <ErrorState error={error} onRetry={() => refetch()} />}
-          {data && rows.length === 0 && (
-            <EmptyState icon={<Inbox size={32} aria-hidden="true" />} title={tab.emptyTitle} text={tab.emptyText} />
+          {!isLoading && !isError && rows.length === 0 && (
+            <EmptyState illustration={<StateArt kind="results" />} title={tab.emptyTitle} text={tab.emptyText} />
           )}
           {data && rows.length > 0 && (
             <ul className="overflow-hidden rounded-card border border-border bg-surface">

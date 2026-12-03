@@ -20,12 +20,12 @@ export default function PhotoPicker({ label, onPick, multiple = false, disabled 
     const files = Array.from(e.target.files ?? []);
     // Clear it so choosing the same photo again still fires a change.
     e.target.value = '';
-    if (files.length > 0) onPick(files);
+    if (!disabled && files.length > 0) onPick(files);
   }
 
   return (
     <>
-      <input ref={inputRef} type="file" accept="image/*" multiple={multiple} hidden onChange={handleChange} />
+      <input ref={inputRef} type="file" accept="image/*" multiple={multiple} disabled={disabled} hidden onChange={handleChange} />
       <Button type="button" variant={variant} disabled={disabled} className={className} onClick={() => inputRef.current?.click()}>
         {label}
       </Button>

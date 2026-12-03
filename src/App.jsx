@@ -105,12 +105,14 @@ function AppRoutes() {
           <Route path="enquiries" element={<InboxPage as="seller" />} />
           <Route path="enquiries/:threadId" element={<ThreadPage as="seller" />} />
           <Route path="reviews" element={<SellerReviewsPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
 
         {/* Admin panel — admin role only (RequireRole includes RequireAuth). BottomNav hidden via navVisibility.js. */}
         <Route path="/admin" element={<RequireRole roles={['admin']} />}>
           <Route index element={<AdminListPage />} />
           <Route path="applications/:businessId" element={<AdminApplicationPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
 
         {/* DEV only — UI component gallery */}

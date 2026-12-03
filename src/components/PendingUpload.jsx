@@ -20,10 +20,11 @@ import Spinner from './ui/Spinner';
  *   onDismiss: () => void,
  *   onStatusChange?: (status: 'waiting' | 'uploading' | 'error') => void,
  *   active?: boolean,
+ *   disabled?: boolean,
  *   className?: string,
  * }} props
  */
-export default function PendingUpload({ file, preview, upload, onDone, onDismiss, onStatusChange, active = true, className = '' }) {
+export default function PendingUpload({ file, preview, upload, onDone, onDismiss, onStatusChange, active = true, disabled = false, className = '' }) {
   const [status, setStatus] = useState('waiting');
   const [error, setError] = useState(null);
   const running = useRef(false);
@@ -57,6 +58,7 @@ export default function PendingUpload({ file, preview, upload, onDone, onDismiss
   }, [active, status, run]);
 
   function retry() {
+    onStatusChange?.('waiting');
     setError(null);
     setStatus('waiting');
   }
@@ -77,9 +79,9 @@ export default function PendingUpload({ file, preview, upload, onDone, onDismiss
         {status === 'error' && (
           <>
             <span role="alert" className="font-semibold text-error">{userMessage(error)}</span>
-            <span className="flex gap-2">
-              <Button type="button" variant="secondary" onClick={retry}>Retry</Button>
-              <Button type="button" variant="ghost" onClick={onDismiss}>Remove</Button>
+            <span className="flex flex-wrap gap-2">
+              <Button type="button" variant="secondary" onClick={retry} disabled={disabled}>Retry</Button>
+              <Button type="button" variant="ghost" onClick={onDismiss} disabled={disabled}>Remove</Button>
             </span>
           </>
         )}

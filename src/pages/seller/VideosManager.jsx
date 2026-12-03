@@ -6,6 +6,8 @@ import { toast } from 'sonner';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import ReelEmbed from '../../components/ReelEmbed';
 import Button from '../../components/ui/Button';
+import EmptyState from '../../components/ui/EmptyState';
+import StateArt from '../../components/decor/StateArt';
 import { shouldToast, userMessage } from '../../lib/errors';
 import { parseInstagramShortcode } from '../../lib/instagram';
 import { useAddVideo, useRemoveVideo } from '../../queries/seller';
@@ -97,7 +99,7 @@ export default function VideosManager({ videos, ref }) {
       </form>
 
       {videos.length === 0 ? (
-        <p className="font-body text-sm text-muted">No videos added yet.</p>
+        <EmptyState illustration={<StateArt kind="results" />} title="No videos added yet." />
       ) : (
         <ul className="flex flex-col gap-4">
           {videos.map((video, i) => (

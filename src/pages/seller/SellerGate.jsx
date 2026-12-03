@@ -1,21 +1,27 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { RequireRole } from '../../app/guards';
 import ErrorState from '../../components/ui/ErrorState';
-import Spinner from '../../components/ui/Spinner';
+import AccountRecovery from '../../app/AccountRecovery';
+import { useSlowRequest } from '../../app/useSlowRequest';
+import { qk } from '../../queries/keys';
 import { sellerGateRedirect } from '../../lib/sellerGate';
 import { useMyBusiness } from '../../queries/seller';
 
 function BusinessCheck() {
   const { pathname } = useLocation();
   const { data: business, isLoading, isError, error, refetch } = useMyBusiness();
+  const queryClient = useQueryClient();
+  const slow = useSlowRequest(isLoading);
   // A failed background refetch keeps the data, so it must not unmount the page a seller is working on.
   const showError = isError && business === undefined;
 
   if (isLoading) {
     return (
-      <div className="flex h-screen items-center justify-center" role="status" aria-label="Loading">
-        <Spinner size={32} />
-      </div>
+      <AccountRecovery
+        message={slow ? 'Your shop is taking longer than expected to load.' : undefined}
+        onRetry={() => void queryClient.resetQueries({ queryKey: qk.myBusiness, exact: true })}
+      />
     );
   }
   if (showError) return <ErrorState error={error} onRetry={() => refetch()} />;

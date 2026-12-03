@@ -129,13 +129,7 @@ export function instagramUrl(handle) {
   return clean ? `https://instagram.com/${encodeURIComponent(clean)}` : null;
 }
 
-/**
- * User message for a failed decideApplication. Codes the global toast already covers (network,
- * forbidden, unknown) are handled there; this is for the ones the page shows itself.
- *
- * @param {unknown} error
- * @returns {string}
- */
+/** @param {unknown} error @returns {string} */
 export function decideErrorMessage(error) {
   const code = /** @type {{ code?: string, message?: string }} */ (error)?.code;
   if (code === 'conflict') return 'This application changed meanwhile — showing its current status';
