@@ -35,6 +35,8 @@ async function withFixture(context, origin, path, fixture, verify, width = 360) 
     await page.goto(origin + path);
     await verify(page);
     assert.deepEqual(errors, [], path + ' should render without page errors');
+  } catch (error) {
+    throw new Error(path + ' at ' + width + 'px: ' + error.message, { cause: error });
   } finally {
     await page.close();
   }
@@ -126,9 +128,10 @@ async function verifyModeration(context, origin) {
         assert.equal(await calls(page, 'decideApplication'), 0, 'Blank rejection must not mutate');
         await page.type(dialog + ' textarea', reason);
       }
-      await submit.click();
+      // Programmatic submissions can arrive before React paints disabled controls.
+      await page.$eval(dialog + ' form', (form) => { form.requestSubmit(); form.requestSubmit(); });
       await page.waitForFunction(() => window.discoveryFixture.held);
-      assert.ok(await page.$eval(dialog + ' button[type=submit]', (item) => item.disabled));
+      await page.waitForSelector(dialog + ' button[type=submit]:disabled');
       assert.ok(await page.$eval(dialog + ' button[aria-label="Close dialog"]', (item) => item.disabled));
       if (action === 'Reject') assert.ok(await page.$eval(dialog + ' textarea', (field) => field.disabled));
       await page.$eval(dialog + ' form', (form) => { form.requestSubmit(); form.requestSubmit(); });
@@ -173,7 +176,8 @@ async function retryUpload(page, submitLabel) {
   });
   await (await button(page, 'Retry')).click();
   await page.waitForFunction(() => window.discoveryFixture.held);
-  assert.ok(await (await button(page, submitLabel)).evaluate((element) => element.disabled));
+  await page.waitForFunction((label) => [...document.querySelectorAll('main button[type=submit]')]
+    .some((item) => item.textContent.trim() === label && item.disabled), {}, submitLabel);
   await page.$eval('main form', (form) => form.requestSubmit());
 }
 
