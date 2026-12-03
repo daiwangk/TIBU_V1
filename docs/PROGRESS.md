@@ -26,6 +26,7 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Constrained the standalone auth, profile and notification content and kept existing account and notification routes. Added explicit focus and status for confirmation and recovery steps.
 - Shared the discovery grids and matching skeletons in Saved. Keyboard removals move focus to a nearby save action or the empty-state link.
 - Preserve reading position during thread refresh, keep the composer within the visible viewport and focus the thread heading area after opening from Messages.
+- Production gzip against main: initial JS 234,560 → 234,520 B, other JS 156,221 → 156,867 B, CSS 14,190 → 14,273 B. CI now enforces 234,520 B.
 
 ### 2026-12-03 · Review of #86
 - Kept Search in results mode when switching tabs from a price-only search and made both filter reset actions clear citywide scope. Added a browser test that returns from Search to Product through in-app history.
