@@ -1,4 +1,4 @@
-import { useState, useRef, useLayoutEffect } from 'react';
+import { useState, useRef, useId, useLayoutEffect } from 'react';
 import { MapPin, ChevronDown, ChevronUp } from 'lucide-react';
 import Avatar from '../../components/ui/Avatar';
 import Badge from '../../components/ui/Badge';
@@ -14,13 +14,26 @@ export default function BusinessHeader({ business }) {
   const [isClamped, setIsClamped] = useState(true);
   const [showToggle, setShowToggle] = useState(false);
   const textRef = useRef(null);
+  const descriptionId = useId();
 
   useLayoutEffect(() => {
-    if (textRef.current) {
-      // If the scrollHeight is greater than clientHeight, text is clamped
-      setShowToggle(textRef.current.scrollHeight > textRef.current.clientHeight);
-    }
-  }, [business.description]);
+    const text = textRef.current;
+    if (!text || !isClamped) return;
+
+    const updateToggle = () => setShowToggle(text.scrollHeight > text.clientHeight);
+    updateToggle();
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(updateToggle) : null;
+    observer?.observe(text);
+
+    let active = true;
+    document.fonts?.ready.then(() => {
+      if (active) updateToggle();
+    });
+    return () => {
+      active = false;
+      observer?.disconnect();
+    };
+  }, [business.description, isClamped]);
 
   return (
     <section className="business-header">
@@ -87,6 +100,7 @@ export default function BusinessHeader({ business }) {
             <div className="mt-4 space-y-1">
               <p
                 ref={textRef}
+                id={descriptionId}
                 className={`font-body text-sm text-body leading-relaxed whitespace-pre-line ${
                   isClamped ? 'line-clamp-4' : ''
                 }`}
@@ -97,6 +111,8 @@ export default function BusinessHeader({ business }) {
                 <button
                   type="button"
                   onClick={() => setIsClamped(!isClamped)}
+                  aria-expanded={!isClamped}
+                  aria-controls={descriptionId}
                   className="flex min-h-11 items-center gap-1 rounded-btn text-primary text-sm font-semibold hover:opacity-80 active:opacity-70 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   {isClamped ? (

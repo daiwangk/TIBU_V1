@@ -40,6 +40,9 @@ export const discoveryFixture = {
     ) + `
       export async function getBusinessBySlug(...args) {
         const business = await loadBusiness(...args);
+        if (business && window.discoveryFixture?.description) {
+          return { ...business, description: window.discoveryFixture.description };
+        }
         return business && window.discoveryFixture?.emptyBusiness
           ? { ...business, videos: [], products: [] }
           : business;
@@ -153,6 +156,31 @@ async function verifyCase(page, origin, [route, method, message, options = {}], 
   }
 }
 
+async function verifyDescriptionReflow(page, origin) {
+  const { identifier } = await page.evaluateOnNewDocument(() => {
+    window.discoveryFixture = {
+      methods: [],
+      description: 'Handmade gifts from a local studio, each packed with care for someone special. '.repeat(3),
+    };
+  });
+  try {
+    await page.setViewport({ width: 1440, height: 844 });
+    await page.goto(origin + business);
+    await page.waitForSelector('.business-info p[id]');
+    await page.evaluate(() => document.fonts.ready);
+    assert.equal(await page.$('.business-info button[aria-expanded]'), null);
+
+    await page.setViewport({ width: 360, height: 844, isMobile: true, hasTouch: true });
+    await page.waitForSelector('.business-info button[aria-expanded="false"]', { visible: true });
+    await page.click('.business-info button[aria-expanded="false"]');
+    await page.waitForSelector('.business-info button[aria-expanded="true"]');
+    assert.ok(await page.$eval('.business-info button[aria-expanded="true"]', (button) =>
+      document.getElementById(button.getAttribute('aria-controls'))?.classList.contains('line-clamp-4') === false));
+  } finally {
+    await page.removeScriptToEvaluateOnNewDocument(identifier);
+  }
+}
+
 export default async function verifyDiscoveryStates(context, origin) {
   const page = await context.newPage();
   try {
@@ -160,6 +188,8 @@ export default async function verifyDiscoveryStates(context, origin) {
     for (const test of emptyCases) await verifyCase(page, origin, test, false);
     for (const test of errorCases) await verifyCase(page, origin, test, true);
     console.log(`Discovery empty, unavailable and retry states passed ${emptyCases.length + errorCases.length} cases.`);
+    await verifyDescriptionReflow(page, origin);
+    console.log('Business description expansion passed desktop-to-mobile resize.');
   } finally {
     await page.close();
   }

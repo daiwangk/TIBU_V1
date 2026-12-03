@@ -52,12 +52,40 @@ export default async function verifyDiscovery(page, origin, widths) {
   await page.click('button[aria-label="Go back"]');
   await page.waitForFunction(() => location.pathname === '/');
 
-  await page.goto(origin + '/search?q=candle&price=999-100');
+  await page.setViewport({ width: 1280, height: 844 });
+  await page.goto(origin + '/p/aura-candles-vanilla-soy-candle');
+  await page.waitForSelector('.shell-header form[role="search"] input', { visible: true });
+  await page.type('.shell-header form[role="search"] input', 'candle');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => location.pathname === '/search' && history.state.idx > 0);
+  await page.waitForSelector('main button[aria-label="Go back"]', { visible: true });
+  await page.click('main button[aria-label="Go back"]');
+  await page.waitForFunction(() => location.pathname === '/p/aura-candles-vanilla-soy-candle');
+
+  await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+  await page.goto(origin + '/search?price=999-100');
+  await page.waitForSelector('[role="tab"][aria-selected="true"]');
+  await page.focus('[role="tab"][aria-selected="true"]');
+  await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(() => {
+    const params = new URLSearchParams(location.search);
+    const tab = document.activeElement;
+    return params.get('tab') === 'businesses' && !params.has('price') &&
+      tab?.getAttribute('aria-selected') === 'true' &&
+      document.getElementById(tab.getAttribute('aria-controls'))?.hidden === false;
+  });
+
+  await page.goto(origin + '/search?q=candle&scope=city&price=999-100');
   await page.waitForSelector('button[aria-label^="Open filters"]', { visible: true });
   await page.click('button[aria-label^="Open filters"]');
   await page.waitForSelector('dialog[open] #price', { visible: true });
   assert.equal(await page.$eval('dialog[open] #price', (select) => select.value), '100-999');
   assert.equal(await page.$eval('dialog[open] #price [value="0-500"]', (option) => option.textContent), 'Up to ₹500');
+
+  await page.evaluate(() => {
+    [...document.querySelectorAll('dialog[open] button')].find((button) => button.textContent === 'Reset').click();
+  });
+  await page.waitForFunction(() => location.search === '?q=candle' && !document.querySelector('dialog[open]'));
 
   await page.goto(origin + '/category/handmade?price=999-100');
   await page.waitForSelector('#category-price');

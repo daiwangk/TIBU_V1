@@ -14,10 +14,11 @@ import { useSearchOrigin } from '../../stores/location';
  *   onClose: () => void,
  *   tab: 'products' | 'businesses',
  *   filters: { category: string, availableToday: boolean, sort: string, price: string },
- *   onChange: (filters: { category: string, availableToday: boolean, sort: string, price: string }) => void
+ *   onChange: (filters: { category: string, availableToday: boolean, sort: string, price: string }) => void,
+ *   onReset?: () => void
  * }} props
  */
-export default function SearchFiltersSheet({ open, onClose, tab, filters, onChange }) {
+export default function SearchFiltersSheet({ open, onClose, tab, filters, onChange, onReset }) {
   const {
     data: categories = [],
     isPending: isCategoriesPending,
@@ -69,7 +70,8 @@ export default function SearchFiltersSheet({ open, onClose, tab, filters, onChan
     setLocalAvailableToday(false);
     setLocalSort('');
     setLocalPrice('');
-    onChange({ category: '', availableToday: false, sort: '', price: '' });
+    if (onReset) onReset();
+    else onChange({ category: '', availableToday: false, sort: '', price: '' });
     onClose();
   }
 

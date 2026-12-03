@@ -20,7 +20,8 @@ export default function SearchPage() {
 
   // URL State extraction
   const q = (searchParams.get('q') || '').trim();
-  const tab = searchParams.get('tab') === 'businesses' ? 'businesses' : 'products';
+  const requestedTab = searchParams.get('tab');
+  const tab = requestedTab === 'businesses' ? 'businesses' : 'products';
   const category = searchParams.get('cat') || '';
   const availableToday = searchParams.get('today') === '1';
   const sortParam = searchParams.get('sort') || undefined;
@@ -73,7 +74,8 @@ export default function SearchPage() {
   const businessSort = tab === 'businesses' ? validSort : undefined;
 
   // Queries — idle screen (recent searches) makes no requests
-  const isSearching = !!(q || category || availableToday || validSort || searchPrice || cityWide);
+  const browsingTab = requestedTab === 'products' || requestedTab === 'businesses';
+  const isSearching = !!(q || category || availableToday || validSort || searchPrice || cityWide || browsingTab);
   const productSearch = useInfiniteProductSearch({
     q: q || undefined,
     category: category || undefined,
@@ -161,6 +163,7 @@ export default function SearchPage() {
   if (availableToday) filterCount++;
   if (validSort) filterCount++;
   if (searchPrice) filterCount++;
+  if (cityWide) filterCount++;
 
   const items = useMemo(() => query.data?.pages.flat() || [], [query.data]);
 
@@ -215,6 +218,7 @@ export default function SearchPage() {
         tab={tab}
         filters={{ category, availableToday, sort: validSort || '', price: searchPrice }}
         onChange={handleFilterChange}
+        onReset={handleResetFilters}
       />
     </main>
   );
