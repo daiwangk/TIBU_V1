@@ -27,7 +27,7 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Shared the discovery grids and matching skeletons in Saved. Keyboard removals move focus to a nearby save action or the empty-state link.
 - Preserve reading position during thread refresh, keep the composer within the visible viewport and focus the thread heading area after opening from Messages.
 - Browser checks verify that both settings URLs expose the same digest preference when push permission is denied or the browser lacks push APIs. This build has no browser push enrollment switch.
-- Production gzip against main: initial JS 234,560 → 234,520 B, other JS 156,221 → 156,867 B, CSS 14,190 → 14,273 B. CI now enforces 234,520 B.
+- Production gzip against main: initial JS 234,560 → 234,520 B, other JS 156,221 → 156,892 B, CSS 14,190 → 14,273 B. CI now enforces 234,520 B.
 
 ### 2026-12-03 · Review of #86
 - Kept Search in results mode when switching tabs from a price-only search and made both filter reset actions clear citywide scope. Added a browser test that returns from Search to Product through in-app history.

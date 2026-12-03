@@ -140,7 +140,7 @@ async function verifyPushUnavailable(context, origin, state) {
           await page.waitForSelector('main [role="switch"]', { visible: true });
 
           // This build has one in-app digest preference and has no browser push enrollment control.
-          assert.deepEqual(await page.$eval('main [role="switch"]', (switches) => switches.map((button) => ({
+          assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('main [role="switch"]')].map((button) => ({
             label: [...button.labels].map((label) => label.textContent.trim()).join(' '),
             checked: button.getAttribute('aria-checked'),
           }))), [{ label: digestLabel, checked: 'true' }], mode + ' at ' + path);
