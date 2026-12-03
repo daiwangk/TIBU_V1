@@ -48,7 +48,7 @@ The tracked baseline is [the original codebase audit](CODEBASE_AUDIT.md#5-bugs--
 | §6.2 Discover cards clipped by nav | Won’t fix | #3 | Discover was removed from Phase 1. |
 | §6.2 Fixed 390×844 splash frame | Fixed | #65 | The old splash frame does not render in the rebuilt app. |
 | §6.2 Phone-only card sizing | Fixed | #86 | The layouts share cards, grids and responsive scrollers. |
-| §6.2 Small touch targets | Fixed | G8 | The route sweep checks rendered target dimensions. Inline text links retain their reading-flow exception. |
+| §6.2 Small touch targets | Fixed | #90 | The route sweep checks rendered target dimensions. Inline text links retain their reading-flow exception. |
 | §6.2 No tablet layout | Fixed | #82, #86 | The shell and grids apply their responsive breakpoints. |
 | §6.2 Desktop stretched phone layout | Fixed | #82, #86, #88 | Desktop has its own header and content width, with dedicated card/detail layout. |
 | §6.3 Ad-hoc JSX inline styles | Fixed | #79, #80, G8 | Tailwind and CSS tokens cover layout and visuals. Measured viewport variables for dialogs and the composer remain dynamic. |
@@ -64,3 +64,19 @@ The tracked baseline is [the original codebase audit](CODEBASE_AUDIT.md#5-bugs--
 | §8 Demo PII and phone exposure | Fixed | #28, #65 | Public catalog response shapes exclude contact numbers; authenticated contact reveal is the supported flow. |
 
 See the [route inventory](G8_ROUTE_INVENTORY.md) for browser coverage and the [release report](G8_RELEASE_REPORT.md) for pending devices and client inputs.
+
+## Visual refresh follow-through
+
+| Item | Status | PR | Reason |
+| --- | --- | --- | --- |
+| Coral strokes in the wordmark/favicon | Fixed | #79, #90 | Source review confirms the plum wordmark and plum/cream favicon without coral strokes. |
+| Unlabelled overlay behavior and Escape focus | Fixed | #80 | Native overlay regression suite checks Escape and focus return. |
+| Last detail line behind mobile contact actions | Fixed | #81, #86 | Both detail pages retain their contact bar clearance and large-text regression. |
+| Sticky header hides keyboard focus and anchors | Fixed | #82 | Skip link and focus clearance are verified in shell tests. |
+| Direct Search Back and reversed ranges | Fixed | #86 | Hosted browser tests verify both. Real-phone checks remain pending. |
+| Review stars and mobile results/empty states | Fixed | #86 | Keyboard-operable stars and shared discovery states. Real-keyboard review remains on the device list. |
+| Account, Saved, inbox and push state gaps | Fixed | #87 | Browser-only cases include sign-in, notification aliases and focus. |
+| Seller uploads, profile recovery and admin moderation | Fixed | #88 | Role, retry, draft retention and approval cases are covered with fixtures. |
+| Placeholder support address and legal copy | Deferred | #89 | Routes show a missing/draft state; the client inputs are still needed. |
+| Product startup request regression | Fixed | #89 | The two eager error helpers share one chunk again. |
+| Final Safari/device verification and Laiba’s list | Deferred | #90 | Requires physical devices or client inputs. |

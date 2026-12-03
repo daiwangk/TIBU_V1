@@ -53,6 +53,7 @@ Desktop uses the shell header at 1024px and above. “Mobile nav” means Bottom
 - The route matrix checks one h1 and one main, keyboard activation of the skip link, controlled IDs, names for icon controls, and horizontal overflow. Focus visibility and clearance, 44px targets and contrast are also inspected at their rendered sizes. Native dialog Escape and focus return are exercised by the overlay suite.
 - Cream text pairs use ink, body, primary or muted. Plum uses white. The original muted/mint (4.13:1) and sage-strong/mint (4.05:1) and sage-strong/lime (4.47:1) pairs now pass at 4.73:1, 4.78:1 and 5.27:1. White on decorative sage remains a prohibited text pair at 3.54:1.
 - The current brand wordmark and favicon carry no coral strokes. Navigation glyphs use the 20/24px scale and standard stroke, and the previous fixed 72px values use the existing spacing scale. Source inspection found no JSX inline styles. Native-dialog and composer viewport CSS variables track the keyboard.
+- 44px sizing uses the native input’s associated label when that is the clickable control. A hidden skip link is measured after keyboard focus makes it visible. The conversation’s shop link and the focused skip link have a 44px minimum height.
 - Device evidence is separate from Chromium emulation. See the [pending physical-device checklist](G8_RELEASE_REPORT.md#device-checks-pending).
 
 ## State fixtures

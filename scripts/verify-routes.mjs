@@ -121,10 +121,17 @@ function inspectRoute() {
     if (!name && el.querySelector('svg') && !el.querySelector('img[alt]:not([alt=""])')) findings.push('unlabelled icon control ' + describe(el));
     // Contextual links and longer page cards get measured separately from standalone controls.
     if (el.matches('a') && el.closest('p')) continue;
+    // The skip link is measured in its visible, focused state below. Native
+    // radios, checkboxes and the file field also take taps through their labels.
+    if (el.classList.contains('skip-link')) continue;
+    if (el.matches('input[type=radio], input[type=checkbox], input[type=file]') && [...el.labels].some((label) => {
+      const box = label.getBoundingClientRect();
+      return visible(label) && box.width >= 43.5 && box.height >= 43.5;
+    })) continue;
     const size = el.getBoundingClientRect();
     if (size.width < 43.5 || size.height < 43.5) small.push(describe(el) + ' ' + Math.round(size.width) + '×' + Math.round(size.height));
   }
-  return { findings, small, documentWidth: document.documentElement.scrollWidth, bottom: !!document.querySelector('.bottom-nav'), desktop: !!document.querySelector('.header-search') && innerWidth >= 1024 };
+  return { findings, small, documentWidth: document.documentElement.scrollWidth, bottom: !!document.querySelector('.bottom-nav'), desktop: !!document.querySelector('.shell-toolbar .header-search') };
 }
 
 function inspectContrast() {
@@ -208,15 +215,30 @@ async function verifyLayout(context, origin, strict) {
       await page.focus('.skip-link');
       if (!await page.$eval('.skip-link', (link) => {
         const { width, height } = link.getBoundingClientRect();
-        return width > 1 && height > 1;
+        return width >= 44 && height >= 44;
       })) findings.push(path + ' did not reveal the focused skip link');
       await page.keyboard.press('Enter');
-      if (!await page.evaluate(() => document.activeElement?.id === 'main-content')) findings.push(path + ' skipped to the wrong target');
+      await page.waitForFunction(() => document.activeElement?.id === 'main-content', { timeout: 2000 })
+        .catch(() => findings.push(path + ' skipped to the wrong target'));
+      await page.keyboard.press('Tab');
+      if (!await page.evaluate(() => {
+        const focused = document.activeElement;
+        if (!focused || !focused.matches(':focus-visible')) return false;
+        const { outlineStyle, outlineWidth, boxShadow } = getComputedStyle(focused);
+        return (outlineStyle !== 'none' && parseFloat(outlineWidth) > 0) || boxShadow !== 'none';
+      })) findings.push(path + ' does not show a visible ring on the first focused control');
       for (const width of routeWidths) {
         await size(width);
+        const expectedNav = width < 1024 && mobileNav;
+        // Viewport resize and matchMedia's change notification happen on
+        // different frames. Wait for React to commit the new shell.
+        await page.waitForFunction((desktop, bottom) => (
+          matchMedia('(min-width: 64rem)').matches === desktop
+          && Boolean(document.querySelector('.shell-toolbar .header-search')) === desktop
+          && Boolean(document.querySelector('.bottom-nav')) === bottom
+        ), { timeout: 2500 }, width >= 1024, expectedNav).catch(() => {});
         const result = await page.evaluate(inspectRoute);
         if (result.documentWidth > width + 1) findings.push(path + ' at ' + width + ': layout exceeds the viewport');
-        const expectedNav = width < 1024 && mobileNav;
         if (result.bottom !== expectedNav) findings.push(path + ' at ' + width + ': incorrect BottomNav visibility');
         if (result.desktop !== (width >= 1024)) findings.push(path + ' at ' + width + ': incorrect desktop header visibility');
         for (const issue of result.findings) findings.push(path + ' at ' + width + ': ' + issue);
@@ -228,7 +250,7 @@ async function verifyLayout(context, origin, strict) {
     await page.close();
   }
   if (findings.length || targets.size || contrast.size || errors.length) console.log('G8 route findings ' + JSON.stringify({ findings, smallTargets: [...targets], contrast: [...contrast], errors }));
-  if (strict) assert.deepEqual([...findings, ...errors], [], 'Route semantics, focus, overflow and navigation checks');
+  if (strict) assert.deepEqual([...findings, ...errors, ...targets, ...contrast], [], 'Route semantics, focus, target size, contrast and navigation checks');
   console.log('G8 audited ' + (routes.length * routeWidths.length) + ' route / width combinations.');
 }
 
