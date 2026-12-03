@@ -8,15 +8,17 @@ import PageHeader from '../../components/ui/PageHeader';
  *   intro?: string,
  *   draft?: boolean,
  *   sections?: Array<{ heading: string, paragraphs?: string[], list?: string[] }>,
+ *   additions?: import('../../lib/clientContent.js').ContentSection[]|null,
+ *   missingMessage?: string,
  *   children?: React.ReactNode,
  * }} props
  */
-export default function StaticPage({ title, intro, draft = false, sections = [], children }) {
+export default function StaticPage({ title, intro, draft = false, sections = [], additions, missingMessage, children }) {
   return (
     <main className="flex min-h-full flex-col bg-surface">
       <PageHeader title={title} fallbackTo="/profile" />
 
-      <div className="flex max-w-[70ch] flex-col gap-6 px-screen py-6">
+      <div className="mx-auto flex w-full max-w-[70ch] flex-col gap-6 px-screen py-6">
         {intro && <p className="font-body text-base text-body">{intro}</p>}
 
         {draft && (
@@ -28,8 +30,10 @@ export default function StaticPage({ title, intro, draft = false, sections = [],
           </p>
         )}
 
-        {sections.map((section) => (
-          <section key={section.heading} className="flex flex-col gap-2">
+        {missingMessage && <p className="font-body text-base text-body">{missingMessage}</p>}
+
+        {[...sections, ...(Array.isArray(additions) ? additions : [])].map((section, index) => (
+          <section key={`${section.heading}-${index}`} className="flex flex-col gap-2">
             <h2 className="font-heading text-lg font-bold text-ink">{section.heading}</h2>
             {section.paragraphs?.map((text) => (
               <p key={text} className="font-body text-sm leading-relaxed text-body">
@@ -47,6 +51,10 @@ export default function StaticPage({ title, intro, draft = false, sections = [],
         ))}
 
         {children}
+
+        {import.meta.env.DEV && additions === null && (
+          <p className="font-body text-sm text-muted">Client additions are not configured for this page.</p>
+        )}
       </div>
     </main>
   );
