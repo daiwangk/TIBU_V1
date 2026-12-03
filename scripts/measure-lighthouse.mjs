@@ -108,7 +108,7 @@ async function navigate(server, chrome, route) {
       start: Math.round(item.networkRequestTime),
       end: Math.round(item.networkEndTime),
     }));
-  const observedLcp = lhr.audits.metrics?.details?.items[0].observedLargestContentfulPaint;
+  const observedLcp = lhr.audits.metrics?.details?.items?.[0]?.observedLargestContentfulPaint;
   const fcp = lhr.audits['first-contentful-paint'].numericValue;
   const lcpNode = lhr.audits['lcp-breakdown-insight']?.details?.items?.find((item) => item.type === 'node');
   return { data, requests, observedLcp, fcp, lcpNode: lcpNode?.nodeLabel, version: lhr.lighthouseVersion, browser: lhr.environment.hostUserAgent };

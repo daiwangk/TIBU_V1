@@ -164,7 +164,7 @@ async function verifyDescriptionReflow(page, origin) {
     };
   });
   try {
-    await page.setViewport({ width: 1440, height: 844 });
+    await page.setViewport({ width: 1440, height: 844, isMobile: true, hasTouch: true });
     await page.goto(origin + business);
     await page.waitForSelector('.business-info p[id]');
     await page.evaluate(() => document.fonts.ready);

@@ -22,6 +22,11 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-03 · Review of #86
+- Kept Search in results mode when switching tabs from a price-only search and made both filter reset actions clear citywide scope. Added a browser test that returns from Search to Product through in-app history.
+- Recheck the Business description clamp after responsive reflow and expose the expanded state to assistive technology. Added a desktop-to-mobile browser regression.
+- Tightened the initial JavaScript ceiling to 234,560 gzip bytes.
+
 ### 2026-12-02 · G3+G4 discovery and detail layouts
 - Shared responsive grids across Home, Search and Category, retained Home’s mobile swipe rows, and aligned its links with each row’s search scope. Price ranges show inclusive bounds and normalize reversed whole-rupee bounds.
 - Added two-column desktop Product and Business layouts, kept mobile contact clearance and existing gates, and made Category tabs and review stars keyboard operable. Route-loaded decorative SVGs share one visual style.
