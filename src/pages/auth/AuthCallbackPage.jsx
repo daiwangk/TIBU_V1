@@ -38,6 +38,7 @@ export default function AuthCallbackPage() {
       <AuthLayout
         icon={<Unlink size={26} aria-hidden="true" />}
         title="Link not valid"
+        focusTitle
         text={`${linkError ?? 'This link is invalid or has expired.'} If you already confirmed, just log in.`}
       >
         <Button to="/login" size="lg" className="w-full">
@@ -54,6 +55,7 @@ export default function AuthCallbackPage() {
     <AuthLayout
       icon={<CircleCheck size={26} aria-hidden="true" />}
       title="Email confirmed"
+      focusTitle
       text="If you started on another tab or app, go back there and log in."
     >
       <Button to={next ?? '/'} size="lg" className="w-full" replace>

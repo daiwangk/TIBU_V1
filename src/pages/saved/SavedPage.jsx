@@ -1,5 +1,5 @@
 import StateArt from '../../components/decor/StateArt';
-import { useId } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import BusinessCard from '../../components/BusinessCard';
@@ -15,7 +15,7 @@ import { useSavedBusinesses, useSavedIds, useSavedProducts } from '../../queries
 /** Shaped like the ProductCard grid: bordered card, square image, name, price. */
 function GridSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-3" aria-busy="true" aria-label="Loading saved products">
+    <div className="discovery-products" aria-busy="true" aria-label="Loading saved products">
       {[0, 1, 2, 3].map((i) => (
         <div key={i} className="flex flex-col overflow-hidden rounded-card border border-border bg-surface" aria-hidden="true">
           <Skeleton className="aspect-square w-full rounded-none" />
@@ -32,7 +32,7 @@ function GridSkeleton() {
 /** Shaped like BusinessCard: logo square + text lines. */
 function ListSkeleton() {
   return (
-    <div className="flex flex-col gap-3" aria-busy="true" aria-label="Loading saved businesses">
+    <div className="discovery-businesses" aria-busy="true" aria-label="Loading saved businesses">
       {[0, 1, 2].map((i) => (
         <div key={i} className="flex items-center gap-3 rounded-card border border-border bg-surface p-3" aria-hidden="true">
           <Skeleton className="h-14 w-14 flex-shrink-0 rounded-card" />
@@ -47,7 +47,7 @@ function ListSkeleton() {
  * One tab's body: the four states for its list.
  * @param {{ query: import('@tanstack/react-query').UseQueryResult<any[]>, savedIds: string[]|undefined, kind: 'product'|'business' }} props
  */
-function SavedList({ query, savedIds, kind }) {
+function SavedListBody({ query, savedIds, kind }) {
   const isProducts = kind === 'product';
 
   if (query.isPending) return isProducts ? <GridSkeleton /> : <ListSkeleton />;
@@ -81,7 +81,7 @@ function SavedList({ query, savedIds, kind }) {
     return (
       <>
         {countRow}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="discovery-products">
           {items.map((p) => (
             <ProductCard key={p.id} product={p} variant="grid" action={<SaveButton kind="product" id={p.id} overlay />} />
           ))}
@@ -92,12 +92,43 @@ function SavedList({ query, savedIds, kind }) {
   return (
     <>
       {countRow}
-      <div className="flex flex-col gap-3">
+      <div className="discovery-businesses">
         {items.map((b) => (
           <BusinessCard key={b.id} business={b} action={<SaveButton kind="business" id={b.id} />} />
         ))}
       </div>
     </>
+  );
+}
+
+function SavedList(props) {
+  const listRef = useRef(null);
+  const removal = useRef(null);
+
+  function rememberRemoval(event) {
+    const button = event.target.closest('button[aria-pressed="true"]');
+    if (!button || document.activeElement !== button) return;
+
+    const hearts = [...event.currentTarget.querySelectorAll('button[aria-pressed="true"]')];
+    const index = hearts.indexOf(button);
+    removal.current = { button, next: hearts[index + 1], previous: hearts[index - 1] };
+  }
+
+  useLayoutEffect(() => {
+    const target = removal.current;
+    if (!target || target.button.isConnected) return;
+    removal.current = null;
+    if (document.activeElement !== document.body) return;
+
+    const next = [target.next, target.previous].find((button) => button?.isConnected);
+    const fallback = listRef.current?.querySelector('button[aria-pressed="true"], .state-layout a, .state-layout button');
+    (next ?? fallback)?.focus();
+  });
+
+  return (
+    <div ref={listRef} onClickCapture={rememberRemoval}>
+      <SavedListBody {...props} />
+    </div>
   );
 }
 
@@ -128,9 +159,9 @@ export default function SavedPage() {
       <main>
         <section className="px-screen pt-4 pb-8" role="tabpanel" id={`${tabsId}-panel-${tab}`} aria-labelledby={`${tabsId}-tab-${tab}`} tabIndex={0}>
           {tab === 'products' ? (
-            <SavedList query={products} savedIds={savedIds?.productIds} kind="product" />
+            <SavedList key="products" query={products} savedIds={savedIds?.productIds} kind="product" />
           ) : (
-            <SavedList query={businesses} savedIds={savedIds?.businessIds} kind="business" />
+            <SavedList key="businesses" query={businesses} savedIds={savedIds?.businessIds} kind="business" />
           )}
         </section>
       </main>

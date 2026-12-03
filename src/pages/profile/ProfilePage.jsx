@@ -91,7 +91,7 @@ export default function ProfilePage() {
 
   return (
     <div className="min-h-svh bg-bg">
-      <main className="flex flex-col gap-6 px-screen pt-6 pb-8">
+      <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-screen pt-6 pb-8">
         {status === 'loading' && <>{srHeading}<div role="status" aria-label="Loading profile"><HeaderSkeleton /></div></>}
         {status === 'guest' && (
           <>

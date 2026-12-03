@@ -40,6 +40,9 @@
   .business-rating { @apply inline-flex items-center gap-1; }
   .business-rating-score { @apply font-body text-sm font-semibold text-ink; }
   .business-rating-count { @apply font-body text-xs text-muted; }
+  .save-button { @apply text-ink hover:text-primary; }
+  .save-button[aria-pressed="true"] { @apply text-primary; }
+  .save-overlay { @apply rounded-full bg-surface shadow-sm ring-1 ring-border; }
   .section-heading { @apply font-heading text-lg leading-tight font-extrabold text-primary; }
   .section-link { @apply -mr-2 inline-flex min-h-11 shrink-0 items-center gap-0.5 rounded-btn px-2 font-body text-sm font-semibold text-primary control-focus; }
 

@@ -44,7 +44,7 @@ export default function EditProfilePage() {
   return (
     <div className="min-h-svh bg-bg">
       <PageHeader title="Edit profile" fallbackTo="/profile" />
-      <main className="px-screen pt-5 pb-10">{body}</main>
+      <main className="mx-auto w-full max-w-xl px-screen pt-5 pb-10">{body}</main>
     </div>
   );
 }

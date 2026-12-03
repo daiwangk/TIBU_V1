@@ -94,10 +94,9 @@ export default function EditProfileForm({ profile }) {
       <HomeAreaField value={{ locality: homeLocality, lat: homeLat, lng: homeLng }} onChange={setHome} />
 
       <div className="flex items-center rounded-card border border-border bg-surface px-4 py-1">
-        {/* The label fills the 48 px row and a pseudo-element gives the 24 px switch a 44 px hit area. */}
         <Switch
           id={`${id}-digest`}
-          className="flex-1 [&_label]:flex [&_label]:min-h-12 [&_label]:items-center [&_button]:before:absolute [&_button]:before:inset-x-0 [&_button]:before:-inset-y-2.5 [&_button]:before:content-['']"
+          className="flex-1"
           label="Grouped updates about new businesses near me"
           checked={notifyDigest}
           onChange={(checked) => setValue('notifyDigest', checked, { shouldDirty: true })}

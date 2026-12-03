@@ -79,8 +79,9 @@ export default function LoginForm({ defaultEmail = '', onSubmitStart, onSuccess 
         label="Email"
         type="email"
         inputMode="email"
-        autoComplete="email"
+        autoComplete="username"
         autoCapitalize="none"
+        spellCheck={false}
         enterKeyHint="next"
         error={errors.email?.message}
         {...register('email')}

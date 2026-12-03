@@ -72,7 +72,7 @@ export default function NotificationsPage() {
     <div className="min-h-screen bg-bg pb-12">
       <PageHeader title="Notifications" fallbackTo="/" actions={headerActions} />
 
-      <main className="px-screen pt-4">
+      <main className="mx-auto w-full max-w-2xl px-screen pt-4">
         {isPending && items.length === 0 && (
           <div className="flex flex-col gap-3" aria-busy="true">
             {Array.from({ length: 4 }).map((_, i) => (

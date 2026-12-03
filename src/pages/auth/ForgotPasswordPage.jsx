@@ -45,7 +45,8 @@ export default function ForgotPasswordPage() {
   return (
     <AuthLayout
       icon={<KeyRound size={26} aria-hidden="true" />}
-      title="Reset your password"
+      title={sentTo ? "Check your inbox" : "Reset your password"}
+      focusTitle={Boolean(sentTo)}
       text={sentTo ? undefined : "Enter your account email and we'll send you a link to set a new password."}
       footer={backToLogin}
     >
@@ -64,6 +65,7 @@ export default function ForgotPasswordPage() {
             inputMode="email"
             autoComplete="email"
             autoCapitalize="none"
+            spellCheck={false}
             enterKeyHint="send"
             error={errors.email?.message}
             {...register('email')}

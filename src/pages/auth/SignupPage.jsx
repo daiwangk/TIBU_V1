@@ -20,6 +20,7 @@ export default function SignupPage() {
   const signupAs = params.get('as') === 'seller' ? 'seller' : 'customer';
   const [submitted, setSubmitted] = useState(false);
   const [sentTo, setSentTo] = useState(null);
+  const [returning, setReturning] = useState(false);
   const hasPending = useHasPendingAction();
   const goNext = useAfterAuth(next);
 
@@ -36,7 +37,7 @@ export default function SignupPage() {
     // takes the action.
     if (status === 'authenticated' && !hasPending) return <Navigate to={next ?? '/'} replace />;
     return (
-      <AuthLayout icon={<MailCheck size={26} aria-hidden="true" />} title="Check your inbox">
+      <AuthLayout icon={<MailCheck size={26} aria-hidden="true" />} title="Check your inbox" focusTitle>
         <CheckInbox
           email={sentTo}
           onLoginStart={() => setSubmitted(true)}
@@ -44,6 +45,7 @@ export default function SignupPage() {
           onChangeEmail={() => {
             setSubmitted(false);
             setSentTo(null);
+            setReturning(true);
           }}
         />
       </AuthLayout>
@@ -55,6 +57,7 @@ export default function SignupPage() {
     <AuthLayout
       icon={seller ? <Store size={26} aria-hidden="true" /> : <UserPlus size={26} aria-hidden="true" />}
       title={seller ? 'Sell on Tibu' : 'Create your account'}
+      focusTitle={returning}
       text={
         seller
           ? 'Create your seller account first. Next you will set up your shop for review.'

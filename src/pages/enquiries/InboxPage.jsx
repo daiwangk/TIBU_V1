@@ -100,7 +100,7 @@ export default function InboxPage({ as = 'customer' }) {
           onChange={(value) => setParams(withTab(value), { replace: true })}
         />
       )}
-      <main className="pb-8">
+      <main className="mx-auto w-full max-w-3xl pb-8">
         <section {...(hasShopTab ? { role: 'tabpanel', id: `${tabsId}-panel-${tab}`, 'aria-labelledby': `${tabsId}-tab-${tab}`, tabIndex: 0 } : {})}>
         {isLoading && <InboxSkeleton />}
 
@@ -137,6 +137,7 @@ export default function InboxPage({ as = 'customer' }) {
                 <li key={thread.id}>
                   <Link
                     to={to}
+                    state={{ focusThread: true }}
                     className="flex min-h-[72px] items-start gap-3 px-screen py-3.5 hover:bg-lavender/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary motion-safe:transition-colors"
                   >
                     <Avatar

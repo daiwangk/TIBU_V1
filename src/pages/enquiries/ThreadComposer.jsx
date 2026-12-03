@@ -7,7 +7,7 @@ const fieldLayout = 'col-start-1 row-start-1 min-w-0 min-h-11 max-h-32 border px
 
 export default function ThreadComposer({ body, setBody, isSending, sendError, canSend, handleSend }) {
   return (
-    <footer className="shrink-0 border-t border-border bg-surface px-screen py-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
+    <footer className="shrink-0 border-t border-border bg-surface px-screen py-3 pb-[calc(--spacing(3)+env(safe-area-inset-bottom,0px))]">
       {isSending && <p role="status" className="mb-2 text-sm text-muted">Sending message…</p>}
       <form onSubmit={handleSend} className="flex flex-col gap-2">
         {sendError && (
