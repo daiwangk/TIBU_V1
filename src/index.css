@@ -7,7 +7,6 @@
 @import "./styles/theme.css";
 @import "./styles/shell.css";
 @import "./styles/discovery.css";
-@import "./styles/home.css";
 
 /* Fixed-copy Caveat for the brand tagline and “Support local”. See docs/FRONTEND_PERFORMANCE.md. */
 @font-face {
@@ -15,6 +14,34 @@
   font-weight: 600;
   font-display: swap;
   src: url("./assets/fonts/caveat-fixed-copy-600.woff2") format("woff2");
+}
+
+@layer components {
+  .home-page { @apply flex min-w-0 flex-col gap-12 pb-12; }
+
+  .home-hero {
+    @apply mx-screen grid min-w-0 items-center gap-2 rounded-card-lg px-5 py-6;
+    grid-template-columns: minmax(0, 1fr) clamp(5rem, 24vw, 10rem);
+    background: linear-gradient(112deg, color-mix(in srgb, var(--color-primary) 14%, var(--color-bg)), var(--color-surface));
+  }
+
+  .hero-copy { @apply flex min-w-0 flex-col gap-3; }
+  .hero-copy h1 { @apply font-heading text-page-title leading-[1.08] font-extrabold text-primary; text-wrap: balance; }
+  .hero-description { @apply max-w-md text-sm text-body; }
+  .hero-actions { @apply mt-1 flex flex-wrap items-center gap-x-4 gap-y-2; }
+  .hero-note { @apply font-script text-xl leading-tight font-semibold whitespace-nowrap text-primary; }
+  .hero-market { @apply block w-full; }
+
+  @media (width >= 48rem) {
+    .home-hero { @apply gap-8 px-10 py-8; grid-template-columns: minmax(0, 1fr) minmax(10rem, 32%); }
+  }
+
+  @media (width >= 64rem) {
+    .home-hero { @apply px-12; }
+    .hero-copy h1 { @apply text-page-title-desktop; max-width: 24ch; }
+    .hero-description { @apply text-base; }
+    .hero-market { @apply ml-auto; max-width: 19rem; }
+  }
 }
 
 *,

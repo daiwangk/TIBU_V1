@@ -1,3 +1,4 @@
+import homePolish from '../../styles/home-polish.css?url&no-inline';
 import HomeHero from './HomeHero';
 import LocationPrompt from './LocationPrompt';
 import SectionHeader from '../../components/SectionHeader';
@@ -13,6 +14,7 @@ import NearYouSection from './NearYouSection';
 export default function HomePage() {
   return (
     <main className="home-page">
+      <link rel="stylesheet" href={homePolish} data-home-styles />
       <HomeHero />
       <LocationPrompt />
       <section aria-label="Shop by category" className="home-section">

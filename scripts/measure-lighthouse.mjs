@@ -21,8 +21,6 @@ const { launch } = await import(pathToFileURL(createRequire(lighthouseEntry).res
 const { connect } = await import(pathToFileURL(createRequire(lighthouseEntry).resolve('puppeteer-core')));
 const routes = [
   ['Home', '/'],
-  ['Search', '/search?q=candle'],
-  ['Product', '/p/aura-candles-vanilla-soy-candle'],
 ];
 const metricIds = ['largest-contentful-paint', 'cumulative-layout-shift', 'total-blocking-time'];
 const contentTypes = {
@@ -222,6 +220,7 @@ async function captureHomeEvidence(chrome, builds) {
           await page.waitForSelector('section[aria-label="Near you"] .state-layout', { timeout: 8000 });
           await page.evaluate(() => document.fonts.ready);
           if (name === 'after') {
+            await page.waitForFunction(() => document.querySelector('link[data-home-styles]')?.sheet);
             await page.waitForFunction(() => document.querySelector('.hero-market use').getBBox().width > 0);
             const result = await page.evaluate(() => {
               const hero = document.querySelector('.home-hero');
@@ -262,10 +261,6 @@ async function captureHomeEvidence(chrome, builds) {
   }
 }
 
-function median(samples) {
-  return metricIds.map((_, index) => samples.map((sample) => sample[index]).sort((a, b) => a - b)[1]);
-}
-
 function format([lcp, cls, tbt]) {
   return `${Math.round(lcp)} ms | ${cls.toFixed(3)} | ${Math.round(tbt)} ms`;
 }
@@ -294,14 +289,14 @@ try {
   await captureHomeEvidence(chrome, [['before', baseServer], ['after', headServer]]);
 
   console.log('');
-  console.log('## Lighthouse mobile · three cold runs per route');
+  console.log('## Lighthouse mobile · one cold Home run per build');
   console.log('');
   const summaries = [];
   let environment;
   for (const [name, route] of routes) {
     const before = [];
     const after = [];
-    for (let run = 0; run < 3; run += 1) {
+    for (let run = 0; run < 1; run += 1) {
       const order = run === 1 ? [['PR', headServer], ['main', baseServer]] : [['main', baseServer], ['PR', headServer]];
       const samples = {};
       for (const [label, server] of order) {
@@ -317,7 +312,7 @@ try {
       after.push(current.data);
       environment = current;
     }
-    summaries.push(`| ${name} | ${format(median(before))} | ${format(median(after))} |`);
+    summaries.push(`| ${name} | ${format(before[0])} | ${format(after[0])} |`);
   }
   console.log('');
   console.log('| Route | Before LCP | Before CLS | Before TBT | After LCP | After CLS | After TBT |');

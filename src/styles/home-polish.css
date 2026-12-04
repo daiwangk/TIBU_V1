@@ -1,0 +1,201 @@
+/* Loaded from Home after its hero and layout have rendered. */
+.app-shell:has(.home-page) { background: var(--color-bg); }
+
+.home-page {
+  --home-card-shadow: 0 3px 12px color-mix(in srgb, var(--color-ink) 7%, transparent);
+  --home-card-border: color-mix(in srgb, var(--color-border) 72%, var(--color-surface));
+}
+
+.home-page .location-prompt { margin-top: -1.5rem; border-radius: var(--radius-card-lg); background: var(--color-lavender); }
+.home-page .location-prompt-leaf { right: .5rem; bottom: .25rem; color: var(--color-primary); opacity: .1; }
+.home-section { display: flex; min-width: 0; flex-direction: column; gap: .75rem; }
+.home-section .section-heading { font-size: var(--text-section-title); }
+.home-section .section-heading + p { font-size: var(--text-meta); }
+.home-section .section-link { border-radius: 9999px; font-weight: 700; }
+.home-section .section-link:hover { background: var(--color-lavender); }
+.home-section .section-link:active { background: var(--color-blush); }
+
+.category-tile, .category-tile-skeleton {
+  display: flex;
+  width: 5rem;
+  flex: none;
+  scroll-snap-align: start;
+  flex-direction: column;
+  align-items: center;
+  gap: .5rem;
+  border-radius: var(--radius-card);
+  padding-block: .5rem;
+  text-decoration: none;
+}
+
+.category-disc, .category-disc-skeleton {
+  display: grid;
+  width: 4.5rem;
+  height: 4.5rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-lavender);
+  color: var(--color-primary);
+}
+
+.category-disc-skeleton, .category-label-skeleton { background: var(--color-border); }
+.category-label-skeleton { width: 3rem; height: .75rem; border-radius: .25rem; }
+.category-tile:is(:hover, :active) .category-disc { background: var(--color-blush); }
+
+.category-label {
+  text-align: center;
+  font-size: var(--text-meta);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-ink);
+}
+
+.category-tile:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.home-empty.state-layout {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  justify-content: stretch;
+  gap: .5rem .75rem;
+  margin-inline: var(--spacing-screen);
+  border-radius: var(--radius-card-lg);
+  background: var(--color-lavender);
+  padding: 1rem;
+  text-align: left;
+}
+
+.home-empty .state-mark { width: 3rem; height: 3rem; border-radius: 50%; background: var(--color-surface); }
+.home-empty .state-blob { color: var(--color-blush); }
+.home-empty .state-spark { top: 0; right: 0; width: 1rem; height: 1rem; color: var(--color-primary); }
+.home-empty .section-heading { font-size: var(--text-reading); }
+.home-empty > a { grid-column: 2; justify-self: start; }
+
+.home-page .home-row { padding-bottom: .75rem; }
+
+.home-row :is(.product-row-skeleton, .business-row-skeleton) {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--home-card-border);
+  background: var(--color-surface);
+}
+
+.home-row :is(.product-media-skeleton, .business-logo-skeleton) {
+  display: block;
+  width: 100%;
+  flex-shrink: 0;
+  background: var(--color-border);
+}
+
+.home-row :is(.product-link, .business-link, .product-row-skeleton, .business-row-skeleton) {
+  overflow: hidden;
+  border-color: var(--home-card-border);
+  border-radius: var(--radius-card-lg);
+  box-shadow: var(--home-card-shadow);
+}
+
+.home-row :is(.product-link, .business-link):hover {
+  border-color: color-mix(in srgb, var(--color-primary) 24%, var(--color-border));
+}
+
+.home-row :is(.product-media, .product-media-skeleton) { aspect-ratio: 4 / 3; }
+.home-row .product-card-copy { padding: .75rem; }
+.home-row .product-title + span { font-size: var(--text-section-title); }
+
+.home-row :is(.business-link, .business-row-skeleton) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+}
+
+.home-row :is(.business-logo, .business-logo-skeleton) {
+  position: relative;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2;
+  border-radius: 0;
+}
+
+.home-row .business-logo > span {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  aspect-ratio: auto;
+  background: var(--color-blush);
+}
+
+.home-row .business-logo img { padding: .75rem; object-fit: contain; }
+.home-row .business-link + span button { border-radius: 50%; background: var(--color-surface); }
+.home-row .business-card-copy, .home-row .business-row-skeleton > div { padding: .75rem; }
+
+.app-shell:has(.home-page) .shell-header .search-input {
+  border-color: color-mix(in srgb, var(--color-primary) 60%, transparent);
+  background: var(--color-surface);
+}
+
+.app-shell:has(.home-page) .shell-header .location-pill {
+  min-height: 2.25rem;
+  background: var(--color-lavender);
+  padding-inline: .75rem;
+}
+
+@media (width < 64rem) {
+  .app-shell:has(.home-page) .shell-header { padding-block-start: calc(.75rem + env(safe-area-inset-top)); }
+  .app-shell:has(.home-page) .shell-header > .header-search { margin-block: .75rem 1.25rem; }
+}
+
+@media (width >= 48rem) {
+  .home-empty.state-layout {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 1rem;
+    padding-inline: 1.5rem;
+  }
+
+  .home-empty > a { grid-column: 3; }
+}
+
+@media (width >= 64rem) {
+  :root:has(.home-page) { --shell-top: 4.5rem; }
+  .app-shell:has(.home-page) .shell-toolbar { gap: 1rem; height: calc(var(--shell-top) - 1px); }
+  .home-page .location-prompt { flex-direction: row; align-items: center; justify-content: space-between; padding-right: 3.5rem; }
+  .home-page :is(.location-prompt-copy, .location-prompt-actions) { padding-right: 0; }
+
+  .home-page .category-shortcuts {
+    gap: .5rem;
+    grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
+  }
+
+  .home-page :is(.category-tile, .category-tile-skeleton) { width: 100%; max-width: 6rem; }
+
+  .home-page :is(.category-disc, .category-disc-skeleton) {
+    width: clamp(4.5rem, 6.25vw, 5rem);
+    height: clamp(4.5rem, 6.25vw, 5rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.category-disc-skeleton, .home-row .product-media-skeleton, .home-row .business-logo-skeleton) {
+    animation: home-placeholder-pulse 2s ease-in-out infinite;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .app-shell:has(.home-page) .shell-header::after {
+      content: '';
+      display: block;
+      height: 0;
+      opacity: 0;
+      box-shadow: 0 3px 9px 2px color-mix(in srgb, var(--color-ink) 11%, transparent);
+      pointer-events: none;
+      animation: home-header-shadow linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 3rem;
+    }
+  }
+}
+
+@keyframes home-placeholder-pulse { 50% { opacity: .5; } }
+@keyframes home-header-shadow { to { opacity: 1; } }
