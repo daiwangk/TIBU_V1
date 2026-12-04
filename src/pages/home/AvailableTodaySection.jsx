@@ -27,7 +27,7 @@ export default function AvailableTodaySection() {
       empty={{
         icon: <CalendarCheck size={28} strokeWidth={1.75} aria-hidden="true" />,
         title: 'Nothing marked for today yet',
-        text: 'Sellers update this daily. Browse all products in the meantime.',
+        text: 'See what else local sellers have made.',
         action: { label: 'Browse products', to: '/search?tab=products' },
       }}
       renderItem={(p) => (

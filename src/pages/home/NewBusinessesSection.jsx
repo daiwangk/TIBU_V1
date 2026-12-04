@@ -25,7 +25,7 @@ export default function NewBusinessesSection() {
       empty={{
         icon: <Store size={28} strokeWidth={1.75} aria-hidden="true" />,
         title: 'No new businesses yet',
-        text: 'Homegrown sellers are joining soon. Explore what is already on Tibu.',
+        text: 'Meet the local shops already on Tibu.',
         action: { label: 'Explore Tibu', to: '/search' },
       }}
       renderItem={(b, index) => (
