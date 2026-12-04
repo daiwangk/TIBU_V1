@@ -29,7 +29,7 @@ export default function NearYouSection() {
       empty={{
         icon: <MapPin size={28} strokeWidth={1.75} aria-hidden="true" />,
         title: 'Nothing near you yet — more shops are joining.',
-        text: 'Explore more shops across Mumbai.',
+        text: 'Browse all of Mumbai below.',
         action: { label: 'Explore Tibu', to: '/search' },
       }}
       renderItem={(b) => (

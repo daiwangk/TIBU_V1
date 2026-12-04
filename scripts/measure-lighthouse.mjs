@@ -243,6 +243,15 @@ async function captureHomeEvidence(chrome, builds) {
             if (width === 1280 && result.headlineSize !== '36px') throw new Error('Home desktop headline is not 36px.');
           }
           await page.screenshot({ path: join(directory, `home-${width}-${name}.png`), fullPage: true });
+          const cdp = await page.createCDPSession();
+          const preview = await cdp.send('Page.captureScreenshot', {
+            format: 'jpeg', quality: 58, captureBeyondViewport: true,
+            clip: { x: 0, y: 0, width, height: 844, scale: width === 390 ? 0.85 : 0.52 },
+          });
+          for (const [index, chunk] of (preview.data.match(/.{1,1400}/g) ?? []).entries()) {
+            console.log(`HOME_PREVIEW ${width}-${name} ${index} ${chunk}`);
+          }
+          await cdp.detach();
         } finally {
           await context.close();
         }

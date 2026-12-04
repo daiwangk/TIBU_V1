@@ -3,10 +3,6 @@
   background: var(--color-bg);
 }
 
-.app-shell:has(.home-page) .shell-body {
-  max-width: var(--container-page);
-}
-
 .home-page {
   @apply flex min-w-0 flex-col gap-12 pb-12;
   --home-card-shadow: 0 3px 12px color-mix(in srgb, var(--color-ink) 7%, transparent);
@@ -113,7 +109,7 @@
 .home-row .business-row-skeleton > div { @apply p-3; }
 
 .app-shell:has(.home-page) .shell-header .search-input {
-  @apply border-primary/40 bg-surface;
+  @apply border-primary/60 bg-surface;
 }
 
 .app-shell:has(.home-page) .shell-header .location-pill {
@@ -122,7 +118,6 @@
 
 @media (width < 64rem) {
   .app-shell:has(.home-page) .shell-header {
-    max-width: var(--container-page);
     padding-block-start: calc(.75rem + env(safe-area-inset-top));
   }
 
@@ -152,6 +147,9 @@
   }
 
   .home-hero { @apply px-12; }
+
+  .home-page .location-prompt { @apply flex-row items-center justify-between pr-14; }
+  .home-page :is(.location-prompt-copy, .location-prompt-actions) { @apply pr-0; }
   .hero-copy h1 { max-width: 24ch; font-size: var(--text-page-title-desktop); }
   .hero-description { @apply text-base; }
   .hero-market { @apply ml-auto; max-width: 19rem; }
