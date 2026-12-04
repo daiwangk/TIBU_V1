@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -21,6 +21,8 @@ const { launch } = await import(pathToFileURL(createRequire(lighthouseEntry).res
 const { connect } = await import(pathToFileURL(createRequire(lighthouseEntry).resolve('puppeteer-core')));
 const routes = [
   ['Home', '/'],
+  ['Search', '/search?q=candle'],
+  ['Product', '/p/aura-candles-vanilla-soy-candle'],
 ];
 const metricIds = ['largest-contentful-paint', 'cumulative-layout-shift', 'total-blocking-time'];
 const contentTypes = {
@@ -198,67 +200,8 @@ async function smokeTest(server, chrome) {
   }
 }
 
-async function captureHomeEvidence(chrome, builds) {
-  const directory = join(process.env.RUNNER_TEMP ?? tmpdir(), 'tibu-home-evidence');
-  await mkdir(directory, { recursive: true });
-  const browser = await connect({ browserURL: `http://127.0.0.1:${chrome.port}` });
-  try {
-    for (const [name, server] of builds) {
-      for (const width of [390, 1280]) {
-        const context = await browser.createBrowserContext();
-        try {
-          const page = await context.newPage();
-          await page.setViewport({ width, height: 844, deviceScaleFactor: 1, isMobile: width === 390, hasTouch: width === 390 });
-          await page.evaluateOnNewDocument(() => {
-            localStorage.setItem('tibu.location', JSON.stringify({
-              state: { lat: 19.157, lng: 73.236, label: 'Badlapur', source: 'area', asked: true },
-              version: 2,
-            }));
-          });
-          await page.goto(`http://127.0.0.1:${server.address().port}/`);
-          await page.waitForSelector('.home-row[data-kind="products"] article', { timeout: 8000 });
-          await page.waitForSelector('section[aria-label="Near you"] .state-layout', { timeout: 8000 });
-          await page.evaluate(() => document.fonts.ready);
-          if (name === 'after') {
-            await page.waitForFunction(() => document.querySelector('link[data-home-styles]')?.sheet);
-            await page.waitForFunction(() => document.querySelector('.hero-market use').getBBox().width > 0);
-            const result = await page.evaluate(() => {
-              const hero = document.querySelector('.home-hero');
-              const artwork = document.querySelector('.hero-market');
-              const boundary = hero.getBoundingClientRect();
-              const box = artwork.getBoundingClientRect();
-              return {
-                emptyHeight: Math.round(document.querySelector('.home-empty').getBoundingClientRect().height),
-                headlineSize: getComputedStyle(hero.querySelector('h1')).fontSize,
-                artFits: box.left >= boundary.left && box.right <= boundary.right && box.bottom <= boundary.bottom,
-                background: getComputedStyle(document.querySelector('.app-shell')).backgroundColor,
-                documentWidth: document.documentElement.scrollWidth,
-              };
-            });
-            console.log('HOME_EVIDENCE_LAYOUT ' + JSON.stringify({ width, ...result }));
-            if (result.emptyHeight > 200 || !result.artFits || result.documentWidth > width) {
-              throw new Error('Home visual checks failed at ' + width);
-            }
-            if (width === 1280 && result.headlineSize !== '36px') throw new Error('Home desktop headline is not 36px.');
-          }
-          await page.screenshot({ path: join(directory, `home-${width}-${name}.png`), fullPage: true });
-          const cdp = await page.createCDPSession();
-          const preview = await cdp.send('Page.captureScreenshot', {
-            format: 'jpeg', quality: 58, captureBeyondViewport: true,
-            clip: { x: 0, y: 0, width, height: 844, scale: width === 390 ? 0.85 : 0.52 },
-          });
-          for (const [index, chunk] of (preview.data.match(/.{1,1400}/g) ?? []).entries()) {
-            console.log(`HOME_PREVIEW ${width}-${name} ${index} ${chunk}`);
-          }
-          await cdp.detach();
-        } finally {
-          await context.close();
-        }
-      }
-    }
-  } finally {
-    browser.disconnect();
-  }
+function median(samples) {
+  return metricIds.map((_, index) => samples.map((sample) => sample[index]).sort((a, b) => a - b)[1]);
 }
 
 function format([lcp, cls, tbt]) {
@@ -286,17 +229,15 @@ try {
     ],
   });
 
-  await captureHomeEvidence(chrome, [['before', baseServer], ['after', headServer]]);
-
   console.log('');
-  console.log('## Lighthouse mobile · one cold Home run per build');
+  console.log('## Lighthouse mobile · three cold runs per route');
   console.log('');
   const summaries = [];
   let environment;
   for (const [name, route] of routes) {
     const before = [];
     const after = [];
-    for (let run = 0; run < 1; run += 1) {
+    for (let run = 0; run < 3; run += 1) {
       const order = run === 1 ? [['PR', headServer], ['main', baseServer]] : [['main', baseServer], ['PR', headServer]];
       const samples = {};
       for (const [label, server] of order) {
@@ -312,7 +253,7 @@ try {
       after.push(current.data);
       environment = current;
     }
-    summaries.push(`| ${name} | ${format(before[0])} | ${format(after[0])} |`);
+    summaries.push(`| ${name} | ${format(median(before))} | ${format(median(after))} |`);
   }
   console.log('');
   console.log('| Route | Before LCP | Before CLS | Before TBT | After LCP | After CLS | After TBT |');

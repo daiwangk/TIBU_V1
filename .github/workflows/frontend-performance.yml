@@ -44,10 +44,3 @@ jobs:
           node head/scripts/measure-lighthouse.mjs "$RUNNER_TEMP/tibu-lighthouse" base head | tee "$RUNNER_TEMP/tibu-lighthouse-comparison.md"
           cat "$RUNNER_TEMP/tibu-lighthouse-comparison.md" >> "$GITHUB_STEP_SUMMARY"
         shell: bash
-      - name: Upload Home screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: tibu-home-before-after
-          path: ${{ runner.temp }}/tibu-home-evidence/*.png
-          if-no-files-found: error
