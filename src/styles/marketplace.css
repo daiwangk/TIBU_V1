@@ -132,6 +132,7 @@
 @media (width >= 64rem) {
   .product-detail { grid-template-columns: minmax(0, 1.23fr) minmax(0, 1fr); }
   .product-info { gap: 2rem; }
+  .business-detail .business-panel { padding-inline: 0; }
   .marketplace-contact { border-radius: var(--radius-card-lg); background: var(--color-lavender); }
   .contact-heading { display: block; margin-bottom: .25rem; }
 }

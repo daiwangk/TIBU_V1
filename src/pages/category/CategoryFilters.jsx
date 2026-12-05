@@ -83,7 +83,7 @@ export default function CategoryFilters({
       )}
 
       {/* Filters row: today chip + sort + price */}
-      <div className="flex flex-wrap items-center gap-2 px-screen py-2">
+      <div className="flex flex-wrap items-start gap-2 px-screen py-2">
         {/* Available today */}
         <Chip
           active={today}

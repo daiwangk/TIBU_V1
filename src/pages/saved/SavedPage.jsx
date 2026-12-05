@@ -72,7 +72,7 @@ function SavedListBody({ query, savedIds, kind }) {
   }
 
   const countRow = (
-    <p className="results-count mb-4">
+    <p className="results-count pb-4">
       {isProducts ? 'Saved products' : 'Saved businesses'} · {items.length}
     </p>
   );

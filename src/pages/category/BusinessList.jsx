@@ -49,7 +49,7 @@ export default function BusinessList({ params }) {
 
   return (
     <section aria-label="Businesses" className="flex flex-col gap-4 pb-8">
-      <p className="results-count mx-screen">{allBusinesses.length} {allBusinesses.length === 1 ? 'business' : 'businesses'}{hasNextPage ? ' shown' : ''}</p>
+      <p className="results-count px-screen">{allBusinesses.length} {allBusinesses.length === 1 ? 'business' : 'businesses'}{hasNextPage ? ' shown' : ''}</p>
       <div className="discovery-businesses px-screen">
         {allBusinesses.map((business) => (
           <BusinessCard key={business.id} business={business} action={<SaveButton kind="business" id={business.id} />} />

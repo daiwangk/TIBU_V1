@@ -49,7 +49,7 @@ export default function ProductGrid({ params }) {
 
   return (
     <section aria-label="Products" className="flex flex-col gap-4 pb-8">
-      <p className="results-count mx-screen">{allProducts.length} {allProducts.length === 1 ? 'product' : 'products'}{hasNextPage ? ' shown' : ''}</p>
+      <p className="results-count px-screen">{allProducts.length} {allProducts.length === 1 ? 'product' : 'products'}{hasNextPage ? ' shown' : ''}</p>
       <div className="discovery-products px-screen">
         {allProducts.map((product) => (
           <ProductCard
