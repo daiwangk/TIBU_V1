@@ -102,7 +102,7 @@ export default function SearchFiltersSheet({ open, onClose, tab, filters, onChan
         <ErrorState message="We couldn't load filter categories." onRetry={() => refetchCategories()} />
       ) : (
         <div className="px-screen py-6">
-          <form id="filters-form" onSubmit={handleSubmit} className="flex flex-col gap-8">
+      <form id="filters-form" onSubmit={handleSubmit} className="marketplace-filter-form flex flex-col gap-8">
             <Select
               id="category"
               name="category"

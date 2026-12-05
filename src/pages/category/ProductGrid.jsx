@@ -39,6 +39,7 @@ export default function ProductGrid({ params }) {
   if (allProducts.length === 0) {
     return (
       <EmptyState
+        className="marketplace-empty mx-screen"
         illustration={<StateArt kind="results" />}
         title="No products found"
         text="Try changing the filters or check back later."
@@ -48,6 +49,7 @@ export default function ProductGrid({ params }) {
 
   return (
     <section aria-label="Products" className="flex flex-col gap-4 pb-8">
+      <p className="results-count mx-screen">{allProducts.length} {allProducts.length === 1 ? 'product' : 'products'}{hasNextPage ? ' shown' : ''}</p>
       <div className="discovery-products px-screen">
         {allProducts.map((product) => (
           <ProductCard

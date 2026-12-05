@@ -140,12 +140,14 @@ export default function BusinessPage() {
           />
         </div>
 
-        <div className="business-panel detail-end px-screen" role="tabpanel" id={`${tabsId}-panel-${activeTab}`} aria-labelledby={`${tabsId}-tab-${activeTab}`} tabIndex={0}>
+        <div className="business-panel detail-end marketplace-results px-screen" role="tabpanel" id={`${tabsId}-panel-${activeTab}`} aria-labelledby={`${tabsId}-tab-${activeTab}`} tabIndex={0}>
           {activeTab === 'products' && <ProductsTab products={business.products} />}
           {activeTab === 'videos' && <VideosTab videos={business.videos} />}
           {activeTab === 'reviews' && <ReviewsTab business={business} />}
         </div>
-        <footer className="detail-contact">
+        <footer className="detail-contact marketplace-contact" aria-label="Contact seller">
+          <p className="contact-heading section-heading">Contact seller</p>
+          <ContactButtons onContact={handleContact} loadingChannel={pendingChannel} disabled={!contactReady} />
           {!isOwner && (
             <Button
               variant="secondary"
@@ -157,7 +159,6 @@ export default function BusinessPage() {
               Chat with seller
             </Button>
           )}
-          <ContactButtons onContact={handleContact} loadingChannel={pendingChannel} disabled={!contactReady} />
         </footer>
       </main>
 

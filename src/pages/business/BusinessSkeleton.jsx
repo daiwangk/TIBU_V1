@@ -9,9 +9,11 @@ export default function BusinessSkeleton() {
       <main className="business-detail" aria-busy="true">
         <h1 className="sr-only">Loading business</h1>
         <section className="business-header">
-          <Skeleton variant="rect" className="business-banner" />
+          <div className="business-banner">
+            <Skeleton variant="rect" className="business-banner-media absolute inset-0" />
+            <Skeleton variant="circle" size="xl" className="business-banner-logo" />
+          </div>
           <div className="business-info">
-            <Skeleton variant="circle" size="xl" className="ring-4 ring-surface" />
             <div className="mt-3 w-full space-y-2">
               <Skeleton variant="text" lines={1} className="h-6 w-2/3" />
               <Skeleton variant="text" lines={1} className="h-4 w-1/3" />

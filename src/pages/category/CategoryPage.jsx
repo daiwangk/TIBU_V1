@@ -185,7 +185,7 @@ export default function CategoryPage() {
   const businessParams = { ...searchBase };
 
   return (
-    <main className="flex flex-col pb-4">
+    <main className="marketplace-category flex flex-col pb-4">
       <PageHeader title={category.name} fallbackTo="/" actions={<LocationChip />} />
 
       <CategoryFilters
@@ -203,7 +203,7 @@ export default function CategoryPage() {
         onPriceChange={handlePriceChange}
       />
 
-      <div className="mt-4" role="tabpanel" id={`${tabsId}-panel-${tab}`} aria-labelledby={`${tabsId}-tab-${tab}`} tabIndex={0}>
+      <div className="marketplace-results mt-4" role="tabpanel" id={`${tabsId}-panel-${tab}`} aria-labelledby={`${tabsId}-tab-${tab}`} tabIndex={0}>
         {tab === 'products' ? (
           <ProductGrid params={productParams} />
         ) : (

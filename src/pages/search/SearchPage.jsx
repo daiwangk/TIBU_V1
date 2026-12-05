@@ -174,7 +174,7 @@ export default function SearchPage() {
   }
 
   return (
-    <main className="flex flex-col min-h-screen pb-4">
+    <main className="marketplace-search flex flex-col min-h-screen pb-4">
       <SearchHeader
         value={localQ}
         onValueChange={setLocalQ}

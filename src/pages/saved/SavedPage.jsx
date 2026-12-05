@@ -17,7 +17,7 @@ function GridSkeleton() {
   return (
     <div className="discovery-products" aria-busy="true" aria-label="Loading saved products">
       {[0, 1, 2, 3].map((i) => (
-        <div key={i} className="flex flex-col overflow-hidden rounded-card border border-border bg-surface" aria-hidden="true">
+        <div key={i} className="marketplace-card-skeleton flex flex-col overflow-hidden border border-border bg-surface" aria-hidden="true">
           <Skeleton className="aspect-square w-full rounded-none" />
           <div className="flex flex-col gap-1 p-2.5">
             <Skeleton className="h-4 w-full" />
@@ -29,14 +29,14 @@ function GridSkeleton() {
   );
 }
 
-/** Shaped like BusinessCard: logo square + text lines. */
+/** Shaped like BusinessCard: wide logo area and text lines. */
 function ListSkeleton() {
   return (
     <div className="discovery-businesses" aria-busy="true" aria-label="Loading saved businesses">
       {[0, 1, 2].map((i) => (
-        <div key={i} className="flex items-center gap-3 rounded-card border border-border bg-surface p-3" aria-hidden="true">
-          <Skeleton className="h-14 w-14 flex-shrink-0 rounded-card" />
-          <Skeleton variant="text" lines={3} className="flex-1" />
+        <div key={i} className="marketplace-card-skeleton flex flex-col overflow-hidden border border-border bg-surface" aria-hidden="true">
+          <Skeleton className="aspect-[2/1] w-full rounded-none" />
+          <div className="p-3"><Skeleton variant="text" lines={3} /></div>
         </div>
       ))}
     </div>
@@ -58,21 +58,21 @@ function SavedListBody({ query, savedIds, kind }) {
     // The only place a bookmark appears; save itself is always the heart (D40).
     return (
       <EmptyState
+        className="marketplace-empty"
         illustration={<StateArt kind="saved" />}
         title="Nothing saved yet!"
         text={
           isProducts
-            ? 'Tap the heart on any product you love to find it here later.'
-            : 'Tap the heart on any business you love to find it here later.'
+            ? 'Tap the heart on a product you love and it’ll be here when you come back.'
+            : 'Tap the heart on a shop you love and it’ll be here when you come back.'
         }
         action={{ label: <>Explore Now <ArrowRight size={18} aria-hidden="true" /></>, to: '/' }}
-        actionVariant="accent"
       />
     );
   }
 
   const countRow = (
-    <p className="mb-3 font-body text-sm font-semibold text-body">
+    <p className="results-count mb-4">
       {isProducts ? 'Saved products' : 'Saved businesses'} · {items.length}
     </p>
   );
@@ -142,11 +142,12 @@ export default function SavedPage() {
   const businesses = useSavedBusinesses();
 
   return (
-    <div className="min-h-svh bg-bg">
-      <header data-sticky-header className="route-sticky z-10 bg-bg/95 backdrop-blur-[14px]">
+    <div className="marketplace-saved min-h-svh bg-bg">
+      <header data-sticky-header className="marketplace-filters route-sticky z-10">
         <h1 className="px-screen pt-5 pb-2 font-heading text-3xl font-extrabold text-primary">Saved</h1>
         <Tabs
           id={tabsId}
+          className="marketplace-tabs px-screen"
           label="Saved content"
           value={tab}
           onChange={(value) => setParams({ tab: value }, { replace: true })}
@@ -157,7 +158,7 @@ export default function SavedPage() {
         />
       </header>
       <main>
-        <section className="px-screen pt-4 pb-8" role="tabpanel" id={`${tabsId}-panel-${tab}`} aria-labelledby={`${tabsId}-tab-${tab}`} tabIndex={0}>
+        <section className="marketplace-results px-screen pt-4 pb-8" role="tabpanel" id={`${tabsId}-panel-${tab}`} aria-labelledby={`${tabsId}-tab-${tab}`} tabIndex={0}>
           {tab === 'products' ? (
             <SavedList key="products" query={products} savedIds={savedIds?.productIds} kind="product" />
           ) : (

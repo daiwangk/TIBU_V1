@@ -13,9 +13,10 @@ import Logo from '../../components/brand/Logo';
  *   children: React.ReactNode,
  *   footer?: React.ReactNode,
  *   focusTitle?: boolean,
+ *   className?: string,
  * }} props
  */
-export default function AuthLayout({ icon, title, text, children, footer, focusTitle = false }) {
+export default function AuthLayout({ icon, title, text, children, footer, focusTitle = false, className = '' }) {
   const titleRef = useRef(null);
 
   useEffect(() => {
@@ -23,7 +24,7 @@ export default function AuthLayout({ icon, title, text, children, footer, focusT
   }, [focusTitle, title]);
 
   return (
-    <div className="mx-auto flex min-h-[calc(100svh-var(--shell-top,0px))] w-full max-w-md flex-col bg-bg px-screen pt-4 pb-10 lg:pt-12">
+    <div className={`mx-auto flex min-h-[calc(100svh-var(--shell-top,0px))] w-full max-w-md flex-col bg-bg px-screen pt-4 pb-10 lg:pt-12 ${className}`}>
       <Link
         to="/"
         aria-label="Tibu home"
@@ -33,7 +34,7 @@ export default function AuthLayout({ icon, title, text, children, footer, focusT
       </Link>
 
       <main className="mt-4 overflow-hidden rounded-card-lg border border-border bg-surface">
-        <div className="flex flex-col items-center gap-2 border-b border-border px-5 pt-6 pb-5 text-center">
+        <div className="auth-card-heading flex flex-col items-center gap-2 border-b border-border px-5 pt-6 pb-5 text-center">
           <span className="flex size-12 items-center justify-center rounded-full bg-lavender text-primary" aria-hidden="true">
             {icon}
           </span>
@@ -43,7 +44,7 @@ export default function AuthLayout({ icon, title, text, children, footer, focusT
         <div className="px-5 pt-5 pb-6">{children}</div>
       </main>
 
-      {footer && <div className="mt-5 flex flex-col items-center gap-1 text-center font-body text-sm text-body">{footer}</div>}
+      {footer && <div className="auth-card-footer mt-5 flex flex-col items-center gap-1 text-center font-body text-sm text-body">{footer}</div>}
     </div>
   );
 }

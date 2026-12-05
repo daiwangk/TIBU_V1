@@ -9,7 +9,7 @@ import Skeleton from '../../components/ui/Skeleton';
 export default function SearchResultsSkeleton({ tab }) {
   return (
     <div
-      className={`px-screen py-6 ${tab === 'products' ? 'discovery-products' : 'discovery-businesses'}`}
+      className={`marketplace-results px-screen py-6 ${tab === 'products' ? 'discovery-products' : 'discovery-businesses'}`}
       aria-busy="true"
       aria-label="Loading results"
     >
@@ -18,7 +18,7 @@ export default function SearchResultsSkeleton({ tab }) {
             <div
               key={i}
               aria-hidden="true"
-              className="flex w-full flex-col overflow-hidden rounded-card border border-border bg-surface"
+              className="marketplace-card-skeleton flex w-full flex-col overflow-hidden border border-border bg-surface"
             >
               <Skeleton variant="rect" className="aspect-square w-full rounded-none" />
               <div className="flex flex-col gap-1 p-2.5">
@@ -33,10 +33,10 @@ export default function SearchResultsSkeleton({ tab }) {
             <div
               key={i}
               aria-hidden="true"
-              className="flex w-full items-center gap-3 rounded-card border border-border bg-surface p-3"
+              className="marketplace-card-skeleton flex w-full flex-col overflow-hidden border border-border bg-surface"
             >
-              <Skeleton variant="rect" className="h-14 w-14 flex-shrink-0 rounded-card" />
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <Skeleton variant="rect" className="aspect-[2/1] w-full rounded-none" />
+              <div className="flex min-w-0 flex-1 flex-col gap-1 p-3">
                 <Skeleton variant="rect" className="h-4 w-3/4" />
                 <Skeleton variant="rect" className="h-3 w-1/2" />
                 <Skeleton variant="rect" className="h-3 w-2/3" />

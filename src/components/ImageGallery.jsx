@@ -5,7 +5,7 @@ import IconButton from './ui/IconButton';
 import ImagePlaceholder from './ui/ImagePlaceholder';
 
 /** Full-width scroll-snap slides with keyboard navigation and labelled thumbnails. */
-export default function ImageGallery({ images, name = 'Product', className = '' }) {
+export default function ImageGallery({ images, name = 'Product', className = '', imageFallback }) {
   const [index, setIndex] = useState(0);
   const scroller = useRef(null);
   const reduceMotion = useReducedMotion();
@@ -33,7 +33,7 @@ export default function ImageGallery({ images, name = 'Product', className = '' 
   }, [count, images, multiple]);
 
   if (!count) {
-    return <div className={`overflow-hidden rounded-card ${className}`}><ImagePlaceholder /></div>;
+    return <div className={`gallery-frame overflow-hidden rounded-card ${className}`}><ImagePlaceholder fallback={imageFallback} /></div>;
   }
 
   function goTo(index) {
@@ -53,14 +53,14 @@ export default function ImageGallery({ images, name = 'Product', className = '' 
 
   return (
     <div className={className}>
-      <div className="relative rounded-card bg-surface">
+      <div className="gallery-frame relative rounded-card bg-surface">
         <div
           ref={scroller}
           role="group"
           aria-label={`${name} images`}
           tabIndex={multiple ? 0 : undefined}
           onKeyDown={multiple ? onKeyDown : undefined}
-          className="flex snap-x snap-mandatory overflow-x-auto rounded-card no-scrollbar focus-visible:ring-2 focus-visible:ring-primary"
+          className="gallery-track flex snap-x snap-mandatory overflow-x-auto rounded-card no-scrollbar focus-visible:ring-2 focus-visible:ring-primary"
         >
           {images.map((image, i) => (
             <div key={`${image.id ?? image.url}-${i}`} className="relative aspect-square w-full shrink-0 snap-start">
@@ -69,6 +69,7 @@ export default function ImageGallery({ images, name = 'Product', className = '' 
                 alt={image.alt || `${name} — image ${i + 1}`}
                 eager={i === 0}
                 fetchPriority={i === 0 ? 'high' : undefined}
+                fallback={imageFallback}
               />
             </div>
           ))}
@@ -86,7 +87,7 @@ export default function ImageGallery({ images, name = 'Product', className = '' 
         )}
       </div>
       {multiple && (
-        <div role="group" aria-label="Image thumbnails" className="mt-2 flex gap-2 overflow-x-auto p-1">
+        <div role="group" aria-label="Image thumbnails" className="gallery-thumbnails mt-2 flex gap-2 overflow-x-auto p-1">
           {images.map((image, i) => (
             <IconButton
               key={`${image.id ?? image.url}-${i}`}
