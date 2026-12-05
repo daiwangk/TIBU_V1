@@ -1,7 +1,7 @@
 const PULSE = 'block rounded bg-border motion-safe:animate-pulse';
 
 /**
- * Skeletons matching `ProductCard variant="row"` (160px wide, square image, 2-line name, 16px price, seller).
+ * Skeletons matching the 4:3 product card media.
  * @param {{ count?: number }} props
  */
 export default function ProductRowSkeleton({ count = 3 }) {

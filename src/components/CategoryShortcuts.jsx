@@ -58,7 +58,7 @@ export default function CategoryShortcuts() {
               className="category-tile"
             >
               <span className="category-disc">
-                <Icon size={28} strokeWidth={1.75} aria-hidden="true" />
+                <Icon size={36} strokeWidth={1.75} aria-hidden="true" />
               </span>
               <span className="category-label">
                 {cat.name}

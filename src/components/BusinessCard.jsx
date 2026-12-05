@@ -31,11 +31,11 @@ export default function BusinessCard({ business, action, className = '', eager =
     <article className={`relative ${className}`}>
       <Link
         to={`/b/${slug}`}
-        className={`business-link ${action ? 'pr-12' : ''}`}
+        className="business-link"
       >
         {/* Logo */}
         <div className="business-logo">
-          <ImagePlaceholder src={logoUrl} alt={`${name} logo`} eager={eager} bg="mint" fallback={<CategoryImageArt categorySlug={business.categorySlug} />} />
+          <ImagePlaceholder className="card-media-inner" src={logoUrl} alt={`${name} logo`} eager={eager} bg="mint" fallback={<CategoryImageArt categorySlug={business.categorySlug} />} />
         </div>
 
         {/* Info */}

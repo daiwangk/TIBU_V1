@@ -94,6 +94,21 @@ const rawProducts = [
   ...womenFashionProducts,
 ];
 
+// Local demo photography for representative cards. Other records exercise the fallback artwork.
+const DEMO_BUSINESS_MEDIA = {
+  'aura-candles': '/demo-media/candles.jpg',
+  'berry-bakes': '/demo-media/cakes.jpg',
+  'pearl-bloom': '/demo-media/jewellery.jpg',
+  'crochet-by-sarah': '/demo-media/crochet.jpg',
+};
+
+const DEMO_PRODUCT_MEDIA = {
+  'aura-candles-vanilla-soy-candle': DEMO_BUSINESS_MEDIA['aura-candles'],
+  'berry-bakes-strawberry-cupcakes': DEMO_BUSINESS_MEDIA['berry-bakes'],
+  'pearl-bloom-pearl-earrings': DEMO_BUSINESS_MEDIA['pearl-bloom'],
+  'crochet-by-sarah-crochet-flowers': DEMO_BUSINESS_MEDIA['crochet-by-sarah'],
+};
+
 /** @type {Map<string, object>} */
 const businessMap = new Map();
 /** @type {object[]} */
@@ -113,7 +128,7 @@ rawBusinesses.forEach((b, index) => {
     name: b.businessName,
     categorySlug,
     categoryName: cat ? cat.name : categorySlug,
-    logoUrl: null,
+    logoUrl: DEMO_BUSINESS_MEDIA[normId] ?? null,
     bannerUrl: null,
     locality: b.location ? b.location.split(',')[0].trim() : 'Mumbai',
     city: 'Mumbai',
@@ -158,7 +173,7 @@ rawProducts.forEach((p, index) => {
     id: pId,
     name: p.name,
     price: parsePrice(p.price),
-    imageUrl: null,
+    imageUrl: DEMO_PRODUCT_MEDIA[pId] ?? null,
     categorySlug,
     availableToday: !!p.availableToday,
     businessId: finalBid,
