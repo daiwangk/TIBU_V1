@@ -96,7 +96,7 @@ const rawProducts = [
 
 // Local demo photography for representative cards. Other records exercise the fallback artwork.
 const DEMO_BUSINESS_MEDIA = {
-  'aura-candles': '/demo-media/candles.jpg',
+  'lavish-glow': '/demo-media/candles.jpg',
   'berry-bakes': '/demo-media/cakes.jpg',
   'pearl-bloom': '/demo-media/jewellery.jpg',
   'crochet-by-sarah': '/demo-media/crochet.jpg',

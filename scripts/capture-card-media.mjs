@@ -9,7 +9,7 @@ const fixtureAccount = {
   role: 'customer',
   session: { userId: 'discovery-viewer', email: 'fixture@example.invalid' },
   savedProducts: ['aura-candles-vanilla-soy-candle', 'crochet-by-sarah-crochet-flowers'],
-  savedBusinessIds: ['aura-candles', 'crochet-by-sarah'],
+  savedBusinessIds: ['lavish-glow', 'crochet-by-sarah'],
 };
 const views = [
   ['home', '/', '.home-row[data-kind="businesses"] .business-link'],
@@ -39,7 +39,8 @@ async function openFixture(root) {
 async function verifyFirstCard(browser, origin) {
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
-  const card = '.home-row[data-kind="businesses"] .business-link[href="/b/aura-candles"]';
+  const businesses = '.home-row[data-kind="businesses"] .business-link';
+  const card = businesses + '[href="/b/lavish-glow"]';
   let pending;
   try {
     await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
@@ -52,6 +53,11 @@ async function verifyFirstCard(browser, origin) {
       }
     });
     await page.goto(origin, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector(businesses + ' .category-image-art svg');
+    assert.equal(await page.$eval(businesses, first => {
+      const art = first.querySelector('.category-image-art');
+      return art && getComputedStyle(art).visibility === 'visible' && !!art.querySelector('svg');
+    }), true, 'First New businesses card should show its category icon');
     await page.waitForSelector(card + ' img');
     const placeholder = await page.$eval(card, element => ({
       pending: !element.querySelector('img').complete,
@@ -62,7 +68,7 @@ async function verifyFirstCard(browser, origin) {
     await pending.abort();
     await page.waitForSelector(card + ' img[hidden]');
     assert.equal(await page.$eval(card + ' .category-image-art', node => getComputedStyle(node).visibility), 'visible');
-    console.log('First New businesses card shows its category icon during a pending image request and after failure.');
+    console.log('First New businesses card shows its category icon. A photo card keeps its icon visible during a pending request and after failure.');
   } finally {
     await context.close();
   }
