@@ -25,11 +25,6 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           path: head
           persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          ref: dc33b866e1a9d0942d3752e1e705c693c712dd64
-          path: round-one
-          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: head/.node-version
@@ -46,18 +41,6 @@ jobs:
       - name: Compare throttled mobile navigations
         run: |
           set -o pipefail
-          ln -s "$GITHUB_WORKSPACE/head/node_modules" round-one/node_modules
-          export TIBU_ROUND_ONE="$GITHUB_WORKSPACE/round-one"
           node head/scripts/measure-lighthouse.mjs "$RUNNER_TEMP/tibu-lighthouse" base head | tee "$RUNNER_TEMP/tibu-lighthouse-comparison.md"
           cat "$RUNNER_TEMP/tibu-lighthouse-comparison.md" >> "$GITHUB_STEP_SUMMARY"
         shell: bash
-
-      - name: Upload Home before and after
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: home-round-two-before-after
-          path: |
-            ${{ runner.temp }}/tibu-home-round-two/*.png
-            ${{ runner.temp }}/tibu-lighthouse-comparison.md
-          if-no-files-found: error
