@@ -44,7 +44,9 @@ function SupportMessage({ address }) {
       <Button href={emailHref} className="w-full">
         Email Tibu support
       </Button>
-      <p className="font-body text-sm text-muted">Your email app will open with this message ready to send.</p>
+      <p className="font-body text-sm text-muted break-words">
+        Your email app will open with this message ready to send to {address}.
+      </p>
     </div>
   );
 }

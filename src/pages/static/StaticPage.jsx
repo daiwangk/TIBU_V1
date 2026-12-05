@@ -7,13 +7,14 @@ import PageHeader from '../../components/ui/PageHeader';
  *   title: string,
  *   intro?: string,
  *   draft?: boolean,
- *   sections?: Array<{ heading: string, paragraphs?: string[], list?: string[] }>,
+ *   lastUpdated?: string,
+ *   sections?: import('../../lib/clientContent.js').ContentSection[],
  *   additions?: import('../../lib/clientContent.js').ContentSection[]|null,
  *   missingMessage?: string,
  *   children?: React.ReactNode,
  * }} props
  */
-export default function StaticPage({ title, intro, draft = false, sections = [], additions, missingMessage, children }) {
+export default function StaticPage({ title, intro, draft = false, lastUpdated, sections = [], additions, missingMessage, children }) {
   return (
     <main className="flex min-h-full flex-col bg-surface">
       <PageHeader title={title} fallbackTo="/profile" />
@@ -27,6 +28,12 @@ export default function StaticPage({ title, intro, draft = false, sections = [],
             className="rounded-card bg-lavender px-3 py-2 font-body text-sm font-semibold text-ink"
           >
             Draft — final text from Tibu
+          </p>
+        )}
+
+        {lastUpdated && (
+          <p className="font-body text-sm text-muted">
+            Last updated <time dateTime={lastUpdated}>{lastUpdated}</time>
           </p>
         )}
 
