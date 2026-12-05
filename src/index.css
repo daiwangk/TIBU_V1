@@ -22,7 +22,7 @@
   .home-hero {
     @apply mx-screen grid min-w-0 items-center gap-2 rounded-card-lg px-5 py-6;
     grid-template-columns: minmax(0, 1fr) clamp(5rem, 24vw, 10rem);
-    background: linear-gradient(112deg, color-mix(in srgb, var(--color-primary) 14%, var(--color-bg)), var(--color-surface));
+    background: linear-gradient(112deg, var(--color-surface), color-mix(in srgb, var(--color-lavender) 88%, var(--color-primary)));
   }
 
   .hero-copy { @apply flex min-w-0 flex-col gap-3; }

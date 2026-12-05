@@ -22,14 +22,14 @@ export default function SectionHeader({
   className = '',
 }) {
   return (
-    <div className={`flex items-center justify-between gap-2 px-screen ${className}`}>
-      <div className="flex min-w-0 items-center gap-2">
+    <div className={`section-header flex items-center justify-between gap-2 px-screen ${className}`}>
+      <div className="section-header-leading flex min-w-0 items-center gap-2">
         {icon && (
           <span className="flex flex-shrink-0 text-primary" aria-hidden="true">
             {icon}
           </span>
         )}
-        <div className="flex min-w-0 flex-col">
+        <div className="section-header-copy flex min-w-0 flex-col">
           <h2 className="section-heading">{title}</h2>
           {subtitle && <p className="font-body text-xs text-muted">{subtitle}</p>}
         </div>
@@ -39,7 +39,7 @@ export default function SectionHeader({
           to={viewAllTo}
           className="section-link"
         >
-          {viewAllLabel}
+          <span>{viewAllLabel}</span>
           <ChevronRight size={16} strokeWidth={2} aria-hidden="true" />
         </Link>
       )}

@@ -50,7 +50,6 @@ export default function LocationPrompt() {
           aria-label="Find businesses near you"
           className="location-prompt"
         >
-          {/* Soft-sage card (text ink/body on mint, D40); the leaf sits in the corner, away from the text. */}
           <Leaf className="location-prompt-leaf" />
           <IconButton label="Dismiss" onClick={markAsked} className="absolute right-1 top-1 z-10">
             <X size={18} strokeWidth={1.75} aria-hidden="true" />

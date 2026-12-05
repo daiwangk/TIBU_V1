@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -200,6 +200,38 @@ async function smokeTest(server, chrome) {
   }
 }
 
+
+async function captureHomeRoundTwo(chrome, servers) {
+  const browser = await connect({ browserURL: `http://127.0.0.1:${chrome.port}` });
+  const output = join(process.env.RUNNER_TEMP, 'tibu-home-round-two');
+  await mkdir(output, { recursive: true });
+  try {
+    for (const [label, server] of servers) {
+      const context = await browser.createBrowserContext();
+      try {
+        for (const width of [390, 1280]) {
+          const page = await context.newPage();
+          await page.setViewport({ width, height: 844, isMobile: width === 390, hasTouch: width === 390 });
+          await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+          await page.goto(`http://127.0.0.1:${server.address().port}/`);
+          await page.waitForSelector('.product-title');
+          if (label !== 'main') {
+            await page.waitForFunction(() => document.querySelector('link[data-home-styles]')?.sheet);
+            await page.waitForFunction(() => document.querySelector('.hero-market use')?.getBBox().width > 0);
+          }
+          await page.evaluate(() => document.fonts.ready);
+          await page.screenshot({ path: join(output, `home-${width}-${label}.png`), fullPage: true });
+          await page.close();
+        }
+      } finally {
+        await context.close();
+      }
+    }
+  } finally {
+    browser.disconnect();
+  }
+}
+
 function median(samples) {
   return metricIds.map((_, index) => samples.map((sample) => sample[index]).sort((a, b) => a - b)[1]);
 }
@@ -213,6 +245,8 @@ const base = join(scratch, 'base');
 const head = join(scratch, 'head');
 const baseServer = staticServer(base);
 const headServer = staticServer(head);
+const roundOne = join(scratch, 'round-one');
+const roundOneServer = staticServer(roundOne);
 let chrome;
 try {
   await buildFixture(baseDirectory, base);
@@ -261,6 +295,9 @@ try {
   for (const summary of summaries) console.log(summary);
   console.log('');
   console.log(`Lighthouse ${environment.version}, simulated mobile throttling, optimized loopback fixtures. ${environment.browser}`);
+  await buildFixture(process.env.TIBU_ROUND_ONE, roundOne);
+  await listen(roundOneServer);
+  await captureHomeRoundTwo(chrome, [['main', baseServer], ['before-round-two', roundOneServer], ['after-round-two', headServer]]);
   await smokeTest(headServer, chrome);
   const browser = await connect({ browserURL: `http://127.0.0.1:${chrome.port}` });
   try {
@@ -272,5 +309,6 @@ try {
   await chrome?.kill();
   baseServer.close();
   headServer.close();
+  roundOneServer.close();
   await rm(scratch, { recursive: true, force: true });
 }

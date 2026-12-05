@@ -9,7 +9,7 @@ export default function HomeHero() {
           Handmade, home-cooked and one-of-a-kind finds from local sellers.
         </p>
         <div className="hero-actions">
-          <Button to="/search">Explore local finds</Button>
+          <Button to="/search" className="hero-action">Explore local finds</Button>
           <p className="hero-note">Support local</p>
         </div>
       </div>

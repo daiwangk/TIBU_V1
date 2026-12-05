@@ -4,6 +4,7 @@ import SaveButton from '../../components/SaveButton';
 import { useBusinessSearch } from '../../queries/catalog';
 import { useSearchOrigin } from '../../stores/location';
 import HomeSection from './HomeSection';
+import HomeCardImageFallback from './HomeCardImageFallback';
 import BusinessRowSkeleton from './BusinessRowSkeleton';
 
 // Default radius (15 km) applies — this row is about what is genuinely close. The "Within 15 km" subtitle
@@ -36,6 +37,7 @@ export default function NearYouSection() {
         <BusinessCard
           key={b.id}
           business={b}
+          imageFallback={<HomeCardImageFallback categorySlug={b.categorySlug} />}
           action={<SaveButton kind="business" id={b.id} />}
         />
       )}

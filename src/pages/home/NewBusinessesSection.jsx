@@ -3,6 +3,7 @@ import BusinessCard from '../../components/BusinessCard';
 import SaveButton from '../../components/SaveButton';
 import { useBusinessSearch } from '../../queries/catalog';
 import HomeSection from './HomeSection';
+import HomeCardImageFallback from './HomeCardImageFallback';
 import BusinessRowSkeleton from './BusinessRowSkeleton';
 
 // radiusKm: null keeps this row city-wide while still returning distances (DECISIONS D30);
@@ -32,6 +33,7 @@ export default function NewBusinessesSection() {
         <BusinessCard
           key={b.id}
           business={b}
+          imageFallback={<HomeCardImageFallback categorySlug={b.categorySlug} />}
           eager={index === 0}
           action={<SaveButton kind="business" id={b.id} />}
         />

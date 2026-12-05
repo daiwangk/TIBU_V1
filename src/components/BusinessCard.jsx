@@ -11,10 +11,11 @@ import ImagePlaceholder from './ui/ImagePlaceholder';
  *   action?: React.ReactNode,
  *   className?: string,
  *   eager?: boolean,
+ *   imageFallback?: React.ReactNode,
  * }} props
  * `action` (e.g. SaveButton) sits next to the link, not inside it, so it is never a button nested in a link.
  */
-export default function BusinessCard({ business, action, className = '', eager = false }) {
+export default function BusinessCard({ business, action, className = '', eager = false, imageFallback }) {
   const {
     slug,
     name,
@@ -34,7 +35,7 @@ export default function BusinessCard({ business, action, className = '', eager =
       >
         {/* Logo */}
         <div className="business-logo">
-          <ImagePlaceholder src={logoUrl} alt={`${name} logo`} eager={eager} bg="mint" iconSize={20} />
+          <ImagePlaceholder src={logoUrl} alt={`${name} logo`} eager={eager} bg="mint" iconSize={20} fallback={imageFallback} />
         </div>
 
         {/* Info */}
