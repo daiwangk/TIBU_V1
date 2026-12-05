@@ -2,20 +2,6 @@
   background: var(--color-bg);
 }
 
-.category-image-art {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: var(--color-lavender);
-  color: var(--color-primary);
-}
-.category-image-art:is([data-category="desserts"], [data-category="candles"], [data-category="gifts"]) { background: var(--color-lime); }
-.category-image-art:is([data-category="food"], [data-category="resin-art"]) { background: var(--color-mint); }
-.category-image-art:is([data-category$="fashion"], [data-category="jewellery"]) { background: var(--color-blush); }
-.category-image-art > svg { max-inline-size: 50%; max-block-size: 50%; opacity: .28; }
-.category-image-art:has(~ img:not([hidden])) { visibility: hidden; }
-
 .marketplace-filters { background: var(--color-bg); }
 .marketplace-filters :is(.search-input, select), .marketplace-filter-form select {
   background: var(--color-surface);

@@ -23,6 +23,7 @@ import BusinessHeader from './BusinessHeader';
 import ProductsTab from './ProductsTab';
 import VideosTab from './VideosTab';
 import ReviewsTab from './ReviewsTab';
+import '../../styles/marketplace.css';
 
 export default function BusinessPage() {
   const { slug } = useParams();

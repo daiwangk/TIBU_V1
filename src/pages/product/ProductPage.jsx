@@ -27,6 +27,7 @@ import { useMyThread } from '../../queries/enquiries.js';
 import { useMyBusiness } from '../../queries/seller.js';
 import ProductDetailsList from './ProductDetailsList';
 import ProductSkeleton from './ProductSkeleton';
+import '../../styles/marketplace.css';
 
 /**
  * Product detail page loaded directly from its URL parameter.

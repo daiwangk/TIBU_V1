@@ -22,6 +22,11 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-05 · Marketplace visual polish
+- Applied Home’s palette, card radius, shadow, and category art to Product, Business, Search results, Category, Saved, and standalone login and signup. Existing data, routes, and interactions stay in place.
+- Reworked detail presentation around the gallery, price, seller and contact information. Business tabs retain keyboard navigation and use a CSS indicator with reduced-motion support. Result counts describe the currently loaded items.
+- Scoped the marketplace styling to its lazy routes after the first paired Lighthouse run found a Home LCP regression. The [PR](https://github.com/daiwangk/TIBU_V1/pull/93) records the final Lighthouse comparison and browser checks. [Before/after screenshots](https://github.com/daiwangk/TIBU_V1/actions/runs/47511625508/artifacts/15928504146) cover 390px and 1280px.
+
 ### 2026-12-05 · Home visual polish round two
 - The location illustration has its own space on wide screens and is hidden below 1280px. Home now uses a cream-to-soft-plum hero, a warm-white location card, plum category circles and a single warm coral interaction token.
 - Product and business cards show tinted category artwork if their image is missing or fails. Home section headers align the icon, title, subtitle and See all on one baseline at the nine tested widths.

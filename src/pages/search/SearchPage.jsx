@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import useAppBack from '../../lib/useAppBack';
 import { parsePriceRange } from '../../lib/priceRange';
 import SearchHeader from './SearchHeader';
+import '../../styles/marketplace.css';
 import SearchResults from './SearchResults';
 import SearchFiltersSheet from './SearchFiltersSheet';
 import RecentSearches from './RecentSearches';

@@ -8,7 +8,6 @@ import { gzipSync } from 'node:zlib';
 import verifyDiscovery from './verify-discovery.mjs';
 import verifyShell from './verify-shell.mjs';
 import verifyOverlays from './verify-overlays.mjs';
-import captureVisualPass from './capture-visual-pass.mjs';
 
 const [toolsDirectory, baseDirectory, headDirectory] = process.argv.slice(2);
 if (!toolsDirectory || !baseDirectory || !headDirectory) {
@@ -265,7 +264,6 @@ try {
   await smokeTest(headServer, chrome);
   const browser = await connect({ browserURL: `http://127.0.0.1:${chrome.port}` });
   try {
-    await captureVisualPass(browser, baseDirectory, headDirectory, join(process.env.RUNNER_TEMP, 'visual-pass-screenshots'));
     await verifyOverlays(headDirectory, browser);
   } finally {
     browser.disconnect();

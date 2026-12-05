@@ -11,6 +11,7 @@ import Skeleton from '../../components/ui/Skeleton';
 import Tabs from '../../components/ui/Tabs';
 import { parseSavedTab, stillSaved } from '../../lib/savedHelpers';
 import { useSavedBusinesses, useSavedIds, useSavedProducts } from '../../queries/saved';
+import '../../styles/marketplace.css';
 
 /** Shaped like the ProductCard grid: bordered card, square image, name, price. */
 function GridSkeleton() {

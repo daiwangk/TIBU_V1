@@ -13,6 +13,7 @@ import CategorySkeleton from './CategorySkeleton';
 import CategoryFilters from './CategoryFilters';
 import ProductGrid from './ProductGrid';
 import BusinessList from './BusinessList';
+import '../../styles/marketplace.css';
 
 /** Valid sort values per tab. Anything outside this set is dropped on tab change. */
 const PRODUCT_SORT_VALUES = new Set(['distance', 'newest', 'price_asc', 'price_desc']);
