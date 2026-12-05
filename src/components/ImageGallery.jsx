@@ -33,7 +33,7 @@ export default function ImageGallery({ images, name = 'Product', className = '',
   }, [count, images, multiple]);
 
   if (!count) {
-    return <div className={`gallery-frame overflow-hidden rounded-card ${className}`}><ImagePlaceholder fallback={imageFallback} /></div>;
+    return <div className={`gallery-frame aspect-square overflow-hidden rounded-card ${className}`}><ImagePlaceholder fallback={imageFallback} /></div>;
   }
 
   function goTo(index) {
@@ -53,20 +53,22 @@ export default function ImageGallery({ images, name = 'Product', className = '',
 
   return (
     <div className={className}>
-      <div className="gallery-frame relative rounded-card bg-surface">
+      <div className="gallery-frame relative aspect-square rounded-card bg-surface">
         <div
           ref={scroller}
           role="group"
           aria-label={`${name} images`}
           tabIndex={multiple ? 0 : undefined}
           onKeyDown={multiple ? onKeyDown : undefined}
-          className="gallery-track flex snap-x snap-mandatory overflow-x-auto rounded-card no-scrollbar focus-visible:ring-2 focus-visible:ring-primary"
+          className="gallery-track flex h-full snap-x snap-mandatory overflow-x-auto rounded-card no-scrollbar focus-visible:ring-2 focus-visible:ring-primary"
         >
           {images.map((image, i) => (
             <div key={`${image.id ?? image.url}-${i}`} className="relative aspect-square w-full shrink-0 snap-start">
               <ImagePlaceholder
                 src={image.url}
                 alt={image.alt || `${name} — image ${i + 1}`}
+                width={1200}
+                height={1200}
                 eager={i === 0}
                 fetchPriority={i === 0 ? 'high' : undefined}
                 fallback={imageFallback}
@@ -96,7 +98,7 @@ export default function ImageGallery({ images, name = 'Product', className = '',
               onClick={() => goTo(i)}
               className="relative size-11 shrink-0 overflow-hidden ring-1 ring-border aria-[current=true]:ring-2 aria-[current=true]:ring-primary"
             >
-              <ImagePlaceholder src={image.url} alt="" iconSize={16} />
+              <ImagePlaceholder src={image.url} alt="" width={56} height={56} iconSize={16} />
             </IconButton>
           ))}
         </div>

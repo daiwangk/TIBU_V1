@@ -17,18 +17,20 @@ import { Image } from 'lucide-react';
  *   alt?: string,
  *   eager?: boolean,
  *   fetchPriority?: 'high'|'low'|'auto',
+ *   width?: number,
+ *   height?: number,
  * }} props
  */
 export default function ImagePlaceholder({
-  aspect = '1/1',
-  bg = 'lavender',
+  aspect,
+  bg,
   iconSize = 24,
   fallback,
   className = '',
   src,
   alt = '',
   eager,
-  fetchPriority,
+  ...imageProps
 }) {
   const bgClass = {
     lavender: 'bg-lavender',
@@ -55,7 +57,7 @@ export default function ImagePlaceholder({
           className="absolute inset-0 size-full object-cover"
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"
-          fetchPriority={fetchPriority}
+          {...imageProps}
           onError={(event) => { event.currentTarget.hidden = true; }}
         />
       )}

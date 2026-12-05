@@ -245,6 +245,43 @@ async function verifyCase(page, origin, [route, method, message, options = {}], 
   }
 }
 
+async function verifyDetailStyleRetention(page, origin) {
+  for (const [route, holdFor, ready] of [
+    [product, 'getProductById', '.product-intro h1'],
+    [business, 'getBusinessBySlug', '.business-info h1'],
+  ]) {
+    const { identifier } = await page.evaluateOnNewDocument((method) => {
+      window.discoveryFixture = { methods: [], holdFor: method };
+    }, holdFor);
+    try {
+      await page.goto(origin + route, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => window.discoveryFixture?.held &&
+        document.querySelector('main[aria-busy="true"] .detail-contact') &&
+        [...document.querySelectorAll('link[rel="stylesheet"]')].some((link) => link.href.includes('/marketplace') && link.sheet));
+      const loadingHeight = await page.evaluate(async () => {
+        await document.fonts.ready;
+        window.discoveryFixture.detailSheet = [...document.querySelectorAll('link[rel="stylesheet"]')].find((link) => link.href.includes('/marketplace'));
+        const height = document.querySelector('.detail-contact').getBoundingClientRect().height;
+        window.discoveryFixture.release();
+        return height;
+      });
+      await page.waitForSelector(ready, { visible: true });
+      const { retained, contactHeight } = await page.evaluate(async () => {
+        await document.fonts.ready;
+        const link = window.discoveryFixture.detailSheet;
+        return {
+          retained: link.isConnected && !!link.sheet,
+          contactHeight: document.querySelector('.detail-contact').getBoundingClientRect().height,
+        };
+      });
+      assert.ok(retained, `${route} removed its stylesheet when data arrived`);
+      assert.ok(Math.abs(contactHeight - loadingHeight) < 1, `${route} resized its contact bar on load`);
+    } finally {
+      await page.removeScriptToEvaluateOnNewDocument(identifier);
+    }
+  }
+}
+
 async function verifyDescriptionReflow(page, origin) {
   const { identifier } = await page.evaluateOnNewDocument(() => {
     window.discoveryFixture = {
@@ -277,6 +314,8 @@ export default async function verifyDiscoveryStates(context, origin) {
     for (const test of emptyCases) await verifyCase(page, origin, test, false);
     for (const test of errorCases) await verifyCase(page, origin, test, true);
     console.log(`Discovery empty, unavailable and retry states passed ${emptyCases.length + errorCases.length} cases.`);
+    await verifyDetailStyleRetention(page, origin);
+    console.log('Product and Business retained their stylesheet and contact bar height through loading.');
     await verifyDescriptionReflow(page, origin);
     console.log('Business description expansion passed desktop-to-mobile resize.');
   } finally {
