@@ -1,3 +1,6 @@
+import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, relative } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { build } from 'vite';
 
@@ -5,7 +8,7 @@ import { build } from 'vite';
 const maxInitialBytes = 234_109;
 
 // Exercise the production adapter with deterministic placeholders. This build
-// is measured in memory and is never served or deployed.
+// writes to a temporary directory and is never served or deployed.
 Object.assign(process.env, {
   VITE_DATA_SOURCE: 'supabase',
   VITE_SUPABASE_URL: 'https://supabase.example.invalid',
@@ -14,10 +17,41 @@ Object.assign(process.env, {
   VITE_SENTRY_DSN: 'size-measurement-placeholder',
 });
 
-const { output } = await build({
-  envDir: false,
-  build: { manifest: true, write: false },
-});
+const mockModule = /(?:^|[/\\])src[/\\]services[/\\]mock[/\\]/;
+const mockArtifact = /(?:^|[/\\])(?:demo-media|mock(?:-fixtures)?|fixtures)(?:[/\\.-]|$)/i;
+
+async function buildAndCheckProduction() {
+  const outDir = await mkdtemp(join(tmpdir(), 'tibu-production-'));
+  try {
+    const result = await build({
+      envDir: false,
+      build: { manifest: true, outDir, emptyOutDir: true, reportCompressedSize: false },
+    });
+
+    for (const asset of result.output) {
+      const sources = asset.type === 'chunk' ? asset.moduleIds : asset.originalFileNames;
+      const mockSource = sources.find((source) => mockModule.test(source));
+      if (mockSource) throw new Error('Production bundle contains ' + mockSource + ' in ' + asset.fileName);
+    }
+
+    // Vite copies public/ outside its module graph. Check the deployable files too.
+    for (const entry of await readdir(outDir, { recursive: true, withFileTypes: true })) {
+      if (!entry.isFile()) continue;
+      const path = join(entry.parentPath, entry.name);
+      const file = relative(outDir, path);
+      if (mockArtifact.test(file) || (await readFile(path)).includes('/demo-media/')) {
+        throw new Error('Production build contains mock media or fixture references in ' + file);
+      }
+    }
+
+    console.log('Production build has no mock modules, fixture files or demo media references.');
+    return result;
+  } finally {
+    await rm(outDir, { recursive: true, force: true });
+  }
+}
+
+const { output } = await buildAndCheckProduction();
 const assets = new Map(output.map((item) => [item.fileName, item]));
 const manifest = JSON.parse(assets.get('.vite/manifest.json').source);
 const initial = new Set();
@@ -38,20 +72,25 @@ const initialFiles = new Set([...initial].map((key) => manifest[key].file));
 let initialBytes = 0;
 let lazyBytes = 0;
 let cssBytes = 0;
+let servicesBytes = 0;
 
 for (const asset of output) {
   if (asset.type === 'chunk') {
     const size = gzipSync(asset.code).length;
     if (initialFiles.has(asset.fileName)) initialBytes += size;
     else lazyBytes += size;
+    if (asset.moduleIds.some((id) => /[/\\]src[/\\]services[/\\]index\.js$/.test(id))) servicesBytes = size;
   } else if (asset.fileName.endsWith('.css')) {
     cssBytes += gzipSync(asset.source).length;
   }
 }
 
+if (servicesBytes === 0) throw new Error('Bundle size check did not find the services module.');
+
 const delta = initialBytes - maxInitialBytes;
 console.log(`Initial JS: ${initialBytes} gzip bytes across ${initialFiles.size} chunks (ceiling: ${maxInitialBytes}).`);
 console.log(`Other JS: ${lazyBytes} gzip bytes. Emitted CSS: ${cssBytes} gzip bytes.`);
+console.log(`Services JS: ${servicesBytes} gzip bytes.`);
 if (delta > 0) {
   console.error(`Initial JS exceeds the ceiling by ${delta} gzip bytes.`);
   process.exitCode = 1;

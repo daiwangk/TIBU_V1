@@ -327,10 +327,19 @@ export const isAppError = (e) => e instanceof AppError;
 
 ```js
 // src/services/index.js — the only module queries import
-import * as mock from './mock/index.js';
 import * as supabase from './supabase/index.js';
-const impl = import.meta.env.VITE_DATA_SOURCE === 'supabase' ? supabase : mock;
-export const dataSource = impl === supabase ? 'supabase' : 'mock';
+
+const useSupabase = import.meta.env.VITE_DATA_SOURCE === 'supabase';
+const allowMock = !import.meta.env.PROD || import.meta.env.MODE === 'mock';
+
+if (!allowMock && !useSupabase) {
+  throw new Error('Production requires VITE_DATA_SOURCE=supabase');
+}
+
+const useMock = allowMock && !useSupabase;
+const impl = useMock ? await import('./mock/index.js') : supabase;
+
+export const dataSource = useMock ? 'mock' : 'supabase';
 export const { listCategories, getCategory, searchBusinesses, searchProducts, getBusinessBySlug,
   getProductById, listReviews /* …every name in FUNCTION_NAMES… */ } = impl;
 ```
