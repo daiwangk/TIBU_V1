@@ -4,6 +4,7 @@ import SaveButton from '../../components/SaveButton';
 import { useProductSearch } from '../../queries/catalog';
 import { useSearchOrigin } from '../../stores/location';
 import HomeSection from './HomeSection';
+import HomeCardImageFallback from './HomeCardImageFallback';
 import ProductRowSkeleton from './ProductRowSkeleton';
 
 // radiusKm: null keeps this row city-wide while still returning distances (DECISIONS D30).
@@ -27,11 +28,16 @@ export default function AvailableTodaySection() {
       empty={{
         icon: <CalendarCheck size={28} strokeWidth={1.75} aria-hidden="true" />,
         title: 'Nothing marked for today yet',
-        text: 'Sellers update this daily. Browse all products in the meantime.',
+        text: 'See what else local sellers have made.',
         action: { label: 'Browse products', to: '/search?tab=products' },
       }}
       renderItem={(p) => (
-        <ProductCard key={p.id} product={p} action={<SaveButton kind="product" id={p.id} overlay />} />
+        <ProductCard
+          key={p.id}
+          product={p}
+          imageFallback={<HomeCardImageFallback categorySlug={p.categorySlug} />}
+          action={<SaveButton kind="product" id={p.id} overlay />}
+        />
       )}
     />
   );

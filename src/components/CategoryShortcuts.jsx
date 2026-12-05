@@ -5,12 +5,6 @@ import ErrorState from './ui/ErrorState';
 import { useCategories } from '../queries/catalog';
 import { getCategoryIcon } from '../lib/categoryIcons';
 
-/**
- * Pastel circle colours, cycled by position: blush, peach, soft sage. Lavender is left out because it
- * reads the same as blush side by side (D40).
- * TODO(category-photos): show the client's photo per slug (static assets) when they arrive; no contract change.
- */
-const TILE_BG = ['bg-blush', 'bg-lime', 'bg-mint'];
 const SKELETON_COUNT = 6;
 
 /**
@@ -48,24 +42,22 @@ export default function CategoryShortcuts() {
   const topLevel = (data ?? []).filter((c) => c.parentSlug === null);
   if (topLevel.length === 0) {
     return (
-      <EmptyState title="No categories available" text="You can still search products and businesses." action={{ label: 'Search', to: '/search' }} />
+      <EmptyState className="home-empty" title="No categories available" text="Explore local finds while we get these ready." action={{ label: 'Search', to: '/search' }} />
     );
   }
 
   return (
     <section aria-label="Categories" className="w-full min-w-0">
       <HorizontalScroller className="category-shortcuts py-1">
-        {topLevel.map((cat, i) => {
+        {topLevel.map((cat) => {
           const Icon = getCategoryIcon(cat.slug);
           return (
             <Link
               key={cat.slug}
               to={`/category/${cat.slug}`}
-              className="group category-tile"
+              className="category-tile"
             >
-              <span
-                className={`category-disc ${TILE_BG[i % TILE_BG.length]} group-active:opacity-80 motion-safe:transition-opacity motion-safe:duration-150`}
-              >
+              <span className="category-disc">
                 <Icon size={28} strokeWidth={1.75} aria-hidden="true" />
               </span>
               <span className="category-label">

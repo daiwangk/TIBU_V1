@@ -46,11 +46,11 @@ export default function HomeSection({
       </HorizontalScroller>
     );
   } else {
-    body = <EmptyState {...empty} />;
+    body = <EmptyState {...empty} className="home-empty" />;
   }
 
   return (
-    <section aria-label={title} className="flex flex-col gap-1 w-full min-w-0">
+    <section aria-label={title} className="home-section">
       <SectionHeader title={title} icon={icon} subtitle={subtitle} viewAllTo={hasData ? viewAllTo : undefined} />
       {body}
     </section>

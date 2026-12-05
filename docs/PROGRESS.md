@@ -22,6 +22,17 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-05 · Home visual polish round two
+- The location illustration has its own space on wide screens and is hidden below 1280px. Home now uses a cream-to-soft-plum hero, a warm-white location card, plum category circles and a single warm coral interaction token.
+- Product and business cards show tinted category artwork if their image is missing or fails. Home section headers align the icon, title, subtitle and See all on one baseline at the nine tested widths.
+- Against main `a866a10`, initial JavaScript moved from 234,109 to 233,774 gzip bytes and total CSS from 14,604 to 16,546 gzip bytes. Three paired cold mobile Lighthouse runs measured a median Home LCP of 752 ms on both builds. All 369 route/width combinations passed.
+- [390px and 1280px before/after PNGs](https://github.com/daiwangk/TIBU_V1/actions/runs/47504926287/artifacts/15925649346) · [Paired Lighthouse and browser results](https://github.com/daiwangk/TIBU_V1/actions/runs/47504926287).
+
+### 2026-12-04 · Home visual polish
+- Refined the Home hero, category strip, empty states, card hierarchy and header. The hero keeps Caveat and adds a search link and a fully visible market illustration. Home navigation, query inputs and result states are unchanged.
+- Production gzip against `a866a10`: initial JavaScript 234,109 → 233,648 B and total CSS 14,604 → 16,153 B. Lower-page styles load on Home, leaving the shared stylesheet smaller.
+- A paired cold mobile Lighthouse check measured Home LCP at 753 → 752 ms. Browser checks passed across 41 routes and nine widths. See the [comparison run](https://github.com/daiwangk/TIBU_V1/actions/runs/47269426766) and [390px and 1280px captures](https://github.com/daiwangk/TIBU_V1/actions/runs/47269426766/artifacts/15810827264).
+
 ### 2026-12-04 · npm advisory triage
 - Updated `react-router-dom` and `react-router` from 7.18.4 to 7.18.5 for [GHSA-2rq8-3rm6-2w8f](https://github.com/advisories/GHSA-2rq8-3rm6-2w8f) and [GHSA-qhgm-jj2j-75wj](https://github.com/advisories/GHSA-qhgm-jj2j-75wj). TIBU uses a client-side `BrowserRouter`. Cloudflare rewrites the static shell for Open Graph previews without React Router SSR, route discovery or Framework data decoding.
 - Updated the Vite build and dev tool from 8.1.2 to 8.1.6, with its required Rolldown patch and native bindings. npm counts Vite in the production audit through the `@tailwindcss/vite` peer, but Cloudflare serves built assets. The editor findings can matter to local Windows or WSL development under the advisory conditions. The other Vite findings require custom middleware or an exposed non-Windows dev server with a matching import path, neither of which is configured.

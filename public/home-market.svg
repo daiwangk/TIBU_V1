@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="market" viewBox="0 0 320 240">
+    <path fill="#f1e7ee" d="M34 128c0-60 44-102 119-103 72-2 123 35 130 99 7 66-45 92-121 92-83 0-128-29-128-88Z"/>
+    <ellipse cx="163" cy="211" rx="117" ry="10" fill="#71244f" opacity=".09"/>
+    <g fill="none" stroke="#71244f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M48 194v-36m0 17c-1-11-10-18-20-18 1 10 8 17 20 18Zm0-8c0-12 9-22 21-23-1 12-9 21-21 23Z"/>
+      <path fill="#f6e4d8" d="M34 190h28l-4 17H38Z"/>
+      <path fill="#fffdf9" d="M89 99h130v104H89Z"/>
+      <path fill="#f2e6ea" d="M104 139h68v38h-68Z"/>
+      <path fill="#f6e4d8" d="M181 139h25v64h-25Z"/>
+      <path d="M101 178h74m19-13v5"/>
+      <path fill="#71244f" d="M78 197h152v11H78Z"/>
+      <path fill="#fffdf9" d="M94 63h120l23 41c0 10-8 17-18 17-8 0-15-5-18-11-3 6-10 11-18 11s-15-5-18-11c-3 6-10 11-18 11s-15-5-18-11c-3 6-10 11-18 11s-15-5-18-11c-3 6-10 11-18 11-10 0-18-7-18-17Z"/>
+      <path fill="#f6e4d8" d="M113 63h20l-4 47c-3 6-10 11-18 11s-15-5-18-11Zm42 0h20l8 58c-8 0-15-5-18-11-3 6-10 11-18 11Zm40 0h19l23 41c0 10-8 17-18 17-8 0-15-5-18-11Z"/>
+      <path d="M121 168v-12m-6 0h12m8 12v-18m-6 0h12m8 18v-10m-5 0h10"/>
+      <path fill="#f2e6ea" d="M239 170h36l7 35h-50Z"/>
+      <path d="M249 176v-8a8 8 0 0 1 16 0v8"/>
+      <path d="M257 45v24m-12-12h24M54 82v16m-8-8h16"/>
+    </g>
+  </symbol>
+</svg>

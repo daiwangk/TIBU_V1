@@ -3,6 +3,7 @@ import ProductCard from '../../components/ProductCard';
 import SaveButton from '../../components/SaveButton';
 import { useProductSearch } from '../../queries/catalog';
 import HomeSection from './HomeSection';
+import HomeCardImageFallback from './HomeCardImageFallback';
 import ProductRowSkeleton from './ProductRowSkeleton';
 
 // radiusKm: null keeps this row city-wide while still returning distances (DECISIONS D30);
@@ -25,11 +26,16 @@ export default function NewProductsSection() {
       empty={{
         icon: <PackageOpen size={28} strokeWidth={1.75} aria-hidden="true" />,
         title: 'No new products yet',
-        text: 'Sellers are adding new items. Check back soon.',
+        text: 'Browse more finds from local sellers.',
         action: { label: 'Search products', to: '/search?tab=products' },
       }}
       renderItem={(p) => (
-        <ProductCard key={p.id} product={p} action={<SaveButton kind="product" id={p.id} overlay />} />
+        <ProductCard
+          key={p.id}
+          product={p}
+          imageFallback={<HomeCardImageFallback categorySlug={p.categorySlug} />}
+          action={<SaveButton kind="product" id={p.id} overlay />}
+        />
       )}
     />
   );

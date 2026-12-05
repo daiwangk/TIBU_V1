@@ -13,10 +13,11 @@ import Badge from './ui/Badge';
  *   action?: React.ReactNode,
  *   className?: string,
  *   eager?: boolean,
+ *   imageFallback?: React.ReactNode,
  * }} props
  * `action` (e.g. SaveButton) sits over the image corner, next to the link rather than inside it.
  */
-export default function ProductCard({ product, variant = 'grid', action, className = '', eager = false }) {
+export default function ProductCard({ product, variant = 'grid', action, className = '', eager = false, imageFallback }) {
   const {
     id,
     name,
@@ -35,7 +36,7 @@ export default function ProductCard({ product, variant = 'grid', action, classNa
       >
         {/* Image */}
         <div className="product-media">
-          <ImagePlaceholder src={imageUrl} alt={name} eager={eager} />
+          <ImagePlaceholder src={imageUrl} alt={name} eager={eager} fallback={imageFallback} />
 
           {/* Available-today pill on the image (bottom-left; the save action owns the top-right corner) */}
           {availableToday && (

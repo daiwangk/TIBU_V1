@@ -11,6 +11,7 @@ import { Image } from 'lucide-react';
  *   aspect?: '1/1' | '4/3' | '3/4' | '16/9',
  *   bg?: 'lavender' | 'blush' | 'lime' | 'mint',
  *   iconSize?: number,
+ *   fallback?: React.ReactNode,
  *   className?: string,
  *   src?: string|null,
  *   alt?: string,
@@ -22,6 +23,7 @@ export default function ImagePlaceholder({
   aspect = '1/1',
   bg = 'lavender',
   iconSize = 24,
+  fallback,
   className = '',
   src,
   alt = '',
@@ -44,7 +46,7 @@ export default function ImagePlaceholder({
 
   return (
     <span className={`relative flex w-full items-center justify-center text-muted ${bgClass} ${aspectClass} ${className}`}>
-      <Image size={iconSize} strokeWidth={1.75} aria-hidden="true" />
+      {fallback ?? <Image size={iconSize} strokeWidth={1.75} aria-hidden="true" />}
       {src && (
         <img
           key={src}

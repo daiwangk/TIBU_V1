@@ -3,6 +3,7 @@ import BusinessCard from '../../components/BusinessCard';
 import SaveButton from '../../components/SaveButton';
 import { useBusinessSearch } from '../../queries/catalog';
 import HomeSection from './HomeSection';
+import HomeCardImageFallback from './HomeCardImageFallback';
 import BusinessRowSkeleton from './BusinessRowSkeleton';
 
 // radiusKm: null keeps this row city-wide while still returning distances (DECISIONS D30);
@@ -25,13 +26,14 @@ export default function NewBusinessesSection() {
       empty={{
         icon: <Store size={28} strokeWidth={1.75} aria-hidden="true" />,
         title: 'No new businesses yet',
-        text: 'Homegrown sellers are joining soon. Explore what is already on Tibu.',
+        text: 'Meet the local shops already on Tibu.',
         action: { label: 'Explore Tibu', to: '/search' },
       }}
       renderItem={(b, index) => (
         <BusinessCard
           key={b.id}
           business={b}
+          imageFallback={<HomeCardImageFallback categorySlug={b.categorySlug} />}
           eager={index === 0}
           action={<SaveButton kind="business" id={b.id} />}
         />

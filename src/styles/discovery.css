@@ -5,16 +5,6 @@
   .location-prompt-icon { @apply flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-surface text-primary; }
   .location-prompt-actions { @apply relative flex flex-wrap gap-2 pr-10; }
 
-  .category-tile-skeleton { @apply flex w-[72px] flex-shrink-0 flex-col items-center gap-2 py-1; }
-  .category-disc-skeleton { @apply block size-18 rounded-full bg-border motion-safe:animate-pulse; }
-  .category-label-skeleton { @apply block h-3 w-12 rounded bg-border motion-safe:animate-pulse; }
-  .category-tile { @apply flex w-[72px] shrink-0 snap-start flex-col items-center gap-2 rounded-card py-1 no-underline control-focus; }
-  .category-disc { @apply flex size-18 items-center justify-center rounded-full text-primary; }
-  .category-label { @apply line-clamp-2 text-center font-body text-xs font-semibold leading-tight text-ink; }
-  .product-row-skeleton { @apply flex w-40 flex-shrink-0 flex-col overflow-hidden rounded-card border border-border bg-surface; }
-  .product-media-skeleton { @apply block aspect-square w-full bg-border motion-safe:animate-pulse; }
-  .business-row-skeleton { @apply flex w-72 flex-shrink-0 items-center gap-3 rounded-card border border-border bg-surface p-3; }
-  .business-logo-skeleton { @apply block h-14 w-14 flex-shrink-0 rounded-card bg-border motion-safe:animate-pulse; }
   .business-card-copy { @apply flex flex-col gap-0.5 flex-1 min-w-0; }
   .business-card-place { @apply flex items-center gap-1.5 flex-wrap mt-0.5; }
   .product-card-copy { @apply flex flex-col gap-1 p-2.5; }

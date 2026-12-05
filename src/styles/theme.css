@@ -9,6 +9,7 @@
   /* ── Brand / Primary ─────────────────────────────── */
   --color-primary: #71244f;   /* plum — logo, headings, active nav, icons, primary button */
   --color-primary-fg: #ffffff;
+  --color-home-accent: #eea78e; /* warm coral surface for Home interactions */
 
   /* ── Pastel surfaces ─────────────────────────────── */
   --color-lime: #f6e4d8;      /* soft peach accent (name kept, D40) */
