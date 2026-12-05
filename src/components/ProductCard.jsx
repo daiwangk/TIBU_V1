@@ -36,7 +36,7 @@ export default function ProductCard({ product, variant = 'grid', action, classNa
       >
         {/* Image */}
         <div className="product-media">
-          <ImagePlaceholder src={imageUrl} alt={name} eager={eager} fallback={<CategoryImageArt categorySlug={product.categorySlug} />} />
+          <ImagePlaceholder className="card-media-inner" src={imageUrl} alt={name} eager={eager} fallback={<CategoryImageArt categorySlug={product.categorySlug} />} />
 
           {/* Available-today pill on the image (bottom-left; the save action owns the top-right corner) */}
           {availableToday && (

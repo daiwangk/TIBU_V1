@@ -20,7 +20,6 @@
   box-shadow: inset 0 0 0 1px var(--home-card-border);
 }
 
-.home-page .location-prompt-leaf { display: none; }
 .home-page .location-prompt-icon { background: color-mix(in srgb, var(--color-home-accent) 28%, var(--color-surface)); }
 .home-page .location-prompt-actions button:active:not(:disabled) {
   background: var(--color-home-accent);
@@ -141,34 +140,9 @@
 
 .home-row :is(.product-link, .business-link):active { border-color: var(--color-home-accent); }
 
-.home-row :is(.product-media, .product-media-skeleton) { aspect-ratio: 4 / 3; }
 .home-row .product-card-copy { padding: .75rem; }
 .home-row .product-title + span { font-size: var(--text-section-title); }
 
-.home-row :is(.business-link, .business-row-skeleton) {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0;
-  padding: 0;
-}
-
-.home-row :is(.business-logo, .business-logo-skeleton) {
-  position: relative;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 2;
-  border-radius: 0;
-}
-
-.home-row .business-logo > span {
-  position: absolute;
-  inset: 0;
-  height: 100%;
-  aspect-ratio: auto;
-  background: var(--color-blush);
-}
-
-.home-row .business-logo img { padding: .75rem; object-fit: contain; }
 .home-row .business-link + span button { border-radius: 50%; background: var(--color-surface); }
 .home-row .business-card-copy, .home-row .business-row-skeleton > div { padding: .75rem; }
 
@@ -210,19 +184,6 @@
   }
 
   .home-page :is(.category-tile, .category-tile-skeleton) { width: 100%; max-width: 6rem; }
-}
-
-@media (width >= 80rem) {
-  .home-page .location-prompt { padding-right: 8rem; }
-  .home-page .location-prompt-leaf {
-    top: 50%;
-    right: 4rem;
-    bottom: auto;
-    display: block;
-    translate: 0 -50%;
-    color: var(--color-primary);
-    opacity: .14;
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -1,6 +1,5 @@
 @layer components {
   .location-prompt { @apply relative mx-screen flex flex-col gap-3 overflow-hidden rounded-card bg-mint p-4; }
-  .location-prompt-leaf { @apply pointer-events-none absolute -right-2 -bottom-2 h-14 w-14 rotate-12 text-sage; }
   .location-prompt-copy { @apply relative flex items-start gap-3 pr-10; }
   .location-prompt-icon { @apply flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-surface text-primary; }
   .location-prompt-actions { @apply relative flex flex-wrap gap-2 pr-10; }
@@ -17,14 +16,14 @@
   .error-blob { @apply absolute inset-0 h-full w-full text-blush; }
 
   .product-link, .business-link {
-    @apply flex h-full rounded-card border border-border bg-surface text-inherit no-underline press-feedback hover:border-sage control-focus;
+    @apply flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface text-inherit no-underline press-feedback hover:border-sage control-focus;
   }
-  .product-link { @apply flex-col overflow-hidden; }
-  .product-media { @apply relative aspect-square w-full overflow-hidden; }
+  .product-media, .business-logo { @apply relative w-full shrink-0 overflow-hidden; }
+  .product-media, .product-media-skeleton { aspect-ratio: 4 / 3; }
+  .business-logo, .business-logo-skeleton { aspect-ratio: 16 / 10; }
   .product-title { @apply line-clamp-2 font-body text-sm leading-snug font-semibold text-ink; }
   .product-shop { @apply min-w-0 truncate font-body text-sm text-muted; }
-  .business-link { @apply items-center gap-3 p-3; }
-  .business-logo { @apply relative size-14 shrink-0 overflow-hidden rounded-card; }
+  .business-card-copy { @apply p-3; }
   .business-name { @apply truncate font-heading text-base leading-tight font-bold text-ink; }
   .business-category { @apply truncate font-body text-sm text-muted; }
   .business-rating { @apply inline-flex items-center gap-1; }
@@ -108,4 +107,4 @@
 .category-image-art:is([data-category="food"], [data-category="resin-art"]) { background: var(--color-mint); }
 .category-image-art:is([data-category$="fashion"], [data-category="jewellery"]) { background: var(--color-blush); }
 .category-image-art > svg { max-inline-size: 50%; max-block-size: 50%; opacity: .28; }
-.category-image-art:has(~ img:not([hidden])) { visibility: hidden; }
+.card-media-inner { position: absolute; inset: 0; aspect-ratio: auto; }

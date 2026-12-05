@@ -3,7 +3,6 @@ import { MapPin, X } from 'lucide-react';
 import AreaPickerSheet from '../../components/AreaPickerSheet';
 import Button from '../../components/ui/Button';
 import IconButton from '../../components/ui/IconButton';
-import Leaf from '../../components/decor/Leaf';
 import { useLocationStore, useVisibleLocation } from '../../stores/location';
 import { userMessage } from '../../lib/errors';
 
@@ -50,7 +49,6 @@ export default function LocationPrompt() {
           aria-label="Find businesses near you"
           className="location-prompt"
         >
-          <Leaf className="location-prompt-leaf" />
           <IconButton label="Dismiss" onClick={markAsked} className="absolute right-1 top-1 z-10">
             <X size={18} strokeWidth={1.75} aria-hidden="true" />
           </IconButton>

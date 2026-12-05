@@ -22,6 +22,11 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-05 · Home card media and icons
+- Product and business cards now reserve 4:3 and 16:10 image areas. Category artwork stays visible for missing, pending, and failed images. Home uses 36px category icons in 80px circles and drops the location prompt leaf.
+- Added local candle, cake, jewellery, and crochet photos for mock listings. Chromium checked the first New businesses card, delayed and failed images, and frame sizing across discovery grids.
+- [Before and after screenshots at 390px and 1280px](https://github.com/daiwangk/TIBU_V1/actions/runs/47523293666/artifacts/15934680720).
+
 ### 2026-12-05 · Marketplace visual polish
 - Applied Home’s palette, card radius, shadow, and category art to Product, Business, Search results, Category, Saved, and standalone login and signup. Existing data, routes, and interactions stay in place.
 - Reworked detail presentation around the gallery, price, seller and contact information. Business tabs retain keyboard navigation and use a CSS indicator with reduced-motion support. Result counts describe the currently loaded items.
