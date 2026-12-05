@@ -1,21 +1,25 @@
+import privacyContent from './privacyContent.js';
+import termsContent from './termsContent.js';
+
 /**
  * @typedef {{ heading: string, paragraphs?: string[], list?: string[] }} ContentSection
+ * @typedef {{ draft: boolean, lastUpdated: string, sections: ContentSection[] }} PolicyContent
  * @typedef {{
  *   supportEmail: string|null,
- *   policies: Record<'privacy'|'terms', ContentSection[]|null>,
+ *   policies: Record<'privacy'|'terms', PolicyContent>,
  *   additions: Record<'help'|'privacy'|'terms', ContentSection[]|null>,
  * }} ClientContent
  */
 
 /** @type {ClientContent} */
 export const clientContent = {
-  supportEmail: null, // TODO: client-approved public support address.
+  supportEmail: 'hey.tibu@gmail.com',
   policies: {
-    privacy: null, // TODO: client-approved privacy policy.
-    terms: null, // TODO: client-approved terms.
+    privacy: privacyContent,
+    terms: termsContent,
   },
   additions: {
-    // TODO: add the client's sections, or use [] to confirm a page needs no additions.
+    // Paste Laiba's extra sections here, or use [] when she confirms a page needs none.
     help: null,
     privacy: null,
     terms: null,
@@ -33,18 +37,18 @@ export function configuredSupportEmail(value) {
   return email;
 }
 
-/** @param {ContentSection[]|null} value */
-export function policySections(value) {
-  return Array.isArray(value) ? value : [];
+/** @param {PolicyContent} policy */
+export function isPublishedPolicy(policy) {
+  return policy.draft === false && Boolean(policy.lastUpdated.trim()) && policy.sections.length > 0;
 }
 
 export function missingClientContent() {
   const missing = [];
   if (!configuredSupportEmail(clientContent.supportEmail)) missing.push('support email');
-  if (!policySections(clientContent.policies.privacy).length) missing.push('privacy policy');
-  if (!policySections(clientContent.policies.terms).length) missing.push('terms and conditions');
+  if (!isPublishedPolicy(clientContent.policies.privacy)) missing.push('Privacy copy');
+  if (!isPublishedPolicy(clientContent.policies.terms)) missing.push('Terms copy');
   for (const [page, additions] of Object.entries(clientContent.additions)) {
-    if (!Array.isArray(additions)) missing.push(page + ' additions');
+    if (!Array.isArray(additions)) missing.push(`Laiba's ${page} additions`);
   }
   return missing;
 }

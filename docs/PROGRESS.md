@@ -16,11 +16,17 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Carry-overs: (1) DONE in B4.1: the "Sell on Tibu" / "Seller dashboard" profile rows are live; (2) DONE in B4.4: the Admin row on /profile resolves; (3) `src/pages/search/SearchPage.jsx` was 321 lines vs the 250-line limit — 222 after the D3 split (#40), carry-over closed; (4) `src/queries/contact.js` and the auth service now share `src/lib/siteUrl.js`.
 - Deferred follow-ups: none from Week 2 pages (the legacy Saved screen and its reel taps are gone with B3.5).
 - Blocked: SMTP / real-customer sign-up (needs the domain)
-- Waiting on client (8 Nov 2026): real domain and Resend access; final privacy and terms text; support email and phone (configure the approved values in `src/lib/clientContent.js`); logo; launch sellers. Also awaiting D12 answer and reel links.
+- Waiting on client: real domain and Resend access, final Privacy and Terms copy, Laiba's additions, support phone, logo, and launch sellers. Also awaiting D12 answer and reel links. The Help email is configured in `src/lib/clientContent.js`.
 - Hosting: Cloudflare Pages project is `tibu-app` (`https://tibu-app.pages.dev`).
 - Unavailable evenings this week: —
 
 ## Log
+
+### 2026-12-05 · Wire Help email and prepare policy copy
+- Help displays `hey.tibu@gmail.com` and uses it as the recipient of the prefilled message.
+- Paste the approved headings, paragraphs, and list items into `src/lib/privacyContent.js` and `src/lib/termsContent.js`. Enter each `lastUpdated` date as `YYYY-MM-DD` and set `draft` to `false` when the page is ready. Vite lists incomplete policies and any pending Help, Privacy, or Terms additions from `src/lib/clientContent.js` during builds. Use `[]` to confirm Laiba has no additions for a page.
+- The Auth adapter requests `/auth/callback` for confirmation and `/reset-password` for recovery, using `VITE_SITE_URL` or the page origin. The hosted Site URL, redirect allowlists, and SMTP sender still require dashboard verification.
+- `npm run check` passed all 588 tests and reported the pending client copy. The initial JavaScript ceiling fell from 223,008 B to 223,000 B gzipped across 14 chunks.
 
 ### 2026-12-05 · Stabilize marketplace detail loading
 - Dev Product layout-shift attribution showed the gallery and product info moving when the route stylesheet was removed and reinserted after the skeleton unmounted. The contact bar briefly changed from 121px to 152px. Business showed the same stylesheet lifecycle issue affecting the banner and seller information.
@@ -202,7 +208,7 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Done: Public chat buttons now say "Chat with seller" with MessageCircle; customer inbox title is "Messages" (seller dashboard already said "Messages"). Notification pagination now uses a `useInfiniteQuery` hook, and a missing notification profile shows a retryable error. Product and business cards lazy-decode images except the first card in Home's first row. Help opens a prefilled email draft using a single support-address placeholder.
 - Files: `src/pages/product/ProductPage.jsx`, `src/pages/business/BusinessPage.jsx`, `src/pages/enquiries/InboxPage.jsx`, `src/queries/notifications.js`, `src/pages/notifications/NotificationsPage.jsx`, `src/pages/notifications/NotificationSettingsPage.jsx`, `src/components/ProductCard.jsx`, `src/components/BusinessCard.jsx`, `src/pages/home/NewBusinessesSection.jsx`, `src/pages/static/HelpPage.jsx`, `src/lib/support.js`, `docs/PROGRESS.md`.
 - Verified: `npm run check` passed: guards OK (331 source files, 0 legacy), lint, 50 test files / 492 tests, build. Restored existing lockfile dependencies with `npm ci`; no dependency declaration changed.
-- Left out: Replace `SUPPORT_EMAIL = 'support@example.com'` with the client's real address before launch. No push or remote git commands.
+- At the time, the Help page still needed the client's real support address before launch. No push or remote git commands.
 
 ### 2026-10-31 · B5.4 — Accessibility audit & targeted fixes · dk · Antigravity (Gemini 3.8 Flash)
 - Done: Full accessibility audit and targeted fixes across the app (WCAG 2.1 AA, touch targets, keyboard navigation, ARIA labels):

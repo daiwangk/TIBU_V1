@@ -1,16 +1,17 @@
-import { clientContent, policySections } from '../../lib/clientContent';
+import { clientContent, isPublishedPolicy } from '../../lib/clientContent';
 import StaticPage from './StaticPage';
 
 export default function PrivacyPage() {
-  const sections = policySections(clientContent.policies.privacy);
+  const policy = clientContent.policies.privacy;
 
   return (
     <StaticPage
       title="Privacy & Security"
-      draft={sections.length === 0}
-      sections={sections}
+      draft={!isPublishedPolicy(policy)}
+      sections={policy.sections}
+      lastUpdated={policy.lastUpdated}
       additions={clientContent.additions.privacy}
-      missingMessage={sections.length === 0 ? 'Privacy policy is not configured.' : undefined}
+      missingMessage={policy.sections.length === 0 ? 'Privacy policy is not configured.' : undefined}
     />
   );
 }

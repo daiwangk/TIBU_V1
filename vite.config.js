@@ -14,7 +14,7 @@ export default defineConfig({
       buildStart() {
         const missing = missingClientContent()
         if (missing.length) {
-          this.warn(`CLIENT CONTENT NOT CONFIGURED: ${missing.join(', ')}. Set the approved values in src/lib/clientContent.js before launch.`)
+          this.warn(`CLIENT CONTENT NOT CONFIGURED: ${missing.join(', ')}. Add approved copy in src/lib/privacyContent.js and src/lib/termsContent.js, and complete additions in src/lib/clientContent.js before launch.`)
         }
       },
     },
