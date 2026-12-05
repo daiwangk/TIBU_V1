@@ -16,9 +16,8 @@
   .error-blob { @apply absolute inset-0 h-full w-full text-blush; }
 
   .product-link, .business-link {
-    @apply flex h-full rounded-card border border-border bg-surface text-inherit no-underline press-feedback hover:border-sage control-focus;
+    @apply flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface text-inherit no-underline press-feedback hover:border-sage control-focus;
   }
-  .product-link, .business-link { @apply flex-col overflow-hidden; }
   .product-media, .business-logo { @apply relative w-full shrink-0 overflow-hidden; }
   .product-media, .product-media-skeleton { aspect-ratio: 4 / 3; }
   .business-logo, .business-logo-skeleton { aspect-ratio: 16 / 10; }

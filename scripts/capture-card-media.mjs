@@ -13,7 +13,7 @@ const fixtureAccount = {
 };
 const views = [
   ['home', '/', '.home-row[data-kind="businesses"] .business-link'],
-  ['search-products', '/search?q=candle', '.product-link'],
+  ['search-products', '/search?q=crochet', '.product-link'],
   ['search-businesses', '/search?q=candle&tab=businesses', '.business-link'],
   ['saved-products', '/saved', '.product-link', fixtureAccount],
   ['saved-businesses', '/saved?tab=businesses', '.business-link', fixtureAccount],

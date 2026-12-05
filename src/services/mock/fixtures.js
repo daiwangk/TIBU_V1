@@ -103,7 +103,6 @@ const DEMO_BUSINESS_MEDIA = {
 };
 
 const DEMO_PRODUCT_MEDIA = {
-  'aura-candles-vanilla-soy-candle': DEMO_BUSINESS_MEDIA['aura-candles'],
   'berry-bakes-strawberry-cupcakes': DEMO_BUSINESS_MEDIA['berry-bakes'],
   'pearl-bloom-pearl-earrings': DEMO_BUSINESS_MEDIA['pearl-bloom'],
   'crochet-by-sarah-crochet-flowers': DEMO_BUSINESS_MEDIA['crochet-by-sarah'],

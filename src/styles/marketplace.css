@@ -22,7 +22,6 @@
   border-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
 }
 .marketplace-results :is(.product-link, .business-link):active { border-color: var(--color-home-accent); }
-.marketplace-results :is(.business-link, .product-link) { overflow: hidden; }
 .marketplace-results :is(.product-card-copy, .business-card-copy) { padding: .75rem; }
 .marketplace-results .product-title + span { font-size: var(--text-section-title); }
 .marketplace-results .save-button { border-radius: 50%; background: var(--color-surface); box-shadow: var(--shadow-marketplace-card); }
