@@ -22,6 +22,11 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-05 · Post-merge checks for mock isolation
+- Recorded the new mock CI and Supabase dev Lighthouse medians in [FRONTEND_PERFORMANCE.md](FRONTEND_PERFORMANCE.md#current-mobile-lighthouse-baselines-after-pr-95).
+- The public production URL was still serving the older Supabase bundle and all four demo JPEGs at verification time. Chromium found no console errors on Home, Search, or the unavailable-product state. Home and Search returned no product link for a populated production Product test.
+- Both current Cloudflare preview URLs required Cloudflare Access. The separate legacy preview at `tibu-v1.pages.dev` still returned mock search results.
+
 ### 2026-12-05 · Mock data and demo photos excluded from production
 - The production Supabase build omits the mock adapter and assets. For an intentional mock preview, set `VITE_DATA_SOURCE=mock` and run `npm run build -- --mode mock`. Vite includes the four demo photos through the mock fixtures in that mode.
 - `npm run check:size` rejects mock modules, fixture output and demo-media URLs in the production build. Services JS fell from 80,586 B to 69,834 B gzipped. Total initial JS fell from 233,784 B to 223,020 B, the new ceiling.

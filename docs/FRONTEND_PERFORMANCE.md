@@ -1,5 +1,31 @@
 # Frontend performance baseline
 
+## Current mobile Lighthouse baselines after PR #95
+
+Both baselines use the application source at `dd3e5e8`. Each value is the median of three cold mobile navigations using Lighthouse 13.6.0, simulated Slow 4G and 4× CPU slowdown.
+
+### CI mock adapter
+
+The Frontend performance workflow compares the PR head with its current base using the same optimized loopback mock build and seeded routes. Use these numbers as the reference for runs after the mock adapter split. The CI runner was Linux with Headless Chromium 158. [CI run](https://github.com/daiwangk/TIBU_V1/actions/runs/47531135480)
+
+| Route | Fixture | LCP | CLS | TBT |
+|---|---|---:|---:|---:|
+| Home | `/` | 754 ms | 0.001 | 15 ms |
+| Search | `/search?q=candle` | 3,725 ms | 0.001 | 25 ms |
+| Product | `/p/aura-candles-vanilla-soy-candle` | 3,722 ms | 0.000 | 22 ms |
+
+### Supabase dev adapter
+
+This separate reference used a production build served on loopback, Headless Chromium 159 on Windows, and the `tibu-dev` backend. The browser allowed requests to loopback and the dev Supabase origin. Every run had successful real catalog responses. Repeat it with the same browser, network rules and fixtures for a Supabase comparison.
+
+| Route | Fixture | LCP | CLS | TBT |
+|---|---|---:|---:|---:|
+| Home | `/` | 779 ms | 0.027 | 131 ms |
+| Search | `/search?q=cake` | 3,348 ms | 0.000 | 90 ms |
+| Product | `/p/bf2928dc-42e9-4e2b-9587-0ca5818bdf9a` | 3,575 ms | 0.340 | 189 ms |
+
+The dev Product fixture is **Mango Cheesecake Jar**. Its CLS was approximately 0.340 in all three runs.
+
 ## Production bundle
 
 Baseline and G0 comparison on `a0bcbcc`, with Vite 8.1.2, Node 24.11.0 and the same inert production-adapter environment on both builds. Vite's rounded display and the Node gzip byte counts use different compressors. The CI ceiling uses Node's exact bytes.
