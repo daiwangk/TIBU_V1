@@ -22,6 +22,11 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-05 · Mock data and demo photos excluded from production
+- The production Supabase build omits the mock adapter and assets. For an intentional mock preview, set `VITE_DATA_SOURCE=mock` and run `npm run build -- --mode mock`. Vite includes the four demo photos through the mock fixtures in that mode.
+- `npm run check:size` rejects mock modules, fixture output and demo-media URLs in the production build. Services JS fell from 80,586 B to 69,834 B gzipped. Total initial JS fell from 233,784 B to 223,020 B, the new ceiling.
+- The mock preview packaged all four photos and passed the nine-width browser suite. The mock adapter's separate download increased simulated Search and Product LCP by about 650 ms in that run. [CI and preview evidence](https://github.com/daiwangk/TIBU_V1/actions/runs/47530475500).
+
 ### 2026-12-05 · Home card media and icons
 - Product and business cards now reserve 4:3 and 16:10 image areas. Category artwork stays visible for missing, pending, and failed images. Home uses 36px category icons in 80px circles and drops the location prompt leaf.
 - Added local candle, cake, jewellery, and crochet photos for mock listings. Chromium checked the first New businesses card, delayed and failed images, and frame sizing across discovery grids.
