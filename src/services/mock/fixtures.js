@@ -1,3 +1,7 @@
+import cakesPhoto from './demo-media/cakes.jpg?no-inline';
+import candlesPhoto from './demo-media/candles.jpg?no-inline';
+import crochetPhoto from './demo-media/crochet.jpg?no-inline';
+import jewelleryPhoto from './demo-media/jewellery.jpg?no-inline';
 import candleBusinesses from './data/candleBusinesses';
 import crochetBusinesses from './data/crochetBusinesses';
 import dessertBusinesses from './data/dessertBusinesses';
@@ -96,10 +100,10 @@ const rawProducts = [
 
 // Local demo photography for representative cards. Other records exercise the fallback artwork.
 const DEMO_BUSINESS_MEDIA = {
-  'lavish-glow': '/demo-media/candles.jpg',
-  'berry-bakes': '/demo-media/cakes.jpg',
-  'pearl-bloom': '/demo-media/jewellery.jpg',
-  'crochet-by-sarah': '/demo-media/crochet.jpg',
+  'lavish-glow': candlesPhoto,
+  'berry-bakes': cakesPhoto,
+  'pearl-bloom': jewelleryPhoto,
+  'crochet-by-sarah': crochetPhoto,
 };
 
 const DEMO_PRODUCT_MEDIA = {

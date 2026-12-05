@@ -1,15 +1,16 @@
-import * as mock from './mock/index.js';
 import * as supabase from './supabase/index.js';
 
 const useSupabase = import.meta.env.VITE_DATA_SOURCE === 'supabase';
+const allowMock = !import.meta.env.PROD || import.meta.env.MODE === 'mock';
 
-if (import.meta.env.PROD && !useSupabase) {
+if (!allowMock && !useSupabase) {
   throw new Error('Production requires VITE_DATA_SOURCE=supabase');
 }
 
-const impl = useSupabase ? supabase : mock;
+const useMock = allowMock && !useSupabase;
+const impl = useMock ? await import('./mock/index.js') : supabase;
 
-export const dataSource = impl === supabase ? 'supabase' : 'mock';
+export const dataSource = useMock ? 'mock' : 'supabase';
 
 export const {
   listCategories,
