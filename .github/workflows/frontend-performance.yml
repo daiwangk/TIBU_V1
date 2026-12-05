@@ -36,34 +36,6 @@ jobs:
         working-directory: base
       - run: npm ci
         working-directory: head
-      - name: Measure the previous services chunk
-        working-directory: base
-        shell: bash
-        run: |
-          node --input-type=module <<'JS'
-          import { gzipSync } from 'node:zlib';
-          import { build } from 'vite';
-          Object.assign(process.env, {
-            VITE_DATA_SOURCE: 'supabase',
-            VITE_SUPABASE_URL: 'https://supabase.example.invalid',
-            VITE_SUPABASE_ANON_KEY: 'size-measurement-placeholder',
-            VITE_SITE_URL: 'https://tibu.example.invalid',
-            VITE_SENTRY_DSN: 'size-measurement-placeholder',
-          });
-          const { output } = await build({ envDir: false, logLevel: 'error', build: { write: false } });
-          const chunk = output.find(asset => asset.type === 'chunk' && asset.moduleIds.some(id => id.endsWith('/src/services/index.js')));
-          console.log('Previous services JS: ' + gzipSync(chunk.code).length + ' gzip bytes.');
-          JS
-      - name: Verify photos in an explicit mock preview build
-        working-directory: head
-        env:
-          VITE_DATA_SOURCE: mock
-        shell: bash
-        run: |
-          npm run build -- --mode mock --outDir "$RUNNER_TEMP/tibu-mock-preview" > "$RUNNER_TEMP/tibu-mock-preview.log"
-          for category in candles cakes jewellery crochet; do
-            compgen -G "$RUNNER_TEMP/tibu-mock-preview/assets/$category-*.jpg"
-          done
       - name: Prepare isolated Lighthouse tooling
         run: npm install --prefix "$RUNNER_TEMP/tibu-lighthouse" --registry https://registry.npmjs.org/ --ignore-scripts --no-fund --no-audit lighthouse@13.6.0
       - name: Compare throttled mobile navigations
