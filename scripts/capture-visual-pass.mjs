@@ -11,7 +11,7 @@ const signedIn = {
   session: { userId: 'discovery-viewer', email: 'fixture@example.invalid' },
 };
 const screens = [
-  ['product', productPath, '.product-detail h1'],
+  ['product', productPath, '.product-detail footer.detail-contact'],
   ['business', '/b/aura-candles', '.business-detail .product-title'],
   ['search', '/search?q=candle', '.product-title'],
   ['search-empty', '/search?q=zz-no-matching-item', '.state-layout'],
@@ -119,8 +119,10 @@ async function verifyDetailControls(context, origin) {
     assert.ok(await page.$eval(thumbnail, button => button.offsetWidth >= 44 && button.offsetHeight >= 44));
 
     await page.goto(origin + '/b/aura-candles');
-    await page.waitForSelector('.business-banner-logo');
-    await page.click('.business-tabs [role="tab"]:nth-child(3)');
+    const reviews = '.business-tabs [role="tab"]:nth-child(3)';
+    await page.waitForSelector(reviews, { visible: true });
+    await page.click(reviews);
+    await page.waitForSelector(reviews + '[aria-selected="true"]');
     const indicator = await page.$eval('.business-tabs [role="tablist"]', list => {
       const style = getComputedStyle(list, '::after');
       return { slide: style.transform, motion: style.transitionDuration };

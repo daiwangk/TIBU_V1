@@ -15,7 +15,7 @@ export default function ProductSkeleton() {
 
       <main className="product-detail" aria-busy="true">
         <h1 className="sr-only">Loading product</h1>
-        <div className="detail-media"><Skeleton variant="rect" className="gallery-frame aspect-square w-full" /></div>
+        <div className="detail-media"><Skeleton variant="rect" className="gallery-frame aspect-square h-auto w-full" /></div>
         <div className="product-info detail-end">
 
           <div className="space-y-2">

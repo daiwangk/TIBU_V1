@@ -18,7 +18,7 @@ function GridSkeleton() {
     <div className="discovery-products" aria-busy="true" aria-label="Loading saved products">
       {[0, 1, 2, 3].map((i) => (
         <div key={i} className="marketplace-card-skeleton flex flex-col overflow-hidden border border-border bg-surface" aria-hidden="true">
-          <Skeleton className="aspect-square w-full rounded-none" />
+          <Skeleton className="aspect-square h-auto w-full rounded-none" />
           <div className="flex flex-col gap-1 p-2.5">
             <Skeleton className="h-4 w-full" />
             <Skeleton className="h-5 w-16" />
@@ -35,7 +35,7 @@ function ListSkeleton() {
     <div className="discovery-businesses" aria-busy="true" aria-label="Loading saved businesses">
       {[0, 1, 2].map((i) => (
         <div key={i} className="marketplace-card-skeleton flex flex-col overflow-hidden border border-border bg-surface" aria-hidden="true">
-          <Skeleton className="aspect-[2/1] w-full rounded-none" />
+          <Skeleton className="aspect-[2/1] h-auto w-full rounded-none" />
           <div className="p-3"><Skeleton variant="text" lines={3} /></div>
         </div>
       ))}

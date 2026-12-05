@@ -20,7 +20,7 @@ export default function SearchResultsSkeleton({ tab }) {
               aria-hidden="true"
               className="marketplace-card-skeleton flex w-full flex-col overflow-hidden border border-border bg-surface"
             >
-              <Skeleton variant="rect" className="aspect-square w-full rounded-none" />
+              <Skeleton variant="rect" className="aspect-square h-auto w-full rounded-none" />
               <div className="flex flex-col gap-1 p-2.5">
                 <Skeleton variant="rect" className="h-4 w-full" />
                 <Skeleton variant="rect" className="h-4 w-3/4" />
@@ -35,7 +35,7 @@ export default function SearchResultsSkeleton({ tab }) {
               aria-hidden="true"
               className="marketplace-card-skeleton flex w-full flex-col overflow-hidden border border-border bg-surface"
             >
-              <Skeleton variant="rect" className="aspect-[2/1] w-full rounded-none" />
+              <Skeleton variant="rect" className="aspect-[2/1] h-auto w-full rounded-none" />
               <div className="flex min-w-0 flex-1 flex-col gap-1 p-3">
                 <Skeleton variant="rect" className="h-4 w-3/4" />
                 <Skeleton variant="rect" className="h-3 w-1/2" />
