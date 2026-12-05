@@ -21,7 +21,7 @@ import SearchField from '../../components/SearchField';
  */
 export default function SearchHeader({ value, onValueChange, onEnter, onClear, onBack, onOpenFilters, filterCount, tabs }) {
   return (
-    <header data-sticky-header className="route-sticky z-30 flex flex-col border-b border-border bg-bg/95 px-screen pt-4 pb-2 backdrop-blur-[14px]">
+    <header data-sticky-header className="marketplace-filters route-sticky z-30 flex flex-col border-b border-border px-screen pt-4 pb-2">
       <h1 className="sr-only">Search</h1>
       <div className="flex flex-col gap-3">
         <div className="flex items-center gap-2">
@@ -61,7 +61,7 @@ export default function SearchHeader({ value, onValueChange, onEnter, onClear, o
           <LocationChip />
         </div>
 
-        {tabs && <Tabs id={tabs.id} label="Search results" value={tabs.value} onChange={tabs.onChange} items={tabs.items} />}
+        {tabs && <Tabs id={tabs.id} label="Search results" value={tabs.value} onChange={tabs.onChange} items={tabs.items} className="marketplace-tabs" />}
       </div>
     </header>
   );

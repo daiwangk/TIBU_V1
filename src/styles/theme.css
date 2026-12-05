@@ -45,6 +45,7 @@
   --radius-card: 16px;
   --radius-card-lg: 24px;
   --radius-btn: 12px;
+  --shadow-marketplace-card: 0 3px 12px color-mix(in srgb, var(--color-ink) 7%, transparent);
 
   /* ── Spacing (4px grid) ──────────────────────────── */
   --spacing-screen: 16px;     /* standard screen-edge horizontal padding */

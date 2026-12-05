@@ -6,6 +6,7 @@ import AuthLayout from './AuthLayout';
 import LoginForm from './LoginForm';
 import { useAfterAuth } from './useAfterAuth';
 import { safeNextPath, withNext } from './authHelpers';
+import './auth-polish.css';
 
 const linkClass =
   'inline-flex min-h-11 items-center rounded-btn px-1 font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
@@ -24,9 +25,10 @@ export default function LoginPage() {
 
   return (
     <AuthLayout
+      className="auth-polish"
       icon={<LogIn size={26} aria-hidden="true" />}
       title="Welcome back"
-      text="Log in to contact sellers, save favourites and pick up where you left off."
+      text="Log in to revisit your favourites and chat with local sellers."
       footer={
         <p>
           New to Tibu?{' '}

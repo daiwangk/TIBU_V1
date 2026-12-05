@@ -10,6 +10,7 @@ export default function VideosTab({ videos }) {
     return (
       <div className="pt-8">
         <EmptyState
+          className="marketplace-empty"
           icon={<Clapperboard size={32} aria-hidden="true" />}
           title="No videos yet"
           text="This business hasn't shared any Instagram reels."

@@ -39,6 +39,7 @@ export default function BusinessList({ params }) {
   if (allBusinesses.length === 0) {
     return (
       <EmptyState
+        className="marketplace-empty mx-screen"
         illustration={<StateArt kind="results" />}
         title="No businesses found"
         text="Try changing the filters or check back later."
@@ -48,6 +49,7 @@ export default function BusinessList({ params }) {
 
   return (
     <section aria-label="Businesses" className="flex flex-col gap-4 pb-8">
+      <p className="results-count px-screen">{allBusinesses.length} {allBusinesses.length === 1 ? 'business' : 'businesses'}{hasNextPage ? ' shown' : ''}</p>
       <div className="discovery-businesses px-screen">
         {allBusinesses.map((business) => (
           <BusinessCard key={business.id} business={business} action={<SaveButton kind="business" id={business.id} />} />

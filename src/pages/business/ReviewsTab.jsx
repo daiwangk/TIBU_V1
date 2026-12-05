@@ -153,6 +153,7 @@ export default function ReviewsTab({ business }) {
 
         {!isLoading && !isError && reviews?.length === 0 && (
           <EmptyState
+            className="marketplace-empty"
             illustration={<StateArt kind="messages" />}
             title="No reviews yet"
             text="Be the first to share your experience!"

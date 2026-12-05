@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import ContactButtons from '../../components/ContactButtons';
+import CategoryImageArt from '../../components/CategoryImageArt';
 import EnquirySheet from '../../components/EnquirySheet';
 import FulfilmentInfo from '../../components/FulfilmentInfo';
 import Distance from '../../components/Distance';
@@ -26,6 +27,7 @@ import { useMyThread } from '../../queries/enquiries.js';
 import { useMyBusiness } from '../../queries/seller.js';
 import ProductDetailsList from './ProductDetailsList';
 import ProductSkeleton from './ProductSkeleton';
+import MarketplaceStyles from '../../components/MarketplaceStyles';
 
 /**
  * Product detail page loaded directly from its URL parameter.
@@ -121,64 +123,58 @@ export default function ProductPage() {
       <PageHeader title="Tibu" titleAs="p" fallbackTo="/" actions={headerActions} />
 
       <main className="product-detail">
+        <MarketplaceStyles />
         {/* Image Gallery */}
-        <div className="detail-media"><ImageGallery images={product.images} name={product.name} /></div>
+        <div className="detail-media">
+          <ImageGallery images={product.images} name={product.name} imageFallback={<CategoryImageArt categorySlug={product.categorySlug} />} />
+        </div>
 
         <div className="product-info detail-end">
-          {/* Business Row */}
-          {business && (
-            <Link
-              to={`/b/${business.slug}`}
-              className="flex items-center gap-3 p-3 rounded-card bg-surface border border-border hover:bg-lavender/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              <Avatar src={business.logoUrl} name={business.name} size={40} />
-              <div className="flex-1 min-w-0">
-                <p className="font-heading font-semibold text-ink text-sm truncate">
-                  {business.name}
-                </p>
-                <div className="flex items-center gap-2 text-xs text-muted mt-0.5">
-                  <span className="truncate">{business.locality}</span>
-                  <Distance distanceM={business.distanceM} />
-                </div>
-              </div>
-            </Link>
-          )}
-
-          {/* Product Title and Price */}
-          <div>
-            <h1 className="font-heading font-bold text-ink text-xl leading-snug lg:text-3xl">
+          <div className="product-intro">
+            <h1 className="font-heading font-extrabold text-ink text-2xl leading-tight lg:text-3xl">
               {product.name}
             </h1>
-            <div className="flex items-center gap-3 mt-2">
-              <Price value={product.price} size="lg" />
+            <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <Price value={product.price} size="lg" className="product-detail-price" />
               {product.availableToday && (
                 <Badge tone="success">Available today</Badge>
               )}
             </div>
+          </div>
+
+          <section className="product-seller" aria-label="Seller and fulfilment">
             {business && (
-              <Link
-                to={`/b/${business.slug}?tab=reviews`}
-                className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              >
-                <span className="sr-only">{business.name} reviews: </span>
-                <Rating rating={business.rating} reviewCount={business.reviewCount} />
-              </Link>
+              <div className="product-seller-heading">
+                <Link to={`/b/${business.slug}`} className="product-seller-link control-focus">
+                  <Avatar src={business.logoUrl} name={business.name} size={48} className="product-seller-avatar" />
+                  <div className="min-w-0">
+                    <p className="font-heading font-extrabold text-ink">{business.name}</p>
+                    <div className="flex flex-wrap items-center gap-x-2 text-sm text-muted">
+                      <span>{business.locality}</span>
+                      <Distance distanceM={business.distanceM} />
+                    </div>
+                  </div>
+                </Link>
+                <Link to={`/b/${business.slug}?tab=reviews`} className="product-review-link control-focus">
+                  <span className="sr-only">{business.name} reviews: </span>
+                  <Rating rating={business.rating} reviewCount={business.reviewCount} />
+                </Link>
+              </div>
             )}
             <FulfilmentInfo
-              className="mt-1"
               deliveryAvailable={product.deliveryAvailable}
               pickupAvailable={product.pickupAvailable}
               deliveryTime={product.deliveryTime}
             />
-          </div>
+          </section>
 
           {/* Product Details List (key-values) */}
           <ProductDetailsList details={product.details} />
 
           {/* Description */}
           {product.description && (
-            <section className="mt-5">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-muted mb-2">
+            <section>
+              <h2 className="section-heading mb-2">
                 About this product
               </h2>
               <p className="text-sm text-body leading-relaxed whitespace-pre-line">
@@ -188,7 +184,9 @@ export default function ProductPage() {
           )}
         </div>
 
-        <footer className="detail-contact">
+        <footer className="detail-contact marketplace-contact" aria-label="Contact seller">
+          <p className="contact-heading section-heading">Contact seller</p>
+          <ContactButtons onContact={handleContact} loadingChannel={pendingChannel} disabled={!contactReady} />
           {!isOwner && (
             <Button
               variant="secondary"
@@ -200,7 +198,6 @@ export default function ProductPage() {
               Chat with seller
             </Button>
           )}
-          <ContactButtons onContact={handleContact} loadingChannel={pendingChannel} disabled={!contactReady} />
         </footer>
       </main>
 

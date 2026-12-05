@@ -23,6 +23,7 @@ import BusinessHeader from './BusinessHeader';
 import ProductsTab from './ProductsTab';
 import VideosTab from './VideosTab';
 import ReviewsTab from './ReviewsTab';
+import MarketplaceStyles from '../../components/MarketplaceStyles';
 
 export default function BusinessPage() {
   const { slug } = useParams();
@@ -124,6 +125,7 @@ export default function BusinessPage() {
       <PageHeader title={business.name} titleAs="p" fallbackTo="/" actions={headerActions} />
 
       <main className="business-detail">
+        <MarketplaceStyles />
         <BusinessHeader business={business} />
 
         <div data-sticky-header className="business-tabs route-sticky route-sticky-tabs z-10 bg-surface">
@@ -140,12 +142,14 @@ export default function BusinessPage() {
           />
         </div>
 
-        <div className="business-panel detail-end px-screen" role="tabpanel" id={`${tabsId}-panel-${activeTab}`} aria-labelledby={`${tabsId}-tab-${activeTab}`} tabIndex={0}>
+        <div className="business-panel detail-end marketplace-results px-screen" role="tabpanel" id={`${tabsId}-panel-${activeTab}`} aria-labelledby={`${tabsId}-tab-${activeTab}`} tabIndex={0}>
           {activeTab === 'products' && <ProductsTab products={business.products} />}
           {activeTab === 'videos' && <VideosTab videos={business.videos} />}
           {activeTab === 'reviews' && <ReviewsTab business={business} />}
         </div>
-        <footer className="detail-contact">
+        <footer className="detail-contact marketplace-contact" aria-label="Contact seller">
+          <p className="contact-heading section-heading">Contact seller</p>
+          <ContactButtons onContact={handleContact} loadingChannel={pendingChannel} disabled={!contactReady} />
           {!isOwner && (
             <Button
               variant="secondary"
@@ -157,7 +161,6 @@ export default function BusinessPage() {
               Chat with seller
             </Button>
           )}
-          <ContactButtons onContact={handleContact} loadingChannel={pendingChannel} disabled={!contactReady} />
         </footer>
       </main>
 

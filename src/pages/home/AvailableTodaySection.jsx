@@ -4,7 +4,6 @@ import SaveButton from '../../components/SaveButton';
 import { useProductSearch } from '../../queries/catalog';
 import { useSearchOrigin } from '../../stores/location';
 import HomeSection from './HomeSection';
-import HomeCardImageFallback from './HomeCardImageFallback';
 import ProductRowSkeleton from './ProductRowSkeleton';
 
 // radiusKm: null keeps this row city-wide while still returning distances (DECISIONS D30).
@@ -35,7 +34,6 @@ export default function AvailableTodaySection() {
         <ProductCard
           key={p.id}
           product={p}
-          imageFallback={<HomeCardImageFallback categorySlug={p.categorySlug} />}
           action={<SaveButton kind="product" id={p.id} overlay />}
         />
       )}

@@ -55,15 +55,15 @@ export default function CategoryFilters({
   const sorts = tab === 'products' ? PRODUCT_SORTS : BUSINESS_SORTS;
 
   return (
-    <div data-sticky-header className="flex flex-col gap-0 border-b border-border route-sticky route-sticky-tabs z-10 bg-bg">
-      <Tabs id={tabsId} value={tab} onChange={onTabChange} label="View products or businesses" className="px-screen"
+    <div data-sticky-header className="marketplace-filters flex flex-col gap-0 border-b border-border route-sticky route-sticky-tabs z-10">
+      <Tabs id={tabsId} value={tab} onChange={onTabChange} label="View products or businesses" className="marketplace-tabs px-screen"
         items={[{ value: 'products', label: 'Products' }, { value: 'businesses', label: 'Businesses' }]}
       />
 
       {/* Sub-category chips (only when children exist) */}
       {children.length > 0 && (
         <div
-          className="flex gap-2 overflow-x-auto no-scrollbar px-screen pb-2"
+          className="flex gap-2 overflow-x-auto no-scrollbar px-screen py-2"
           role="group"
           aria-label="Filter by sub-category"
         >
@@ -83,7 +83,7 @@ export default function CategoryFilters({
       )}
 
       {/* Filters row: today chip + sort + price */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar px-screen pb-2">
+      <div className="flex flex-wrap items-start gap-2 px-screen py-2">
         {/* Available today */}
         <Chip
           active={today}

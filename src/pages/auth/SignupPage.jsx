@@ -8,6 +8,7 @@ import CheckInbox from './CheckInbox';
 import SignupForm from './SignupForm';
 import { useAfterAuth } from './useAfterAuth';
 import { safeNextPath, withNext } from './authHelpers';
+import './auth-polish.css';
 
 const linkClass =
   'inline-flex min-h-11 items-center rounded-btn px-1 font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
@@ -37,7 +38,7 @@ export default function SignupPage() {
     // takes the action.
     if (status === 'authenticated' && !hasPending) return <Navigate to={next ?? '/'} replace />;
     return (
-      <AuthLayout icon={<MailCheck size={26} aria-hidden="true" />} title="Check your inbox" focusTitle>
+      <AuthLayout className="auth-polish" icon={<MailCheck size={26} aria-hidden="true" />} title="Check your inbox" focusTitle>
         <CheckInbox
           email={sentTo}
           onLoginStart={() => setSubmitted(true)}
@@ -55,13 +56,14 @@ export default function SignupPage() {
   const seller = signupAs === 'seller';
   return (
     <AuthLayout
+      className="auth-polish"
       icon={seller ? <Store size={26} aria-hidden="true" /> : <UserPlus size={26} aria-hidden="true" />}
       title={seller ? 'Sell on Tibu' : 'Create your account'}
       focusTitle={returning}
       text={
         seller
           ? 'Create your seller account first. Next you will set up your shop for review.'
-          : 'Save favourites and contact homegrown sellers near you.'
+          : 'Keep your favourite finds in one place and connect with local sellers.'
       }
       footer={
         <p>

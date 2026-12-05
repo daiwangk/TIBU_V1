@@ -2,7 +2,6 @@
 .app-shell:has(.home-page) { background: var(--color-bg); }
 
 .home-page {
-  --home-card-shadow: 0 3px 12px color-mix(in srgb, var(--color-ink) 7%, transparent);
   --home-card-border: color-mix(in srgb, var(--color-border) 72%, var(--color-surface));
 }
 
@@ -133,7 +132,7 @@
   overflow: hidden;
   border-color: var(--home-card-border);
   border-radius: var(--radius-card-lg);
-  box-shadow: var(--home-card-shadow);
+  box-shadow: var(--shadow-marketplace-card);
 }
 
 .home-row :is(.product-link, .business-link):hover {
@@ -141,25 +140,6 @@
 }
 
 .home-row :is(.product-link, .business-link):active { border-color: var(--color-home-accent); }
-
-.home-card-placeholder {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: var(--color-lavender);
-  color: var(--color-primary);
-}
-
-.home-card-placeholder[data-category="desserts"],
-.home-card-placeholder[data-category="candles"],
-.home-card-placeholder[data-category="gifts"] { background: var(--color-lime); }
-.home-card-placeholder[data-category="food"],
-.home-card-placeholder[data-category="resin-art"] { background: var(--color-mint); }
-.home-card-placeholder[data-category$="fashion"],
-.home-card-placeholder[data-category="jewellery"] { background: var(--color-blush); }
-.home-card-placeholder > svg { opacity: .28; }
-.home-card-placeholder:has(~ img:not([hidden])) { visibility: hidden; }
 
 .home-row :is(.product-media, .product-media-skeleton) { aspect-ratio: 4 / 3; }
 .home-row .product-card-copy { padding: .75rem; }

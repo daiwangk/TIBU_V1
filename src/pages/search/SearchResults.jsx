@@ -34,8 +34,9 @@ export default function SearchResults({ tab, query, items, q, filterCount, onRes
 
   if (items.length === 0) {
     return (
-      <div className="flex-1 flex items-center justify-center py-12">
+      <div className="flex-1 flex items-start justify-center px-screen py-6">
         <EmptyState
+          className="marketplace-empty"
           illustration={<StateArt kind="results" />}
           title={q ? `No results for "${q}".` : 'No results for these filters.'}
           text="Try adjusting your filters or searching for something else."
@@ -47,9 +48,10 @@ export default function SearchResults({ tab, query, items, q, filterCount, onRes
 
   return (
     <div
-      className="flex flex-col gap-6 px-screen py-6"
+      className="marketplace-results flex flex-col gap-4 px-screen py-6"
       onClickCapture={(e) => { if (e.target instanceof Element && e.target.closest('a')) onOpenResult(); }}
     >
+      <p className="results-count">{items.length} {items.length === 1 ? 'result' : 'results'}{query.hasNextPage ? ' shown' : ''}</p>
       {tab === 'products' ? (
         <div className="discovery-products">
           {items.map((item) => (

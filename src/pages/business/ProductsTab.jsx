@@ -10,6 +10,7 @@ export default function ProductsTab({ products }) {
     return (
       <div className="pt-8">
         <EmptyState
+          className="marketplace-empty"
           icon={<PackageX size={32} aria-hidden="true" />}
           title="No products yet"
           text="This business hasn't added any products to their catalog."

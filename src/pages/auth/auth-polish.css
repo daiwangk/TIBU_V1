@@ -1,0 +1,26 @@
+.app-shell:has(.auth-polish) { background: var(--color-bg); }
+
+.auth-polish {
+  justify-content: center;
+  max-width: none;
+  background: linear-gradient(140deg, var(--color-bg) 30%, var(--color-lavender));
+}
+
+.auth-polish > main,
+.auth-polish > .auth-card-footer {
+  width: 100%;
+  max-width: 28rem;
+  margin-inline: auto;
+}
+
+.auth-polish > main { box-shadow: var(--shadow-marketplace-card); }
+.auth-polish .auth-card-heading { background: linear-gradient(140deg, var(--color-surface) 24%, var(--color-lavender)); }
+.auth-polish h1 { color: var(--color-primary); font-weight: 800; }
+.auth-polish .auth-card-heading p { max-width: 30ch; }
+.auth-polish .auth-card-heading > span { background: var(--color-surface); }
+.auth-polish button[type="submit"]:enabled:is(:hover, :active) {
+  background: var(--color-home-accent);
+  color: var(--color-ink);
+  opacity: 1;
+}
+.auth-polish :is(input, select)[aria-invalid="true"] { background: var(--color-blush); }

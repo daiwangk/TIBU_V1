@@ -13,6 +13,7 @@ import CategorySkeleton from './CategorySkeleton';
 import CategoryFilters from './CategoryFilters';
 import ProductGrid from './ProductGrid';
 import BusinessList from './BusinessList';
+import MarketplaceStyles from '../../components/MarketplaceStyles';
 
 /** Valid sort values per tab. Anything outside this set is dropped on tab change. */
 const PRODUCT_SORT_VALUES = new Set(['distance', 'newest', 'price_asc', 'price_desc']);
@@ -126,6 +127,7 @@ export default function CategoryPage() {
   if (catPending) {
     return (
       <main className="flex flex-col" aria-busy="true">
+        <MarketplaceStyles />
         <h1 className="sr-only">Loading category</h1>
         <div className="h-14 bg-surface border-b border-border animate-pulse" aria-hidden="true" />
         <CategorySkeleton tab={tab} />
@@ -185,7 +187,8 @@ export default function CategoryPage() {
   const businessParams = { ...searchBase };
 
   return (
-    <main className="flex flex-col pb-4">
+    <main className="marketplace-category flex flex-col pb-4">
+      <MarketplaceStyles />
       <PageHeader title={category.name} fallbackTo="/" actions={<LocationChip />} />
 
       <CategoryFilters
@@ -203,7 +206,7 @@ export default function CategoryPage() {
         onPriceChange={handlePriceChange}
       />
 
-      <div className="mt-4" role="tabpanel" id={`${tabsId}-panel-${tab}`} aria-labelledby={`${tabsId}-tab-${tab}`} tabIndex={0}>
+      <div className="marketplace-results mt-4" role="tabpanel" id={`${tabsId}-panel-${tab}`} aria-labelledby={`${tabsId}-tab-${tab}`} tabIndex={0}>
         {tab === 'products' ? (
           <ProductGrid params={productParams} />
         ) : (

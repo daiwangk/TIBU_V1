@@ -3,6 +3,7 @@ import { MapPin, ChevronDown, ChevronUp } from 'lucide-react';
 import Avatar from '../../components/ui/Avatar';
 import Badge from '../../components/ui/Badge';
 import ImagePlaceholder from '../../components/ui/ImagePlaceholder';
+import CategoryImageArt from '../../components/CategoryImageArt';
 import Distance from '../../components/Distance';
 import FulfilmentInfo from '../../components/FulfilmentInfo';
 import Rating from '../../components/Rating';
@@ -44,25 +45,18 @@ export default function BusinessHeader({ business }) {
           alt={`${business.name} banner`}
           aspect="16/9"
           bg="blush"
-          iconSize={48}
+          className="business-banner-media"
+          fallback={<CategoryImageArt categorySlug={business.categorySlug} />}
           eager
           fetchPriority="high"
         />
-        {/* Soft bottom gradient for readability if needed, though logo overlap usually handles it */}
-        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/20 to-transparent" aria-hidden="true" />
+        <Avatar src={business.logoUrl} name={business.name} size={64} className="business-banner-logo" />
       </div>
 
       {/* Info Content */}
       <div className="business-info">
-        <Avatar
-          src={business.logoUrl}
-          name={business.name}
-          size={64}
-          className="ring-4 ring-surface bg-surface"
-        />
-
-        <div className="mt-3 w-full">
-          <h1 className="font-heading font-bold text-ink text-2xl leading-tight lg:text-3xl">
+        <div className="w-full">
+          <h1 className="font-heading font-extrabold text-ink text-2xl leading-tight lg:text-3xl">
             {business.name}
           </h1>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">

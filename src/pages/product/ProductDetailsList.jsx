@@ -11,8 +11,8 @@ export default function ProductDetailsList({ details = [], className = '' }) {
   if (!details || details.length === 0) return null;
 
   return (
-    <section className={`mt-5 ${className}`}>
-      <h2 className="text-xs font-semibold uppercase tracking-wider text-muted mb-2">
+    <section className={className}>
+      <h2 className="section-heading mb-2">
         Details
       </h2>
       <dl className="rounded-card border border-border bg-surface">
