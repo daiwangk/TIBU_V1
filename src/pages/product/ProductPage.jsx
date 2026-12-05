@@ -27,7 +27,7 @@ import { useMyThread } from '../../queries/enquiries.js';
 import { useMyBusiness } from '../../queries/seller.js';
 import ProductDetailsList from './ProductDetailsList';
 import ProductSkeleton from './ProductSkeleton';
-import '../../styles/marketplace.css';
+import MarketplaceStyles from '../../components/MarketplaceStyles';
 
 /**
  * Product detail page loaded directly from its URL parameter.
@@ -123,6 +123,7 @@ export default function ProductPage() {
       <PageHeader title="Tibu" titleAs="p" fallbackTo="/" actions={headerActions} />
 
       <main className="product-detail">
+        <MarketplaceStyles />
         {/* Image Gallery */}
         <div className="detail-media">
           <ImageGallery images={product.images} name={product.name} imageFallback={<CategoryImageArt categorySlug={product.categorySlug} />} />

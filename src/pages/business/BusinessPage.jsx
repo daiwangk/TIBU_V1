@@ -23,7 +23,7 @@ import BusinessHeader from './BusinessHeader';
 import ProductsTab from './ProductsTab';
 import VideosTab from './VideosTab';
 import ReviewsTab from './ReviewsTab';
-import '../../styles/marketplace.css';
+import MarketplaceStyles from '../../components/MarketplaceStyles';
 
 export default function BusinessPage() {
   const { slug } = useParams();
@@ -125,6 +125,7 @@ export default function BusinessPage() {
       <PageHeader title={business.name} titleAs="p" fallbackTo="/" actions={headerActions} />
 
       <main className="business-detail">
+        <MarketplaceStyles />
         <BusinessHeader business={business} />
 
         <div data-sticky-header className="business-tabs route-sticky route-sticky-tabs z-10 bg-surface">

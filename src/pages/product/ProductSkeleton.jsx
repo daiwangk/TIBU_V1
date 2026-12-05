@@ -1,4 +1,5 @@
 import Skeleton from '../../components/ui/Skeleton';
+import MarketplaceStyles from '../../components/MarketplaceStyles';
 
 /**
  * Loading skeleton matching the ProductPage layout.
@@ -14,6 +15,7 @@ export default function ProductSkeleton() {
       </div>
 
       <main className="product-detail" aria-busy="true">
+        <MarketplaceStyles />
         <h1 className="sr-only">Loading product</h1>
         <div className="detail-media"><Skeleton variant="rect" className="gallery-frame aspect-square h-auto w-full" /></div>
         <div className="product-info detail-end">

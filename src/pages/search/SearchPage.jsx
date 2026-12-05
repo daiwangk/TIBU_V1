@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import useAppBack from '../../lib/useAppBack';
 import { parsePriceRange } from '../../lib/priceRange';
 import SearchHeader from './SearchHeader';
-import '../../styles/marketplace.css';
+import MarketplaceStyles from '../../components/MarketplaceStyles';
 import SearchResults from './SearchResults';
 import SearchFiltersSheet from './SearchFiltersSheet';
 import RecentSearches from './RecentSearches';
@@ -176,6 +176,7 @@ export default function SearchPage() {
 
   return (
     <main className="marketplace-search flex flex-col min-h-screen pb-4">
+      <MarketplaceStyles />
       <SearchHeader
         value={localQ}
         onValueChange={setLocalQ}

@@ -1,4 +1,5 @@
 import Skeleton from '../../components/ui/Skeleton';
+import MarketplaceStyles from '../../components/MarketplaceStyles';
 import PageHeader from '../../components/ui/PageHeader';
 import SearchResultsSkeleton from '../search/SearchResultsSkeleton';
 
@@ -7,6 +8,7 @@ export default function BusinessSkeleton() {
     <div className="flex min-h-dvh flex-col bg-bg">
       <PageHeader title="Loading..." titleAs="p" fallbackTo="/" />
       <main className="business-detail" aria-busy="true">
+        <MarketplaceStyles />
         <h1 className="sr-only">Loading business</h1>
         <section className="business-header">
           <div className="business-banner">

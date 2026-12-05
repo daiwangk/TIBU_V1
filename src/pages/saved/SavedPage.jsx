@@ -11,7 +11,7 @@ import Skeleton from '../../components/ui/Skeleton';
 import Tabs from '../../components/ui/Tabs';
 import { parseSavedTab, stillSaved } from '../../lib/savedHelpers';
 import { useSavedBusinesses, useSavedIds, useSavedProducts } from '../../queries/saved';
-import '../../styles/marketplace.css';
+import MarketplaceStyles from '../../components/MarketplaceStyles';
 
 /** Shaped like the ProductCard grid: bordered card, square image, name, price. */
 function GridSkeleton() {
@@ -144,6 +144,7 @@ export default function SavedPage() {
 
   return (
     <div className="marketplace-saved min-h-svh bg-bg">
+      <MarketplaceStyles />
       <header data-sticky-header className="marketplace-filters route-sticky z-10">
         <h1 className="px-screen pt-5 pb-2 font-heading text-3xl font-extrabold text-primary">Saved</h1>
         <Tabs
