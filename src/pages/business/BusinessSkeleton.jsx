@@ -1,3 +1,4 @@
+import DetailContactSkeleton from '../../components/DetailContactSkeleton';
 import Skeleton from '../../components/ui/Skeleton';
 import MarketplaceStyles from '../../components/MarketplaceStyles';
 import PageHeader from '../../components/ui/PageHeader';
@@ -27,13 +28,7 @@ export default function BusinessSkeleton() {
           {Array.from({ length: 3 }, (_, i) => <Skeleton key={i} variant="rect" className="h-6 w-20 rounded" />)}
         </div>
         <div className="business-panel detail-end"><SearchResultsSkeleton tab="products" /></div>
-        <div className="detail-contact">
-          <Skeleton variant="rect" className="h-11 w-full rounded-btn" />
-          <div className="grid grid-cols-2 gap-3">
-            <Skeleton variant="rect" className="h-11 rounded-btn" />
-            <Skeleton variant="rect" className="h-11 rounded-btn" />
-          </div>
-        </div>
+        <DetailContactSkeleton />
       </main>
     </div>
   );

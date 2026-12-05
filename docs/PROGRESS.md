@@ -22,6 +22,11 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-05 · Stabilize marketplace detail loading
+- Dev Product layout-shift attribution showed the gallery and product info moving when the route stylesheet was removed and reinserted after the skeleton unmounted. The contact bar briefly changed from 121px to 152px. Business showed the same stylesheet lifecycle issue affecting the banner and seller information.
+- Retain the marketplace stylesheet across the loading transition. Reserve a square Product gallery, specify the gallery and banner image dimensions, and align the Product and Business contact placeholders with the loaded layout.
+- Added a browser regression that holds both detail queries and checks stylesheet retention and contact-bar height after release. Initial JavaScript ceiling reduced to 223,008 B gzip.
+
 ### 2026-12-05 · Post-merge checks for mock isolation
 - Recorded the new mock CI and Supabase dev Lighthouse medians in [FRONTEND_PERFORMANCE.md](FRONTEND_PERFORMANCE.md#current-mobile-lighthouse-baselines-after-pr-95).
 - The public production URL was still serving the older Supabase bundle and all four demo JPEGs at verification time. Chromium found no console errors on Home, Search, or the unavailable-product state. Home and Search returned no product link for a populated production Product test.

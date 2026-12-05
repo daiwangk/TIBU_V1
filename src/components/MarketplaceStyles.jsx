@@ -1,6 +1,6 @@
 import stylesheet from '../styles/marketplace.css?url&no-inline';
 
-/** Keep the marketplace presentation stylesheet on the routes that use it. */
+/** Load on marketplace routes and retain the stylesheet when their loading UI unmounts. */
 export default function MarketplaceStyles() {
-  return <link rel="stylesheet" href={stylesheet} />;
+  return <link rel="stylesheet" href={stylesheet} precedence="default" />;
 }

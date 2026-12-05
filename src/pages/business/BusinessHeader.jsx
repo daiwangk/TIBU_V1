@@ -44,6 +44,8 @@ export default function BusinessHeader({ business }) {
           src={business.bannerUrl}
           alt={`${business.name} banner`}
           aspect="16/9"
+          width={1200}
+          height={675}
           bg="blush"
           className="business-banner-media"
           fallback={<CategoryImageArt categorySlug={business.categorySlug} />}
