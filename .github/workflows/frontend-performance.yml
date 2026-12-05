@@ -44,12 +44,3 @@ jobs:
           node head/scripts/measure-lighthouse.mjs "$RUNNER_TEMP/tibu-lighthouse" base head | tee "$RUNNER_TEMP/tibu-lighthouse-comparison.md"
           cat "$RUNNER_TEMP/tibu-lighthouse-comparison.md" >> "$GITHUB_STEP_SUMMARY"
         shell: bash
-      - name: Upload card media evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: home-card-media-before-after
-          path: |
-            ${{ runner.temp }}/home-card-media/*.png
-            ${{ runner.temp }}/tibu-lighthouse-comparison.md
-          if-no-files-found: error
