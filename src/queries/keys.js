@@ -12,4 +12,8 @@ export const qk = {
   applications: (status) => ['applications', status], application: (id) => ['application', id],
   threads: (as) => ['threads', as], thread: (id) => ['thread', id], myThread: (businessId) => ['myThread', businessId],
   notifications: ['notifications'], unread: ['unread'], myStats: ['myStats'],
+  grievanceConfig: ['grievanceConfig'],
+  complaints: ['complaints'],
+  complaintList: (admin, userId, status) => ['complaints', userId, admin, status],
+  complaintHistory: (userId, id, offset) => ['complaints', userId, 'history', id, offset],
 };

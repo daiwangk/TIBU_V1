@@ -1,8 +1,8 @@
 # G8 route inventory
 
-`src/App.jsx` declares 41 route entries that render a screen. The pathless AppShell and the seller and admin layouts wrap the entries below. The index entries for those two layouts are listed as `/seller` and `/admin`. Customer fixtures exercise signed-in views. Public routes retain their guest behavior.
+`src/App.jsx` declares 44 route entries that render a screen. The pathless AppShell and the seller and admin layouts wrap the entries below. The index entries for those two layouts are listed as `/seller` and `/admin`. Customer fixtures exercise signed-in views. Public routes retain their guest behavior.
 
-Desktop uses the shell header at 1024px and above. “Mobile nav” means BottomNav below 1024px. The route matrix renders all 41 entries at **360, 390, 430, 767, 768, 1023, 1024, 1280 and 1440 CSS px**. The forced-state and overlay suites exercise the states named below on representative viewports. Static routes do not need data spinners or fetch-error UIs.
+Desktop uses the shell header at 1024px and above. "Mobile nav" means BottomNav below 1024px. The route matrix covers **360, 390, 430, 767, 768, 1023, 1024, 1280 and 1440 CSS px**. The forced-state and overlay suites exercise the states named below on representative viewports. Static routes do not need data spinners or fetch-error UIs.
 
 | App.jsx route | Role exercised | Mobile nav | States covered | Widths tested |
 | --- | --- | --- | --- | --- |
@@ -13,6 +13,7 @@ Desktop uses the shell header at 1024px and above. “Mobile nav” means Bottom
 | `/connected` | Customer | Shown | Loading, empty, error/retry and populated account history. | All nine |
 | `/profile` | Customer | Shown | Loading, missing-profile, error/retry and populated; guest sign-in prompt on Profile. | All nine |
 | `/profile/edit` | Customer | Shown | Loading, missing-profile, error/retry and populated; guest sign-in prompt on Profile. | All nine |
+| `/profile/complaints` | Customer | Shown | Received complaints, status and replies; loading, empty and error. | Route matrix |
 | `/enquiries` | Customer | Shown | Loading, empty, error/retry and populated; buyer/shop tab where applicable. | All nine |
 | `/enquiries/:threadId` | Customer | Hidden | Loading, unavailable conversation, error/retry and populated; empty messages within a thread. | All nine |
 | `/notifications` | Customer | Shown | Loading, empty, error/retry and populated. | All nine |
@@ -20,6 +21,7 @@ Desktop uses the shell header at 1024px and above. “Mobile nav” means Bottom
 | `/notifications/preferences` | Customer | Shown | Loading, unavailable profile, error/retry and populated; unsupported push has a fallback. | All nine |
 | `/privacy` | Public | Shown | Configured fixture and missing configuration/draft. Async data states do not apply. | All nine |
 | `/help` | Public | Shown | Configured fixture and missing configuration/draft. Async data states do not apply. | All nine |
+| `/grievance-redressal` | Public | Shown | Officer contact and complaint instructions. | Route matrix |
 | `/terms` | Public | Shown | Configured fixture and missing configuration/draft. Async data states do not apply. | All nine |
 | `/about` | Public | Shown | Static copy. Async data states do not apply. | All nine |
 | `/login` | Guest | Hidden | Ready form, validation errors and pending submit; success depends on action. | All nine |
@@ -43,6 +45,7 @@ Desktop uses the shell header at 1024px and above. “Mobile nav” means Bottom
 | `/seller/reviews` | Seller | Hidden | Seller gate plus loading, empty, error/retry and populated reviews. | All nine |
 | `/seller/*` | Seller | Hidden | Guard recovery or protected 404. No async 404 data. | All nine |
 | `/admin` | Admin | Hidden | Loading, empty, error/retry and populated. | All nine |
+| `/admin/complaints` | Admin | Hidden | Filtered complaints, review and audit history; loading, empty and error. | Route matrix |
 | `/admin/applications/:businessId` | Admin | Hidden | Loading, unknown ID, error/retry and populated. | All nine |
 | `/admin/*` | Admin | Hidden | Guard recovery or protected 404. No async 404 data. | All nine |
 | `/dev/ui` | Public | Hidden | Developer-only visual examples of loading, empty and error. No async page data. | All nine |

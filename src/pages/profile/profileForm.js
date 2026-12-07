@@ -86,6 +86,7 @@ export function accountRows(role) {
 /** Help and legal rows, the same for guests and members. */
 export const INFO_ROWS = [
   { key: 'help', label: 'Help', to: '/help' },
+  { key: 'grievance', label: 'Grievance Redressal', to: '/grievance-redressal' },
   { key: 'about', label: 'About Tibu', to: '/about' },
   { key: 'privacy', label: 'Privacy', to: '/privacy' },
   { key: 'terms', label: 'Terms', to: '/terms' },

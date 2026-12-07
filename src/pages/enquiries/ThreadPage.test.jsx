@@ -3,6 +3,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import ThreadPage from './ThreadPage.jsx';
 
+vi.mock('../grievance/ReportButton.jsx', () => ({ default: () => null }));
+
 const { query } = vi.hoisted(() => ({ query: { current: {} } }));
 vi.mock('../../queries/enquiries.js', () => ({
   useThread: () => query.current,

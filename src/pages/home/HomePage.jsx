@@ -1,4 +1,5 @@
 import homePolish from '../../styles/home-polish.css?url&no-inline';
+import { Link } from 'react-router-dom';
 import HomeHero from './HomeHero';
 import LocationPrompt from './LocationPrompt';
 import SectionHeader from '../../components/SectionHeader';
@@ -25,6 +26,11 @@ export default function HomePage() {
       <NewProductsSection />
       <AvailableTodaySection />
       <NearYouSection />
+      <footer className="home-section">
+        <Link className="control-focus inline-flex min-h-11 items-center text-sm text-primary underline" to="/grievance-redressal">
+          Grievance Redressal
+        </Link>
+      </footer>
     </main>
   );
 }

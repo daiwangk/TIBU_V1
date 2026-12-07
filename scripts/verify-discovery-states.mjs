@@ -15,6 +15,7 @@ export const discoveryFixture = {
     if (!path.endsWith('/src/services/mock/index.js')) return;
 
     const fallbacks = {
+      getSession: 'fixture?.session ?? (fixture?.role ? { userId: "discovery-viewer" } : null)',
       getMe: "fixture?.emptyProfile ? null : fixture?.profile ?? { id: 'discovery-viewer', role: fixture?.role ?? 'customer', email: 'fixture@example.invalid', fullName: 'Test customer', notifyDigest: true }",
       signOut: 'undefined',
       getMyBusiness: 'structuredClone(fixture?.shop ?? null)',

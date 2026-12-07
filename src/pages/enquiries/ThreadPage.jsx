@@ -10,6 +10,7 @@ import Skeleton from '../../components/ui/Skeleton.jsx';
 import useAppBack from '../../lib/useAppBack.js';
 import { useMarkThreadRead, useSendEnquiry, useSendMessage, useThread } from '../../queries/enquiries.js';
 import MessageBubble from './MessageBubble.jsx';
+import ReportButton from '../grievance/ReportButton.jsx';
 import ThreadComposer from './ThreadComposer.jsx';
 import useThreadComposer from './useThreadComposer.js';
 import useThreadViewport from './useThreadViewport.js';
@@ -95,6 +96,7 @@ function Conversation({ as, threadId }) {
             )}
           </div>
 
+          {thread && <ReportButton targetType="thread" targetId={threadId} />}
           <IconButton
             label="Refresh conversation"
             onClick={() => refetch()}

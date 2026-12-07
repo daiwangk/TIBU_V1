@@ -24,30 +24,6 @@ import { getSavedIds, listSavedBusinesses, listSavedProducts, setSaved } from '.
 import { trackView, listRecent, listConnected } from './activity.js';
 import { deletePushSubscription, savePushSubscription } from './push.js';
 import {
-  addVideo,
-  becomeSeller,
-  deleteProduct,
-  getMyBusiness,
-  getMyStats,
-  getSubmitChecklist,
-  listMyProducts,
-  removeBusinessImage,
-  removeProductImage,
-  removeVideo,
-  saveMyBusiness,
-  saveMyContacts,
-  saveProduct,
-  setAvailableToday,
-  submitForReview,
-  uploadBusinessImage,
-  uploadProductImage,
-} from './seller.js';
-import {
-  listApplications,
-  getApplication,
-  decideApplication,
-} from './admin.js';
-import {
   findMyThread,
   getThread,
   listMyThreads,
@@ -76,26 +52,29 @@ export {
 };
 export { getSavedIds, listSavedBusinesses, listSavedProducts, setSaved };
 export { trackView, listRecent, listConnected };
-export {
-  becomeSeller,
-  getMyBusiness,
-  saveMyBusiness,
-  saveMyContacts,
-  listMyProducts,
-  saveProduct,
-  deleteProduct,
-  addVideo,
-  removeVideo,
-  getSubmitChecklist,
-  submitForReview,
-  setAvailableToday,
-  getMyStats,
-  uploadBusinessImage,
-  removeBusinessImage,
-  uploadProductImage,
-  removeProductImage,
-};
-export { listApplications, getApplication, decideApplication };
+const loadSellerMethod = (name) => async (...args) => (await import('./seller.js'))[name](...args);
+const loadAdminMethod = (name) => async (...args) => (await import('./admin.js'))[name](...args);
+
+export const addVideo = loadSellerMethod('addVideo');
+export const becomeSeller = loadSellerMethod('becomeSeller');
+export const deleteProduct = loadSellerMethod('deleteProduct');
+export const getMyBusiness = loadSellerMethod('getMyBusiness');
+export const getMyStats = loadSellerMethod('getMyStats');
+export const getSubmitChecklist = loadSellerMethod('getSubmitChecklist');
+export const listMyProducts = loadSellerMethod('listMyProducts');
+export const removeBusinessImage = loadSellerMethod('removeBusinessImage');
+export const removeProductImage = loadSellerMethod('removeProductImage');
+export const removeVideo = loadSellerMethod('removeVideo');
+export const saveMyBusiness = loadSellerMethod('saveMyBusiness');
+export const saveMyContacts = loadSellerMethod('saveMyContacts');
+export const saveProduct = loadSellerMethod('saveProduct');
+export const setAvailableToday = loadSellerMethod('setAvailableToday');
+export const submitForReview = loadSellerMethod('submitForReview');
+export const uploadBusinessImage = loadSellerMethod('uploadBusinessImage');
+export const uploadProductImage = loadSellerMethod('uploadProductImage');
+export const listApplications = loadAdminMethod('listApplications');
+export const getApplication = loadAdminMethod('getApplication');
+export const decideApplication = loadAdminMethod('decideApplication');
 export {
   sendEnquiry,
   findMyThread,

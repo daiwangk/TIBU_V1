@@ -95,6 +95,9 @@ export function mapSupabaseError(err) {
   if (message.startsWith('reason_required')) {
     return new AppError('validation', 'Add a reason', err);
   }
+  if (message === 'content_consent_required') {
+    return new AppError('validation', 'Reload the form and confirm the current content rights wording.', err);
+  }
   if (message.startsWith('product_not_in_business')) {
     return new AppError('validation', 'Choose a product from this shop.', err);
   }

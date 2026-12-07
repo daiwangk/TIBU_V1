@@ -64,6 +64,7 @@ export default function HelpPage() {
       missingMessage={address ? undefined : 'Support email is not configured.'}
     >
       {address && <SupportMessage address={address} />}
+      <Button to="/grievance-redressal" variant="secondary">Grievance Redressal</Button>
     </StaticPage>
   );
 }

@@ -12,6 +12,10 @@ const impl = useMock ? await import('./mock/index.js') : supabase;
 
 export const dataSource = useMock ? 'mock' : 'supabase';
 
+export function loadGrievanceService() {
+  return useMock ? import('./mock/grievance.js') : import('./supabase/grievance.js');
+}
+
 export const {
   listCategories,
   getCategory,

@@ -4,7 +4,9 @@ import ErrorState from '../../../components/ui/ErrorState';
 import Skeleton from '../../../components/ui/Skeleton';
 import { shouldToast, userMessage } from '../../../lib/errors';
 import { useSubmitChecklist, useSubmitForReview } from '../../../queries/seller';
+import { useGrievanceConfig } from '../../../queries/grievance';
 import FormAlert from '../../auth/FormAlert';
+import ContentConsent from '../ContentConsent';
 import { missingFromError } from './onboardingModel';
 import RejectionReason from './RejectionReason';
 
@@ -23,6 +25,8 @@ import RejectionReason from './RejectionReason';
 export default function ReviewStep({ business, onBack, onGoTo, onSubmitted }) {
   const checklist = useSubmitChecklist();
   const submit = useSubmitForReview();
+  const config = useGrievanceConfig();
+  const [accepted, setAccepted] = useState(null);
   const [failure, setFailure] = useState(null);
   const [serverMissing, setServerMissing] = useState(null);
   const canSubmit = business.status === 'draft' || business.status === 'rejected';
@@ -51,13 +55,16 @@ export default function ReviewStep({ business, onBack, onGoTo, onSubmitted }) {
 
   const missing = serverMissing ?? checklist.data.missing;
   const ready = missing.length === 0;
+  const version = config.data?.version;
+  const canConfirm = config.isSuccess && (!version || accepted === version);
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (!ready || !canConfirm) return;
     setFailure(null);
     setServerMissing(null);
     try {
-      await submit.mutateAsync();
+      await submit.mutateAsync(version);
       onSubmitted();
     } catch (err) {
       const fromServer = missingFromError(err);
@@ -92,9 +99,11 @@ export default function ReviewStep({ business, onBack, onGoTo, onSubmitted }) {
         </section>
       )}
 
+      <ContentConsent config={config} checked={Boolean(version && accepted === version)}
+        onChange={(checked) => setAccepted(checked ? version : null)} />
       <div className="flex gap-3">
         {onBack && <Button type="button" variant="secondary" size="lg" className="flex-1" onClick={onBack} disabled={submit.isPending}>Back</Button>}
-        <Button type="submit" size="lg" className="flex-[2]" disabled={!ready} loading={submit.isPending}>
+        <Button type="submit" size="lg" className="flex-[2]" disabled={!ready || !canConfirm} loading={submit.isPending}>
           {business.status === 'rejected' ? 'Resubmit for review' : 'Submit for review'}
         </Button>
       </div>

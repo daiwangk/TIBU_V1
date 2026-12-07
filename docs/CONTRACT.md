@@ -1,4 +1,13 @@
-# Service contract v1.2
+# Service contract v1.3
+
+## Grievance and seller content consent
+
+- `loadGrievanceService()` loads the route-scoped adapter. `getGrievanceConfig()` returns `{ version, text, draft }` or `null` when the backend has yet to roll out.
+- `submitComplaint({ targetType, targetId, reason, details, email, requestId })` returns a UUID complaint ID. Target types are `product`, `business` and `thread`. Reasons are `misleading`, `rights`, `abuse`, `unsafe` and `other`. Details are trimmed and limited to 2,000 characters. Guests supply an email for public listing reports. A thread report requires a signed-in participant. Retries for the same submission reuse its request UUID.
+- `listMyComplaints(offset)` returns up to 20 records with `id, targetType, reason, status, reply, createdAt, resolvedAt`. Status values are `new`, `in_review`, `resolved` and `rejected`. The list is newest-first.
+- `listAdminComplaints({ status, offset })` returns up to 20 oldest-first rows with additional `targetId, reporterId, guestEmail, details, adminNote`. An empty filter returns all statuses. `listComplaintHistory(id, offset)` returns newest-first changes with `id, actorId, status, adminNote, reply, createdAt`. `reviewComplaint({ id, status, adminNote, reply, revision })` applies changes only if the audit revision matches. Audit records are append-only.
+- A backend with consent active requires `submitForReview(consentVersion)` and `saveProduct({ ...input, consentVersion })`. The database stores the accepted version, authenticated user, target and server timestamp in the same transaction as the write. Product media rows require consent for the active version.
+
 
 > v1.2.2 (15 Oct 2026): §7 gains `resendConfirmation(email)` for the "Resend email" buttons on the auth screens (B3.1). Additive; no shape changed.
 
