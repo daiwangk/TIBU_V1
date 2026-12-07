@@ -48,9 +48,10 @@ export async function listMyComplaints(offset) {
     }));
 }
 
-export async function listAdminComplaints({ status, offset }) {
+export async function listAdminComplaints({ status, targetType, offset }) {
   await requireAdmin();
-  return complaints.filter((c) => !status || c.status === status).slice(offset, offset + 20);
+  return complaints.filter((c) => (!status || c.status === status) && (!targetType || c.targetType === targetType))
+    .slice(offset, offset + 20);
 }
 
 export async function listComplaintHistory(id, offset = 0) {
