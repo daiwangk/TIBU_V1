@@ -29,7 +29,50 @@ The hosted tests used disposable accounts and reported status and aggregate resu
 
 The isolated production-mode browser check with the flag unset had no settings entry, deletion network requests or browser errors. The direct settings route returned to Profile.
 
-The deployed last-admin request, an already-open hosted browser tab, and full managed-log sink verification remain release gates. Cleanup confirmed zero fixture users, objects, Vault entries, fault triggers and pending jobs.
+Earlier fixture cleanup confirmed zero fixture users, objects, Vault entries, fault triggers and pending jobs.
+
+## Final gate evidence — 8 December 2026 (IST)
+
+### Deployed dev administrator guard
+
+All requests went through the deployed `delete-account` function on `lxsnktdqjwgiymlakwem`. Only disposable accounts were deletion targets. A short role lease with a timed restore kept the real dev administrators out of the count during each case. Original roles were restored between cases and at the end.
+
+| Administrators at dispatch | Response | State while the test lease was active |
+|---|---|---|
+| One | `409 last_admin` | Auth user and profile present, no deletion job, one administrator |
+| Two, one requester | `200 deleted` | Requester Auth user and profile absent, no deletion job, one administrator |
+| Two, both requests queued in one commit | One `200 deleted` and one `409 last_admin` | One admin and its Auth user remained, no deletion jobs |
+
+Final cleanup found both original dev admins, zero fixture users, zero deletion jobs, zero temporary cron jobs and zero temporary HTTP extensions.
+
+### Open buyer tabs
+
+Seller removal revalidation now includes Home and Search catalog queries, Business details, the conversation inbox and the open thread. Archived conversations keep the earlier messages and omit the composer. If a stale tab tries to send before the update arrives, the business-unavailable response triggers a conversation refetch. Added regression coverage for archive rendering and invalidation on revision and refocus.
+
+Cloudflare Access intercepted the exact branch preview. The local Chromium environment disconnected before the hosted four-tab run. Keep this gate open until a signed-in buyer can verify Home, Search, Business and thread in Chromium over a real dev deletion.
+
+### Managed log scan
+
+Scanned dev `event_message` plus structured `log_attributes` from 22:30 IST on 7 December through the retest and cleanup. The log query returned counts only. No matched values were copied to the PR. Scans matched email form, JWT/secret form, password-assignment form and UUID form. UUID form identifies a shape that also occurs in request and execution IDs. The two structured user-ID fields queried were empty.
+
+| Source | Lines | Email form | Token form | Password-like | UUID form |
+|---|---:|---:|---:|---:|---:|
+| Function console | 26 | 0 | 0 | 0 | 26 |
+| Function gateway | 25 | 0 | 0 | 0 | 25 |
+| Postgres | 334 | 11 | 9 | 3 | 21 |
+
+The retest window from 00:48 IST on 8 December contained zero email, token or password-form matches across the three sources. Earlier token matches were in Postgres fixture SQL and log metadata. The newer hosted harness generated credentials on dev, kept Authorization values out of SQL literals and returned only status and existence checks. Fixture responses, Vault secrets and users were removed. Continue to keep passwords and bearer tokens out of SQL text and out of diagnostics. The earlier hosted log matches remain visible under managed retention, so the all-runs gate remains open.
+
+### Build targets and flags
+
+| Build | Supabase target | Grievance / deletion | Where configured and evidence |
+|---|---|---|---|
+| Production Pages | `tibu-prod` (`srsffetceelvlciscfat`) is the documented production target | Off / off by default, keep both off until rollout | Pages **Production** build variables. Current dashboard values were not re-read. |
+| Cloudflare branch previews | `tibu-dev` (`lxsnktdqjwgiymlakwem`) is the configured target documented for previews | Auto grievance opt-in requires the dev Supabase URL and Supabase data source / deletion requires explicit opt-in and capability | Pages **Preview** build variables plus `vite.config.js`. Cloudflare Access blocked inspection of the deployed bundle. |
+| Separate `main` preview | Backend unverified | Neither flag auto-enables for `main` | Requires readback of the deployment settings or the served bundle. |
+| Local dev | Default mock without Supabase. The isolated live-test build was configured for tibu-dev | Both default off. The isolated test config explicitly opted in to deletion | `.env.example` and ignored `.env.local`. No shared environment settings changed. |
+
+Dev has both Edge Functions active and all four feature migrations. Leave this PR unmerged while any gate remains open. The production runbook remains unexecuted.
 
 ## Production
 
