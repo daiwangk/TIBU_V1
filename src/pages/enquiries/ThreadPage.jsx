@@ -57,6 +57,9 @@ function Conversation({ as, threadId }) {
   });
   const { viewportRef, messagesRef, onScroll, following, hasNewMessages, jumpToLatest } =
     useThreadViewport(messages.at(-1)?.id);
+  useEffect(() => {
+    if (composer.sendError?.code === 'business_not_available') void refetch();
+  }, [composer.sendError, refetch]);
   const lastReadAttempt = useRef(null);
   const blockingError = isError && !(isRefetchError && thread);
 
