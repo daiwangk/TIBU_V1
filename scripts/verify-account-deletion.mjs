@@ -6,7 +6,8 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const [toolsDirectory, projectDirectory] = process.argv.slice(2);
+const [toolsDirectory, projectDirectory, mode] = process.argv.slice(2);
+const enabled = mode !== '--off';
 const requireTools = createRequire(resolve(toolsDirectory, 'package.json'));
 const requireProject = createRequire(resolve(projectDirectory, 'package.json'));
 const requireLighthouse = createRequire(requireTools.resolve('lighthouse'));
@@ -29,11 +30,12 @@ const backend = createServer(async (req, res) => {
   if (path === '/auth/v1/user') return json(200, user);
   if (path === '/rest/v1/profiles') return json(200, [{ id: user.id, full_name: 'Fixture Buyer', role: 'customer' }]);
   if (path === '/rest/v1/rpc/unread_counts') return json(200, [{ notifications: 0, enquiries: 0 }]);
-  if (path === '/rest/v1/rpc/account_deletion_available') return json(200, true);
+  if (enabled && path === '/realtime/v1/websocket') return res.writeHead(404).end();
+  if (enabled && path === '/rest/v1/rpc/account_deletion_available') return json(200, true);
   if (/^\/rest\/v1\/(categories|rpc\/search_products|rpc\/search_businesses|recent_views|saved_products|saved_businesses)$/.test(path)) {
     return json(200, []);
   }
-  if (path === '/functions/v1/delete-account') {
+  if (enabled && path === '/functions/v1/delete-account') {
     let raw = '';
     for await (const chunk of req) raw += chunk;
     const input = JSON.parse(raw);
@@ -62,6 +64,8 @@ try {
   const backendUrl = `http://127.0.0.1:${backend.address().port}`;
   Object.assign(process.env, { VITE_DATA_SOURCE: 'supabase', VITE_SUPABASE_URL: backendUrl,
     VITE_SUPABASE_ANON_KEY: 'account-deletion-fixture-key', VITE_SENTRY_DSN: '' });
+  if (enabled) process.env.VITE_FEATURES_ACCOUNT_DELETION = 'true';
+  else delete process.env.VITE_FEATURES_ACCOUNT_DELETION;
   const config = { root: resolve(projectDirectory), envDir: false, logLevel: 'error', build: { outDir: directory } };
   await build(config);
   server = await preview({ ...config, preview: { host: '127.0.0.1', port: 0 } });
@@ -74,6 +78,7 @@ try {
     await page.setViewport({ width: 390, height: 844 });
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
+    if (!enabled) page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
     await page.evaluateOnNewDocument((fixtureUser) => {
       if (sessionStorage.getItem('fixture-auth-seeded')) return;
       sessionStorage.setItem('fixture-auth-seeded', 'true');
@@ -83,31 +88,44 @@ try {
       }));
     }, user);
     await page.goto(origin + '/profile');
-    await page.waitForSelector('a[href="/profile/settings"]');
-    await page.click('a[href="/profile/settings"]');
-    await waitForText(page, 'Permanently remove your account');
-    await page.click('main button');
-    await page.waitForSelector('input[name=password]');
-    assert.equal(await page.$eval('button[type=submit]', (element) => element.disabled), true);
-    await page.evaluate(() => localStorage.setItem('tibu.recent', '[]'));
-    await page.type('input[name=password]', 'test-password');
-    await page.type('input[name=confirmation]', 'DELETE');
-    await page.click('button[type=submit]');
-    await waitForText(page, 'We could not finish deleting your account');
-    await page.type('input[name=password]', 'test-password');
-    await page.click('button[type=submit]');
-    await page.waitForFunction(() => location.pathname === '/', { timeout: 10_000 });
-    await waitForText(page, 'Your Tibu account was deleted');
-    assert.equal(await page.evaluate(() => localStorage.getItem('tibu.recent')), null);
-    assert.equal(await page.evaluate(() => localStorage.getItem('sb-127-auth-token')), null);
-    assert.equal(logout, true);
-    assert.equal(calls, 2);
-    await page.goto(origin + '/profile');
-    await waitForText(page, 'Your Tibu account');
-    assert.equal(await page.$('a[href="/profile/settings"]'), null);
-    assert.deepEqual(unexpected, []);
-    assert.deepEqual(errors, []);
-    console.log('PASS account deletion browser retry, Home redirect, session cleanup and guest reload');
+    if (!enabled) {
+      await waitForText(page, 'Fixture Buyer');
+      assert.equal(await page.$('a[href="/profile/settings"]'), null);
+      assert.equal(await page.evaluate(() => document.body.innerText.includes('Delete account')), false);
+      await page.goto(origin + '/profile/settings');
+      await page.waitForFunction(() => location.pathname === '/profile');
+      await waitForText(page, 'Fixture Buyer');
+      assert.equal(calls, 0);
+      assert.deepEqual(unexpected, []);
+      assert.deepEqual(errors, []);
+      console.log('PASS default-off account deletion: no entry, requests or errors against a backend without the function');
+    } else {
+      await page.waitForSelector('a[href="/profile/settings"]');
+      await page.click('a[href="/profile/settings"]');
+      await waitForText(page, 'Permanently remove your account');
+      await page.click('main button');
+      await page.waitForSelector('input[name=password]');
+      assert.equal(await page.$eval('button[type=submit]', (element) => element.disabled), true);
+      await page.evaluate(() => localStorage.setItem('tibu.recent', '[]'));
+      await page.type('input[name=password]', 'test-password');
+      await page.type('input[name=confirmation]', 'DELETE');
+      await page.click('button[type=submit]');
+      await waitForText(page, 'We could not finish deleting your account');
+      await page.type('input[name=password]', 'test-password');
+      await page.click('button[type=submit]');
+      await page.waitForFunction(() => location.pathname === '/', { timeout: 10_000 });
+      await waitForText(page, 'Your Tibu account was deleted');
+      assert.equal(await page.evaluate(() => localStorage.getItem('tibu.recent')), null);
+      assert.equal(await page.evaluate(() => localStorage.getItem('sb-127-auth-token')), null);
+      assert.equal(logout, true);
+      assert.equal(calls, 2);
+      await page.goto(origin + '/profile');
+      await waitForText(page, 'Your Tibu account');
+      assert.equal(await page.$('a[href="/profile/settings"]'), null);
+      assert.deepEqual(unexpected, []);
+      assert.deepEqual(errors, []);
+      console.log('PASS account deletion browser retry, Home redirect, session cleanup and guest reload');
+    }
   } finally {
     browser.disconnect();
   }

@@ -9,6 +9,7 @@ let calls;
 let objects;
 let failStorage;
 let lastAdmin;
+let rateScope;
 
 function request(input = { confirmation: 'DELETE', password: 'correct' }, authorization = 'Bearer caller-token') {
   return handle(new Request(url + '/functions/v1/delete-account', {
@@ -24,14 +25,20 @@ beforeEach(async () => {
   objects = [{ bucket: 'avatars', object_name: userId + '/profile.webp' }];
   failStorage = false;
   lastAdmin = false;
+  rateScope = '';
   vi.stubGlobal('Deno', {
     env: { get: (key) => key === 'SUPABASE_URL' ? url : 'fixture-key' },
     serve: (handler) => { handle = handler; },
   });
   vi.stubGlobal('fetch', vi.fn(async (resource, { headers, method, body } = {}) => {
     const path = new URL(resource).pathname;
-    calls.push(path);
     const input = body ? JSON.parse(body) : null;
+    if (path === '/rest/v1/rpc/take_account_deletion_attempt') {
+      expect(['account', 'network']).toContain(input.p_scope);
+      expect(input.p_fingerprint).toMatch(/^[0-9a-f]{64}$/);
+      return Response.json(input.p_scope === rateScope ? 90 : 0);
+    }
+    calls.push(path);
     if (path === '/auth/v1/user') {
       return headers.Authorization === 'Bearer caller-token'
         ? Response.json({ id: userId, email })
@@ -76,6 +83,14 @@ beforeEach(async () => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('delete-account Edge handler', () => {
+  it('throttles the account before checking its password', async () => {
+    rateScope = 'account';
+    const result = await request();
+    expect(result.status).toBe(429);
+    expect(result.headers.get('Retry-After')).toBe('90');
+    expect(calls).toEqual(['/auth/v1/user']);
+  });
+
   it('rejects unauthenticated and wrong-password attempts before deleting anything', async () => {
     expect((await request(undefined, '')).status).toBe(401);
     expect((await request(undefined, 'Bearer other-token')).status).toBe(401);

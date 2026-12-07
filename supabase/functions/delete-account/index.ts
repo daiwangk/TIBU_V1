@@ -10,6 +10,9 @@ const serviceHeaders = {
   Authorization: 'Bearer ' + serviceKey,
   'Content-Type': 'application/json',
 };
+const encoder = new TextEncoder();
+const hmacKey = crypto.subtle.importKey('raw', encoder.encode(serviceKey),
+  { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
 
 async function boundedJson(request: Request) {
   const reader = request.body?.getReader();
@@ -36,6 +39,17 @@ function serviceRequest(path: string, method: string, body?: unknown) {
     body: body === undefined ? undefined : JSON.stringify(body),
     signal: AbortSignal.timeout(15_000),
   });
+}
+
+async function limit(scope: 'network' | 'account', value: string) {
+  const input = encoder.encode('delete-account:' + scope + ':' + value);
+  const bytes = new Uint8Array(await crypto.subtle.sign('HMAC', await hmacKey, input));
+  const fingerprint = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  const result = await serviceRequest('/rest/v1/rpc/take_account_deletion_attempt', 'POST', {
+    p_scope: scope, p_fingerprint: fingerprint,
+  });
+  if (!result.ok) throw new Error('Rate limit unavailable');
+  return await result.json() as number;
 }
 
 async function removeAccountObjects(userId: string) {
@@ -69,6 +83,10 @@ Deno.serve(async (request) => {
     Vary: 'Origin',
   });
   const reply = (status: number, code: string) => Response.json({ code }, { status, headers });
+  const limited = (seconds: number) => {
+    headers.set('Retry-After', String(seconds));
+    return reply(429, 'rate_limited');
+  };
   if (!isDev && Deno.env.get('ACCOUNT_DELETION_ENABLED') !== 'true') return reply(404, 'unavailable');
   if (origin) {
     if (!pagesOrigin.test(origin) && !(isDev && localOrigin.test(origin))) {
@@ -85,6 +103,10 @@ Deno.serve(async (request) => {
   if (!bearer?.startsWith('Bearer ')) return reply(401, 'auth_required');
 
   try {
+    const forwarded = request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim();
+    const network = request.headers.get('cf-connecting-ip') ?? forwarded ?? 'unknown';
+    const networkDelay = await limit('network', network);
+    if (networkDelay > 0) return limited(networkDelay);
     let input;
     try {
       input = await boundedJson(request);
@@ -106,6 +128,8 @@ Deno.serve(async (request) => {
     if (typeof id !== 'string' || !uuid.test(id) || typeof email !== 'string') {
       return reply(401, 'auth_required');
     }
+    const accountDelay = await limit('account', id);
+    if (accountDelay > 0) return limited(accountDelay);
 
     const proof = await fetch(url + '/auth/v1/token?grant_type=password', {
       method: 'POST',
@@ -113,7 +137,7 @@ Deno.serve(async (request) => {
       body: JSON.stringify({ email, password: input.password }),
       signal: AbortSignal.timeout(10_000),
     });
-    if (proof.status === 429) return reply(429, 'rate_limited');
+    if (proof.status === 429) return limited(900);
     if (proof.status >= 500) return reply(503, 'retry');
     if (!proof.ok) return reply(403, 'incorrect_password');
     const { user, access_token: proofToken } = await proof.json();
@@ -147,3 +171,4 @@ Deno.serve(async (request) => {
     return reply(503, 'retry');
   }
 });
+

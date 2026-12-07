@@ -41,6 +41,8 @@ jobs:
         run: npm run check:size
       - name: Prepare isolated Lighthouse tooling
         run: npm install --prefix "$RUNNER_TEMP/tibu-lighthouse" --registry https://registry.npmjs.org/ --ignore-scripts --no-fund --no-audit lighthouse@13.6.0
+      - name: Verify default-off deletion against the legacy API
+        run: node head/scripts/verify-account-deletion.mjs "$RUNNER_TEMP/tibu-lighthouse" head --off
       - name: Verify account deletion in Chromium
         run: node head/scripts/verify-account-deletion.mjs "$RUNNER_TEMP/tibu-lighthouse" head
       - name: Verify the tibu-dev Edge Function deployment

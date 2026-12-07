@@ -76,7 +76,7 @@ begin
     or exists (select 1 from public.notifications where user_id = buyer)
   then raise exception 'Buyer data still exists'; end if;
   if not exists (select 1 from auth.users where id = buyer)
-    or not exists (select 1 from public.account_deletion_jobs where user_id = buyer)
+    or not exists (select 1 from public.account_deletion_jobs where subject_key = public.account_deletion_fingerprint('account', buyer))
   then raise exception 'A failed external cleanup cannot resume'; end if;
   if not exists (select 1 from public.reviews where id = buyer_review and reviewer_name = 'Deleted user' and user_id is null)
     or not exists (select 1 from public.enquiry_messages where enquiry_id = buyer_thread and body = 'Buyer message' and sender_id is null)
@@ -122,7 +122,8 @@ begin
   select count(*) into audit_count from public.account_deletion_audit;
   delete from auth.users where id in (buyer, seller);
   if (select count(*) from public.account_deletion_audit) <> audit_count + 2
-    or exists (select 1 from public.account_deletion_jobs where user_id in (buyer, seller))
+    or exists (select 1 from public.account_deletion_jobs where subject_key in (
+       public.account_deletion_fingerprint('account', buyer), public.account_deletion_fingerprint('account', seller)))
   then raise exception 'Auth deletion did not finalise the jobs and write the audit'; end if;
 
   update public.profiles set role = 'customer' where role = 'admin' and id <> admin_user;

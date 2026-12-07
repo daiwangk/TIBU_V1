@@ -22,6 +22,11 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-07 - Account deletion rollout safeguards
+- Added the default-off account deletion flag, a legacy-backend browser check, an authenticated REST/Storage guard, a rate limiter and catalog invalidation.
+- Deployed the guards and private job migrations and the updated Edge Function only to tibu-dev. Hosted buyer, old-token and interrupted-Storage checks passed.
+- Consolidated the production release procedure in [the production rollout](build/15_PRODUCTION_ROLLOUT.md). No production rollout commands ran.
+
 ### 2026-12-07 - Account deletion
 - Added the lazy Account settings route, password confirmation, browser session cleanup, and read-only anonymised chat history.
 - Applied migration `20261207170743_account_deletion.sql` and deployed Edge Function `delete-account` only to `tibu-dev`. The SQL test passed for permission isolation, retry, retained history, seller visibility, the audit and last-admin protection.

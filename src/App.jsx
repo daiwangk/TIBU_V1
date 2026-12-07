@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom';
 import { GateResumer } from './app/GateResumer.jsx';
 import { RequireAuth, RequireRole } from './app/guards.jsx';
 import LoginSheet from './components/LoginSheet';
@@ -19,7 +19,8 @@ import AppShell from './layouts/AppShell';
 import HomePage from './pages/home/HomePage';
 
 const AboutPage = lazy(() => import('./pages/static/AboutPage'));
-const AccountSettingsPage = lazy(() => import('./pages/profile/AccountSettingsPage'));
+const AccountSettingsPage = import.meta.env.VITE_FEATURES_ACCOUNT_DELETION === 'true'
+  ? lazy(() => import('./pages/profile/AccountSettingsPage')) : null;
 const AdminApplicationPage = lazy(() => import('./pages/admin/AdminApplicationPage'));
 const AdminListPage = lazy(() => import('./pages/admin/AdminListPage'));
 const AuthCallbackPage = lazy(() => import('./pages/auth/AuthCallbackPage'));
@@ -68,7 +69,8 @@ function AppRoutes() {
         <Route path="/connected" element={<RequireAuth><ConnectedPage /></RequireAuth>} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/profile/edit" element={<RequireAuth><EditProfilePage /></RequireAuth>} />
-        <Route path="/profile/settings" element={<RequireAuth><AccountSettingsPage /></RequireAuth>} />
+        <Route path="/profile/settings" element={AccountSettingsPage
+          ? <RequireAuth><AccountSettingsPage /></RequireAuth> : <Navigate to="/profile" replace />} />
         <Route path="/profile/complaints" element={<RequireAuth><ComplaintsPage /></RequireAuth>} />
         <Route path="/enquiries" element={<RequireAuth><InboxPage /></RequireAuth>} />
         <Route path="/enquiries/:threadId" element={<RequireAuth><ThreadPage /></RequireAuth>} />

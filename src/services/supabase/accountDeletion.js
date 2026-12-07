@@ -2,6 +2,14 @@ import { AppError } from '../errors.js';
 import { getSupabase } from './client.js';
 import { mapSupabaseError } from './errors.js';
 
+export function watchDiscoveryRevision(onChange, onStatus) {
+  const client = getSupabase();
+  const channel = client.channel('discovery-revision')
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'discovery_revision' }, onChange)
+    .subscribe((status) => onStatus(status === 'SUBSCRIBED'));
+  return () => { void client.removeChannel(channel); };
+}
+
 export async function isAccountDeletionAvailable() {
   const { data, error } = await getSupabase().rpc('account_deletion_available');
   if (error?.code === 'PGRST202' || error?.code === '42883') return false;

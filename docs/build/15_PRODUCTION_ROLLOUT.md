@@ -1,0 +1,76 @@
+# Production rollout for grievance and account deletion
+
+Run this only with explicit production release approval. The target is `tibu-prod` (`srsffetceelvlciscfat`), never the dev project `lxsnktdqjwgiymlakwem`. Record the approved release SHA, consent wording and version, release owner, rollback owner, and smoke window. Use an isolated checkout of that SHA. Keep passwords, connection strings, Storage and service credentials outside git and CI logs. Keep both production frontend flags off until step 4.
+
+## 1. Back up first
+
+Configure a PostgreSQL service called `tibu-prod-maintenance` using the production direct or session pooler address and SSL. Supply its password through a protected password file or the release secret store. Use a `pg_dump` version at least as recent as the server. Confirm the connection resolves to the verified project in the dashboard before running any command. If the managed project has a pre-existing PostgREST pre-request hook, record its value and stop until the release includes a reviewed integration.
+
+```bash
+set -euo pipefail
+umask 077
+PROD_REF=srsffetceelvlciscfat
+DB='service=tibu-prod-maintenance'
+BACKUP_DIR="$APPROVED_PRIVATE_BACKUP_DIR"
+STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+BACKUP="$BACKUP_DIR/tibu-prod-$STAMP.dump"
+pg_dump --dbname="$DB" --format=custom --file="$BACKUP"
+pg_restore --list "$BACKUP" > "$BACKUP.manifest"
+sha256sum "$BACKUP" > "$BACKUP.sha256"
+```
+
+Verify that the manifest includes the public and Auth data and grants, Storage metadata, and Supabase migration history. Back up the actual `avatars` and `business-media` objects separately through the project’s approved Storage export. Record an object inventory and check counts and sample checksums. The database backup covers metadata only. Rehearse restoration to an isolated project and require the rollback owner to confirm the backup before continuing.
+
+## 2. Apply reviewed migrations in order
+
+Schedule a maintenance window for seller writes. The grievance migration changes the write path for onboarding and listings before the enabled browser assets are available. Coordinate older tabs and resume seller writes only after step 4 passes.
+
+```bash
+supabase link --project-ref "$PROD_REF"
+supabase migration list --linked
+supabase db push --linked --dry-run
+```
+
+Confirm the dry run lists only the approved pending versions, in this order. Versions already present in production must match the reviewed history. Stop for unexpected pending migrations or drift.
+
+1. `20261207123452_grievances_consent.sql`
+2. `20261207170743_account_deletion.sql`
+3. `20261207182545_account_deletion_guards.sql`
+4. `20261207185053_account_deletion_private_jobs.sql`
+
+If consent approval requires a new version, include its separately reviewed migration and update the expected list before running the push. Finish any pending deletion jobs before changing the queue schema.
+
+```bash
+supabase db push --linked
+supabase migration list --linked
+```
+
+Record the applied versions and verify the grievance config, deletion grants, REST pre-request hook, Storage policies, and discovery revision publication. Keep the flags off until both functions are ready.
+
+## 3. Deploy the functions
+
+```bash
+supabase functions deploy submit-complaint --project-ref "$PROD_REF" --no-verify-jwt
+supabase functions deploy delete-account --project-ref "$PROD_REF" --no-verify-jwt
+```
+
+The functions verify user sessions in their handlers. Confirm the expected origins against the production domain and verify that server credentials exist only in the Supabase function environment. Confirm the deletion function stays disabled outside dev until explicitly enabled. Record basic HTTP status and code only when checking both endpoints.
+
+## 4. Enable the features
+
+Enable only after the migration and deployed function checks pass. Allow the server-side deletion function with `supabase secrets set ACCOUNT_DELETION_ENABLED=true --project-ref "$PROD_REF"`. In Cloudflare Pages → Settings → Variables and Secrets → Production, set `VITE_FEATURES_GRIEVANCE=true` and `VITE_FEATURES_ACCOUNT_DELETION=true`. Build and deploy the approved release SHA. Verify the deployed assets query `srsffetceelvlciscfat` and pass the production bundle guard. Require a fresh client reload before testing seller writes.
+
+## 5. Smoke-test with disposable production accounts
+
+- With an approved synthetic listing and accounts, verify guest report, signed-in report, admin resolution, consent onboarding, and product add and edit. Check that a non-admin cannot view private complaint data.
+- Seed a disposable buyer with saved and recent items, notifications, an avatar, a review, and a chat. Seed a disposable seller with a listing, product, media, a received review, and an enquiry. Delete each through Profile → Account settings. Verify Auth, Storage, personal rows, retained anonymised reviews and chat, closed replies, and disappearance from fresh Home and Search and an already-open tab.
+- Keep production administrators intact during the smoke. Exercise the last-admin branch on the isolated restoration or staging environment, then verify a disposable admin can self-delete while real administrators remain present.
+- Verify rejected old credentials without exporting tokens. Keep application and test output limited to status codes and aggregate assertions. Review the hosted Auth and gateway audit policy before enabling the release.
+- Clear only the disposable smoke data. Record the release SHA, migration versions, Edge deployment versions, and each outcome. Reopen seller writes when these checks pass.
+
+## 6. Roll back
+
+1. Disable new deletion attempts first. Set `ACCOUNT_DELETION_ENABLED=false` on the verified project and set `VITE_FEATURES_ACCOUNT_DELETION=false` on Cloudflare Production, then redeploy. Review in-flight deletion jobs and reconcile finished operations. Keep the hardened REST and Storage protections while reviewing recovery.
+2. If grievance is affected, pause seller writes and stop accepting complaints before disabling its UI. Keep the compatible consent frontend available while consent enforcement is active. Disable `VITE_FEATURES_GRIEVANCE` and redeploy only after restoring a compatible seller write path. If you use the checked-in grievance rollback script, take a fresh backup, preserve required complaint and consent records, and rehearse in a transaction on an isolated restore. The script refuses to remove tables containing retained records.
+3. If account deletion has run, retain the nullable history foreign keys, audit rows and any pending retry jobs. Use a reviewed forward fix. If the REST hook itself must be removed, restore the previous setting and reload PostgREST after approval. Verify old-token protection through the replacement before reopening deletion.
+4. Use the database and Storage backups to recover collateral damage in isolation. A database rollback cannot restore Storage bytes or selectively undo completed deletions. Obtain approval before restoring any individual account or object. Reconcile migration history and repeat the seller write, browse, access and session smoke checks before reopening traffic.

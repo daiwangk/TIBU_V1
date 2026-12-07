@@ -327,6 +327,7 @@ Mock functions marked ❌ throw `AppError('unavailable_in_mock')`. The contract 
 
 | Method | Returns | Auth |
 |---|---|---|
+| `watchDiscoveryRevision(onChange, onStatus)` | Unsubscribe function | Public catalog updates without listing or account data |
 | `isAccountDeletionAvailable()` | `boolean` | User |
 | `deleteMyAccount({ password, confirmation })` | `void` after server deletion finishes | User re-authenticated with password and exact confirmation `DELETE` |
 | `clearDeletedAccountSession()` | `boolean`, indicating whether local cleanup needs a page reload | Current device |

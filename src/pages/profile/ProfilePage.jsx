@@ -102,7 +102,8 @@ export default function ProfilePage() {
           </>
         )}
         {status === 'authenticated' && <MemberContent />}
-        {status === 'authenticated' && <ProfileRows title="Settings" rows={settingsRows} />}
+        {import.meta.env.VITE_FEATURES_ACCOUNT_DELETION === 'true' && status === 'authenticated'
+          && <ProfileRows title="Settings" rows={settingsRows} />}
         <ProfileRows title="Tibu" rows={INFO_ROWS} />
         {status === 'authenticated' && <LogoutButton />}
       </main>

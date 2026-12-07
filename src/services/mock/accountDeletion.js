@@ -9,3 +9,7 @@ export async function deleteMyAccount() {
 }
 
 export async function clearDeletedAccountSession() {}
+
+export function watchDiscoveryRevision() {
+  return () => {};
+}

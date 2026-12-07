@@ -11,12 +11,8 @@
 
 The previous foreign keys cascaded through enquiries, messages and reviews. Those references now become null. Public reviews still require a visible business. A surviving conversation participant can read the history through the existing participant policy, and write policies block posts and status changes on archived conversations. Existing Auth access tokens can stay usable until expiry, so storage uploads additionally require a current profile. Only the service role can start deletion or collect paths. The audit stores a generated event ID and completion timestamp.
 
-The first transaction drops the profile and its private records and removes the seller from discovery. The deletion job retains the seller's Storage prefixes. The Edge Function removes objects through Storage, then deletes the Auth user. If an external call fails, retry with the same account and password. The job persists until Auth deletion commits.
+The first transaction drops the profile and its private records and removes the seller from discovery. The deletion job stores keyed fingerprints of the account and Storage prefixes. The fingerprints are generated using a database key unavailable to clients. The Edge Function removes objects through Storage, then deletes the Auth user. If an external call fails, retry with the same account and password. The job persists until Auth deletion commits.
 
-## Production, after explicit approval
+## Production
 
-1. Confirm the intended project is `srsffetceelvlciscfat` and identify the exact release commit. Back up the database including Auth and migration history. Back up the Storage objects separately and verify recovery against a disposable project.
-2. Review pending dev checks and ensure the production project has the grievance migration prerequisite. Apply the reviewed account-deletion migration and verify its version, grants and policies.
-3. Deploy the reviewed Edge Function server-side. Confirm its origin configuration covers the production site. Verify the endpoint on disposable accounts before enabling the production settings entry. The function requires `ACCOUNT_DELETION_ENABLED=true` outside dev. Keep all service credentials server-side.
-4. Deploy the approved frontend. Verify the Account settings entry, guest redirect and seller discovery with disposable production smoke accounts approved for that purpose.
-5. For an incident, disable the production Edge Function first and withdraw the settings entry. Review any in-progress jobs. Before processing deletions, a rollback can restore the prior schema. After any account has begun deletion, retain the nullable constraints and job records while repairing forward. A schema rollback cannot restore deleted Auth rows or Storage objects.
+Use the [production rollout](15_PRODUCTION_ROLLOUT.md) for the reviewed release order and recovery steps.
