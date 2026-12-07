@@ -201,7 +201,7 @@
 /**
  * @typedef {Object} EnquiryThread
  * @property {string} id
- * @property {string} businessId
+ * @property {string|null} businessId
  * @property {string} businessName
  * @property {string} customerName
  * @property {string|null} productId
@@ -213,8 +213,8 @@
  * @property {number} unreadCount
  */
 
-/** @typedef {{ thread: EnquiryThread & { businessSlug: string, businessLogoUrl: string|null }, messages: EnquiryMessage[] }} ThreadDetail */
-/** @typedef {{ id: string, threadId: string, fromMe: boolean, body: string, createdAt: string, readAt: string|null }} EnquiryMessage */
+/** @typedef {{ thread: EnquiryThread & { businessSlug: string, businessLogoUrl: string|null, readOnly?: boolean }, messages: EnquiryMessage[] }} ThreadDetail */
+/** @typedef {{ id: string, threadId: string, fromMe: boolean, body: string, createdAt: string, readAt: string|null, senderDeleted?: boolean }} EnquiryMessage */
 
 /**
  * @typedef {Object} Notification

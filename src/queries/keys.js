@@ -13,6 +13,7 @@ export const qk = {
   threads: (as) => ['threads', as], thread: (id) => ['thread', id], myThread: (businessId) => ['myThread', businessId],
   notifications: ['notifications'], unread: ['unread'], myStats: ['myStats'],
   grievanceConfig: ['grievanceConfig'],
+  accountDeletion: (userId) => ['accountDeletion', userId],
   complaints: ['complaints'],
   complaintList: (admin, userId, status, targetType) => ['complaints', userId, admin, status, targetType],
   complaintHistory: (userId, id, offset) => ['complaints', userId, 'history', id, offset],

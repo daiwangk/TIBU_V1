@@ -5,7 +5,7 @@
 - `loadGrievanceService()` loads the route-scoped adapter. `getGrievanceConfig()` returns `{ version, text, draft }` or `null` when the backend has yet to roll out.
 - `submitComplaint({ targetType, targetId, reason, details, email, requestId })` returns a UUID complaint ID. Target types are `product`, `business` and `thread`. Reasons are `misleading`, `rights`, `abuse`, `unsafe` and `other`. Details are trimmed and limited to 2,000 characters. Guests supply an email for public listing reports. A thread report requires a signed-in participant. Retries for the same submission reuse its request UUID.
 - `listMyComplaints(offset)` returns up to 20 records with `id, targetType, reason, status, reply, createdAt, resolvedAt`. Status values are `new`, `in_review`, `resolved` and `rejected`. The list is newest-first.
-- `listAdminComplaints({ status, offset })` returns up to 20 oldest-first rows with additional `targetId, reporterId, guestEmail, details, adminNote`. An empty filter returns all statuses. `listComplaintHistory(id, offset)` returns newest-first changes with `id, actorId, status, adminNote, reply, createdAt`. `reviewComplaint({ id, status, adminNote, reply, revision })` applies changes only if the audit revision matches. Audit records are append-only.
+- `listAdminComplaints({ status, targetType, offset })` returns up to 20 oldest-first rows with additional `targetId, reporterId, guestEmail, details, adminNote`. Omit a filter or pass an empty string to include all values for that filter. `listComplaintHistory(id, offset)` returns newest-first changes with `id, actorId, status, adminNote, reply, createdAt`. `reviewComplaint({ id, status, adminNote, reply, revision })` applies changes only if the audit revision matches. Audit records are append-only.
 - A backend with consent active requires `submitForReview(consentVersion)` and `saveProduct({ ...input, consentVersion })`. The database stores the accepted version, authenticated user, target and server timestamp in the same transaction as the write. Product media rows require consent for the active version.
 
 
@@ -246,15 +246,15 @@ Filtering by a parent slug includes its children.
  */
 /**
  * @typedef {Object} EnquiryThread   // my_enquiries(p_as) columns
- * @property {string} id  @property {string} businessId  @property {string} businessName
+ * @property {string} id  @property {string|null} businessId  @property {string} businessName
  * @property {string} customerName   // sellers can't read customer profiles directly (RLS); this is the only source
  * @property {string|null} productId  @property {string|null} productName
  * @property {'open'|'closed'} status  @property {string} lastMessageAt
  * @property {string} lastMessagePreview  @property {number} unreadCount   // unread for the viewer
  * @property {boolean} [lastMessageFromMe]  // inbox preview only, omitted when the author is unknown
  */
-/** @typedef {{ thread: EnquiryThread & { businessSlug: string, businessLogoUrl: string|null }, messages: EnquiryMessage[] }} ThreadDetail */
-/** @typedef {{ id: string, threadId: string, fromMe: boolean, body: string, createdAt: string, readAt: string|null }} EnquiryMessage */
+/** @typedef {{ thread: EnquiryThread & { businessSlug: string, businessLogoUrl: string|null, readOnly?: boolean }, messages: EnquiryMessage[] }} ThreadDetail */
+/** @typedef {{ id: string, threadId: string, fromMe: boolean, body: string, createdAt: string, readAt: string|null, senderDeleted?: boolean }} EnquiryMessage */
 /**
  * @typedef {Object} Notification
  * @property {string} id
@@ -322,6 +322,16 @@ Filtering by a parent slug includes its children.
 | | `deletePushSubscription(endpoint)` → `rpc('delete_push_subscription', { p_endpoint })` | `void` | user | ❌ |
 
 Mock functions marked ❌ throw `AppError('unavailable_in_mock')`. The contract test (`src/services/contract.test.js`) checks that both adapters export every name in `FUNCTION_NAMES`.
+
+`loadAccountDeletionService()` loads the adapter when Account settings opens.
+
+| Method | Returns | Auth |
+|---|---|---|
+| `isAccountDeletionAvailable()` | `boolean` | User |
+| `deleteMyAccount({ password, confirmation })` | `void` after server deletion finishes | User re-authenticated with password and exact confirmation `DELETE` |
+| `clearDeletedAccountSession()` | `boolean`, indicating whether local cleanup needs a page reload | Current device |
+
+The server derives the deletion target from the verified session. Mock mode returns an unavailable state. Anonymised chats still belong to the surviving participant and are read-only.
 
 ## 8. Code skeletons (copy these; don't redesign them)
 

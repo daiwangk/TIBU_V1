@@ -16,6 +16,10 @@ export function loadGrievanceService() {
   return useMock ? import('./mock/grievance.js') : import('./supabase/grievance.js');
 }
 
+export function loadAccountDeletionService() {
+  return useMock ? import('./mock/accountDeletion.js') : import('./supabase/accountDeletion.js');
+}
+
 export const {
   listCategories,
   getCategory,

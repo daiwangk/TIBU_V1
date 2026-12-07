@@ -24,14 +24,6 @@ import { getSavedIds, listSavedBusinesses, listSavedProducts, setSaved } from '.
 import { trackView, listRecent, listConnected } from './activity.js';
 import { deletePushSubscription, savePushSubscription } from './push.js';
 import {
-  findMyThread,
-  getThread,
-  listMyThreads,
-  markThreadRead,
-  sendEnquiry,
-  sendMessage,
-} from './enquiries.js';
-import {
   getUnreadCounts,
   listNotifications,
   markNotificationsRead,
@@ -54,6 +46,7 @@ export { getSavedIds, listSavedBusinesses, listSavedProducts, setSaved };
 export { trackView, listRecent, listConnected };
 const loadSellerMethod = (name) => async (...args) => (await import('./seller.js'))[name](...args);
 const loadAdminMethod = (name) => async (...args) => (await import('./admin.js'))[name](...args);
+const loadEnquiryMethod = (name) => async (...args) => (await import('./enquiries.js'))[name](...args);
 
 export const addVideo = loadSellerMethod('addVideo');
 export const becomeSeller = loadSellerMethod('becomeSeller');
@@ -75,14 +68,12 @@ export const uploadProductImage = loadSellerMethod('uploadProductImage');
 export const listApplications = loadAdminMethod('listApplications');
 export const getApplication = loadAdminMethod('getApplication');
 export const decideApplication = loadAdminMethod('decideApplication');
-export {
-  sendEnquiry,
-  findMyThread,
-  listMyThreads,
-  getThread,
-  sendMessage,
-  markThreadRead,
-};
+export const sendEnquiry = loadEnquiryMethod('sendEnquiry');
+export const findMyThread = loadEnquiryMethod('findMyThread');
+export const listMyThreads = loadEnquiryMethod('listMyThreads');
+export const getThread = loadEnquiryMethod('getThread');
+export const sendMessage = loadEnquiryMethod('sendMessage');
+export const markThreadRead = loadEnquiryMethod('markThreadRead');
 
 export { listNotifications, markNotificationsRead, getUnreadCounts };
 

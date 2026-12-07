@@ -19,6 +19,7 @@ import AppShell from './layouts/AppShell';
 import HomePage from './pages/home/HomePage';
 
 const AboutPage = lazy(() => import('./pages/static/AboutPage'));
+const AccountSettingsPage = lazy(() => import('./pages/profile/AccountSettingsPage'));
 const AdminApplicationPage = lazy(() => import('./pages/admin/AdminApplicationPage'));
 const AdminListPage = lazy(() => import('./pages/admin/AdminListPage'));
 const AuthCallbackPage = lazy(() => import('./pages/auth/AuthCallbackPage'));
@@ -67,6 +68,7 @@ function AppRoutes() {
         <Route path="/connected" element={<RequireAuth><ConnectedPage /></RequireAuth>} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/profile/edit" element={<RequireAuth><EditProfilePage /></RequireAuth>} />
+        <Route path="/profile/settings" element={<RequireAuth><AccountSettingsPage /></RequireAuth>} />
         <Route path="/profile/complaints" element={<RequireAuth><ComplaintsPage /></RequireAuth>} />
         <Route path="/enquiries" element={<RequireAuth><InboxPage /></RequireAuth>} />
         <Route path="/enquiries/:threadId" element={<RequireAuth><ThreadPage /></RequireAuth>} />

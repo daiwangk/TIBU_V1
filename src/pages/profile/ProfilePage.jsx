@@ -13,6 +13,7 @@ import { INFO_ROWS, accountRows } from './profileForm';
 
 // Page heading for the signed-in states that have no visible one (loading, error, no profile).
 const srHeading = <h1 className="sr-only">Profile</h1>;
+const settingsRows = [{ key: 'accountSettings', label: 'Account settings', to: '/profile/settings' }];
 
 function GuestCard() {
   return (
@@ -101,6 +102,7 @@ export default function ProfilePage() {
           </>
         )}
         {status === 'authenticated' && <MemberContent />}
+        {status === 'authenticated' && <ProfileRows title="Settings" rows={settingsRows} />}
         <ProfileRows title="Tibu" rows={INFO_ROWS} />
         {status === 'authenticated' && <LogoutButton />}
       </main>

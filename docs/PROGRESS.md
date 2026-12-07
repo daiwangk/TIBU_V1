@@ -22,6 +22,11 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-07 - Account deletion
+- Added the lazy Account settings route, password confirmation, browser session cleanup, and read-only anonymised chat history.
+- Applied migration `20261207170743_account_deletion.sql` and deployed Edge Function `delete-account` only to `tibu-dev`. The SQL test passed for permission isolation, retry, retained history, seller visibility, the audit and last-admin protection.
+- See [the rollout runbook](build/14_ACCOUNT_DELETION_ROLLOUT.md) for the production backup and required release checks.
+
 ### 2026-12-07 · PR A release checks
 - Matched the grievance migration filename to the version on `tibu-dev`, added role isolation tests and rehearsed the down script in a transaction. The dev schema stayed deployed after the rehearsal.
 - Added opt-in HTTP checks against the deployed dev complaint function and fixture screenshots at 390 and 1280 pixels. The production build check scans all emitted files for server credential markers and source maps.

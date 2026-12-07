@@ -162,7 +162,7 @@ export async function getThread(threadId, { as } = {}) {
   const [threadRes, messagesRes, ...myEnquiriesResults] = await Promise.all([
     getSupabase()
       .from('enquiries')
-      .select('id, status, product_id, businesses ( id, slug, name, logo_url ), products ( id, name )')
+      .select('id, status, customer_id, business_id, product_id, businesses ( id, slug, name, logo_url ), products ( id, name )')
       .eq('id', threadId)
       .maybeSingle(),
     getSupabase()
@@ -192,7 +192,9 @@ export async function getThread(threadId, { as } = {}) {
   }
 
   const messages = (messagesRes.data ?? []).map((m) => mapEnquiryMessage(m, uid));
-  const customerName = matchingRow?.customer_name ?? 'Customer';
+  const customerDeleted = threadRow.customer_id === null;
+  const businessDeleted = threadRow.business_id === null;
+  const customerName = customerDeleted ? 'Deleted user' : matchingRow?.customer_name ?? 'Customer';
   const unreadCount = Number(matchingRow?.unread ?? 0);
 
   const lastMessageAt =
@@ -205,8 +207,8 @@ export async function getThread(threadId, { as } = {}) {
   return {
     thread: {
       id: String(threadRow.id),
-      businessId: String(threadRow.businesses?.id ?? ''),
-      businessName: String(threadRow.businesses?.name ?? ''),
+      businessId: businessDeleted ? null : String(threadRow.businesses?.id ?? ''),
+      businessName: businessDeleted ? 'Deleted user' : String(threadRow.businesses?.name ?? ''),
       businessSlug: String(threadRow.businesses?.slug ?? ''),
       businessLogoUrl: threadRow.businesses?.logo_url ?? null,
       customerName,
@@ -216,6 +218,7 @@ export async function getThread(threadId, { as } = {}) {
       lastMessageAt: String(lastMessageAt ?? ''),
       lastMessagePreview,
       unreadCount,
+      readOnly: customerDeleted || businessDeleted,
     },
     messages,
   };

@@ -8,6 +8,7 @@ const ICONS = {
   connected: MessageCircle,
   notifications: Bell,
   notificationSettings: Bell,
+  accountSettings: Lock,
   sell: Store,
   seller: Store,
   admin: ShieldCheck,

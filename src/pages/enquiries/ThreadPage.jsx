@@ -144,7 +144,7 @@ function Conversation({ as, threadId }) {
 
         {!isLoading && !blockingError && thread && messages.length === 0 && (
           <EmptyState className="m-auto" illustration={<StateArt kind="messages" />}
-            title="No messages yet" text="Send a message below to start the conversation." />
+            title="No messages yet" text={thread.readOnly ? 'This conversation is closed.' : 'Send a message below to start the conversation.'} />
         )}
 
         {!isLoading && !blockingError && messages.length > 0 && (
@@ -159,7 +159,7 @@ function Conversation({ as, threadId }) {
 
             <div className="my-3 text-center">
               <span className="rounded-full bg-lavender/60 px-3 py-1 font-body text-[11px] text-body">
-                Replies appear here — we&apos;ll notify you.
+                {thread?.readOnly ? 'This conversation is read-only.' : "Replies appear here - we'll notify you."}
               </span>
             </div>
 
@@ -175,7 +175,7 @@ function Conversation({ as, threadId }) {
             </Button>
           </div>
         )}
-        {thread && !blockingError && <ThreadComposer {...composer} />}
+        {thread && !thread.readOnly && !blockingError && <ThreadComposer {...composer} />}
       </div>
     </div>
   );
