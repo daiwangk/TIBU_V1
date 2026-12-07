@@ -397,7 +397,13 @@ export async function saveProduct(input) {
   };
 
   let id = input.id ?? null;
-  if (id) {
+  if (input.consentVersion) {
+    const { data, error } = await getSupabase().rpc('save_product_with_consent', {
+      p_id: id, p_product: payload, p_consent_version: input.consentVersion,
+    });
+    if (error) throw mapSupabaseError(error);
+    id = data;
+  } else if (id) {
     const { error } = await getSupabase()
       .from('products')
       .update(payload)
@@ -463,8 +469,11 @@ export async function getSubmitChecklist() {
 }
 
 /** @returns {Promise<import('../contract.js').MyBusiness>} */
-export async function submitForReview() {
-  const { error } = await getSupabase().rpc('submit_business_for_review');
+export async function submitForReview(consentVersion) {
+  const client = getSupabase();
+  const { error } = await (consentVersion
+    ? client.rpc('submit_business_for_review', { p_consent_version: consentVersion })
+    : client.rpc('submit_business_for_review'));
   if (error) throw mapSupabaseError(error);
   const business = await getMyBusiness();
   if (!business) throw new AppError('not_found', "We couldn't find that");

@@ -1,4 +1,5 @@
 import StateArt from '../../components/decor/StateArt';
+import ReportButton from '../grievance/ReportButton';
 import useRouteTitle from '../../layouts/useRouteTitle';
 import { MessageCircle, Share2 } from 'lucide-react';
 import { useState } from 'react';
@@ -111,6 +112,7 @@ export default function ProductPage() {
 
   const headerActions = (
     <>
+      <ReportButton key={product.id} targetType="product" targetId={product.id} />
       <SaveButton kind="product" id={product.id} />
       <IconButton label="Share" onClick={handleShare}>
         <Share2 size={20} aria-hidden="true" />

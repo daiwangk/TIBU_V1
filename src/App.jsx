@@ -38,6 +38,8 @@ const NotificationsPage = lazy(() => import('./pages/notifications/Notifications
 const PrivacyPage = lazy(() => import('./pages/static/PrivacyPage'));
 const ProductPage = lazy(() => import('./pages/product/ProductPage'));
 const ConnectedPage = lazy(() => import('./pages/saved/ConnectedPage'));
+const ComplaintsPage = lazy(() => import('./pages/grievance/ComplaintsPage'));
+const GrievancePage = lazy(() => import('./pages/static/GrievancePage'));
 const ProfilePage = lazy(() => import('./pages/profile/ProfilePage'));
 const RecentPage = lazy(() => import('./pages/saved/RecentPage'));
 const SavedPage = lazy(() => import('./pages/saved/SavedPage'));
@@ -65,6 +67,7 @@ function AppRoutes() {
         <Route path="/connected" element={<RequireAuth><ConnectedPage /></RequireAuth>} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/profile/edit" element={<RequireAuth><EditProfilePage /></RequireAuth>} />
+        <Route path="/profile/complaints" element={<RequireAuth><ComplaintsPage /></RequireAuth>} />
         <Route path="/enquiries" element={<RequireAuth><InboxPage /></RequireAuth>} />
         <Route path="/enquiries/:threadId" element={<RequireAuth><ThreadPage /></RequireAuth>} />
         <Route path="/notifications" element={<RequireAuth><NotificationsPage /></RequireAuth>} />
@@ -72,6 +75,7 @@ function AppRoutes() {
         <Route path="/notifications/preferences" element={<RequireAuth><NotificationSettingsPage /></RequireAuth>} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/help" element={<HelpPage />} />
+        <Route path="/grievance-redressal" element={<GrievancePage />} />
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/about" element={<AboutPage />} />
 
@@ -111,6 +115,7 @@ function AppRoutes() {
         {/* Admin panel — admin role only (RequireRole includes RequireAuth). BottomNav hidden via navVisibility.js. */}
         <Route path="/admin" element={<RequireRole roles={['admin']} />}>
           <Route index element={<AdminListPage />} />
+          <Route path="complaints" element={<ComplaintsPage admin />} />
           <Route path="applications/:businessId" element={<AdminApplicationPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

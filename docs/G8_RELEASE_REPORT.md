@@ -39,6 +39,8 @@ The existing CI dependency audit is advisory-only and reported high findings for
 
 ## Device checks pending
 
+- [ ] Grievance and consent on dev. On a phone, report a public listing as a guest and report a thread as a signed-in participant. Verify Escape or Android Back, focus return, the email keyboard, and complaint ID copy. In iOS Safari, repeat the report and seller consent flows. On desktop dev, verify admin review and the reporter's visible reply.
+
 - [ ] Open a Search link in a fresh phone tab and use the in-app Back arrow. It should return to Home.
 - [ ] Open a Search link with `price=999-100` and check that Filters shows ₹100–₹999.
 - [ ] Tap review stars, open the on-screen keyboard in the review text field, and verify the sheet remains usable. With a physical keyboard, focus a star and check arrow navigation.

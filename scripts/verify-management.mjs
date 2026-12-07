@@ -195,11 +195,18 @@ async function verifyProducts(context, origin) {
       if (id === 'new') {
         await page.type(input, 'New product');
         await page.type('input[name=price]', '420');
+        assert.ok(await (await button(page, 'Save product')).evaluate((save) => save.disabled));
+        await page.click('main input[type=checkbox][required]');
         await (await button(page, 'Save product')).click();
+        await waitText(page, 'Saved.', 'main');
+      } else {
+        await page.click('main input[type=checkbox][required]');
+        await (await button(page, 'Save changes')).click();
         await waitText(page, 'Saved.', 'main');
       }
 
       await page.type(input, draft);
+      await page.click('main input[type=checkbox][required]');
       const name = await page.$eval(input, (field) => field.value);
       const file = 'input[type=file][multiple]';
       const before = await calls(page, 'saveProduct');

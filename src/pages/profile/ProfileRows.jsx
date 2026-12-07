@@ -12,6 +12,7 @@ const ICONS = {
   seller: Store,
   admin: ShieldCheck,
   help: CircleHelp,
+  grievance: ShieldCheck,
   about: Info,
   privacy: Lock,
   terms: FileText,

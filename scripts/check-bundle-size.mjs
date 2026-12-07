@@ -5,7 +5,7 @@ import { gzipSync } from 'node:zlib';
 import { build } from 'vite';
 
 // Ratchet this down when a PR reduces the production initial JS.
-const maxInitialBytes = 223_000;
+const maxInitialBytes = 222_279;
 
 // Exercise the production adapter with deterministic placeholders. This build
 // writes to a temporary directory and is never served or deployed.
@@ -19,6 +19,7 @@ Object.assign(process.env, {
 
 const mockModule = /(?:^|[/\\])src[/\\]services[/\\]mock[/\\]/;
 const mockArtifact = /(?:^|[/\\])(?:demo-media|mock(?:-fixtures)?|fixtures)(?:[/\\.-]|$)/i;
+const serverCredential = /service_role|sb_secret_|SUPABASE_SERVICE_ROLE_KEY/i;
 
 async function buildAndCheckProduction() {
   const outDir = await mkdtemp(join(tmpdir(), 'tibu-production-'));
@@ -35,16 +36,28 @@ async function buildAndCheckProduction() {
     }
 
     // Vite copies public/ outside its module graph. Check the deployable files too.
+    let scannedFiles = 0;
     for (const entry of await readdir(outDir, { recursive: true, withFileTypes: true })) {
       if (!entry.isFile()) continue;
       const path = join(entry.parentPath, entry.name);
       const file = relative(outDir, path);
-      if (mockArtifact.test(file) || (await readFile(path)).includes('/demo-media/')) {
+      const body = await readFile(path);
+      scannedFiles++;
+      if (mockArtifact.test(file) || body.includes('/demo-media/')) {
         throw new Error('Production build contains mock media or fixture references in ' + file);
+      }
+      const isTextAsset = /\.(?:js|mjs|css|html|json|svg|txt)$/i.test(file);
+      const contents = isTextAsset ? body.toString('utf8') : '';
+      if (/\.map$/i.test(file) || /sourceMappingURL\s*=/.test(contents)) {
+        throw new Error('Production build contains a source map in ' + file);
+      }
+      if (serverCredential.test(contents || body.toString('latin1'))) {
+        throw new Error('Production build contains a server credential marker in ' + file);
       }
     }
 
     console.log('Production build has no mock modules, fixture files or demo media references.');
+    console.log(`Scanned ${scannedFiles} production files, including lazy chunks. No server credential markers or source maps.`);
     return result;
   } finally {
     await rm(outDir, { recursive: true, force: true });

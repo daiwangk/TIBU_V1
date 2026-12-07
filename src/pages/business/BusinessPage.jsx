@@ -1,4 +1,5 @@
 import StateArt from '../../components/decor/StateArt';
+import ReportButton from '../grievance/ReportButton';
 import useRouteTitle from '../../layouts/useRouteTitle';
 import { MessageCircle, Share2 } from 'lucide-react';
 import { useId, useState } from 'react';
@@ -113,6 +114,7 @@ export default function BusinessPage() {
 
   const headerActions = (
     <>
+      <ReportButton key={business.id} targetType="business" targetId={business.id} />
       <SaveButton kind="business" id={business.id} />
       <IconButton label="Share" onClick={handleShare}>
         <Share2 size={20} aria-hidden="true" />

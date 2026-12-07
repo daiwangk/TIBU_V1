@@ -1,0 +1,28 @@
+name: Dev complaint HTTP checks
+
+on:
+  pull_request:
+    types: [opened, synchronize, labeled, reopened]
+
+permissions:
+  contents: read
+
+concurrency: tibu-dev-complaint-http
+
+jobs:
+  smoke:
+    if: github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'test-dev-complaints')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Verify the deployed tibu-dev function
+        run: node scripts/verify-dev-complaints.mjs
+        env:
+          TIBU_DEV_COMPLAINT_BUSINESS: f57b452c-a74e-4391-9e40-bfcedbb19a79
+          TIBU_DEV_SMOKE_RUN: ${{ github.run_id }}-${{ github.run_attempt }}

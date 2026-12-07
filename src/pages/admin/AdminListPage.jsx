@@ -3,11 +3,13 @@ import './admin.css';
 import { useId, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import EmptyState from '../../components/ui/EmptyState';
+import Button from '../../components/ui/Button';
 import ErrorState from '../../components/ui/ErrorState';
 import PageHeader from '../../components/ui/PageHeader';
 import Skeleton from '../../components/ui/Skeleton';
 import Tabs from '../../components/ui/Tabs';
 import { useApplications } from '../../queries/admin';
+import { useGrievanceConfig } from '../../queries/grievance';
 import { ADMIN_TABS, groupByStatus, parseStatusParam } from './adminModel';
 import ApplicationRow from './ApplicationRow';
 
@@ -17,6 +19,7 @@ export default function AdminListPage() {
   const tabsId = useId();
   const status = parseStatusParam(params.get('status'));
   const { data, isLoading, isError, error, refetch } = useApplications();
+  const { data: grievance } = useGrievanceConfig();
   const groups = useMemo(() => groupByStatus(data), [data]);
 
   const tab = ADMIN_TABS.find((t) => t.status === status);
@@ -29,7 +32,8 @@ export default function AdminListPage() {
 
   return (
     <div className="min-h-svh bg-bg">
-      <PageHeader title="Admin" fallbackTo="/profile" />
+      <PageHeader title="Admin" fallbackTo="/profile" actions={grievance
+        ? <Button to="/admin/complaints" variant="secondary">Complaints</Button> : undefined} />
       <Tabs
         id={tabsId}
         label="Application status"

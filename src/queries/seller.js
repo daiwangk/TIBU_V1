@@ -162,7 +162,7 @@ export function useSubmitChecklist() {
 export function useSubmitForReview() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => submitForReview(),
+    mutationFn: (consentVersion) => submitForReview(consentVersion),
     onSettled: () =>
       Promise.all([qk.myBusiness, qk.myProducts, qk.myStats].map((queryKey) => queryClient.invalidateQueries({ queryKey }))),
   });

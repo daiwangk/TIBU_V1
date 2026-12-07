@@ -12,9 +12,11 @@ import Textarea from '../../../components/ui/Textarea';
 import { shouldToast, userMessage } from '../../../lib/errors';
 import { isFashionCategory, templateFor } from '../../../lib/productDetailTemplates';
 import { useCategories } from '../../../queries/catalog';
+import { useGrievanceConfig } from '../../../queries/grievance';
 import { useDeleteProduct, useRemoveProductImage, useSaveProduct, useUploadProductImage } from '../../../queries/seller';
 import FormAlert from '../../auth/FormAlert';
 import TextField from '../../auth/TextField';
+import ContentConsent from '../ContentConsent';
 import { groupLeafCategories } from '../onboarding/onboardingModel';
 import { SWITCH_ROW } from '../switchRow';
 import ProductDeliveryField from './ProductDeliveryField';
@@ -23,15 +25,12 @@ import ProductFormLoading from './ProductFormLoading';
 import { formToProductInput, PRODUCT_IMAGES_MAX, prefillDetails, productSchema, productToForm } from './productModel';
 
 /**
- * Add or edit one product (shared by onboarding step 5 and the seller dashboard). A new product is
- * saved first, then its photos can be added (they need the product to exist). Save keeps the form open
- * so photos can be added; "Done" goes back, asking first if there are unsaved changes.
- *
+ * Shared product form for onboarding and the dashboard. Save before adding photos.
  * @param {{
  *   business: import('../../../services/contract.js').MyBusiness,
  *   productId: string|null,
  *   onClose: () => void,
- * }} props `productId` null = a new product
+ * }} props
  */
 export default function ProductForm({ business, productId, onClose }) {
   const id = useId();
@@ -47,6 +46,12 @@ export default function ProductForm({ business, productId, onClose }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [photosBusy, setPhotosBusy] = useState(false);
+  const config = useGrievanceConfig();
+  const [accepted, setAccepted] = useState(null);
+  const [savedConsent, setSavedConsent] = useState(null);
+  const version = config.data?.version;
+  const canConfirm = config.isSuccess && (!version || accepted === version);
+  const canUpload = config.isSuccess && (!version || savedConsent === version);
 
   const [defaults] = useState(() => {
     const values = productToForm(product, business);
@@ -79,11 +84,13 @@ export default function ProductForm({ business, productId, onClose }) {
   }
 
   async function onValid(values) {
-    if (photosBusy || saveProduct.isPending || deleteProduct.isPending) return;
+    if (!canConfirm || photosBusy || saveProduct.isPending || deleteProduct.isPending) return;
     setFailure(null);
     try {
-      const saved = await saveProduct.mutateAsync(formToProductInput(values, currentId));
+      const saved = await saveProduct.mutateAsync({ ...formToProductInput(values, currentId), consentVersion: version });
       setCurrentId(saved.id);
+      setSavedConsent(version);
+      setAccepted(null);
       setJustSaved(true);
       reset(values);
     } catch (err) {
@@ -162,12 +169,13 @@ export default function ProductForm({ business, productId, onClose }) {
 
       <div className="flex flex-col gap-2">
         <p className="font-body text-sm font-semibold text-ink">Photos (up to {PRODUCT_IMAGES_MAX})</p>
+        {currentId && version && !canUpload && <p className="text-sm text-muted">Confirm content rights and save to change photos.</p>}
         {currentId ? (
           <PhotoGrid
             images={product?.images ?? []}
             max={PRODUCT_IMAGES_MAX}
             noun="photo"
-            disabled={isSubmitting || deleteProduct.isPending}
+            disabled={!canUpload || isSubmitting || deleteProduct.isPending}
             upload={(file) => uploadImage.mutateAsync({ productId: currentId, file })}
             remove={(imageId) => removeImage.mutateAsync(imageId)}
             onBusyChange={setPhotosBusy}
@@ -200,8 +208,10 @@ export default function ProductForm({ business, productId, onClose }) {
         <Switch id={`${id}-active`} className={SWITCH_ROW} label="Show this product to customers" checked={isActive} onChange={(v) => set('isActive', v)} />
       </div>
 
+      <ContentConsent config={config} checked={Boolean(version && accepted === version)}
+        onChange={(checked) => setAccepted(checked ? version : null)} />
       <div className="flex gap-3">
-        <Button type="submit" size="lg" className="flex-[2]" loading={isSubmitting} disabled={photosBusy || deleteProduct.isPending}>
+        <Button type="submit" size="lg" className="flex-[2]" loading={isSubmitting} disabled={!canConfirm || photosBusy || deleteProduct.isPending}>
           {currentId ? 'Save changes' : 'Save product'}
         </Button>
         {currentId && (
