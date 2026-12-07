@@ -11,8 +11,9 @@ import { complaintDate, REASONS, STATUSES } from './complaintModel';
 
 export default function ComplaintsPage({ admin = false }) {
   const [status, setStatus] = useState('');
+  const [targetType, setTargetType] = useState('');
   const config = useGrievanceConfig();
-  const list = useComplaints({ admin, status, enabled: Boolean(config.data) });
+  const list = useComplaints({ admin, status, targetType, enabled: Boolean(config.data) });
   const items = list.data?.pages.flat() ?? [];
   const error = config.error || list.error;
   const retry = config.error ? config.refetch : list.refetch;
@@ -22,10 +23,18 @@ export default function ComplaintsPage({ admin = false }) {
       <PageHeader title={admin ? 'Complaints' : 'My complaints'} fallbackTo={admin ? '/admin' : '/grievance-redressal'} />
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-screen py-6">
         {admin && config.data && (
-          <Select id="status-filter" label="Status" value={status} onChange={(event) => setStatus(event.target.value)}>
-            <option value="">All statuses</option>
-            {Object.entries(STATUSES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </Select>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Select id="status-filter" label="Status" value={status} onChange={(event) => setStatus(event.target.value)}>
+              <option value="">All statuses</option>
+              {Object.entries(STATUSES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </Select>
+            <Select id="target-filter" label="Reported item" value={targetType} onChange={(event) => setTargetType(event.target.value)}>
+              <option value="">All item types</option>
+              <option value="product">Product</option>
+              <option value="business">Business</option>
+              <option value="thread">Message thread</option>
+            </Select>
+          </div>
         )}
         {(config.isPending || (config.data && list.isPending)) && <Skeleton className="h-24" />}
         {error && <ErrorState error={error} onRetry={retry} />}
