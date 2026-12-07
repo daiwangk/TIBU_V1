@@ -3,8 +3,14 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { missingClientContent } from './src/lib/clientContent.js'
 
+const branch = process.env.CF_PAGES_BRANCH
+const isPagesPreview = process.env.CF_PAGES === '1' && Boolean(branch) && branch !== 'main'
+
 // https://vite.dev/config/
 export default defineConfig({
+  define: isPagesPreview && process.env.VITE_FEATURES_GRIEVANCE === undefined
+    ? { 'import.meta.env.VITE_FEATURES_GRIEVANCE': JSON.stringify('true') }
+    : undefined,
   plugins: [
     react(),
     tailwindcss(),

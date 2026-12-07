@@ -46,6 +46,7 @@ async function buildFixture(root, outDir) {
     define: {
       'import.meta.env.PROD': 'false',
       'import.meta.env.VITE_DATA_SOURCE': '"mock"',
+      'import.meta.env.VITE_FEATURES_GRIEVANCE': JSON.stringify(process.env.TIBU_GRIEVANCE_SCREENSHOTS ? 'true' : 'false'),
       'import.meta.env.VITE_SENTRY_DSN': '""',
     },
     build: { outDir },

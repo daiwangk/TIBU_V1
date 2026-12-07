@@ -1,10 +1,11 @@
 # Grievance, complaints and content consent rollout
 
-The shared frontend capability in `src/queries/grievance.js` probes tibu-dev
-and enables online grievance controls only when that backend returns the active
-configuration. Other projects use the existing seller submissions and the
-Grievance Officer's email. Add the verified production project to the probe
-scope as part of the approved backend rollout.
+Online grievance controls require `VITE_FEATURES_GRIEVANCE=true` and active
+configuration from the selected backend. An unset flag disables the controls
+in ordinary and main-branch builds. The local example opts in for dev.
+The Cloudflare Pages build opts preview branches in unless the flag is
+explicitly set, so keep previews linked to tibu-dev. Production uses its
+existing seller submissions and the Grievance Officer's email until rollout.
 
 ## tibu-dev
 
