@@ -5,12 +5,12 @@ import { useGrievanceConfig } from '../../queries/grievance';
 import StaticPage from './StaticPage';
 
 const { supportEmail, grievanceOfficer } = clientContent;
-const sections = [
+const sections = (onlineReporting) => [
   {
     heading: 'How to make a complaint',
     paragraphs: [
-      'Use Report on a product, business or message thread and describe what happened. Keep the complaint ID shown after you submit.',
-      'You can also email the Grievance Officer. Include the relevant link, what happened, and your complaint ID if you have one.',
+      ...(onlineReporting ? ['Use Report on a product, business or message thread and describe what happened. Keep the complaint ID shown after you submit.'] : []),
+      'Email the Grievance Officer. Include the relevant link, what happened, and your complaint ID if you have one.',
     ],
   },
   {
@@ -23,7 +23,7 @@ export default function GrievancePage() {
   const signedIn = useAuthStore((state) => state.status === 'authenticated');
   const { data: config } = useGrievanceConfig();
   return (
-    <StaticPage title="Grievance Redressal" sections={sections}>
+    <StaticPage title="Grievance Redressal" sections={sections(Boolean(config))}>
       <section className="flex flex-col gap-2">
         <h2 className="font-heading text-lg font-bold text-ink">Grievance Officer</h2>
         <p>{grievanceOfficer.name}</p>

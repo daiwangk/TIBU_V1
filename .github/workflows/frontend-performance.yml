@@ -41,6 +41,8 @@ jobs:
         run: npm run check:size
       - name: Prepare isolated Lighthouse tooling
         run: npm install --prefix "$RUNNER_TEMP/tibu-lighthouse" --registry https://registry.npmjs.org/ --ignore-scripts --no-fund --no-audit lighthouse@13.6.0
+      - name: Verify the production build against the pre-grievance API
+        run: node head/scripts/verify-grievance-compatibility.mjs "$RUNNER_TEMP/tibu-lighthouse" head
       - name: Compare throttled mobile navigations
         env:
           TIBU_GRIEVANCE_SCREENSHOTS: ${{ contains(github.event.pull_request.labels.*.name, 'test-dev-complaints') && format('{0}/tibu-grievance-screenshots', runner.temp) || '' }}

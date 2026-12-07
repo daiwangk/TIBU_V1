@@ -1,5 +1,11 @@
 # Grievance, complaints and content consent rollout
 
+The shared frontend capability in `src/queries/grievance.js` probes tibu-dev
+and enables online grievance controls only when that backend returns the active
+configuration. Other projects use the existing seller submissions and the
+Grievance Officer's email. Add the verified production project to the probe
+scope as part of the approved backend rollout.
+
 ## tibu-dev
 
 1. Confirm the project is `tibu-dev` with ref `lxsnktdqjwgiymlakwem`. The deployed version and repository filename both use `20261207123452_grievances_consent`. Compare the linked migration list with the repo before applying anything else.

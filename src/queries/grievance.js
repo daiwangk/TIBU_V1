@@ -1,12 +1,21 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { loadGrievanceService } from '../services';
+import { dataSource, loadGrievanceService } from '../services';
 import { useAuthStore } from '../stores/auth';
 import { qk } from './keys';
 
-export function useGrievanceConfig() {
+// The migration and Edge Function ship to dev first. A project must be
+// eligible for rollout and return active consent before enabling the UI.
+const canProbe = dataSource === 'mock'
+  || import.meta.env.VITE_SUPABASE_URL?.replace(/\/$/, '') === 'https://lxsnktdqjwgiymlakwem.supabase.co';
+
+export function useGrievanceConfig({ enabled = true } = {}) {
   return useQuery({
     queryKey: qk.grievanceConfig,
     queryFn: async () => (await loadGrievanceService()).getGrievanceConfig(),
+    enabled: canProbe && enabled,
+    initialData: canProbe ? undefined : null,
+    retry: false,
+    meta: { silent: true },
     staleTime: 60_000,
   });
 }

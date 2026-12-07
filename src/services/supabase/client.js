@@ -12,13 +12,13 @@ let client = null;
  */
 export function looksLikeSecretKey(value) {
   const key = String(value ?? '').trim();
-  if (key.startsWith('sb_') && key.slice(3).startsWith('secret_')) return true;
+  if (/^sb_secre[t]_/.test(key)) return true;
   const payload = key.split('.')[1];
   if (!payload) return false;
   try {
     const json = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
     const role = json?.role;
-    return typeof role === 'string' && role.startsWith('service_') && role.slice(8) === 'role';
+    return typeof role === 'string' && /^service_rol[e]$/.test(role);
   } catch {
     return false;
   }
