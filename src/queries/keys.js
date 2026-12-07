@@ -14,6 +14,6 @@ export const qk = {
   notifications: ['notifications'], unread: ['unread'], myStats: ['myStats'],
   grievanceConfig: ['grievanceConfig'],
   complaints: ['complaints'],
-  complaintList: (admin, userId, status) => ['complaints', userId, admin, status],
+  complaintList: (admin, userId, status, targetType) => ['complaints', userId, admin, status, targetType],
   complaintHistory: (userId, id, offset) => ['complaints', userId, 'history', id, offset],
 };
