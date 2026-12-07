@@ -1,20 +1,21 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import Button from '../../components/ui/Button';
-import { useGrievanceConfig } from '../../queries/grievance';
 import { useAuthStore } from '../../stores/auth';
-import ReportSheet from './ReportSheet';
+
+const ReportSheet = lazy(() => import('./ReportSheet'));
 
 export default function ReportButton({ targetType, targetId }) {
-  const { data: config } = useGrievanceConfig();
   const status = useAuthStore((state) => state.status);
   const [open, setOpen] = useState(false);
-  if (!config || !targetId || status === 'loading') return null;
+  if (!targetId) return null;
 
   return (
     <>
-      <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>Report</Button>
-      {open && <ReportSheet targetType={targetType} targetId={targetId}
-        guest={status === 'guest'} onClose={() => setOpen(false)} />}
+      <Button variant="ghost" size="sm" disabled={status === 'loading'} onClick={() => setOpen(true)}>Report</Button>
+      {open && <Suspense fallback={<span className="sr-only" role="status">Loading report form</span>}>
+        <ReportSheet targetType={targetType} targetId={targetId}
+          guest={status === 'guest'} onClose={() => setOpen(false)} />
+      </Suspense>}
     </>
   );
 }

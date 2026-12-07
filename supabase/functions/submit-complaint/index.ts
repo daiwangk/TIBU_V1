@@ -4,15 +4,20 @@ const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
 const uuid = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
 const reasons = new Set(['misleading', 'rights', 'abuse', 'unsafe', 'other']);
 const targets = new Set(['product', 'business', 'thread']);
+const guestEmail = /^[a-z0-9_%+-]+(?:\.[a-z0-9_%+-]+)*@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i;
+const pagesOrigin = /^https:\/\/(?:[a-z0-9-]+\.)?tibu-app\.pages\.dev$/;
+const localOrigin = /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d{1,5})?$/;
+const onDev = new URL(url).hostname === 'lxsnktdqjwgiymlakwem.supabase.co';
 const cors = {
-  'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Vary': 'Origin',
+  'Cache-Control': 'no-store',
 };
 const encoder = new TextEncoder();
 
-function reply(status: number, body: Record<string, string>) {
-  return Response.json(body, { status, headers: { ...cors, 'Cache-Control': 'no-store' } });
+function validUuid(value: unknown) {
+  return typeof value === 'string' && uuid.test(value);
 }
 
 async function fingerprint(value: string) {
@@ -42,13 +47,24 @@ async function boundedJson(request: Request) {
 }
 
 Deno.serve(async (request) => {
-  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
-  if (request.method !== 'POST') return reply(405, { code: 'method' });
+  const origin = request.headers.get('Origin');
+  const allowed = !origin || pagesOrigin.test(origin) || (onDev && localOrigin.test(origin));
+  const headers = new Headers(cors);
+  if (origin && allowed) headers.set('Access-Control-Allow-Origin', origin);
+  function reply(status: number, body: Record<string, string>) {
+    return Response.json(body, { status, headers });
+  }
+  if (!allowed) return reply(403, { code: 'origin_not_allowed' });
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
+  if (request.method !== 'POST') {
+    headers.set('Allow', 'POST, OPTIONS');
+    return reply(405, { code: 'method' });
+  }
 
   try {
     let input;
     try { input = await boundedJson(request); } catch { return reply(400, { code: 'invalid_complaint' }); }
-    if (!input || !uuid.test(input.requestId ?? '') || !uuid.test(input.targetId ?? '')
+    if (!input || !validUuid(input.requestId) || !validUuid(input.targetId)
       || !targets.has(input.targetType) || !reasons.has(input.reason)
       || typeof input.details !== 'string' || !input.details.trim() || input.details.trim().length > 2000) {
       return reply(400, { code: 'invalid_complaint' });
@@ -62,11 +78,11 @@ Deno.serve(async (request) => {
       });
       if (!auth.ok) return reply(auth.status >= 500 ? 503 : 401, { code: 'auth_required' });
       reporter = (await auth.json()).id;
-      if (!reporter || !uuid.test(reporter)) return reply(401, { code: 'auth_required' });
+      if (!validUuid(reporter)) return reply(401, { code: 'auth_required' });
     }
 
     const email = typeof input.email === 'string' ? input.email.trim().toLowerCase() : '';
-    if (!reporter && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+    if (!reporter && (email.length > 254 || !guestEmail.test(email))) {
       return reply(400, { code: 'invalid_complaint' });
     }
     if (!reporter && input.targetType === 'thread') return reply(401, { code: 'auth_required' });
@@ -88,7 +104,10 @@ Deno.serve(async (request) => {
     });
     const data = await result.json();
     if (result.ok) return reply(200, { id: data });
-    if (data.message === 'complaint_rate_limited') return reply(429, { code: 'complaint_rate_limited' });
+    if (data.message === 'complaint_rate_limited') {
+      headers.set('Retry-After', '3600');
+      return reply(429, { code: 'complaint_rate_limited', message: 'Too many reports. Please try again in an hour.' });
+    }
     if (data.code === 'P0002') return reply(404, { code: 'complaint_target_unavailable' });
     if (data.code === '22023' || data.code === '23514') return reply(400, { code: 'invalid_complaint' });
     return reply(503, { code: 'complaint_unavailable' });

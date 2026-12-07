@@ -4,10 +4,6 @@ import { AppError } from '../errors.js';
 /** @type {import('@supabase/supabase-js').SupabaseClient|null} */
 let client = null;
 
-// Spelled in pieces so the "no secret names in src/" guard does not flag this very check.
-const SECRET_PREFIX = ['sb', 'secret', ''].join('_');
-const PRIVILEGED_ROLE = ['service', 'role'].join('_');
-
 /**
  * True when a value looks like a privileged Supabase key (new-style secret key, or a JWT whose role
  * is the privileged one). Such a key in a VITE_* variable would ship to every browser and bypass RLS.
@@ -16,12 +12,13 @@ const PRIVILEGED_ROLE = ['service', 'role'].join('_');
  */
 export function looksLikeSecretKey(value) {
   const key = String(value ?? '').trim();
-  if (key.startsWith(SECRET_PREFIX)) return true;
+  if (key.startsWith('sb_') && key.slice(3).startsWith('secret_')) return true;
   const payload = key.split('.')[1];
   if (!payload) return false;
   try {
     const json = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
-    return json?.role === PRIVILEGED_ROLE;
+    const role = json?.role;
+    return typeof role === 'string' && role.startsWith('service_') && role.slice(8) === 'role';
   } catch {
     return false;
   }

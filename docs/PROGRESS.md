@@ -22,6 +22,11 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-07 · PR A release checks
+- Matched the grievance migration filename to the version on `tibu-dev`, added role isolation tests and rehearsed the down script in a transaction. The dev schema stayed deployed after the rehearsal.
+- Added opt-in HTTP checks against the deployed dev complaint function and fixture screenshots at 390 and 1280 pixels. The production build check scans all emitted files for server credential markers and source maps.
+- Load the report form and its configuration on demand so the Product page can render without waiting for them.
+
 ### 2026-12-07 · Grievance, complaints and content consent
 - Grievance Redressal names Laiba Merchant as Founder & Grievance Officer. Guests and members can report public listings, and thread participants can report their conversations. Signed-in reporters can see their own status and reply. Admins have a filtered queue, internal notes and audit history.
 - Seller consent uses draft version `2026-12-07-draft-1` and records acceptance in onboarding and product writes. Client approval is pending. The build reports the pending consent version.

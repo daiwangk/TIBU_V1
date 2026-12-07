@@ -27,6 +27,10 @@ declare complaint uuid; duplicate uuid; revision bigint;
   ip_key text := repeat('b', 64);
   payload jsonb := '{"name":"Test product","price_paise":20000,"details":{},"is_active":true,"available_today":false}';
   product uuid;
+  product_complaint uuid;
+  business_complaint uuid;
+  guest_complaint uuid;
+  other_complaint uuid;
 begin
   set local role service_role;
   complaint := public.submit_complaint(buyer_a, null, 'thread', thread, 'other', 'Report body', actor_key, ip_key, business);
@@ -46,8 +50,10 @@ begin
   exception when raise_exception then
     if sqlerrm <> 'complaint_rate_limited' then raise; end if;
   end;
-  perform public.submit_complaint(null, 'guest@example.invalid', 'business', business, 'other', 'Guest report',
+  guest_complaint := public.submit_complaint(null, 'guest@example.invalid', 'business', business, 'other', 'Guest report',
     repeat('d', 64), ip_key, gen_random_uuid());
+  business_complaint := public.submit_complaint(buyer_b, null, 'business', business, 'other', 'Listing report',
+    repeat('c', 64), ip_key, gen_random_uuid());
 
   set local role authenticated;
   perform set_config('request.jwt.claim.sub', buyer_a::text, true);
@@ -60,7 +66,9 @@ begin
   end;
 
   perform set_config('request.jwt.claim.sub', buyer_b::text, true);
-  if exists (select 1 from public.my_complaints()) then raise exception 'Stranger can read complaint'; end if;
+  if (select array_agg(c.id) from public.my_complaints() c) is distinct from array[business_complaint] then
+    raise exception 'Reporter B can read complaints from another reporter or cannot see their own';
+  end if;
   perform set_config('request.jwt.claim.sub', seller::text, true);
   if exists (select 1 from public.complaints where id = complaint) then raise exception 'Seller sees reported item data'; end if;
   begin
@@ -76,7 +84,42 @@ begin
   end;
   update public.products set available_today = true where id = product;
 
+  set local role service_role;
+  product_complaint := public.submit_complaint(buyer_b, null, 'product', product, 'other', 'Product report',
+    repeat('c', 64), ip_key, gen_random_uuid());
+  other_complaint := public.submit_complaint(buyer_b, null, 'business', business, 'other', 'Second listing report',
+    repeat('c', 64), ip_key, gen_random_uuid());
+
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub', seller::text, true);
+  if exists (select 1 from public.complaints where id in (product_complaint, business_complaint))
+     or exists (select 1 from public.complaint_history where complaint_id in (product_complaint, business_complaint))
+     or exists (select 1 from public.my_complaints()) then
+    raise exception 'Seller sees a complaint about their own product or business';
+  end if;
+  perform set_config('request.jwt.claim.sub', '', true);
+  if exists (select 1 from public.complaints) or exists (select 1 from public.complaint_history)
+     or exists (select 1 from public.my_complaints()) then
+    raise exception 'Guest without a reporter ID sees complaint data';
+  end if;
+
+  set local role anon;
+  if has_table_privilege('public.complaints', 'select')
+     or has_table_privilege('public.complaint_history', 'select')
+     or has_function_privilege('public.my_complaints(integer)', 'execute') then
+    raise exception 'Anon has direct complaint access';
+  end if;
+  begin
+    perform id from public.complaints limit 1;
+    raise exception 'Anon queried complaints directly';
+  exception when insufficient_privilege then null;
+  end;
+
+  set local role authenticated;
   perform set_config('request.jwt.claim.sub', admin::text, true);
+  if (select count(*) from public.complaints where id in (
+    complaint, guest_complaint, product_complaint, business_complaint, other_complaint
+  )) <> 5 then raise exception 'Admin cannot read all complaint types'; end if;
   select max(h.id) into revision from public.complaint_history h where h.complaint_id = complaint;
   if revision is null then raise exception 'Admin cannot see initial audit entry'; end if;
   perform public.review_complaint(complaint, 'resolved', 'private note', 'public reply', revision);
@@ -91,6 +134,9 @@ begin
   end if;
 
   perform set_config('request.jwt.claim.sub', buyer_a::text, true);
+  if exists (select 1 from public.my_complaints() c where c.id in (product_complaint, business_complaint, other_complaint)) then
+    raise exception 'Reporter A can read reporter B complaints';
+  end if;
   if not exists (select 1 from public.my_complaints() c where c.id = complaint
       and c.status = 'resolved' and c.reply = 'public reply' and c.resolved_at is not null) then
     raise exception 'Reporter cannot read the resolution';
@@ -104,3 +150,5 @@ end
 $test$;
 
 rollback;
+
+select 'PASS: guest, anon, reporter A/B, seller product/business, admin history, consent, retry and rate limit' as result;

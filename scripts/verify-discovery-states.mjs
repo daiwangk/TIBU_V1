@@ -12,6 +12,14 @@ export const discoveryFixture = {
       if (!guestBranch.test(source)) throw new Error('Could not inject the discovery test session.');
       return source.replace(guestBranch, '$1window.discoveryFixture?.session ?? null');
     }
+    if (path.endsWith('/src/services/mock/grievance.js')) {
+      return source
+        .replace('const session = await getSession().catch', `if (window.grievanceEvidenceFail) {
+          throw new AppError('network', 'We could not submit the report. Please try again.');
+        }
+        const session = await getSession().catch`)
+        .replace('const complaints = [];', 'const complaints = window.grievanceEvidenceComplaints ?? [];');
+    }
     if (!path.endsWith('/src/services/mock/index.js')) return;
 
     const fallbacks = {
