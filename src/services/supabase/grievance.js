@@ -41,11 +41,12 @@ export async function listMyComplaints(offset) {
   return (data ?? []).map(mapComplaint);
 }
 
-export async function listAdminComplaints({ status, offset }) {
+export async function listAdminComplaints({ status, targetType, offset }) {
   let query = getSupabase().from('complaints')
     .select('id, target_type, target_id, reporter_id, guest_email, reason, details, status, admin_note, reply, created_at, resolved_at')
     .order('created_at').order('id').range(offset, offset + PAGE_SIZE - 1);
   if (status) query = query.eq('status', status);
+  if (targetType) query = query.eq('target_type', targetType);
   const { data, error } = await query;
   if (error) throw mapSupabaseError(error);
   return (data ?? []).map((row) => ({
