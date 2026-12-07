@@ -20,15 +20,17 @@ export function useSubmitComplaint() {
   });
 }
 
-export function useComplaints({ admin = false, status = '', enabled = true } = {}) {
+export function useComplaints({ admin = false, status = '', targetType = '', enabled = true } = {}) {
   const userId = useAuthStore((state) => state.session?.userId);
   return useInfiniteQuery({
-    queryKey: qk.complaintList(admin, userId, status),
+    queryKey: qk.complaintList(admin, userId, status, targetType),
     enabled: enabled && Boolean(userId),
     initialPageParam: 0,
     queryFn: async ({ pageParam }) => {
       const service = await loadGrievanceService();
-      return admin ? service.listAdminComplaints({ status, offset: pageParam }) : service.listMyComplaints(pageParam);
+      return admin
+        ? service.listAdminComplaints({ status, targetType, offset: pageParam })
+        : service.listMyComplaints(pageParam);
     },
     getNextPageParam: (page, _pages, offset) => page.length === 20 ? offset + 20 : undefined,
   });
