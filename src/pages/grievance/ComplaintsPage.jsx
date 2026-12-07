@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Navigate } from 'react-router-dom';
 import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
 import ErrorState from '../../components/ui/ErrorState';
@@ -17,6 +18,7 @@ export default function ComplaintsPage({ admin = false }) {
   const items = list.data?.pages.flat() ?? [];
   const error = config.error || list.error;
   const retry = config.error ? config.refetch : list.refetch;
+  if (config.data === null) return <Navigate to={admin ? '/admin' : '/grievance-redressal'} replace />;
 
   return (
     <div className="min-h-svh bg-bg">
@@ -38,10 +40,6 @@ export default function ComplaintsPage({ admin = false }) {
         )}
         {(config.isPending || (config.data && list.isPending)) && <Skeleton className="h-24" />}
         {error && <ErrorState error={error} onRetry={retry} />}
-        {!error && config.data === null && (
-          <EmptyState title="Online complaints are unavailable" text="You can email the Grievance Officer from the Grievance Redressal page."
-            action={{ label: 'Grievance Redressal', to: '/grievance-redressal' }} />
-        )}
         {!error && list.isSuccess && items.length === 0 && <EmptyState title="No complaints to show" />}
         <ul className="flex flex-col gap-3">
           {items.map((item) => (

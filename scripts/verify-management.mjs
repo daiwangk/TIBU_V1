@@ -195,6 +195,7 @@ async function verifyProducts(context, origin) {
       if (id === 'new') {
         await page.type(input, 'New product');
         await page.type('input[name=price]', '420');
+        await page.waitForSelector('main input[type=checkbox][required]');
         assert.ok(await (await button(page, 'Save product')).evaluate((save) => save.disabled));
         await page.click('main input[type=checkbox][required]');
         await (await button(page, 'Save product')).click();
