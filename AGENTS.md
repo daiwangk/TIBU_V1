@@ -43,7 +43,7 @@ This repo delivers Phase 1 (MVP) as scoped in `docs/Tibu_SoW_Phase1_Rev2.md` (Re
 - Prices via `formatPrice`, distances via `formatDistance`. No `console.log` in committed code. No file-level `/* eslint-disable */` (CI fails); if you must, disable one rule on one line with a reason.
 
 ## 6. Security
-- Never put a service-role or secret key in `src/`, in any `VITE_*` variable, or in a chat. The only browser variables are `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_SITE_URL`, `VITE_DATA_SOURCE`, `VITE_VAPID_PUBLIC_KEY` (a public key by design).
+- Never put a service-role or secret key in `src/`, in any `VITE_*` variable, or in a chat. The only browser variables are `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_SITE_URL`, `VITE_DATA_SOURCE`, `VITE_FEATURES_GRIEVANCE`, `VITE_VAPID_PUBLIC_KEY` (a public key by design).
 - Never edit a migration that has been pushed. DB changes are one new migration file, with RLS enabled and policies in the same file, each policy explained in plain English in your reply.
 - Never run commands against production. The seed script runs against dev only.
 

@@ -3,10 +3,17 @@ import { loadGrievanceService } from '../services';
 import { useAuthStore } from '../stores/auth';
 import { qk } from './keys';
 
-export function useGrievanceConfig() {
+// Opt in at build time and require active consent from the configured backend.
+const canProbe = import.meta.env.VITE_FEATURES_GRIEVANCE === 'true';
+
+export function useGrievanceConfig({ enabled = true } = {}) {
   return useQuery({
     queryKey: qk.grievanceConfig,
     queryFn: async () => (await loadGrievanceService()).getGrievanceConfig(),
+    enabled: canProbe && enabled,
+    initialData: canProbe ? undefined : null,
+    retry: false,
+    meta: { silent: true },
     staleTime: 60_000,
   });
 }
