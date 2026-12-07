@@ -38,14 +38,14 @@ export function getSupabase() {
   if (!url || !anonKey) {
     throw new AppError(
       'config',
-      'Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY',
+      'Missing the Supabase URL or public key.',
     );
   }
 
   if (looksLikeSecretKey(anonKey)) {
     throw new AppError(
       'config',
-      'VITE_SUPABASE_ANON_KEY holds a privileged key. Use the public anon/publishable key and rotate the leaked one.',
+      'Use a public Supabase key. Remove and rotate the privileged key.',
     );
   }
 
