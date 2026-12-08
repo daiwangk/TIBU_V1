@@ -2,6 +2,20 @@
 
 Run this only with explicit production release approval. The target is `tibu-prod` (`srsffetceelvlciscfat`), never the dev project `lxsnktdqjwgiymlakwem`. Record the approved release SHA, consent wording and version, release owner, rollback owner, and smoke window. Use an isolated checkout of that SHA. Keep passwords, connection strings, Storage and service credentials outside git and CI logs. Keep both production frontend flags off until step 4.
 
+## Cloudflare Preview variables
+
+In Cloudflare Pages → Settings → Variables and Secrets → Preview, set the following values for previews that are configured to build against verified `tibu-dev`. Redeploy the preview after changing build variables.
+
+| Variable | Value |
+|---|---|
+| `VITE_DATA_SOURCE` | `supabase` |
+| `VITE_SUPABASE_URL` | `https://lxsnktdqjwgiymlakwem.supabase.co` |
+| `VITE_SUPABASE_ANON_KEY` | The dev project's public publishable key |
+| `VITE_FEATURES_GRIEVANCE` | `true` after confirming the grievance migration and `submit-complaint` deployment |
+| `VITE_FEATURES_ACCOUNT_DELETION` | `false` by default. Set `true` only for an intended deletion test with the deletion migrations and `delete-account` already deployed. |
+
+For previews targeting any other project, leave both flags unset or set both to `false`. If previews share variables that cannot be scoped to the verified dev target, leave both flags off in the shared configuration. The app requires an explicit `true` for each flag, regardless of branch name or backend URL. Production has its own variables and release sequence below.
+
 ## 1. Back up first
 
 Configure a PostgreSQL service called `tibu-prod-maintenance` using the production direct or session pooler address and SSL. Supply its password through a protected password file or the release secret store. Use a `pg_dump` version at least as recent as the server. Confirm the connection resolves to the verified project in the dashboard before running any command. If the managed project has a pre-existing PostgREST pre-request hook, record its value and stop until the release includes a reviewed integration.

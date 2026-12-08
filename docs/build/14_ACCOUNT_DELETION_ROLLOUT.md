@@ -68,8 +68,8 @@ The retest window from 00:48 IST on 8 December contained zero email, token or pa
 | Build | Supabase target | Grievance / deletion | Where configured and evidence |
 |---|---|---|---|
 | Production Pages | `tibu-prod` (`srsffetceelvlciscfat`) is the documented production target | Off / off by default, keep both off until rollout | Pages **Production** build variables. Current dashboard values were not re-read. |
-| Cloudflare branch previews | `tibu-dev` (`lxsnktdqjwgiymlakwem`) is the configured target documented for previews | Auto grievance opt-in requires the dev Supabase URL and Supabase data source / deletion requires explicit opt-in and capability | Pages **Preview** build variables plus `vite.config.js`. Cloudflare Access blocked inspection of the deployed bundle. |
-| Separate `main` preview | Backend unverified | Neither flag auto-enables for `main` | Requires readback of the deployment settings or the served bundle. |
+| Cloudflare branch previews | `tibu-dev` (`lxsnktdqjwgiymlakwem`) is the configured target documented for previews | Both flags require explicit opt-in. Deletion additionally requires a positive capability response | Pages **Preview** build variables. Cloudflare Access blocked inspection of the deployed bundle. |
+| Separate `main` preview | Backend unverified | Both default to off. Deployed flag values are unverified. | Requires readback of the deployment settings or the served bundle. |
 | Local dev | Default mock without Supabase. The isolated live-test build was configured for tibu-dev | Both default off. The isolated test config explicitly opted in to deletion | `.env.example` and ignored `.env.local`. No shared environment settings changed. |
 
 Dev has both Edge Functions active and all four feature migrations. Leave this PR unmerged while any gate remains open. The production runbook remains unexecuted.

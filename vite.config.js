@@ -1,14 +1,7 @@
-import process from 'node:process'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { missingClientContent } from './src/lib/clientContent.js'
-
-const branch = process.env.CF_PAGES_BRANCH
-const isPagesPreview = process.env.CF_PAGES === '1' && Boolean(branch) && branch !== 'main'
-const isSupabaseDev = process.env.VITE_DATA_SOURCE === 'supabase'
-  && process.env.VITE_SUPABASE_URL?.replace(/\/$/, '') === 'https://lxsnktdqjwgiymlakwem.supabase.co'
-if (isPagesPreview && isSupabaseDev) process.env.VITE_FEATURES_GRIEVANCE ??= 'true'
 
 // https://vite.dev/config/
 export default defineConfig({
