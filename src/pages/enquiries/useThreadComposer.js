@@ -2,12 +2,13 @@ import { useReducer, useRef } from 'react';
 import { composerReducer, initialComposer, submitDraft } from './threadState.js';
 
 export default function useThreadComposer({ threadId, as, thread, sendEnquiry, sendMessage }) {
-  const scope = `${as}:${threadId}:${Boolean(thread)}`;
+  const writable = Boolean(thread && !thread.readOnly);
+  const scope = `${as}:${threadId}:${writable}`;
   const [state, dispatch] = useReducer(composerReducer, scope, initialComposer);
   const sending = useRef(null);
   if (state.scope !== scope) dispatch({ type: 'reset', scope });
   const current = state.scope === scope ? state : initialComposer(scope);
-  const canSend = Boolean(thread) && current.body.trim().length > 0
+  const canSend = writable && current.body.trim().length > 0
     && current.body.length <= 2000 && !current.pending;
 
   async function handleSend(event) {

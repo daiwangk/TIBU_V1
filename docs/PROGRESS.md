@@ -22,6 +22,25 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-08 — PR #100 hosted retest
+- GitHub Actions now provisions and always attempts cleanup of a per-run disposable fixture on tibu-dev. Setup and cleanup use a project-validated service-role secret on the runner. The browser uses the existing public key.
+- The authenticated dev deletion returned 200. The runbook accepts gateway-owned caller UUID metadata until platform log rotation and retains the gate for credentials, personal data and handler output.
+
+### 2026-12-08 — PR #100 final gates
+- Verified the deployed last-admin refusal, two-admin deletion and concurrent guard on dev. Restored both original admins and removed all temporary fixtures.
+- Refresh open conversations on seller removal. Both features default to off and require explicit build variables to opt in. The rollout runbook lists the Cloudflare Preview variables for the verified dev target.
+- Added the hosted Chromium workflow and a console-silence regression. Classified historical database log matches without retaining their values. The hosted Chromium run, deployed main-preview readback and a fresh authenticated log scan remain release gates. See the [redacted evidence](build/14_ACCOUNT_DELETION_ROLLOUT.md#final-gate-evidence--8-december-2026-ist).
+
+### 2026-12-07 - Account deletion rollout safeguards
+- Added the default-off account deletion flag, a legacy-backend browser check, an authenticated REST/Storage guard, a rate limiter and catalog invalidation.
+- Deployed the guards and private job migrations and the updated Edge Function only to tibu-dev. Hosted buyer, old-token and interrupted-Storage checks passed.
+- Consolidated the production release procedure in [the production rollout](build/15_PRODUCTION_ROLLOUT.md). No production rollout commands ran.
+
+### 2026-12-07 - Account deletion
+- Added the lazy Account settings route, password confirmation, browser session cleanup, and read-only anonymised chat history.
+- Applied migration `20261207170743_account_deletion.sql` and deployed Edge Function `delete-account` only to `tibu-dev`. The SQL test passed for permission isolation, retry, retained history, seller visibility, the audit and last-admin protection.
+- See [the rollout runbook](build/14_ACCOUNT_DELETION_ROLLOUT.md) for the production backup and required release checks.
+
 ### 2026-12-07 · PR A release checks
 - Matched the grievance migration filename to the version on `tibu-dev`, added role isolation tests and rehearsed the down script in a transaction. The dev schema stayed deployed after the rehearsal.
 - Added opt-in HTTP checks against the deployed dev complaint function and fixture screenshots at 390 and 1280 pixels. The production build check scans all emitted files for server credential markers and source maps.

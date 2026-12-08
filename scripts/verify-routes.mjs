@@ -12,6 +12,7 @@ const routes = [
   ["/connected","/connected","Customer",true],
   ["/profile","/profile","Customer",true],
   ["/profile/edit","/profile/edit","Customer",true],
+  ["/profile/settings","/profile/settings","Customer",true],
   ["/profile/complaints","/profile/complaints","Customer",true],
   ["/enquiries","/enquiries","Customer",true],
   ["/enquiries/:threadId","/enquiries/audit-thread","Customer",false],

@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Spinner from '../components/ui/Spinner';
 import { useUnreadCounts } from '../queries/notifications';
@@ -7,6 +7,9 @@ import BottomNav from './BottomNav';
 import DesktopHeader from './DesktopHeader';
 import { isBottomNavHidden } from './navVisibility';
 import { useShellTitle } from './useRouteTitle';
+
+const DiscoveryUpdates = import.meta.env.VITE_FEATURES_ACCOUNT_DELETION === 'true'
+  ? lazy(() => import('./DiscoveryUpdates.jsx')) : null;
 
 const desktopQuery = window.matchMedia('(min-width: 64rem)');
 const isDesktop = () => desktopQuery.matches;
@@ -63,6 +66,7 @@ export default function AppShell() {
 
   return (
     <div className="app-shell">
+      {DiscoveryUpdates && <Suspense fallback={null}><DiscoveryUpdates /></Suspense>}
       <a href="#main-content" className="skip-link">Skip to content</a>
       {(desktop || pathname === '/') && <DesktopHeader key={sessionVersion} desktop={desktop} unread={unread} />}
       <div className="shell-body">

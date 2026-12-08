@@ -320,7 +320,7 @@ export function mapEnquiryThread(row) {
   const lastMessage = row.last_message ?? '';
   return {
     id: String(row.enquiry_id),
-    businessId: String(row.business_id),
+    businessId: row.business_id == null ? null : String(row.business_id),
     businessName: String(row.business_name ?? ''),
     customerName: String(row.customer_name ?? 'Customer'),
     productId: row.product_id ? String(row.product_id) : null,
@@ -344,6 +344,7 @@ export function mapEnquiryMessage(row, currentUserId) {
     id: String(row.id),
     threadId: String(row.enquiry_id),
     fromMe: Boolean(currentUserId && row.sender_id === currentUserId),
+    ...(row.sender_id === null && { senderDeleted: true }),
     body: String(row.body ?? ''),
     createdAt: String(row.created_at ?? ''),
     readAt: row.read_at ? String(row.read_at) : null,

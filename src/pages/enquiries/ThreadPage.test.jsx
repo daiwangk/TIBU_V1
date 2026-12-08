@@ -48,6 +48,18 @@ describe('conversation page states', () => {
     expect(html).toContain('textarea');
   });
 
+  it('retains the archived seller’s messages and removes the reply box', () => {
+    Object.assign(query.current.data.thread, { businessName: 'Deleted user', readOnly: true });
+    query.current.data.messages = [
+      { id: '1', body: 'Earlier reply', fromMe: false, createdAt: '2026-11-08T12:00:00Z' },
+    ];
+    const html = render();
+    expect(html).toContain('Earlier reply');
+    expect(html).toContain('Deleted user');
+    expect(html).toContain('This conversation is read-only.');
+    expect(html).not.toContain('textarea');
+  });
+
   it('loading thread displays a skeleton, without unavailable text or a composer', () => {
     query.current.data = undefined;
     query.current.isLoading = true;

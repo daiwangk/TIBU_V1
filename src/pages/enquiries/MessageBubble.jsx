@@ -21,7 +21,7 @@ function formatMessageTime(isoString) {
  * Message bubble with optional day separator header.
  *
  * @param {{
- *   msg: { id: string, fromMe: boolean, body: string, createdAt: string, isOptimistic?: boolean },
+ *   msg: { id: string, fromMe: boolean, body: string, createdAt: string, isOptimistic?: boolean, senderDeleted?: boolean },
  *   showDay: boolean,
  * }} props
  */
@@ -41,6 +41,7 @@ export default function MessageBubble({ msg, showDay }) {
           msg.fromMe ? 'self-end items-end' : 'self-start items-start'
         }`}
       >
+        {msg.senderDeleted && <span className="px-1 text-xs text-muted">Deleted user</span>}
         <div
           className={`px-3.5 py-2.5 shadow-xs font-body text-sm leading-relaxed whitespace-pre-wrap break-words ${
             msg.fromMe

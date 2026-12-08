@@ -43,6 +43,18 @@ jobs:
         run: npm install --prefix "$RUNNER_TEMP/tibu-lighthouse" --registry https://registry.npmjs.org/ --ignore-scripts --no-fund --no-audit lighthouse@13.6.0
       - name: Verify the production build against the pre-grievance API
         run: node head/scripts/verify-grievance-compatibility.mjs "$RUNNER_TEMP/tibu-lighthouse" head
+      - name: Verify default-off deletion against the legacy API
+        run: node head/scripts/verify-account-deletion.mjs "$RUNNER_TEMP/tibu-lighthouse" head --off
+      - name: Verify account deletion in Chromium
+        run: node head/scripts/verify-account-deletion.mjs "$RUNNER_TEMP/tibu-lighthouse" head
+      - name: Verify the tibu-dev Edge Function deployment
+        run: |
+          endpoint=https://lxsnktdqjwgiymlakwem.supabase.co/functions/v1/delete-account
+          preflight=$(curl --silent --show-error --max-time 20 --output /dev/null --write-out '%{http_code}' -X OPTIONS -H 'Origin: https://tibu-app.pages.dev' "$endpoint")
+          anonymous=$(curl --silent --show-error --max-time 20 --output /dev/null --write-out '%{http_code}' -X POST -H 'Content-Type: application/json' --data '{"confirmation":"DELETE","password":"fixture"}' "$endpoint")
+          test "$preflight" = 204
+          test "$anonymous" = 401
+          printf 'tibu-dev preflight %s, anonymous request %s\n' "$preflight" "$anonymous"
       - name: Compare throttled mobile navigations
         env:
           TIBU_GRIEVANCE_SCREENSHOTS: ${{ contains(github.event.pull_request.labels.*.name, 'test-dev-complaints') && format('{0}/tibu-grievance-screenshots', runner.temp) || '' }}

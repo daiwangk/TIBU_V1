@@ -13,6 +13,7 @@ Desktop uses the shell header at 1024px and above. "Mobile nav" means BottomNav 
 | `/connected` | Customer | Shown | Loading, empty, error/retry and populated account history. | All nine |
 | `/profile` | Customer | Shown | Loading, missing-profile, error/retry and populated; guest sign-in prompt on Profile. | All nine |
 | `/profile/edit` | Customer | Shown | Loading, missing-profile, error/retry and populated; guest sign-in prompt on Profile. | All nine |
+| `/profile/settings` | Signed in | Shown | Capability loading, unavailable and error/retry. Deletion confirmation, interrupted cleanup, retry and success. | Route matrix and 390 px retry and sign-out check |
 | `/profile/complaints` | Customer | Shown | Received complaints, status and replies; loading, empty and error. | Route matrix |
 | `/enquiries` | Customer | Shown | Loading, empty, error/retry and populated; buyer/shop tab where applicable. | All nine |
 | `/enquiries/:threadId` | Customer | Hidden | Loading, unavailable conversation, error/retry and populated; empty messages within a thread. | All nine |
