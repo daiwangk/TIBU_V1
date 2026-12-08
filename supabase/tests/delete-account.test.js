@@ -124,4 +124,24 @@ describe('delete-account Edge handler', () => {
     expect(await success.json()).toEqual({ code: 'deleted' });
     expect(calls.at(-1)).toBe('/auth/v1/admin/users/' + userId);
   });
+
+  it('keeps credentials and identifiers out of console output and response bodies', async () => {
+    const writes = ['log', 'info', 'warn', 'error', 'debug', 'trace'].map((method) => (
+      vi.spyOn(console, method).mockImplementation(() => {})
+    ));
+    try {
+      const wrongPassword = await request({ confirmation: 'DELETE', password: 'incorrect' });
+      expect(await wrongPassword.json()).toEqual({ code: 'incorrect_password' });
+      failStorage = true;
+      const interrupted = await request();
+      expect(await interrupted.json()).toEqual({ code: 'retry' });
+      failStorage = false;
+      const success = await request();
+      expect(await success.json()).toEqual({ code: 'deleted' });
+      for (const write of writes) expect(write).not.toHaveBeenCalled();
+    } finally {
+      for (const write of writes) write.mockRestore();
+    }
+  });
+
 });

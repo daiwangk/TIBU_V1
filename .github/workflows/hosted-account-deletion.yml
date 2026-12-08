@@ -1,0 +1,43 @@
+name: Hosted account deletion
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hosted-account-deletion-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  open-tabs:
+    if: github.event.pull_request.head.repo.full_name == github.repository && (github.event.pull_request.number == 100 || contains(github.event.pull_request.labels.*.name, 'test-dev-account-deletion'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: Prepare isolated Chromium tooling
+        run: npm install --prefix "$RUNNER_TEMP/tibu-lighthouse" --registry https://registry.npmjs.org/ --ignore-scripts --no-fund --no-audit lighthouse@13.6.0
+      - name: Verify already-open buyer tabs during hosted seller deletion
+        env:
+          TIBU_TEST_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          TIBU_DEV_PUBLISHABLE_KEY: ${{ vars.TIBU_DEV_PUBLISHABLE_KEY }}
+          TIBU_DEV_OPEN_TAB_FIXTURE: ${{ secrets.TIBU_DEV_OPEN_TAB_FIXTURE }}
+        run: node scripts/verify-hosted-account-deletion.mjs "$RUNNER_TEMP/tibu-lighthouse" "$RUNNER_TEMP/tibu-open-tabs"
+      - name: Attach redacted Chromium trace and assertions
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: account-deletion-open-tabs-${{ github.event.pull_request.head.sha }}
+          path: ${{ runner.temp }}/tibu-open-tabs/*.json
+          if-no-files-found: warn

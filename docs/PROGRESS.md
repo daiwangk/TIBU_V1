@@ -25,7 +25,7 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 ### 2026-12-08 — PR #100 final gates
 - Verified the deployed last-admin refusal, two-admin deletion and concurrent guard on dev. Restored both original admins and removed all temporary fixtures.
 - Refresh open conversations on seller removal. Both features default to off and require explicit build variables to opt in. The rollout runbook lists the Cloudflare Preview variables for the verified dev target.
-- The hosted Chromium run, exact Preview settings readback and all-runs managed log scan remain release gates. See the [redacted evidence](build/14_ACCOUNT_DELETION_ROLLOUT.md#final-gate-evidence--8-december-2026-ist).
+- Added the hosted Chromium workflow and a console-silence regression. Classified historical database log matches without retaining their values. The hosted Chromium run, deployed main-preview readback and a fresh authenticated log scan remain release gates. See the [redacted evidence](build/14_ACCOUNT_DELETION_ROLLOUT.md#final-gate-evidence--8-december-2026-ist).
 
 ### 2026-12-07 - Account deletion rollout safeguards
 - Added the default-off account deletion flag, a legacy-backend browser check, an authenticated REST/Storage guard, a rate limiter and catalog invalidation.

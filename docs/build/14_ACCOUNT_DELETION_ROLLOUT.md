@@ -7,6 +7,26 @@
 - Browser and hosted Auth and Storage smoke checks must use disposable accounts. Delete a buyer and a seller from **Profile → Account settings**. Verify incorrect password and interrupted deletion can be retried, followed by Home as a guest on success. Reload and check the session remains cleared. Verify a surviving buyer can read the old chat but can't send a reply. Confirm the seller's direct URLs and discovery entries disappear.
 - Pending device coverage includes physical Android, iPhone and Safari.
 
+## Hosted Chromium regression
+
+The **Hosted account deletion** workflow builds the PR head, opens four tabs in Chromium and uses the deployed dev function to remove a disposable seller. It uploads a redacted Chromium trace and a timestamped assertion report for that head. The test does not attempt to create or delete fixtures in production.
+
+Before a run, prepare a fresh confirmed buyer and seller on `tibu-dev`. Use unique `@example.invalid` addresses and generated passwords of at least 16 characters. Give the seller a newly approved listing whose name starts with `PR100 CI ` and whose slug starts with `pr100-ci-`. The listing needs to appear under **New businesses** and in business search. Give the buyer an open enquiry for that listing and add a seller message with the text `Earlier fixture reply`.
+
+Use a GitHub Actions repository variable `TIBU_DEV_PUBLISHABLE_KEY` containing the dev public key (`sb_publishable_`), and an encrypted Actions secret `TIBU_DEV_OPEN_TAB_FIXTURE` containing these fields:
+
+```json
+{
+  "buyer": { "email": "<disposable address>", "password": "<generated password>" },
+  "seller": { "email": "<disposable address>", "password": "<generated password>" },
+  "businessSlug": "<disposable listing slug>",
+  "businessName": "<disposable listing name>",
+  "threadId": "<open enquiry UUID>"
+}
+```
+
+Use a fresh fixture for each run that reaches seller deletion. After recording the result, remove only the disposable buyer, any remaining fixture listing and seller, the synthetic enquiry and messages, and the fixture secret. The workflow runs on PR #100 or on a same-repository PR labelled `test-dev-account-deletion`.
+
 ## Schema and access
 
 The previous foreign keys cascaded through enquiries, messages and reviews. Those references now become null. Public reviews still require a visible business. A surviving conversation participant can read the history through the existing participant policy, and write policies block posts and status changes on archived conversations. Existing Auth access tokens can stay usable until expiry, so storage uploads additionally require a current profile. Only the service role can start deletion or collect paths. The audit stores a generated event ID and completion timestamp.
@@ -62,6 +82,21 @@ Scanned dev `event_message` plus structured `log_attributes` from 22:30 IST on 7
 | Postgres | 334 | 11 | 9 | 3 | 21 |
 
 The retest window from 00:48 IST on 8 December contained zero email, token or password-form matches across the three sources. Earlier token matches were in Postgres fixture SQL and log metadata. The newer hosted harness generated credentials on dev, kept Authorization values out of SQL literals and returned only status and existence checks. Fixture responses, Vault secrets and users were removed. Continue to keep passwords and bearer tokens out of SQL text and out of diagnostics. The earlier hosted log matches remain visible under managed retention, so the all-runs gate remains open.
+
+#### Individual historical matches
+
+The timestamps below are IST. The PostgreSQL scan covered migration SQL and its log metadata, plus earlier fixture SQL. A redacted classification query returned timestamps, claim categories and equality checks only.
+
+| Category | Times | Classification |
+|---|---|---|
+| Email E01–E03 | 22:37:43.760, 22:37:44.015, 22:37:44.023 | One real Gmail address from the first migration's SQL and metadata. It matches one existing dev Auth account. |
+| Email E04–E06 | 23:55:45.680, 23:55:45.752, 23:55:45.771 | Repeats of the same real address from the guards migration. |
+| Email E07–E09 | 00:20:53.641, 00:20:53.675, 00:20:53.696 | Repeats of the same real address from the private-jobs migration. |
+| Email E10 and E11 | 00:28:56.964, 00:47:27.929 | Disposable fixture addresses in the reserved `example.invalid` domain. |
+| Tokens T01–T09 | 00:22:26.381, 00:26:00.746, 00:26:00.769, 00:26:39.932, 00:27:13.581, 00:27:19.418, 00:29:29.989, 00:33:12.277, 00:38:25.311 | Real legacy **tibu-dev anon key** in fixture SQL. Each JWT had the dev ref, the `anon` role and an empty subject. |
+| Password-form P01–P03 | 00:26:00.746, 00:26:39.932, 00:38:25.311 | The same SQL identifier in statements that retrieved a disposable fixture password from Vault. No database-password context in these statements. |
+
+The nine email repeats are personal data, and the dev anon key is a public project credential. The scan found no service-role token. The app's handler returns fixed status codes in [the response helper](../../supabase/functions/delete-account/index.ts#L85). It reads password and Auth values only along the [verification path](../../supabase/functions/delete-account/index.ts#L102-L153). The [cleanup and catch](../../supabase/functions/delete-account/index.ts#L155-L172) do not log inputs or upstream errors. Supabase's managed telemetry is a separate source.
 
 ### Build targets and flags
 

@@ -1,0 +1,206 @@
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const devRef = 'lxsnktdqjwgiymlakwem';
+const devOrigin = 'https://' + devRef + '.supabase.co';
+const [toolsDirectory, artifactDirectory] = process.argv.slice(2);
+const timeline = [];
+const startedAt = new Date().toISOString();
+let stage = 'load-disposable-fixture';
+let pageErrors = 0;
+let browser;
+let chrome;
+let server;
+let directory;
+let traceTab;
+let success = false;
+
+function check(condition) {
+  if (!condition) throw new Error('Hosted browser assertion failed.');
+}
+
+async function signIn(account, publicKey) {
+  const response = await fetch(devOrigin + '/auth/v1/token?grant_type=password', {
+    method: 'POST',
+    headers: { apikey: publicKey, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: account.email, password: account.password }),
+    signal: AbortSignal.timeout(20_000),
+  });
+  check(response.ok);
+  const session = await response.json();
+  check(typeof session.access_token === 'string' && session.user?.email === account.email);
+  return session;
+}
+
+function waitForText(page, text) {
+  return page.waitForFunction((value) => document.body.innerText.includes(value), { timeout: 20_000 }, text);
+}
+
+async function mark(page, name) {
+  await page.evaluate((label) => performance.mark('tibu-open-tab:' + label), name);
+  timeline.push({ step: name, at: new Date().toISOString() });
+}
+
+async function focus(page) {
+  await page.bringToFront();
+  await page.waitForFunction(() => document.visibilityState === 'visible' && document.hasFocus());
+}
+
+async function visit(browser, origin, path, session) {
+  const page = await browser.newPage();
+  await page.setViewport({ width: 390, height: 844 });
+  page.on('pageerror', () => { pageErrors += 1; });
+  await page.evaluateOnNewDocument((expectedOrigin, key, auth) => {
+    if (location.origin === expectedOrigin && !localStorage.getItem(key)) {
+      localStorage.setItem(key, JSON.stringify(auth));
+    }
+  }, origin, 'sb-' + devRef + '-auth-token', session);
+  await page.goto(origin + path, { waitUntil: 'domcontentloaded' });
+  return page;
+}
+
+try {
+  check(process.env.GITHUB_ACTIONS === 'true');
+  const publicKey = process.env.TIBU_DEV_PUBLISHABLE_KEY;
+  const fixture = JSON.parse(process.env.TIBU_DEV_OPEN_TAB_FIXTURE || 'null');
+  const disposable = (account) => /^[a-z0-9._+-]+@example[.]invalid$/.test(account?.email || '')
+    && typeof account.password === 'string' && account.password.length >= 16;
+  check(/^sb_publishable_[A-Za-z0-9_-]+$/.test(publicKey || '')
+    && disposable(fixture?.buyer) && disposable(fixture?.seller)
+    && fixture.buyer.email !== fixture.seller.email
+    && /^pr100-ci-[a-z0-9-]+$/.test(fixture.businessSlug || '')
+    && /^PR100 CI [A-Za-z0-9 -]+$/.test(fixture.businessName || '')
+    && /^[a-f0-9-]{36}$/.test(fixture.threadId || ''));
+  delete process.env.TIBU_DEV_OPEN_TAB_FIXTURE;
+
+  stage = 'build-dev-bundle';
+  const requireTools = createRequire(resolve(toolsDirectory, 'package.json'));
+  const requireProject = createRequire(resolve('package.json'));
+  const requireLighthouse = createRequire(requireTools.resolve('lighthouse'));
+  const { launch } = await import(pathToFileURL(requireLighthouse.resolve('chrome-launcher')));
+  const { connect } = await import(pathToFileURL(requireLighthouse.resolve('puppeteer-core')));
+  const { build, preview } = await import(pathToFileURL(requireProject.resolve('vite')));
+  Object.assign(process.env, {
+    VITE_DATA_SOURCE: 'supabase',
+    VITE_SUPABASE_URL: devOrigin,
+    VITE_SUPABASE_ANON_KEY: publicKey,
+    VITE_FEATURES_GRIEVANCE: 'false',
+    VITE_FEATURES_ACCOUNT_DELETION: 'true',
+    VITE_SENTRY_DSN: '',
+  });
+  directory = await mkdtemp(join(tmpdir(), 'tibu-hosted-account-deletion-'));
+  const config = { envDir: false, logLevel: 'silent', build: { outDir: directory } };
+  await build(config);
+  server = await preview({ ...config, preview: { host: '127.0.0.1', port: 0 } });
+  const origin = 'http://127.0.0.1:' + server.httpServer.address().port;
+  chrome = await launch({ chromeFlags: ['--headless=new', '--no-sandbox', '--disable-dev-shm-usage'] });
+  browser = await connect({ browserURL: 'http://127.0.0.1:' + chrome.port });
+
+  stage = 'sign-in-disposable-accounts';
+  const buyer = await signIn(fixture.buyer, publicKey);
+  const seller = await signIn(fixture.seller, publicKey);
+  traceTab = await browser.newPage();
+  await traceTab.tracing.start({ categories: ['blink.user_timing'] });
+
+  stage = 'open-and-confirm-all-four-buyer-tabs';
+  const businessPath = '/b/' + fixture.businessSlug;
+  const businessLink = 'a[href="' + businessPath + '"]';
+  const searchQuery = new URLSearchParams({ q: fixture.businessName, tab: 'businesses', scope: 'city' });
+  const home = await visit(browser, origin, '/', buyer);
+  await home.waitForSelector(businessLink, { timeout: 20_000 });
+  const search = await visit(browser, origin, '/search?' + searchQuery, buyer);
+  await search.waitForSelector(businessLink, { timeout: 20_000 });
+  const business = await visit(browser, origin, businessPath, buyer);
+  await waitForText(business, fixture.businessName);
+  const thread = await visit(browser, origin, '/enquiries/' + fixture.threadId, buyer);
+  const composer = 'textarea[aria-label="Message text"]';
+  await thread.waitForSelector(composer, { timeout: 20_000 });
+  await waitForText(thread, 'Earlier fixture reply');
+  await focus(thread);
+  await thread.type(composer, 'A disposable draft');
+  const tabs = [home, search, business, thread];
+  const times = await Promise.all(tabs.map((page) => page.evaluate(() => performance.timeOrigin)));
+  await mark(thread, 'four-tabs-loaded-and-reply-available');
+
+  stage = 'delete-seller-via-deployed-function';
+  const removal = await fetch(devOrigin + '/functions/v1/delete-account', {
+    method: 'POST',
+    headers: { apikey: publicKey, Authorization: 'Bearer ' + seller.access_token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ confirmation: 'DELETE', password: fixture.seller.password }),
+    signal: AbortSignal.timeout(30_000),
+  });
+  const outcome = await removal.json();
+  check(removal.status === 200 && outcome.code === 'deleted');
+  await mark(thread, 'hosted-delete-seller-200');
+
+  stage = 'refetch-open-thread-and-block-reply';
+  const refreshSelector = 'button[aria-label="Refresh conversation"]:not(:disabled)';
+  await thread.waitForSelector(refreshSelector);
+  await thread.click(refreshSelector);
+  await waitForText(thread, 'This conversation is read-only.');
+  await waitForText(thread, 'Earlier fixture reply');
+  check(await thread.$(composer) === null);
+  check(await thread.$('button[aria-label="Send message"]') === null);
+  await mark(thread, 'thread-kept-history-and-blocked-replies');
+
+  stage = 'refocus-business';
+  await focus(business);
+  await waitForText(business, "This business isn't available");
+  await mark(business, 'business-unavailable-on-refocus');
+
+  stage = 'refocus-search-and-submit-current-query';
+  await focus(search);
+  await search.click('input[aria-label="Search products and businesses"]');
+  await search.keyboard.press('Enter');
+  await search.waitForSelector(businessLink, { hidden: true, timeout: 20_000 });
+  check(await search.evaluate(() => location.pathname === '/search'));
+  await mark(search, 'search-omits-deleted-listing');
+
+  stage = 'refocus-home';
+  await focus(home);
+  await home.waitForSelector(businessLink, { hidden: true, timeout: 20_000 });
+  await waitForText(home, 'New businesses');
+  await mark(home, 'home-omits-deleted-listing');
+
+  stage = 'verify-no-document-reload-or-uncaught-error';
+  const finalTimes = await Promise.all(tabs.map((page) => page.evaluate(() => performance.timeOrigin)));
+  check(times.every((time, index) => time === finalTimes[index]) && pageErrors === 0);
+  await mark(home, 'same-four-documents-no-uncaught-errors');
+  success = true;
+} catch {
+  process.stderr.write('Hosted test failed at ' + stage + '. See the redacted assertion report.\n');
+  process.exitCode = 1;
+} finally {
+  await mkdir(artifactDirectory, { recursive: true });
+  if (traceTab) {
+    let traceEvents = [];
+    try {
+      const trace = JSON.parse(Buffer.from(await traceTab.tracing.stop()).toString('utf8'));
+      traceEvents = trace.traceEvents
+        .filter(({ name }) => typeof name === 'string' && name.startsWith('tibu-open-tab:'))
+        .map(({ cat, name, ph, pid, tid, ts }) => ({ cat, name, ph, pid, tid, ts }));
+    } catch {
+      process.exitCode = 1;
+    }
+    if (!traceEvents.length) process.exitCode = 1;
+    await writeFile(join(artifactDirectory, 'chromium-trace.json'), JSON.stringify({ traceEvents }));
+  }
+  await writeFile(join(artifactDirectory, 'assertions.json'), JSON.stringify({
+    head: process.env.TIBU_TEST_HEAD_SHA,
+    target: devRef,
+    startedAt,
+    finishedAt: new Date().toISOString(),
+    success: success && !process.exitCode,
+    lastStage: stage,
+    pageErrors,
+    timeline,
+  }, null, 2) + '\n');
+  browser?.disconnect();
+  await chrome?.kill();
+  await new Promise((done) => server ? server.httpServer.close(done) : done());
+  if (directory) await rm(directory, { recursive: true, force: true });
+}
+if (!process.exitCode) process.stdout.write('PASS hosted account deletion. Four already-open tabs updated without reloading.\n');
