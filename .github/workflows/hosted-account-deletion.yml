@@ -31,13 +31,13 @@ jobs:
       - name: Verify already-open buyer tabs during hosted seller deletion
         env:
           TIBU_TEST_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          TIBU_DEV_PUBLISHABLE_KEY: ${{ vars.TIBU_DEV_PUBLISHABLE_KEY }}
+          TIBU_DEV_PUBLISHABLE_KEY: ${{ secrets.TIBU_DEV_PUBLISHABLE_KEY || vars.TIBU_DEV_PUBLISHABLE_KEY }}
           TIBU_DEV_OPEN_TAB_FIXTURE: ${{ secrets.TIBU_DEV_OPEN_TAB_FIXTURE }}
         run: node scripts/verify-hosted-account-deletion.mjs "$RUNNER_TEMP/tibu-lighthouse" "$RUNNER_TEMP/tibu-open-tabs"
       - name: Attach redacted Chromium trace and assertions
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: account-deletion-open-tabs-${{ github.event.pull_request.head.sha }}
+          name: account-deletion-open-tabs-${{ github.event.pull_request.head.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/tibu-open-tabs/*.json
           if-no-files-found: warn

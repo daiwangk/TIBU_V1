@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -22,7 +22,8 @@ function check(condition) {
   if (!condition) throw new Error('Hosted browser assertion failed.');
 }
 
-async function signIn(account, publicKey) {
+async function signIn(role, account, publicKey) {
+  stage = 'sign-in-disposable-' + role;
   const response = await fetch(devOrigin + '/auth/v1/token?grant_type=password', {
     method: 'POST',
     headers: { apikey: publicKey, 'Content-Type': 'application/json' },
@@ -65,15 +66,20 @@ async function visit(browser, origin, path, session) {
 try {
   check(process.env.GITHUB_ACTIONS === 'true');
   const publicKey = process.env.TIBU_DEV_PUBLISHABLE_KEY;
+  stage = 'validate-dev-publishable-key';
+  check(/^sb_publishable_[A-Za-z0-9_-]+$/.test(publicKey || ''));
+  stage = 'parse-disposable-fixture-json';
   const fixture = JSON.parse(process.env.TIBU_DEV_OPEN_TAB_FIXTURE || 'null');
   const disposable = (account) => /^[a-z0-9._+-]+@example[.]invalid$/.test(account?.email || '')
     && typeof account.password === 'string' && account.password.length >= 16;
-  check(/^sb_publishable_[A-Za-z0-9_-]+$/.test(publicKey || '')
-    && disposable(fixture?.buyer) && disposable(fixture?.seller)
-    && fixture.buyer.email !== fixture.seller.email
-    && /^pr100-ci-[a-z0-9-]+$/.test(fixture.businessSlug || '')
-    && /^PR100 CI [A-Za-z0-9 -]+$/.test(fixture.businessName || '')
-    && /^[a-f0-9-]{36}$/.test(fixture.threadId || ''));
+  stage = 'validate-disposable-accounts';
+  check(disposable(fixture?.buyer) && disposable(fixture?.seller)
+    && fixture.buyer.email !== fixture.seller.email);
+  stage = 'validate-fixture-business';
+  check(/^pr100-ci-[a-z0-9-]+$/.test(fixture.businessSlug || '')
+    && /^PR100 CI [A-Za-z0-9 -]+$/.test(fixture.businessName || ''));
+  stage = 'validate-fixture-thread';
+  check(/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(fixture.threadId || ''));
   delete process.env.TIBU_DEV_OPEN_TAB_FIXTURE;
 
   stage = 'build-dev-bundle';
@@ -99,9 +105,8 @@ try {
   chrome = await launch({ chromeFlags: ['--headless=new', '--no-sandbox', '--disable-dev-shm-usage'] });
   browser = await connect({ browserURL: 'http://127.0.0.1:' + chrome.port });
 
-  stage = 'sign-in-disposable-accounts';
-  const buyer = await signIn(fixture.buyer, publicKey);
-  const seller = await signIn(fixture.seller, publicKey);
+  const buyer = await signIn('buyer', fixture.buyer, publicKey);
+  const seller = await signIn('seller', fixture.seller, publicKey);
   traceTab = await browser.newPage();
   await traceTab.tracing.start({ categories: ['blink.user_timing'] });
 
@@ -109,12 +114,16 @@ try {
   const businessPath = '/b/' + fixture.businessSlug;
   const businessLink = 'a[href="' + businessPath + '"]';
   const searchQuery = new URLSearchParams({ q: fixture.businessName, tab: 'businesses', scope: 'city' });
+  stage = 'confirm-home-listing-before-deletion';
   const home = await visit(browser, origin, '/', buyer);
   await home.waitForSelector(businessLink, { timeout: 20_000 });
+  stage = 'confirm-search-listing-before-deletion';
   const search = await visit(browser, origin, '/search?' + searchQuery, buyer);
   await search.waitForSelector(businessLink, { timeout: 20_000 });
+  stage = 'confirm-business-page-before-deletion';
   const business = await visit(browser, origin, businessPath, buyer);
   await waitForText(business, fixture.businessName);
+  stage = 'confirm-thread-before-deletion';
   const thread = await visit(browser, origin, '/enquiries/' + fixture.threadId, buyer);
   const composer = 'textarea[aria-label="Message text"]';
   await thread.waitForSelector(composer, { timeout: 20_000 });
@@ -126,6 +135,7 @@ try {
   await mark(thread, 'four-tabs-loaded-and-reply-available');
 
   stage = 'delete-seller-via-deployed-function';
+  const deletionStartedAt = new Date().toISOString();
   const removal = await fetch(devOrigin + '/functions/v1/delete-account', {
     method: 'POST',
     headers: { apikey: publicKey, Authorization: 'Bearer ' + seller.access_token, 'Content-Type': 'application/json' },
@@ -134,6 +144,8 @@ try {
   });
   const outcome = await removal.json();
   check(removal.status === 200 && outcome.code === 'deleted');
+  process.stdout.write('Authenticated deletion returned 200 between ' + deletionStartedAt
+    + ' and ' + new Date().toISOString() + '\n');
   await mark(thread, 'hosted-delete-seller-200');
 
   stage = 'refetch-open-thread-and-block-reply';

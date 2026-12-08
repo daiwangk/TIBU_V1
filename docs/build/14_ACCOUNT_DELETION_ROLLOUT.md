@@ -13,7 +13,7 @@ The **Hosted account deletion** workflow builds the PR head, opens four tabs in 
 
 Before a run, prepare a fresh confirmed buyer and seller on `tibu-dev`. Use unique `@example.invalid` addresses and generated passwords of at least 16 characters. Give the seller a newly approved listing whose name starts with `PR100 CI ` and whose slug starts with `pr100-ci-`. The listing needs to appear under **New businesses** and in business search. Give the buyer an open enquiry for that listing and add a seller message with the text `Earlier fixture reply`.
 
-Use a GitHub Actions repository variable `TIBU_DEV_PUBLISHABLE_KEY` containing the dev public key (`sb_publishable_`), and an encrypted Actions secret `TIBU_DEV_OPEN_TAB_FIXTURE` containing these fields:
+Set `TIBU_DEV_PUBLISHABLE_KEY` to the dev public key (`sb_publishable_`) as a GitHub Actions repository secret or variable. Set `TIBU_DEV_OPEN_TAB_FIXTURE` as an encrypted Actions repository secret. Its value is a JSON object with these fields:
 
 ```json
 {
