@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 
 const devRef = 'lxsnktdqjwgiymlakwem';
 const devOrigin = 'https://' + devRef + '.supabase.co';
-const [toolsDirectory, artifactDirectory] = process.argv.slice(2);
+const [toolsDirectory, artifactDirectory, fixturePath] = process.argv.slice(2);
 const timeline = [];
 const startedAt = new Date().toISOString();
 let stage = 'load-disposable-fixture';
@@ -16,6 +16,7 @@ let chrome;
 let server;
 let directory;
 let traceTab;
+let deletionWindow = null;
 let success = false;
 
 function check(condition) {
@@ -78,8 +79,8 @@ async function visit(browser, origin, path, session) {
 try {
   check(process.env.GITHUB_ACTIONS === 'true');
   const publicKey = process.env.TIBU_DEV_PUBLISHABLE_KEY?.trim() || '';
-  stage = 'parse-disposable-fixture-json';
-  const fixture = JSON.parse(process.env.TIBU_DEV_OPEN_TAB_FIXTURE || 'null');
+  stage = 'read-runner-fixture';
+  const fixture = JSON.parse(await readFile(fixturePath, 'utf8'));
   const disposable = (account) => /^[a-z0-9._+-]+@example[.]invalid$/.test(account?.email || '')
     && typeof account.password === 'string' && account.password.length >= 16;
   stage = 'validate-disposable-accounts';
@@ -89,8 +90,8 @@ try {
   check(/^pr100-ci-[a-z0-9-]+$/.test(fixture.businessSlug || '')
     && /^PR100 CI [A-Za-z0-9 -]+$/.test(fixture.businessName || ''));
   stage = 'validate-fixture-thread';
-  check(/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(fixture.threadId || ''));
-  delete process.env.TIBU_DEV_OPEN_TAB_FIXTURE;
+  check(/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(fixture.threadId || '')
+    && fixture.threadId === process.env.TIBU_TEST_THREAD_ID);
   stage = 'validate-dev-public-key';
   check(isDevBrowserKey(publicKey));
 
@@ -156,8 +157,9 @@ try {
   });
   const outcome = await removal.json();
   check(removal.status === 200 && outcome.code === 'deleted');
-  process.stdout.write('Authenticated deletion returned 200 between ' + deletionStartedAt
-    + ' and ' + new Date().toISOString() + '\n');
+  deletionWindow = { startedAt: deletionStartedAt, finishedAt: new Date().toISOString() };
+  process.stdout.write('Authenticated deletion returned 200 between ' + deletionWindow.startedAt
+    + ' and ' + deletionWindow.finishedAt + '\n');
   await mark(thread, 'hosted-delete-seller-200');
 
   stage = 'refetch-open-thread-and-block-reply';
@@ -220,6 +222,7 @@ try {
     success: success && !process.exitCode,
     lastStage: stage,
     pageErrors,
+    deletionWindow,
     timeline,
   }, null, 2) + '\n');
   browser?.disconnect();

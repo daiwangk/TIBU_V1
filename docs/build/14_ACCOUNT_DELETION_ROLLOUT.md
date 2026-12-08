@@ -11,21 +11,9 @@
 
 The **Hosted account deletion** workflow builds the PR head, opens four tabs in Chromium and uses the deployed dev function to remove a disposable seller. It uploads a redacted Chromium trace and a timestamped assertion report for that head. The test does not attempt to create or delete fixtures in production.
 
-Before a run, prepare a fresh confirmed buyer and seller on `tibu-dev`. Use unique `@example.invalid` addresses and generated passwords of at least 16 characters. Give the seller a newly approved listing whose name starts with `PR100 CI ` and whose slug starts with `pr100-ci-`. The listing needs to appear under **New businesses** and in business search. Give the buyer an open enquiry for that listing and add a seller message with the text `Earlier fixture reply`.
+The workflow generates fresh confirmed accounts with `@example.invalid` addresses and random passwords. It approves a new dev listing, seeds one open enquiry and inserts the seller's `Earlier fixture reply`. Setup passes the enquiry UUID as a step output and keeps the passwords in a mode-0600 runner file outside the artifact directory. Cleanup runs after setup even if setup or Chromium fails. It removes the disposable enquiry, listing and accounts using IDs reserved for that run. The hosted job runs only from the same-repository `feat/account-deletion` branch on PR #100.
 
-Set `TIBU_DEV_PUBLISHABLE_KEY` to the dev public key (`sb_publishable_…` or its legacy `anon` JWT) as a GitHub Actions repository secret or variable. Set `TIBU_DEV_OPEN_TAB_FIXTURE` as an encrypted Actions repository secret. Its value is a JSON object with these fields:
-
-```json
-{
-  "buyer": { "email": "<disposable address>", "password": "<generated password>" },
-  "seller": { "email": "<disposable address>", "password": "<generated password>" },
-  "businessSlug": "<disposable listing slug>",
-  "businessName": "<disposable listing name>",
-  "threadId": "<open enquiry UUID>"
-}
-```
-
-Use a fresh fixture for each run that reaches seller deletion. After recording the result, remove only the disposable buyer, any remaining fixture listing and seller, the synthetic enquiry and messages, and the fixture secret. The workflow runs on PR #100 or on a same-repository PR labelled `test-dev-account-deletion`.
+Add one GitHub Actions repository secret, `TIBU_DEV_SERVICE_ROLE_KEY`. In the Supabase dashboard for `tibu-dev` (`lxsnktdqjwgiymlakwem`), go to **Project Settings → API Keys → Legacy API Keys** and copy the `service_role` key directly into **GitHub → Settings → Secrets and variables → Actions → New repository secret**. The setup and cleanup steps validate its project and role and use it only on the runner. Chromium and the frontend build use the existing `TIBU_DEV_PUBLISHABLE_KEY`. The old `TIBU_DEV_OPEN_TAB_FIXTURE` secret is no longer used.
 
 ## Schema and access
 
@@ -73,6 +61,14 @@ Cloudflare Access intercepted the exact branch preview. The local Chromium envir
 
 ### Managed log scan
 
+Scan the authenticated deletion window from `assertions.json` in Supabase's function runtime, Edge Function gateway, API gateway and Postgres logs. Fail on email addresses, passwords, full access or refresh tokens, full API keys or any output written by the `delete-account` handler. Record log counts, with no matched values in the evidence. Runtime lifecycle events and shortened or redacted gateway key identifiers are provider metadata.
+
+Supabase's managed gateway records the authenticated caller UUID in fields such as `subject` and `auth_user`. The UUID remains in those records until the provider rotates them out under its log retention policy. This is accepted platform behaviour. Count UUIDs separately and leave the managed logs intact.
+
+An authenticated dev deletion at 20:50 IST returned `200 deleted`. The scan found zero emails, passwords, complete tokens or complete keys. The caller UUID appeared in one Edge Function gateway row and five API gateway rows. There was no output from the handler. The Auth and profile rows were absent afterward.
+
+#### Earlier investigation
+
 Scanned dev `event_message` plus structured `log_attributes` from 22:30 IST on 7 December through the retest and cleanup. The log query returned counts only. No matched values were copied to the PR. Scans matched email form, JWT/secret form, password-assignment form and UUID form. UUID form identifies a shape that also occurs in request and execution IDs. The two structured user-ID fields queried were empty.
 
 | Source | Lines | Email form | Token form | Password-like | UUID form |
@@ -81,7 +77,7 @@ Scanned dev `event_message` plus structured `log_attributes` from 22:30 IST on 7
 | Function gateway | 25 | 0 | 0 | 0 | 25 |
 | Postgres | 334 | 11 | 9 | 3 | 21 |
 
-The retest window from 00:48 IST on 8 December contained zero email, token or password-form matches across the three sources. Earlier token matches were in Postgres fixture SQL and log metadata. The newer hosted harness generated credentials on dev, kept Authorization values out of SQL literals and returned only status and existence checks. Fixture responses, Vault secrets and users were removed. Continue to keep passwords and bearer tokens out of SQL text and out of diagnostics. The earlier hosted log matches remain visible under managed retention, so the all-runs gate remains open.
+The retest window from 00:48 IST on 8 December contained zero email, token or password-form matches across the three sources. Earlier token matches were in Postgres fixture SQL and log metadata. The newer hosted harness generated credentials on dev, kept Authorization values out of SQL literals and returned only status and existence checks. Fixture responses, Vault secrets and users were removed. Continue to keep passwords and bearer tokens out of SQL text and out of diagnostics. The earlier hosted log matches remain visible under managed retention. Assess each new deletion window against the criteria above.
 
 #### Individual historical matches
 

@@ -22,6 +22,10 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-08 — PR #100 hosted retest
+- GitHub Actions now provisions and always attempts cleanup of a per-run disposable fixture on tibu-dev. Setup and cleanup use a project-validated service-role secret on the runner. The browser uses the existing public key.
+- The authenticated dev deletion returned 200. The runbook accepts gateway-owned caller UUID metadata until platform log rotation and retains the gate for credentials, personal data and handler output.
+
 ### 2026-12-08 — PR #100 final gates
 - Verified the deployed last-admin refusal, two-admin deletion and concurrent guard on dev. Restored both original admins and removed all temporary fixtures.
 - Refresh open conversations on seller removal. Both features default to off and require explicit build variables to opt in. The rollout runbook lists the Cloudflare Preview variables for the verified dev target.

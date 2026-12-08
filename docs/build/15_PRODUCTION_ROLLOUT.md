@@ -79,7 +79,7 @@ Enable only after the migration and deployed function checks pass. Allow the ser
 - With an approved synthetic listing and accounts, verify guest report, signed-in report, admin resolution, consent onboarding, and product add and edit. Check that a non-admin cannot view private complaint data.
 - Seed a disposable buyer with saved and recent items, notifications, an avatar, a review, and a chat. Seed a disposable seller with a listing, product, media, a received review, and an enquiry. Delete each through Profile → Account settings. Verify Auth, Storage, personal rows, retained anonymised reviews and chat, closed replies, and disappearance from fresh Home and Search and an already-open tab.
 - Keep production administrators intact during the smoke. Exercise the last-admin branch on the isolated restoration or staging environment, then verify a disposable admin can self-delete while real administrators remain present.
-- Verify rejected old credentials without exporting tokens. Keep application and test output limited to status codes and aggregate assertions. Review the hosted Auth and gateway audit policy before enabling the release.
+- Verify rejected old credentials without exporting tokens. Scan the deletion window for emails, passwords, complete tokens or keys, and any handler-written logs. Supabase gateway caller UUIDs are expected and remain until provider log rotation. Leave the managed logs intact and record only aggregate results.
 - Clear only the disposable smoke data. Record the release SHA, migration versions, Edge deployment versions, and each outcome. Reopen seller writes when these checks pass.
 
 ## 6. Roll back
