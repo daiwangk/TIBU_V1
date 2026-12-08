@@ -22,6 +22,18 @@ function check(condition) {
   if (!condition) throw new Error('Hosted browser assertion failed.');
 }
 
+function isDevBrowserKey(key) {
+  if (/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) return true;
+  const jwt = /^eyJ[A-Za-z0-9_-]+[.]([A-Za-z0-9_-]+)[.][A-Za-z0-9_-]+$/.exec(key);
+  if (!jwt) return false;
+  try {
+    const claims = JSON.parse(Buffer.from(jwt[1], 'base64url').toString('utf8'));
+    return claims.role === 'anon' && claims.ref === devRef;
+  } catch {
+    return false;
+  }
+}
+
 async function signIn(role, account, publicKey) {
   stage = 'sign-in-disposable-' + role;
   const response = await fetch(devOrigin + '/auth/v1/token?grant_type=password', {
@@ -65,9 +77,7 @@ async function visit(browser, origin, path, session) {
 
 try {
   check(process.env.GITHUB_ACTIONS === 'true');
-  const publicKey = process.env.TIBU_DEV_PUBLISHABLE_KEY;
-  stage = 'validate-dev-publishable-key';
-  check(/^sb_publishable_[A-Za-z0-9_-]+$/.test(publicKey || ''));
+  const publicKey = process.env.TIBU_DEV_PUBLISHABLE_KEY?.trim() || '';
   stage = 'parse-disposable-fixture-json';
   const fixture = JSON.parse(process.env.TIBU_DEV_OPEN_TAB_FIXTURE || 'null');
   const disposable = (account) => /^[a-z0-9._+-]+@example[.]invalid$/.test(account?.email || '')
@@ -81,6 +91,8 @@ try {
   stage = 'validate-fixture-thread';
   check(/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(fixture.threadId || ''));
   delete process.env.TIBU_DEV_OPEN_TAB_FIXTURE;
+  stage = 'validate-dev-public-key';
+  check(isDevBrowserKey(publicKey));
 
   stage = 'build-dev-bundle';
   const requireTools = createRequire(resolve(toolsDirectory, 'package.json'));
