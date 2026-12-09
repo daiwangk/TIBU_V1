@@ -7,10 +7,12 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { marketplaceQuotes } from '../lib/quotePreview.js';
 import { userMessage } from '../lib/errors.js';
 import {
   findMyThread,
   getThread,
+  loadQuoteService,
   listMyThreads,
   markThreadRead,
   sendEnquiry,
@@ -27,30 +29,39 @@ import { qk } from './keys.js';
 /**
  * Creates an action object for loginGateStore.request().
  *
- * @param {{ businessId: string, productId?: string|null, body: string, returnTo?: string }} params
+ * @param {{ businessId: string, productId?: string|null, body?: string, quote?: QuoteRequest, returnTo?: string }} params
  */
-export function enquiryGateAction({ businessId, productId = null, body, returnTo = '/' }) {
+export function enquiryGateAction({ businessId, productId = null, body, quote, returnTo = '/' }) {
   return {
     type: 'enquiry',
-    payload: { businessId, productId, body },
+    payload: { businessId, productId, ...(marketplaceQuotes && quote ? { quote } : { body }) },
     returnTo,
   };
+}
+
+/**
+ * @typedef {{ id: string, neededBy: string, quantity: number, fulfilment: string, notes: string }} QuoteRequest
+ */
+async function submitEnquiry({ quote, ...input }) {
+  if (marketplaceQuotes && quote) return (await loadQuoteService()).requestQuote({ ...input, quote });
+  return sendEnquiry(input);
 }
 
 /**
  * Replays a pending enquiry action after the user logs in.
  * Sends the draft message, invalidates caches, and navigates to the thread.
  *
- * @param {{ type: 'enquiry', payload: { businessId: string, productId?: string|null, body: string } }} action
+ * @param {{ type: 'enquiry', payload: { businessId: string, productId?: string|null, body?: string, quote?: QuoteRequest } }} action
  * @param {import('@tanstack/react-query').QueryClient|null} queryClient
  */
 export async function performEnquiryAction(action, queryClient = null) {
-  const { businessId, productId = null, body } = action.payload ?? {};
-  if (!businessId || !body) return;
+  const { businessId, productId = null, body, quote } = action.payload ?? {};
+  if (!businessId || (!body && !(marketplaceQuotes && quote))) return;
 
-  const threadId = await sendEnquiry({ businessId, productId, body });
+  const threadId = await submitEnquiry({ businessId, productId, body, quote });
 
   if (queryClient) {
+    if (marketplaceQuotes && quote) queryClient.invalidateQueries({ queryKey: ['enquiry-quotes', threadId] }).catch(() => {});
     queryClient.invalidateQueries({ queryKey: qk.thread(threadId) }).catch(() => {});
     queryClient.invalidateQueries({ queryKey: ['threads'] }).catch(() => {});
     queryClient.invalidateQueries({ queryKey: qk.myThread(businessId) }).catch(() => {});
@@ -76,21 +87,21 @@ registerGateHandler('enquiry', performEnquiryAction);
  * Mutation to send a new enquiry or follow-up message on customer's thread.
  * Invalidates the thread, both lists ('threads') and unread counts.
  *
- * @returns {import('@tanstack/react-query').UseMutationResult<string, Error, { businessId: string, productId?: string|null, body: string }>}
+ * @returns {import('@tanstack/react-query').UseMutationResult<string, Error, { businessId: string, productId?: string|null, body?: string, quote?: QuoteRequest }>}
  */
 export function useSendEnquiry() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ businessId, productId = null, body }) =>
-      sendEnquiry({ businessId, productId, body }),
+    mutationFn: ({ productId = null, ...input }) => submitEnquiry({ ...input, productId }),
 
-    onSuccess: async (threadId, { businessId }) => {
+    onSuccess: async (threadId, { businessId, quote }) => {
       const refreshes = [
         queryClient.invalidateQueries({ queryKey: qk.thread(threadId) }),
         queryClient.invalidateQueries({ queryKey: ['threads'] }),
         queryClient.invalidateQueries({ queryKey: qk.unread }),
       ];
+      if (marketplaceQuotes && quote) refreshes.push(queryClient.invalidateQueries({ queryKey: ['enquiry-quotes', threadId] }));
       if (businessId) {
         refreshes.push(queryClient.invalidateQueries({ queryKey: qk.myThread(businessId) }));
       }

@@ -89,6 +89,7 @@
  * @property {string} [q]
  * @property {string} [category]
  * @property {boolean} [availableToday]
+ * @property {string} [readyBy] Product preparation date (YYYY-MM-DD, India time).
  * @property {'distance'|'newest'|'rating'|'price_asc'|'price_desc'} [sort]
  * @property {{lat:number,lng:number}|null} [near]
  * @property {number|null} [radiusKm]

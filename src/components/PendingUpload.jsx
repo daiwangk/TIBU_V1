@@ -69,7 +69,7 @@ export default function PendingUpload({ file, preview, upload, onDone, onDismiss
         {preview && <img src={preview} alt="Photo being uploaded" className="h-full w-full object-cover" />}
       </div>
       <div aria-live="polite" className="flex min-w-0 flex-1 flex-col items-start gap-1 font-body text-sm text-ink">
-        {status === 'waiting' && <span>Waiting…</span>}
+        {status === 'waiting' && <span>In upload queue</span>}
         {status === 'uploading' && (
           <span className="flex items-center gap-2">
             <Spinner />
@@ -78,7 +78,7 @@ export default function PendingUpload({ file, preview, upload, onDone, onDismiss
         )}
         {status === 'error' && (
           <>
-            <span role="alert" className="font-semibold text-error">{userMessage(error)}</span>
+            <span role="alert" className="font-semibold text-error">Photo failed to upload. {userMessage(error)}</span>
             <span className="flex flex-wrap gap-2">
               <Button type="button" variant="secondary" onClick={retry} disabled={disabled}>Retry</Button>
               <Button type="button" variant="ghost" onClick={onDismiss} disabled={disabled}>Remove</Button>

@@ -1,8 +1,12 @@
 import { useState, useEffect, useMemo, useId } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import useAppBack from '../../lib/useAppBack';
+import { marketplaceQuotes } from '../../lib/quotePreview.js';
+import { validReadyBy } from '../../lib/marketplaceQuotes.js';
 import { parsePriceRange } from '../../lib/priceRange';
 import SearchHeader from './SearchHeader';
+import SearchRefinements from './SearchRefinements';
+import useSearchReturn from './useSearchReturn';
 import marketplaceStyles from '../../styles/marketplace.css?inline';
 import SearchResults from './SearchResults';
 import SearchFiltersSheet from './SearchFiltersSheet';
@@ -12,14 +16,12 @@ import { useSearchOrigin } from '../../stores/location';
 import { readJSON, writeJSON } from '../../lib/storage';
 
 const STORAGE_KEY = 'tibu.recentSearches';
-
 export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const goBack = useAppBack('/');
   const origin = useSearchOrigin();
   const tabsId = useId();
 
-  // URL State extraction
   const q = (searchParams.get('q') || '').trim();
   const requestedTab = searchParams.get('tab');
   const tab = requestedTab === 'businesses' ? 'businesses' : 'products';
@@ -28,16 +30,14 @@ export default function SearchPage() {
   const sortParam = searchParams.get('sort') || undefined;
   const price = searchParams.get('price') || '';
   const { price: searchPrice = '', minPrice, maxPrice } = parsePriceRange(tab === 'products' ? price : '');
+  const readyBy = marketplaceQuotes && tab === 'products' ? validReadyBy(searchParams.get('readyBy') ?? '') : '';
   const cityWide = searchParams.get('scope') === 'city';
 
-  // Local state
   const [localQ, setLocalQ] = useState(q);
   const [prevQ, setPrevQ] = useState(q);
   const [pushedQ, setPushedQ] = useState(q);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  // Sync back button / external changes to the input — but not our own debounced push coming back
-  // (the user may already have typed more by then).
   if (q !== prevQ) {
     setPrevQ(q);
     if (q !== pushedQ) {
@@ -46,7 +46,6 @@ export default function SearchPage() {
     }
   }
 
-  // Debounce input to URL
   useEffect(() => {
     const handler = setTimeout(() => {
       const typed = localQ.trim();
@@ -61,7 +60,6 @@ export default function SearchPage() {
     return () => clearTimeout(handler);
   }, [localQ, q, searchParams, setSearchParams]);
 
-  // Sort sanitization
   const validSort = useMemo(() => {
     if (!sortParam) return undefined;
     if (sortParam === 'distance' && !origin) return undefined;
@@ -74,14 +72,14 @@ export default function SearchPage() {
   const productSort = tab === 'products' ? validSort : undefined;
   const businessSort = tab === 'businesses' ? validSort : undefined;
 
-  // Queries — idle screen (recent searches) makes no requests
   const browsingTab = requestedTab === 'products' || requestedTab === 'businesses';
-  const isSearching = !!(q || category || availableToday || validSort || searchPrice || cityWide || browsingTab);
+  const isSearching = !!(q || category || availableToday || validSort || searchPrice || readyBy || cityWide || browsingTab);
   const productSearch = useInfiniteProductSearch({
     q: q || undefined,
     category: category || undefined,
     availableToday,
     ...(cityWide ? { radiusKm: null } : {}),
+    ...(readyBy ? { readyBy } : {}),
     ...(productSort ? { sort: productSort } : {}),
     ...(minPrice !== undefined ? { minPrice } : {}),
     ...(maxPrice !== undefined ? { maxPrice } : {}),
@@ -98,9 +96,8 @@ export default function SearchPage() {
   }, { enabled: isSearching });
 
   const query = tab === 'products' ? productSearch : businessSearch;
+  const { remember, returning } = useSearchReturn(query.isSuccess);
 
-  // Remember a search only when the user commits to it (Enter or opening a result),
-  // so typing "c", "ca", "cak" doesn't fill the list with prefixes.
   function saveRecent(text) {
     const term = text.trim();
     if (term.length < 2) return;
@@ -115,7 +112,6 @@ export default function SearchPage() {
     const next = new URLSearchParams(searchParams);
     next.set('tab', newTab);
 
-    // Drop incompatible sort
     const currentSort = next.get('sort');
     if (newTab === 'businesses' && (currentSort === 'price_asc' || currentSort === 'price_desc')) {
       next.delete('sort');
@@ -123,9 +119,9 @@ export default function SearchPage() {
       next.delete('sort');
     }
 
-    // Drop price if businesses
     if (newTab === 'businesses') {
       next.delete('price');
+      next.delete('readyBy');
     }
 
     setSearchParams(next, { replace: true });
@@ -137,6 +133,7 @@ export default function SearchPage() {
     if (filters.availableToday) next.set('today', '1'); else next.delete('today');
     if (filters.sort) next.set('sort', filters.sort); else next.delete('sort');
     if (filters.price && tab === 'products') next.set('price', filters.price); else next.delete('price');
+    if (marketplaceQuotes && filters.readyBy && tab === 'products') next.set('readyBy', filters.readyBy); else next.delete('readyBy');
     setSearchParams(next, { replace: true });
   }
 
@@ -147,24 +144,37 @@ export default function SearchPage() {
     next.delete('sort');
     next.delete('price');
     next.delete('scope');
+    next.delete('readyBy');
     setSearchParams(next, { replace: true });
+  }
+
+  function updateParam(param, value) {
+    const next = new URLSearchParams(searchParams);
+    if (value) next.set(param, value); else next.delete(param);
+    setSearchParams(next, { replace: true });
+  }
+
+  function handleClearQuery() {
+    setLocalQ('');
+    setPushedQ('');
+    updateParam('q');
   }
 
   function handleSearchInputSelect(selectedQ) {
     setLocalQ(selectedQ);
     setPushedQ(selectedQ);
     const next = new URLSearchParams(searchParams);
-    next.set('q', selectedQ);
+    if (selectedQ) next.set('q', selectedQ); else next.delete('q');
     setSearchParams(next, { replace: true });
   }
 
-  // Calculate active filter count
   let filterCount = 0;
   if (category) filterCount++;
   if (availableToday) filterCount++;
   if (validSort) filterCount++;
   if (searchPrice) filterCount++;
   if (cityWide) filterCount++;
+  if (readyBy) filterCount++;
 
   const items = useMemo(() => query.data?.pages.flat() || [], [query.data]);
 
@@ -180,8 +190,18 @@ export default function SearchPage() {
       <SearchHeader
         value={localQ}
         onValueChange={setLocalQ}
-        onEnter={() => saveRecent(localQ)}
-        onClear={() => { setLocalQ(''); setSearchParams(prev => { prev.delete('q'); return prev; }, { replace: true }); }}
+        onEnter={() => {
+          saveRecent(localQ);
+          if (localQ.trim() !== q) handleSearchInputSelect(localQ.trim());
+        }}
+        onClear={handleClearQuery}
+        autoFocus={!returning && !isSearching}
+        refinements={filterCount > 0 && (
+          <SearchRefinements
+            category={category} availableToday={availableToday} price={searchPrice} readyBy={readyBy}
+            sort={validSort} cityWide={cityWide} onRemove={updateParam} onReset={handleResetFilters}
+          />
+        )}
         onBack={goBack}
         onOpenFilters={() => setFiltersOpen(true)}
         filterCount={filterCount}
@@ -209,7 +229,9 @@ export default function SearchPage() {
             q={q}
             filterCount={filterCount}
             onResetFilters={handleResetFilters}
-            onOpenResult={() => saveRecent(q)}
+            onBrowseAllAreas={origin && !cityWide ? () => updateParam('scope', 'city') : undefined}
+            onClearQuery={handleClearQuery}
+            onOpenResult={() => { remember(); saveRecent(q); }}
           />
         )}
       </div>
@@ -218,7 +240,7 @@ export default function SearchPage() {
         open={filtersOpen}
         onClose={() => setFiltersOpen(false)}
         tab={tab}
-        filters={{ category, availableToday, sort: validSort || '', price: searchPrice }}
+        filters={{ category, availableToday, readyBy, sort: validSort || '', price: searchPrice }}
         onChange={handleFilterChange}
         onReset={handleResetFilters}
       />

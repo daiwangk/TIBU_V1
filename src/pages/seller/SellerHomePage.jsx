@@ -1,6 +1,7 @@
 import { ChevronRight, Clapperboard, ExternalLink, MessageCircle, Package, Pencil, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
+import Button from '../../components/ui/Button';
 import Switch from '../../components/ui/Switch';
 import { shouldToast, userMessage } from '../../lib/errors';
 import { useMyThreads } from '../../queries/enquiries';
@@ -9,6 +10,11 @@ import SellerPage from './SellerPage';
 import SellerStatusBanner from './SellerStatusBanner';
 import SellerStats from './SellerStats';
 import { SWITCH_ROW } from './switchRow';
+
+import { marketplaceQuotes } from '../../lib/quotePreview.js';
+import { lazy, Suspense } from 'react';
+
+const PreparationCard = lazy(() => import('./PreparationCard.jsx'));
 
 function AvailableTodayCard({ business }) {
   const setAvailable = useSetAvailableToday();
@@ -41,6 +47,11 @@ function QuickLinks({ business }) {
   const { data: threads } = useMyThreads({ as: 'seller' });
   const unreadCount = threads?.reduce((acc, t) => acc + (t.unreadCount || 0), 0) ?? 0;
 
+  const nextAction = unreadCount > 0
+    ? { to: '/seller/enquiries', label: `Open ${unreadCount} unread ${unreadCount === 1 ? 'message' : 'messages'}` }
+    : business.status === 'approved'
+      ? { to: '/seller/products/new', label: 'Add a product' }
+      : null;
   const links = [
     { to: '/seller/products', label: 'Products', Icon: Package },
     { to: '/seller/videos', label: 'Videos', Icon: Clapperboard },
@@ -51,7 +62,8 @@ function QuickLinks({ business }) {
   if (business.status === 'approved') links.push({ to: `/b/${business.slug}`, label: 'View public page', Icon: ExternalLink });
 
   return (
-    <nav aria-label="Seller sections">
+    <nav aria-label="Seller sections" className="flex flex-col gap-3">
+      {nextAction && <Button to={nextAction.to}>{nextAction.label}</Button>}
       <ul className="overflow-hidden rounded-card border border-border bg-surface">
         {links.map(({ to, label, Icon, count }) => (
           <li key={to} className="border-b border-border last:border-b-0">
@@ -85,8 +97,13 @@ export default function SellerHomePage() {
           <SellerStatusBanner business={business} />
           {/* Home only lists approved shops, so the switch means nothing for any other status. */}
           {business.status === 'approved' && <AvailableTodayCard business={business} />}
-          <SellerStats />
+          {marketplaceQuotes && business.status === 'approved' && (
+            <Suspense fallback={null}>
+              <PreparationCard businessId={business.id} />
+            </Suspense>
+          )}
           <QuickLinks business={business} />
+          <SellerStats />
         </>
       )}
     </SellerPage>

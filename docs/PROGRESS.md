@@ -22,6 +22,22 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-09 — Cloudflare development preview
+- Published the polish work on the `polish/pre-uat-ux` branch. Its Cloudflare build requires the `tibu-dev` Supabase target. Use the preview for the internal quotes and date-search walkthrough before UAT.
+
+### 2026-12-09 — Structured quotes and Ready by search
+- Buyers can request a quote for a listing with a date, quantity, fulfilment method and optional customisation details. The seller sends a total and promised ready time in IST. The buyer confirms in the same enquiry.
+- Sellers set preparation time in calendar days. Product search can combine a Ready by date with its existing filters. A seller confirms availability and timing in the conversation.
+- Applied migration `20261209000001` to `tibu-dev`. Seven SQL checks covered participant permissions, retries, search filtering and cleanup. The SQL fixture transaction rolled back and verified that its users were absent.
+- A 390×844 mobile browser with live `tibu-dev` passed the seller setup, date search, guest sign-in and draft replay, ₹650.50 quote with an IST time, buyer acceptance and seller visibility checks. Verified that the browser fixtures were all removed.
+- All 596 automated tests passed. The initial production-build JavaScript measured 221,890 gzip bytes and passed the credential and mock scans. Both features are enabled for the development project in this checkout. UAT remains on hold.
+
+### 2026-12-09 — Pre-UAT mobile experience polish
+- Compact Home discovery links and surface available-today listings sooner. Make active search filters removable, provide empty-result actions, and restore the results position when returning from a listing.
+- Give Product a primary enquiry action and keep Call and WhatsApp available. Surface new listings or unread messages on Seller home and clarify upload status and retry.
+- Local checks passed all 596 tests, the production build and credential scan. Initial JavaScript measured 221,744 gzip bytes. Focused 390×844 Chromium checks covered the buyer and seller actions, Search Back restoration, discovery states and retries. Seller management passed 36 route/width checks, including draft retention and photo retry. The wider discovery harness timed out on an unchanged business reviews fixture; a direct check confirmed the empty review state renders.
+- UAT is on hold. Production rollout and the outstanding client-content gates remain pending.
+
 ### 2026-12-08 — PR #100 hosted retest
 - GitHub Actions now provisions and always attempts cleanup of a per-run disposable fixture on tibu-dev. Setup and cleanup use a project-validated service-role secret on the runner. The browser uses the existing public key.
 - The authenticated dev deletion returned 200. The runbook accepts gateway-owned caller UUID metadata until platform log rotation and retains the gate for credentials, personal data and handler output.

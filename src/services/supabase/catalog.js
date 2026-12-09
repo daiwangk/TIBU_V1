@@ -141,7 +141,9 @@ export async function searchProducts(params = {}) {
   }
 
   const args = buildSearchArgs(params, 'product');
-  const data = await runQuery(() => getSupabase().rpc('search_products', args));
+  const data = await runQuery(() => params.readyBy
+    ? getSupabase().rpc('search_ready_products', { ...args, p_ready_by: params.readyBy })
+    : getSupabase().rpc('search_products', args));
   return (data ?? []).map((row) => mapProductSummaryFromSearch(row));
 }
 
