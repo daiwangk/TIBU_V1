@@ -14,6 +14,7 @@ async function verifyCaveat(page, origin) {
     for (const width of [360, 390, 1280]) {
       await page.setViewport({ width, height: 844, isMobile: width < 768, hasTouch: width < 768 });
       await page.goto(origin);
+      await page.waitForSelector('main.home-page', { visible: true });
       if (width === 1280) {
         // The shell only shows the brand tagline on mobile. Check its glyphs at desktop size too.
         await page.evaluate((text) => {
