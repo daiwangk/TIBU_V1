@@ -22,6 +22,13 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-09 — Quote revisions, expiry and weekly seller schedules
+- Added seller-set acceptance deadlines, buyer decline, and revised offers with history. Only the latest open revision can be accepted or declined. Accepted quotes are final.
+- Ready by uses working days, recurring days off and the daily IST cutoff. At or after cutoff, the next open day is the preparation start.
+- Applied migration `20261209000002` on `tibu-dev`. Fifteen SQL checks passed, including regression coverage for the earlier quote and search behaviour. SQL fixture users were verified absent.
+- The 390×844 browser run verified an IST cutoff and weekly day off in search, a guest's quote request through sign-in, decline, revision history, expiry and final acceptance. Test accounts, listing, enquiry and quotes were removed.
+- All 596 automated tests passed. Measured 221,910 gzip bytes of initial JavaScript and adjusted the size ceiling by 20 bytes. The Cloudflare preview uses the development project and UAT remains on hold.
+
 ### 2026-12-09 — Cloudflare development preview
 - Published the polish work on the `polish/pre-uat-ux` branch. Its Cloudflare build requires the `tibu-dev` Supabase target. Use the [Cloudflare Access-protected preview](https://polish-pre-uat-ux.tibu-app.pages.dev/) for the internal quotes and date-search walkthrough before UAT.
 

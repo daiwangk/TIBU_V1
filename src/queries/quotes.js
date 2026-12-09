@@ -16,6 +16,7 @@ export function useQuoteResponse(threadId) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: async (input) => (await loadQuoteService()).respondToQuote(input),
+    onError: () => client.invalidateQueries({ queryKey: enquiryQuotesKey(threadId) }),
     onSuccess: () => Promise.all([
       client.invalidateQueries({ queryKey: enquiryQuotesKey(threadId) }),
       client.invalidateQueries({ queryKey: qk.thread(threadId) }),
@@ -30,12 +31,12 @@ export function usePreparation(businessId) {
   const queryKey = ['business-preparation', businessId];
   const query = useQuery({
     queryKey,
-    queryFn: async () => (await loadQuoteService()).getLeadDays(businessId),
+    queryFn: async () => (await loadQuoteService()).getPreparation(businessId),
   });
   const save = useMutation({
-    mutationFn: async (days) => (await loadQuoteService()).saveLeadDays(businessId, days),
-    onSuccess: (data, days) => {
-      client.setQueryData(queryKey, days);
+    mutationFn: async (schedule) => (await loadQuoteService()).savePreparation(businessId, schedule),
+    onSuccess: (data, schedule) => {
+      client.setQueryData(queryKey, schedule);
       return client.invalidateQueries({ queryKey: ['products'] });
     },
   });

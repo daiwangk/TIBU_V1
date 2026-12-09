@@ -5,9 +5,10 @@ import { mapSupabaseError } from './errors.js';
 const quoteErrors = {
   invalid_quote_request: 'Choose a valid date, quantity and fulfilment method.',
   quote_item_unavailable: 'This item or fulfilment method is no longer available.',
-  quote_not_available_to_accept: 'This quote is no longer available to accept.',
-  quote_already_sent: 'A quote has already been sent for this request.',
-  invalid_seller_quote: 'Enter a valid total and a future date and time.',
+  quote_no_longer_open: 'This quote has expired or been declined.',
+  quote_version_changed: 'The quote changed. Review the latest offer before continuing.',
+  quote_already_accepted: 'The buyer already accepted this quote.',
+  invalid_seller_quote: 'Set an expiry in the future and at or before the ready time.',
 };
 
 async function result(query) {
@@ -31,31 +32,49 @@ export function requestQuote({ businessId, productId, quote }) {
   }));
 }
 
-export function listQuotes(threadId) {
-  return result(getSupabase().from('enquiry_quote_requests')
-    .select('id,product_name,needed_by,quantity,fulfilment,quote_total_paise,quote_ready_on,quote_ready_at,accepted_at')
+export async function listQuotes(threadId) {
+  const rows = await result(getSupabase().from('enquiry_quote_requests')
+    .select('id,product_name,needed_by,quantity,fulfilment,accepted_at,enquiry_quote_versions(version,total_paise,ready_on,ready_at,expires_at,declined_at)')
     .eq('enquiry_id', threadId).order('created_at', { ascending: false }).order('id'));
+  return rows.map((row) => ({
+    id: row.id,
+    productName: row.product_name,
+    neededBy: row.needed_by,
+    quantity: row.quantity,
+    fulfilment: row.fulfilment,
+    acceptedAt: row.accepted_at,
+    versions: row.enquiry_quote_versions.sort((a, b) => b.version - a.version).map((version) => ({
+      version: version.version,
+      totalPaise: version.total_paise,
+      readyOn: version.ready_on,
+      readyAt: version.ready_at,
+      expiresAt: version.expires_at,
+      declinedAt: version.declined_at,
+    })),
+  }));
 }
 
-export function respondToQuote({ id, offer }) {
-  const args = { p_request: id };
+export function respondToQuote({ id, action, expectedVersion, offer }) {
+  const args = { p_request: id, p_action: action, p_expected_version: expectedVersion };
   if (offer) {
     args.p_total_paise = offer.total;
     args.p_ready_on = offer.readyOn;
     args.p_ready_at = offer.readyAt;
+    args.p_expires_at = offer.expiresAt;
   }
-  return result(getSupabase().rpc('respond_to_enquiry_quote', args));
+  return result(getSupabase().rpc('act_on_enquiry_quote', args));
 }
 
-export async function getLeadDays(businessId) {
+export async function getPreparation(businessId) {
   const row = await result(getSupabase().from('business_preparation')
-    .select('lead_days').eq('business_id', businessId).maybeSingle());
-  return row?.lead_days ?? null;
+    .select('lead_days,days_off,cutoff_ist').eq('business_id', businessId).maybeSingle());
+  return row ? { leadDays: row.lead_days, daysOff: row.days_off, cutoff: row.cutoff_ist?.slice(0, 5) ?? null } : null;
 }
 
-export function saveLeadDays(businessId, leadDays) {
+export function savePreparation(businessId, schedule) {
   const table = getSupabase().from('business_preparation');
-  return result(leadDays === null
+  return result(schedule === null
     ? table.delete().eq('business_id', businessId)
-    : table.upsert({ business_id: businessId, lead_days: leadDays }));
+    : table.upsert({ business_id: businessId, lead_days: schedule.leadDays,
+      days_off: schedule.daysOff, cutoff_ist: schedule.cutoff }));
 }

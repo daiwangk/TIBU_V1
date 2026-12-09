@@ -137,7 +137,7 @@ export default function SearchFiltersSheet({ open, onClose, tab, filters, onChan
             {marketplaceQuotes && tab === 'products' && (
               <Input id="ready-by-filter" label="Ready by" type="date" min={today} max={addCalendarDays(today, 365)}
                 value={localReadyBy} onChange={(event) => setLocalReadyBy(event.target.value)}
-                hint="Based on seller preparation times. Confirm availability with the seller." />
+                hint="Estimates include seller days off and cutoffs. Confirm the timing with the seller." />
             )}
 
             <Select

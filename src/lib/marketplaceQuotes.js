@@ -7,6 +7,9 @@ const dateLabel = new Intl.DateTimeFormat('en-IN', {
 const quotePrice = new Intl.NumberFormat('en-IN', {
   style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2,
 });
+const indiaDateTime = new Intl.DateTimeFormat('en-IN', {
+  timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short',
+});
 const timeLabel = new Intl.DateTimeFormat('en-IN', {
   timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit',
 });
@@ -33,6 +36,8 @@ export function validReadyBy(value) {
 export const displayQuoteDate = (date) => dateLabel.format(new Date(`${date}T00:00:00Z`));
 export const quoteReadyInstant = (date, time) => new Date(`${date}T${time}+05:30`);
 export const displayQuoteTime = (date, time) => timeLabel.format(quoteReadyInstant(date, time));
+
+export const displayIndiaInstant = (instant) => indiaDateTime.format(new Date(instant));
 
 export const formatQuotePrice = (paise) => quotePrice.format(paise / 100);
 

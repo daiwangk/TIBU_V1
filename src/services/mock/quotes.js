@@ -15,17 +15,31 @@ export async function respondToQuote(input) {
   return sendMessage(input);
 }
 
+const indiaClock = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+});
+
 export function matchesReadyBy(product, date, today) {
-  const days = preparation.get(product.businessId) ?? (product.availableToday ? 0 : undefined);
-  return days !== undefined && addCalendarDays(today, days) <= date
-    && (date > today || product.availableToday);
+  const schedule = preparation.get(product.businessId) ?? (
+    product.availableToday ? { leadDays: 0, daysOff: 0, cutoff: null } : null
+  );
+  if (!schedule || date < today || (date === today && !product.availableToday)) return false;
+  const isOpen = (day) => !(schedule.daysOff & (1 << ((new Date(day).getUTCDay() + 6) % 7)));
+  if (!isOpen(date)) return false;
+
+  const nextDay = schedule.cutoff && indiaClock.format(new Date()) >= schedule.cutoff ? 1 : 0;
+  let openDays = 0;
+  for (let day = addCalendarDays(today, nextDay); day <= date; day = addCalendarDays(day, 1)) {
+    if (isOpen(day)) openDays++;
+  }
+  return openDays > schedule.leadDays;
 }
 
-export async function getLeadDays(businessId) {
+export async function getPreparation(businessId) {
   return preparation.get(businessId) ?? null;
 }
 
-export async function saveLeadDays(businessId, leadDays) {
-  if (leadDays === null) preparation.delete(businessId);
-  else preparation.set(businessId, leadDays);
+export async function savePreparation(businessId, schedule) {
+  if (schedule === null) preparation.delete(businessId);
+  else preparation.set(businessId, schedule);
 }
