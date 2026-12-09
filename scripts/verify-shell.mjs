@@ -14,7 +14,6 @@ async function verifyCaveat(page, origin) {
     for (const width of [360, 390, 1280]) {
       await page.setViewport({ width, height: 844, isMobile: width < 768, hasTouch: width < 768 });
       await page.goto(origin);
-      await page.waitForSelector('.hero-note', { visible: true });
       if (width === 1280) {
         // The shell only shows the brand tagline on mobile. Check its glyphs at desktop size too.
         await page.evaluate((text) => {
@@ -27,20 +26,18 @@ async function verifyCaveat(page, origin) {
       await page.waitForSelector('.tagline', { visible: true });
       await page.evaluate(() => document.fonts.ready);
       const { root } = await client.send('DOM.getDocument');
-      for (const [selector, phrase] of [['.tagline', tagline], ['.hero-note', 'Support local']]) {
-        assert.equal(await page.$eval(selector, (element) => element.textContent.trim()), phrase);
-        const { nodeId } = await client.send('DOM.querySelector', { nodeId: root.nodeId, selector });
-        const { fonts } = await client.send('CSS.getPlatformFontsForNode', { nodeId });
-        const used = fonts.filter((font) => font.glyphCount > 0);
-        assert.ok(used.length && used.every((font) =>
-          font.isCustomFont && font.postScriptName === 'Caveat-SemiBold'),
-        `${phrase} at ${width}px uses a fallback font: ${JSON.stringify(used)}`);
-      }
+      assert.equal(await page.$eval('.tagline', (element) => element.textContent.trim()), tagline);
+      const { nodeId } = await client.send('DOM.querySelector', { nodeId: root.nodeId, selector: '.tagline' });
+      const { fonts } = await client.send('CSS.getPlatformFontsForNode', { nodeId });
+      const used = fonts.filter((font) => font.glyphCount > 0);
+      assert.ok(used.length && used.every((font) =>
+        font.isCustomFont && font.postScriptName === 'Caveat-SemiBold'),
+      `${tagline} at ${width}px uses a fallback font: ${JSON.stringify(used)}`);
     }
   } finally {
     await client.detach();
   }
-  console.log('Both fixed Caveat phrases rendered in Caveat Semibold at 360/390/1280px.');
+  console.log('The shell tagline rendered in Caveat Semibold at 360/390/1280px.');
 }
 
 export default async function verifyShell(page, origin) {

@@ -24,7 +24,12 @@ export default defineConfig({
       name: 'tibu-polish-preview-target',
       apply: 'build',
       buildStart() {
-        if (env.CF_PAGES_BRANCH !== 'polish/pre-uat-ux') return
+        if (env.CF_PAGES_BRANCH === 'main') {
+          const flags = ['VITE_FEATURES_GRIEVANCE', 'VITE_FEATURES_ACCOUNT_DELETION', 'VITE_FEATURES_MARKETPLACE_QUOTES']
+          const enabled = flags.filter((flag) => env[flag] === 'true')
+          if (enabled.length) this.error(`Turn off these flags in Cloudflare Pages Production: ${enabled.join(', ')}.`)
+        }
+        if (env.CF_PAGES_BRANCH !== 'polish/pre-uat-ux' && env.VITE_FEATURES_MARKETPLACE_QUOTES !== 'true') return
         const devRef = 'lxsnktdqjwgiymlakwem'
         const devUrl = `https://${devRef}.supabase.co`
         const key = env.VITE_SUPABASE_ANON_KEY ?? ''
@@ -35,6 +40,7 @@ export default defineConfig({
         } catch {
           // New publishable keys are not JWTs.
         }
+        if (!env.CF_PAGES_BRANCH) return
         if (env.VITE_DATA_SOURCE !== 'supabase'
           || env.VITE_SUPABASE_URL !== devUrl
           || !publicKey
