@@ -1,3 +1,5 @@
+import { Buffer } from 'node:buffer'
+import { env } from 'node:process'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -22,10 +24,10 @@ export default defineConfig({
       name: 'tibu-polish-preview-target',
       apply: 'build',
       buildStart() {
-        if (process.env.CF_PAGES_BRANCH !== 'polish/pre-uat-ux') return
+        if (env.CF_PAGES_BRANCH !== 'polish/pre-uat-ux') return
         const devRef = 'lxsnktdqjwgiymlakwem'
         const devUrl = `https://${devRef}.supabase.co`
-        const key = process.env.VITE_SUPABASE_ANON_KEY ?? ''
+        const key = env.VITE_SUPABASE_ANON_KEY ?? ''
         let publicKey = /^sb_publishable_[A-Za-z0-9_-]+$/.test(key)
         try {
           const claims = JSON.parse(Buffer.from(key.split('.')[1], 'base64url').toString())
@@ -33,10 +35,10 @@ export default defineConfig({
         } catch {
           // New publishable keys are not JWTs.
         }
-        if (process.env.VITE_DATA_SOURCE !== 'supabase'
-          || process.env.VITE_SUPABASE_URL !== devUrl
+        if (env.VITE_DATA_SOURCE !== 'supabase'
+          || env.VITE_SUPABASE_URL !== devUrl
           || !publicKey
-          || (process.env.SUPABASE_URL && process.env.SUPABASE_URL !== devUrl)) {
+          || (env.SUPABASE_URL && env.SUPABASE_URL !== devUrl)) {
           this.error('The polish preview requires the tibu-dev Supabase URL and public browser key.')
         }
       },

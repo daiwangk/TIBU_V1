@@ -23,7 +23,7 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 ## Log
 
 ### 2026-12-09 — Cloudflare development preview
-- Published the polish work on the `polish/pre-uat-ux` branch. Its Cloudflare build requires the `tibu-dev` Supabase target. Use the preview for the internal quotes and date-search walkthrough before UAT.
+- Published the polish work on the `polish/pre-uat-ux` branch. Its Cloudflare build requires the `tibu-dev` Supabase target. Use the [Cloudflare Access-protected preview](https://polish-pre-uat-ux.tibu-app.pages.dev/) for the internal quotes and date-search walkthrough before UAT.
 
 ### 2026-12-09 — Structured quotes and Ready by search
 - Buyers can request a quote for a listing with a date, quantity, fulfilment method and optional customisation details. The seller sends a total and promised ready time in IST. The buyer confirms in the same enquiry.
