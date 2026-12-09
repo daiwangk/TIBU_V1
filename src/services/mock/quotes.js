@@ -21,10 +21,11 @@ const indiaClock = new Intl.DateTimeFormat('en-GB', {
 
 export function matchesReadyBy(product, date, today) {
   const schedule = preparation.get(product.businessId) ?? (
-    product.availableToday ? { leadDays: 0, daysOff: 0, cutoff: null } : null
+    product.availableToday ? { leadDays: 0, daysOff: 0, cutoff: null, closedDates: [] } : null
   );
   if (!schedule || date < today || (date === today && !product.availableToday)) return false;
-  const isOpen = (day) => !(schedule.daysOff & (1 << ((new Date(day).getUTCDay() + 6) % 7)));
+  const isOpen = (day) => !(schedule.daysOff & (1 << ((new Date(day).getUTCDay() + 6) % 7)))
+    && !schedule.closedDates.includes(day);
   if (!isOpen(date)) return false;
 
   const nextDay = schedule.cutoff && indiaClock.format(new Date()) >= schedule.cutoff ? 1 : 0;

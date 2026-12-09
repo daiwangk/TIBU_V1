@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { CalendarClock, Clock3 } from 'lucide-react';
+import Badge from '../../components/ui/Badge.jsx';
 import Button from '../../components/ui/Button.jsx';
 import { userMessage } from '../../lib/errors.js';
 import { displayIndiaInstant, displayQuoteDate, displayQuoteTime, formatQuotePrice } from '../../lib/marketplaceQuotes.js';
@@ -8,11 +10,15 @@ import QuoteReply from './QuoteReply.jsx';
 function Terms({ version }) {
   return (
     <>
-      <p>
-        <strong>{formatQuotePrice(version.totalPaise)}</strong> · Ready {displayQuoteDate(version.readyOn)}
-        {' at '}{displayQuoteTime(version.readyOn, version.readyAt)} IST
+      <strong className="font-heading text-lg text-ink">{formatQuotePrice(version.totalPaise)}</strong>
+      <p className="mt-1 flex items-start gap-2 text-sm text-ink">
+        <CalendarClock size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-primary" />
+        <span>Ready {displayQuoteDate(version.readyOn)} at {displayQuoteTime(version.readyOn, version.readyAt)} IST</span>
       </p>
-      <p className="mt-1 text-xs text-muted">Accept by {displayIndiaInstant(version.expiresAt)} IST</p>
+      <p className="mt-2 flex items-start gap-2 text-xs text-muted">
+        <Clock3 size={16} aria-hidden="true" className="shrink-0 text-primary" />
+        <span>Accept by {displayIndiaInstant(version.expiresAt)} IST</span>
+      </p>
     </>
   );
 }
@@ -40,15 +46,16 @@ export default function QuoteCard({ quote, threadId, isSeller, readOnly }) {
   const confirming = action === 'accept' || action === 'decline';
 
   return (
-    <li className="rounded-card border border-border bg-bg p-3">
-      <p className="flex flex-wrap items-center justify-between gap-1 text-sm font-bold text-ink">
-        <span>{quote.productName}</span><span className="text-xs text-primary">{status}</span>
-      </p>
+    <li className="rounded-card border border-border bg-surface p-4">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <h3 className="break-words font-heading text-base font-bold text-ink">{quote.productName}</h3>
+        <Badge tone={quote.acceptedAt ? 'success' : expired || latest?.declinedAt ? 'warning' : 'neutral'}>{status}</Badge>
+      </div>
       <p className="mt-1 text-xs text-muted">
         {quote.quantity} {quote.quantity === 1 ? 'item' : 'items'} · {quote.fulfilment === 'pickup' ? 'Pickup' : 'Delivery'}
         {' · Needed by '}{displayQuoteDate(quote.neededBy)}
       </p>
-      {latest && <div className="mt-2 text-sm text-ink"><Terms version={latest} /></div>}
+      {latest && <div className="mt-3 rounded-card bg-lavender px-3 py-3 text-sm text-ink"><Terms version={latest} /></div>}
       {previous.length > 0 && (
         <details className="mt-3 rounded-btn border border-border p-2">
           <summary className="flex min-h-11 cursor-pointer items-center text-xs font-semibold text-primary">
@@ -90,7 +97,7 @@ export default function QuoteCard({ quote, threadId, isSeller, readOnly }) {
             </>
           ) : (
             <>
-              <Button size="sm" variant="secondary" onClick={() => setAction('accept')}>Accept quote</Button>
+              <Button size="sm" onClick={() => setAction('accept')}>Accept quote</Button>
               <Button size="sm" variant="ghost" onClick={() => setAction('decline')}>Decline quote</Button>
             </>
           )}

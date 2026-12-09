@@ -22,6 +22,12 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-09 — One-off closures and mobile quote polish
+- Sellers can block individual dates in Preparation time. Ready by counts working days and skips these closures alongside the weekly schedule and cutoff. Only the shop owner can make schedule changes.
+- Added a Ready by shortcut to the search header. The date picker offers Today, Tomorrow, In a week and a custom date. Product pages surface quote requests beside fulfilment details, and quote cards give price, timing and status a clearer hierarchy.
+- Applied migration `20261209000003` to `tibu-dev`. Nineteen SQL checks passed across closures, quote lifecycle and earlier search behaviour. The fixtures rolled back and the test users were verified absent.
+- The 390×844 mobile walkthrough covered saving and removing a one-off closure, selecting and clearing dates from search, and the full quote flow through acceptance. Browser fixtures were removed. All 596 automated tests passed. Initial JavaScript measured 221,924 gzip bytes, 14 bytes above the previous ceiling.
+
 ### 2026-12-09 — Quote revisions, expiry and weekly seller schedules
 - Added seller-set acceptance deadlines, buyer decline, and revised offers with history. Only the latest open revision can be accepted or declined. Accepted quotes are final.
 - Ready by uses working days, recurring days off and the daily IST cutoff. At or after cutoff, the next open day is the preparation start.

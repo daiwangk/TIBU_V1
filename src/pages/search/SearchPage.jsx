@@ -5,6 +5,7 @@ import { marketplaceQuotes } from '../../lib/quotePreview.js';
 import { validReadyBy } from '../../lib/marketplaceQuotes.js';
 import { parsePriceRange } from '../../lib/priceRange';
 import SearchHeader from './SearchHeader';
+import ReadyByPicker from './ReadyByPicker.jsx';
 import SearchRefinements from './SearchRefinements';
 import useSearchReturn from './useSearchReturn';
 import marketplaceStyles from '../../styles/marketplace.css?inline';
@@ -14,14 +15,12 @@ import RecentSearches from './RecentSearches';
 import { useInfiniteProductSearch, useInfiniteBusinessSearch } from '../../queries/catalog';
 import { useSearchOrigin } from '../../stores/location';
 import { readJSON, writeJSON } from '../../lib/storage';
-
 const STORAGE_KEY = 'tibu.recentSearches';
 export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const goBack = useAppBack('/');
   const origin = useSearchOrigin();
   const tabsId = useId();
-
   const q = (searchParams.get('q') || '').trim();
   const requestedTab = searchParams.get('tab');
   const tab = requestedTab === 'businesses' ? 'businesses' : 'products';
@@ -196,6 +195,7 @@ export default function SearchPage() {
         }}
         onClear={handleClearQuery}
         autoFocus={!returning && !isSearching}
+        readyPicker={marketplaceQuotes && tab === 'products' && <ReadyByPicker date={readyBy} onChange={(date) => updateParam('readyBy', date)} />}
         refinements={filterCount > 0 && (
           <SearchRefinements
             category={category} availableToday={availableToday} price={searchPrice} readyBy={readyBy}

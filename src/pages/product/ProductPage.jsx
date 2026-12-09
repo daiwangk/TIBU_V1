@@ -1,7 +1,7 @@
 import StateArt from '../../components/decor/StateArt';
 import ReportButton from '../grievance/ReportButton';
 import useRouteTitle from '../../layouts/useRouteTitle';
-import { MessageCircle, Share2 } from 'lucide-react';
+import { CalendarClock, MessageCircle, Share2 } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -173,7 +173,13 @@ export default function ProductPage() {
               deliveryTime={product.deliveryTime}
             />
             {marketplaceQuotes && business && !isOwner && (product.pickupAvailable || product.deliveryAvailable) && (
-              <Button variant="secondary" className="mt-3 w-full" onClick={() => setQuoteOpen(true)}>Request a quote</Button>
+              <div className="mt-3 grid gap-2 rounded-card bg-lavender p-3">
+                <p className="flex items-center gap-2 text-sm font-semibold text-ink">
+                  <CalendarClock size={18} aria-hidden="true" className="shrink-0 text-primary" />
+                  Need it by a certain date?
+                </p>
+                <Button variant="secondary" className="w-full" onClick={() => setQuoteOpen(true)}>Request a quote</Button>
+              </div>
             )}
           </section>
 

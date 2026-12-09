@@ -1,3 +1,4 @@
+import { todayInIndia } from '../../lib/marketplaceQuotes.js';
 import { AppError } from '../errors.js';
 import { getSupabase } from './client.js';
 import { mapSupabaseError } from './errors.js';
@@ -67,8 +68,15 @@ export function respondToQuote({ id, action, expectedVersion, offer }) {
 
 export async function getPreparation(businessId) {
   const row = await result(getSupabase().from('business_preparation')
-    .select('lead_days,days_off,cutoff_ist').eq('business_id', businessId).maybeSingle());
-  return row ? { leadDays: row.lead_days, daysOff: row.days_off, cutoff: row.cutoff_ist?.slice(0, 5) ?? null } : null;
+    .select('lead_days,days_off,cutoff_ist,closed_dates').eq('business_id', businessId).maybeSingle());
+  if (!row) return null;
+  const today = todayInIndia();
+  return {
+    leadDays: row.lead_days,
+    daysOff: row.days_off,
+    cutoff: row.cutoff_ist?.slice(0, 5) ?? null,
+    closedDates: [...new Set(row.closed_dates)].filter((date) => date >= today).sort(),
+  };
 }
 
 export function savePreparation(businessId, schedule) {
@@ -76,5 +84,5 @@ export function savePreparation(businessId, schedule) {
   return result(schedule === null
     ? table.delete().eq('business_id', businessId)
     : table.upsert({ business_id: businessId, lead_days: schedule.leadDays,
-      days_off: schedule.daysOff, cutoff_ist: schedule.cutoff }));
+      days_off: schedule.daysOff, cutoff_ist: schedule.cutoff, closed_dates: schedule.closedDates }));
 }
