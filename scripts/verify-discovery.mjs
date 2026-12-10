@@ -33,7 +33,7 @@ export default async function verifyDiscovery(page, origin, widths) {
     await page.waitForSelector(link);
     const href = await page.$eval(link, (element) => element.href);
     const { searchParams } = new URL(href);
-    assert.equal(searchParams.get('scope'), 'city');
+    assert.equal(searchParams.has('scope'), false);
     assert.equal(searchParams.get('tab'), tab);
     assert.equal(searchParams.get('sort'), sort);
     assert.equal(searchParams.get('today'), today);
@@ -86,6 +86,22 @@ export default async function verifyDiscovery(page, origin, widths) {
     [...document.querySelectorAll('dialog[open] button')].find((button) => button.textContent === 'Reset').click();
   });
   await page.waitForFunction(() => location.search === '?q=candle' && !document.querySelector('dialog[open]'));
+
+  await page.goto(origin + '/search?q=candle&scope=city');
+  await page.waitForSelector('main button[aria-label^="Change location"]', { visible: true });
+  await page.click('main button[aria-label^="Change location"]');
+  await page.waitForSelector('dialog[open] #area-search', { visible: true });
+  await page.type('#area-search', 'Bandra West');
+  await page.waitForFunction(() => {
+    const area = [...document.querySelectorAll('dialog[open] button')].find((button) => button.textContent.trim() === 'Bandra West');
+    if (!area) return false;
+    area.click();
+    return true;
+  });
+  await page.waitForFunction(() => !new URLSearchParams(location.search).has('scope')
+    && document.querySelector('main button[aria-label="Change location: Bandra West"]')
+    && !document.querySelector('button[aria-label="Remove All areas filter"]'));
+  await page.evaluate(() => localStorage.removeItem('tibu.location'));
 
   await page.goto(origin + '/category/handmade?price=999-100');
   await page.waitForSelector('#category-price');

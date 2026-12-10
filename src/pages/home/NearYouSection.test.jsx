@@ -23,7 +23,7 @@ it('shows the Near you empty state when an origin is set and no businesses are n
 
   expect(html).toContain('aria-label="Near you"');
   expect(html).toContain('Nothing near you yet — more shops are joining.');
-  expect(html).toContain('Browse all of Mumbai below.');
+  expect(html).toContain('Try a different location or expand your search.');
 });
 
 it('hides Near you and disables its search when there is no origin', () => {

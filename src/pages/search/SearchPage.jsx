@@ -8,6 +8,7 @@ import SearchHeader from './SearchHeader';
 import ReadyByPicker from './ReadyByPicker.jsx';
 import SearchRefinements from './SearchRefinements';
 import useSearchReturn from './useSearchReturn';
+import useSearchLocationScope from './useSearchLocationScope.js';
 import marketplaceStyles from '../../styles/marketplace.css?inline';
 import SearchResults from './SearchResults';
 import SearchFiltersSheet from './SearchFiltersSheet';
@@ -31,12 +32,11 @@ export default function SearchPage() {
   const { price: searchPrice = '', minPrice, maxPrice } = parsePriceRange(tab === 'products' ? price : '');
   const readyBy = marketplaceQuotes && tab === 'products' ? validReadyBy(searchParams.get('readyBy') ?? '') : '';
   const cityWide = searchParams.get('scope') === 'city';
-
+  useSearchLocationScope(origin, cityWide, setSearchParams);
   const [localQ, setLocalQ] = useState(q);
   const [prevQ, setPrevQ] = useState(q);
   const [pushedQ, setPushedQ] = useState(q);
   const [filtersOpen, setFiltersOpen] = useState(false);
-
   if (q !== prevQ) {
     setPrevQ(q);
     if (q !== pushedQ) {
