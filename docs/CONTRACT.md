@@ -143,6 +143,7 @@ Filtering by a parent slug includes its children.
  * @property {string} [q]
  * @property {string} [category]        slug; parent includes children
  * @property {boolean} [availableToday]  adapter ALWAYS sends true/false — SQL treats null as "only available today"
+ * @property {string} [readyBy]        products only, YYYY-MM-DD in Asia/Kolkata
  * @property {'distance'|'newest'|'rating'|'price_asc'|'price_desc'} [sort]
  *   SQL values, passed through unchanged (unknown values are silently ignored by SQL).
  *   Businesses: distance | newest | rating. Products: distance | newest | price_asc | price_desc.
@@ -263,6 +264,12 @@ Filtering by a parent slug includes its children.
  * @property {string} createdAt  @property {string|null} readAt
  */
 ```
+
+### Structured quotes and preparation schedules
+
+- A quote request carries the product snapshot, requested date, quantity and fulfilment method. The current offer is the highest revision. The adapter returns all revisions newest first, with their exact total in paise, ready date and time in IST, expiry instant and optional decline instant.
+- Offer creation and buyer decisions include the expected revision number. Only a seller can offer or revise, and only the buyer can accept or decline an open offer. Acceptance ends the revision chain. Quote history follows the request's participant access and archive cleanup.
+- The preparation schedule is `{ leadDays, daysOff, cutoff, closedDates }`. `leadDays` counts working days. `daysOff` is a weekly bitmask with Monday at bit 0 and Sunday at bit 6. The cutoff is an optional local time in IST. At or after cutoff, the next open day is the preparation start. `closedDates` contains up to 30 one-off local dates. They do not count toward lead time, and the requested deadline must be open. A same-day result also needs the listing's Available today flag.
 
 ## 7. Functions (all exported from `src/services/index.js`)
 

@@ -32,6 +32,7 @@ const shop = {
 const messages = [{ id: id(6), enquiry_id: threadId, sender_id: id(7), body: 'Fixture message', created_at: date }];
 const legacyWrites = [];
 const unexpected = [];
+const quoteRequests = [];
 let role = 'seller';
 
 // The real production adapter talks HTTP to this loopback-only Supabase fixture.
@@ -43,6 +44,12 @@ async function backendResponse(req) {
   for await (const chunk of req) raw += chunk;
   const body = raw ? JSON.parse(raw) : null;
   const { method } = req;
+  if (/enquiry_quote|business_preparation|search_ready_products|preparation_meets_deadline|lead_days|closed_dates|cutoff_ist|p_ready_by/i.test(
+    decodeURIComponent(req.url) + ' ' + raw
+  )) {
+    quoteRequests.push(method + ' ' + path);
+    return undefined;
+  }
   if (path === '/auth/v1/user' && method === 'GET') return user;
   if (path === 'profiles') return [{ id: user.id, role, full_name: 'Fixture Account' }];
   if (path === 'categories') return [category];
@@ -88,7 +95,12 @@ async function backendResponse(req) {
   }
   if (path === 'rpc/my_enquiries') return [{ enquiry_id: threadId, customer_name: 'Fixture Buyer', unread: 0, last_message_at: date }];
   if (path === 'rpc/unread_counts') return [{ notifications: 0, enquiries: 0 }];
-  if (path === 'rpc/admin_list_businesses' || path === 'rpc/my_business_stats' || path === 'rpc/search_products'
+  if (path === 'rpc/search_products') return products.slice(0, 1).map((item) => ({
+    id: item.id, name: item.name, price_paise: item.price_paise, image_url: '/favicon.svg',
+    available_today: true, business_id: shop.id, business_slug: shop.slug, business_name: shop.name,
+    business_logo_url: shop.logo_url, locality: shop.locality, category_slug: category.slug, created_at: date,
+  }));
+  if (path === 'rpc/admin_list_businesses' || path === 'rpc/my_business_stats'
       || path === 'rpc/search_businesses' || path === 'reviews' || path === 'saved_products'
       || path === 'saved_businesses' || path === 'recent_views') return [];
   if (path === 'rpc/record_recent_view' || path === 'rpc/mark_enquiry_read' || path === 'rpc/track_view') return null;
@@ -129,7 +141,8 @@ try {
   await new Promise((done) => backend.listen(0, '127.0.0.1', done));
   const backendUrl = `http://127.0.0.1:${backend.address().port}`;
   Object.assign(process.env, { VITE_DATA_SOURCE: 'supabase', VITE_SUPABASE_URL: backendUrl,
-    VITE_SUPABASE_ANON_KEY: 'compatibility-fixture-key', VITE_SENTRY_DSN: '' });
+    VITE_SUPABASE_ANON_KEY: 'compatibility-fixture-key', VITE_SENTRY_DSN: '',
+    VITE_FEATURES_GRIEVANCE: 'false', VITE_FEATURES_ACCOUNT_DELETION: 'false', VITE_FEATURES_MARKETPLACE_QUOTES: 'false' });
   const config = { root: resolve(projectDirectory), envDir: false, logLevel: 'error', build: { outDir: directory } };
   await build(config);
   server = await preview({ ...config, preview: { host: '127.0.0.1', port: 0 } });
@@ -157,6 +170,20 @@ try {
     assert.ok(legacyWrites.includes('submit seller application'));
 
     shop.status = 'approved';
+    await page.goto(origin + '/seller?quotes=true&readyBy=2030-01-01');
+    await waitForText(page, 'Fixture Atelier');
+    await waitForText(page, 'Available today');
+    assert.equal(await page.$('#preparation-days, #preparation-cutoff, #closure-date'), null);
+
+    await page.goto(origin + '/?quotes=true');
+    await waitForText(page, 'Shop by category');
+    await waitForText(page, 'Fixture Candle');
+    await page.goto(origin + '/search?q=candle&readyBy=2030-01-01&quotes=true');
+    await waitForText(page, 'Fixture Candle');
+    assert.equal(await page.$('button[aria-haspopup=dialog] svg.lucide-calendar-days, #ready-by-shortcut-date'), null);
+    await page.click('button[aria-label^="Open filters"]');
+    await page.waitForSelector('dialog[open]');
+    assert.equal(await page.$('#ready-by-filter'), null);
     await page.goto(origin + '/seller/products/new');
     await page.waitForSelector('input[name=name]');
     await page.type('input[name=name]', 'Compatibility Candle');
@@ -180,12 +207,19 @@ try {
       await page.goto(origin + path);
       await waitForText(page, title);
       assert.equal(await page.evaluate(() => [...document.querySelectorAll('button')]
-        .some((element) => element.textContent.trim() === 'Report')), false);
+        .some((element) => ['Report', 'Request a quote'].includes(element.textContent.trim()))), false);
     }
+    assert.equal(await page.evaluate(() => [...document.querySelectorAll('button')]
+      .some((element) => /^Quotes(?: \(|$)/.test(element.textContent.trim()))), false);
     await page.type('textarea[aria-label="Message text"]', 'Fixture reply');
     await page.click('button[aria-label="Send message"]');
     await waitForText(page, 'Fixture reply');
     assert.ok(messages.some((message) => message.body === 'Fixture reply'));
+
+    await page.goto(origin + '/b/' + shop.slug + '?tab=reviews');
+    await page.waitForFunction(() => [...document.querySelectorAll('[role=tabpanel]')]
+      .some((panel) => !panel.hidden && [...panel.querySelectorAll('.marketplace-empty .section-heading')]
+        .some((heading) => heading.textContent.trim() === 'No reviews yet')), { timeout: 10000 });
 
     role = 'customer';
     await page.goto(origin + '/enquiries/' + threadId);
@@ -202,9 +236,10 @@ try {
     await page.waitForFunction(() => location.pathname === '/admin');
     assert.equal(await page.$('a[href="/admin/complaints"]'), null);
     assert.deepEqual(legacyWrites, ['submit seller application', 'insert product', 'update product', 'send seller reply', 'send buyer reply']);
+    assert.deepEqual(quoteRequests, []);
     assert.deepEqual(unexpected, []);
     assert.deepEqual(errors, []);
-    console.log('Production build against the pre-grievance API: legacy seller submissions, product add/edit, Product, Business, thread reply and admin routes passed. No grievance requests or browser errors.');
+    console.log('Production build against the legacy API: Home, Search, Product, Business (including empty reviews), buyer and seller threads, seller dashboard, onboarding and admin passed. Zero quote, Ready by, and other unexpected requests. Zero browser errors.');
   } finally {
     browser.disconnect();
   }

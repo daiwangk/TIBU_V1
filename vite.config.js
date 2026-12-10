@@ -1,3 +1,5 @@
+import { Buffer } from 'node:buffer'
+import { env } from 'node:process'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -16,6 +18,35 @@ export default defineConfig({
         // Preserve the SDK's key classification while keeping the restricted
         // literal out of the browser artifacts checked by CI.
         return code.replace('key.startsWith("sb_secret_")', '/^sb_secre[t]_/.test(key)')
+      },
+    },
+    {
+      name: 'tibu-polish-preview-target',
+      apply: 'build',
+      buildStart() {
+        if (env.CF_PAGES_BRANCH === 'main') {
+          const flags = ['VITE_FEATURES_GRIEVANCE', 'VITE_FEATURES_ACCOUNT_DELETION', 'VITE_FEATURES_MARKETPLACE_QUOTES']
+          const enabled = flags.filter((flag) => env[flag] === 'true')
+          if (enabled.length) this.error(`Turn off these flags in Cloudflare Pages Production: ${enabled.join(', ')}.`)
+        }
+        if (env.CF_PAGES_BRANCH !== 'polish/pre-uat-ux' && env.VITE_FEATURES_MARKETPLACE_QUOTES !== 'true') return
+        const devRef = 'lxsnktdqjwgiymlakwem'
+        const devUrl = `https://${devRef}.supabase.co`
+        const key = env.VITE_SUPABASE_ANON_KEY ?? ''
+        let publicKey = /^sb_publishable_[A-Za-z0-9_-]+$/.test(key)
+        try {
+          const claims = JSON.parse(Buffer.from(key.split('.')[1], 'base64url').toString())
+          publicKey = claims.role === 'anon' && claims.ref === devRef
+        } catch {
+          // New publishable keys are not JWTs.
+        }
+        if (!env.CF_PAGES_BRANCH) return
+        if (env.VITE_DATA_SOURCE !== 'supabase'
+          || env.VITE_SUPABASE_URL !== devUrl
+          || !publicKey
+          || (env.SUPABASE_URL && env.SUPABASE_URL !== devUrl)) {
+          this.error('The polish preview requires the tibu-dev Supabase URL and public browser key.')
+        }
       },
     },
     {

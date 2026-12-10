@@ -29,7 +29,6 @@
   .hero-copy h1 { @apply font-heading text-page-title leading-[1.08] font-extrabold text-primary; text-wrap: balance; }
   .hero-description { @apply max-w-md text-sm text-body; }
   .hero-actions { @apply mt-1 flex flex-wrap items-center gap-x-4 gap-y-2; }
-  .hero-note { @apply font-script text-xl leading-tight font-semibold whitespace-nowrap text-primary; }
   .hero-market { @apply block w-full; }
 
   @media (width >= 48rem) {

@@ -1,8 +1,8 @@
 import StateArt from '../../components/decor/StateArt';
 import ReportButton from '../grievance/ReportButton';
 import useRouteTitle from '../../layouts/useRouteTitle';
-import { MessageCircle, Share2 } from 'lucide-react';
-import { useState } from 'react';
+import { CalendarClock, MessageCircle, Share2 } from 'lucide-react';
+import { lazy, Suspense, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import ContactButtons from '../../components/ContactButtons';
@@ -28,7 +28,10 @@ import { useMyThread } from '../../queries/enquiries.js';
 import { useMyBusiness } from '../../queries/seller.js';
 import ProductDetailsList from './ProductDetailsList';
 import ProductSkeleton from './ProductSkeleton';
+import { marketplaceQuotes } from '../../lib/quotePreview.js';
 import MarketplaceStyles from '../../components/MarketplaceStyles';
+
+const QuoteRequestSheet = lazy(() => import('./QuoteRequestSheet.jsx'));
 
 /**
  * Product detail page loaded directly from its URL parameter.
@@ -43,6 +46,7 @@ export default function ProductPage() {
   const { start: startContact, pendingChannel, ready: contactReady } = useContactAction();
   const { data: myBusiness } = useMyBusiness();
   const { data: existingThreadId } = useMyThread(product?.businessId);
+  const [quoteOpen, setQuoteOpen] = useState(false);
   const [enquiryOpen, setEnquiryOpen] = useState(false);
 
   const isOwner = Boolean(myBusiness?.id && product?.businessId && myBusiness.id === product.businessId);
@@ -168,6 +172,15 @@ export default function ProductPage() {
               pickupAvailable={product.pickupAvailable}
               deliveryTime={product.deliveryTime}
             />
+            {marketplaceQuotes && business && !isOwner && (product.pickupAvailable || product.deliveryAvailable) && (
+              <div className="mt-3 grid gap-2 rounded-card bg-lavender p-3">
+                <p className="flex items-center gap-2 text-sm font-semibold text-ink">
+                  <CalendarClock size={18} aria-hidden="true" className="shrink-0 text-primary" />
+                  Need it by a certain date?
+                </p>
+                <Button variant="secondary" className="w-full" onClick={() => setQuoteOpen(true)}>Request a quote</Button>
+              </div>
+            )}
           </section>
 
           {/* Product Details List (key-values) */}
@@ -188,21 +201,30 @@ export default function ProductPage() {
 
         <footer className="detail-contact marketplace-contact" aria-label="Contact seller">
           <p className="contact-heading section-heading">Contact seller</p>
-          <ContactButtons onContact={handleContact} loadingChannel={pendingChannel} disabled={!contactReady} />
           {!isOwner && (
             <Button
-              variant="secondary"
               size="md"
               className="w-full"
               onClick={handleEnquiryClick}
             >
               <MessageCircle size={18} aria-hidden="true" />
-              Chat with seller
+              {existingThreadId ? 'Open conversation' : 'Ask seller'}
             </Button>
           )}
+          <ContactButtons
+            onContact={handleContact}
+            loadingChannel={pendingChannel}
+            disabled={!contactReady}
+            whatsappVariant={isOwner ? 'primary' : 'secondary'}
+          />
         </footer>
       </main>
 
+      {marketplaceQuotes && quoteOpen && !isOwner && (
+        <Suspense fallback={null}>
+          <QuoteRequestSheet key={product.id} product={product} onClose={() => setQuoteOpen(false)} />
+        </Suspense>
+      )}
       {product && !isOwner && (
         <EnquirySheet
           open={enquiryOpen}

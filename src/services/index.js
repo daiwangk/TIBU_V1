@@ -20,6 +20,10 @@ export function loadAccountDeletionService() {
   return useMock ? import('./mock/accountDeletion.js') : import('./supabase/accountDeletion.js');
 }
 
+export function loadQuoteService() {
+  return useMock ? import('./mock/quotes.js') : import('./supabase/quotes.js');
+}
+
 export const {
   listCategories,
   getCategory,

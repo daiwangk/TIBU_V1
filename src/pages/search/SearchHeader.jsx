@@ -16,10 +16,13 @@ import SearchField from '../../components/SearchField';
  *   onBack: () => void,
  *   onOpenFilters: () => void,
  *   filterCount: number,
+ *   autoFocus?: boolean,
+ *   refinements?: React.ReactNode,
+ *   readyPicker?: React.ReactNode,
  *   tabs?: { id: string, value: string, onChange: (value: string) => void, items: Array<{ value: string, label: string }> },
  * }} props
  */
-export default function SearchHeader({ value, onValueChange, onEnter, onClear, onBack, onOpenFilters, filterCount, tabs }) {
+export default function SearchHeader({ value, onValueChange, onEnter, onClear, onBack, onOpenFilters, filterCount, tabs, autoFocus, refinements, readyPicker }) {
   return (
     <header data-sticky-header className="marketplace-filters route-sticky z-30 flex flex-col border-b border-border px-screen pt-4 pb-2">
       <h1 className="sr-only">Search</h1>
@@ -32,7 +35,7 @@ export default function SearchHeader({ value, onValueChange, onEnter, onClear, o
           <SearchField
             className="flex-1"
             label="Search products and businesses"
-            autoFocus
+            autoFocus={autoFocus}
             enterKeyHint="search"
             placeholder="Search products or shops"
             value={value}
@@ -57,10 +60,12 @@ export default function SearchHeader({ value, onValueChange, onEnter, onClear, o
           />
         </div>
 
-        <div className="-mt-1 flex">
+        <div className="-mt-1 flex flex-wrap items-center justify-between gap-2">
           <LocationChip />
+          {readyPicker}
         </div>
 
+        {refinements}
         {tabs && <Tabs id={tabs.id} label="Search results" value={tabs.value} onChange={tabs.onChange} items={tabs.items} className="marketplace-tabs" />}
       </div>
     </header>

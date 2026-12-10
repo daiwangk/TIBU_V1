@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import StateArt from '../../components/decor/StateArt.jsx';
@@ -9,12 +9,15 @@ import IconButton from '../../components/ui/IconButton.jsx';
 import Skeleton from '../../components/ui/Skeleton.jsx';
 import useAppBack from '../../lib/useAppBack.js';
 import { useMarkThreadRead, useSendEnquiry, useSendMessage, useThread } from '../../queries/enquiries.js';
+import { marketplaceQuotes } from '../../lib/quotePreview.js';
 import MessageBubble from './MessageBubble.jsx';
 import ReportButton from '../grievance/ReportButton.jsx';
 import ThreadComposer from './ThreadComposer.jsx';
 import useThreadComposer from './useThreadComposer.js';
 import useThreadViewport from './useThreadViewport.js';
 import { uniqueMessages } from './threadState.js';
+
+const ThreadQuotes = lazy(() => import('./ThreadQuotes.jsx'));
 
 function ThreadSkeleton() {
   return (
@@ -38,6 +41,7 @@ export default function ThreadPage({ as = 'customer' }) {
 
 function Conversation({ as, threadId }) {
   const { state } = useLocation();
+  const [quoteRefresh, setQuoteRefresh] = useState(0);
   const headerRef = useRef(null);
   useEffect(() => {
     if (state?.focusThread) headerRef.current?.focus({ preventScroll: true });
@@ -102,7 +106,7 @@ function Conversation({ as, threadId }) {
           {thread && <ReportButton targetType="thread" targetId={threadId} />}
           <IconButton
             label="Refresh conversation"
-            onClick={() => refetch()}
+            onClick={() => { void refetch(); setQuoteRefresh((value) => value + 1); }}
             disabled={isRefetching}
             className={isRefetching ? 'motion-safe:animate-spin text-primary' : ''}
           >
@@ -120,6 +124,11 @@ function Conversation({ as, threadId }) {
             <span className="min-w-0 flex-1 truncate font-semibold">{thread.productName}</span>
             <ChevronRight size={18} aria-hidden="true" />
           </Link>
+        )}
+        {marketplaceQuotes && thread && !blockingError && (
+          <Suspense fallback={null}>
+            <ThreadQuotes threadId={threadId} isSeller={isSeller} readOnly={thread.readOnly} refresh={quoteRefresh} />
+          </Suspense>
         )}
       </header>
 

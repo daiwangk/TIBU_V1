@@ -1,3 +1,4 @@
+import { todayInIndia } from '../../lib/marketplaceQuotes.js';
 import { AppError } from '../errors.js';
 import { haversineMeters } from '../../lib/geo.js';
 import { businesses, products, reviews } from './fixtures.js';
@@ -191,6 +192,8 @@ export async function searchProducts(params = {}) {
   const near = params.near ?? null;
   const hasNear = !!(near && typeof near.lat === 'number' && typeof near.lng === 'number');
   const sort = resolveSort(params.sort, hasNear, 'product');
+  const readiness = params.readyBy ? await import('./quotes.js') : null;
+  const today = todayInIndia();
   const radiusM = resolveRadiusM(params, hasNear);
   const categorySet = params.category ? new Set(descendantSlugs(params.category)) : null;
 
@@ -199,6 +202,7 @@ export async function searchProducts(params = {}) {
   for (const p of products) {
     if (categorySet && !categorySet.has(p.categorySlug)) continue;
     if (params.availableToday === true && !p.availableToday) continue;
+    if (readiness && !readiness.matchesReadyBy(p, params.readyBy, today)) continue;
     if (params.businessId && p.businessId !== params.businessId) continue;
     if (params.minPrice != null && p.price < params.minPrice) continue;
     if (params.maxPrice != null && p.price > params.maxPrice) continue;

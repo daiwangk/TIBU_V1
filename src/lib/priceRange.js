@@ -18,6 +18,8 @@ export function parsePriceRange(value) {
 }
 
 export function priceRangeLabel(value) {
+  const preset = PRICE_BANDS.find(([range]) => range === value);
+  if (preset) return preset[1];
   const { minPrice, maxPrice } = parsePriceRange(value);
   if (minPrice == null) return `Up to ${formatPrice(maxPrice)}`;
   if (maxPrice == null) return `${formatPrice(minPrice)} and up`;

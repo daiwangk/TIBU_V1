@@ -18,10 +18,12 @@ import SearchResultsSkeleton from './SearchResultsSkeleton';
  *   q: string,
  *   filterCount: number,
  *   onResetFilters: () => void,
+ *   onBrowseAllAreas?: () => void,
+ *   onClearQuery: () => void,
  *   onOpenResult: () => void,   // called when a result link is opened (remembers the search)
  * }} props
  */
-export default function SearchResults({ tab, query, items, q, filterCount, onResetFilters, onOpenResult }) {
+export default function SearchResults({ tab, query, items, q, filterCount, onResetFilters, onOpenResult, onBrowseAllAreas, onClearQuery }) {
   if (query.isPending) return <SearchResultsSkeleton tab={tab} />;
 
   if (query.isError) {
@@ -39,8 +41,12 @@ export default function SearchResults({ tab, query, items, q, filterCount, onRes
           className="marketplace-empty"
           illustration={<StateArt kind="results" />}
           title={q ? `No results for "${q}".` : 'No results for these filters.'}
-          text="Try adjusting your filters or searching for something else."
-          action={filterCount > 0 ? { label: 'Reset filters', onClick: onResetFilters } : undefined}
+          text={onBrowseAllAreas ? 'Look in more neighbourhoods or try a different search.' : 'Try another search or change your area.'}
+          action={onBrowseAllAreas
+            ? { label: 'Search all areas', onClick: onBrowseAllAreas }
+            : filterCount > 0
+              ? { label: 'Clear filters', onClick: onResetFilters }
+              : q ? { label: 'Clear search', onClick: onClearQuery } : undefined}
         />
       </div>
     );
@@ -49,7 +55,10 @@ export default function SearchResults({ tab, query, items, q, filterCount, onRes
   return (
     <div
       className="marketplace-results flex flex-col gap-4 px-screen py-6"
-      onClickCapture={(e) => { if (e.target instanceof Element && e.target.closest('a')) onOpenResult(); }}
+      onClickCapture={(event) => {
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        if (event.target instanceof Element && event.target.closest('a')) onOpenResult();
+      }}
     >
       <p className="results-count">{items.length} {items.length === 1 ? 'result' : 'results'}{query.hasNextPage ? ' shown' : ''}</p>
       {tab === 'products' ? (

@@ -1,5 +1,8 @@
 import { useState } from 'react';
 import { PRICE_BANDS, priceRangeLabel } from '../../lib/priceRange';
+import { marketplaceQuotes } from '../../lib/quotePreview.js';
+import { addCalendarDays, todayInIndia } from '../../lib/marketplaceQuotes.js';
+import Input from '../../components/ui/Input.jsx';
 import Sheet from '../../components/ui/Sheet';
 import Button from '../../components/ui/Button';
 import ErrorState from '../../components/ui/ErrorState';
@@ -13,8 +16,8 @@ import { useSearchOrigin } from '../../stores/location';
  *   open: boolean,
  *   onClose: () => void,
  *   tab: 'products' | 'businesses',
- *   filters: { category: string, availableToday: boolean, sort: string, price: string },
- *   onChange: (filters: { category: string, availableToday: boolean, sort: string, price: string }) => void,
+ *   filters: { category: string, availableToday: boolean, sort: string, price: string, readyBy?: string },
+ *   onChange: (filters: { category: string, availableToday: boolean, sort: string, price: string, readyBy?: string }) => void,
  *   onReset?: () => void
  * }} props
  */
@@ -31,6 +34,8 @@ export default function SearchFiltersSheet({ open, onClose, tab, filters, onChan
   const [localAvailableToday, setLocalAvailableToday] = useState(filters.availableToday);
   const [localSort, setLocalSort] = useState(filters.sort);
   const [localPrice, setLocalPrice] = useState(filters.price);
+  const [localReadyBy, setLocalReadyBy] = useState(filters.readyBy ?? '');
+  const today = todayInIndia();
   const [prevOpen, setPrevOpen] = useState(open);
 
   if (open !== prevOpen) {
@@ -40,6 +45,7 @@ export default function SearchFiltersSheet({ open, onClose, tab, filters, onChan
       setLocalAvailableToday(filters.availableToday);
       setLocalSort(filters.sort);
       setLocalPrice(filters.price);
+      setLocalReadyBy(filters.readyBy ?? '');
     }
   }
 
@@ -60,6 +66,7 @@ export default function SearchFiltersSheet({ open, onClose, tab, filters, onChan
       category: localCategory,
       availableToday: localAvailableToday,
       sort: localSort,
+      ...(marketplaceQuotes && tab === 'products' ? { readyBy: localReadyBy } : {}),
       price: tab === 'products' ? localPrice : ''
     });
     onClose();
@@ -70,6 +77,7 @@ export default function SearchFiltersSheet({ open, onClose, tab, filters, onChan
     setLocalAvailableToday(false);
     setLocalSort('');
     setLocalPrice('');
+    setLocalReadyBy('');
     if (onReset) onReset();
     else onChange({ category: '', availableToday: false, sort: '', price: '' });
     onClose();
@@ -125,6 +133,12 @@ export default function SearchFiltersSheet({ open, onClose, tab, filters, onChan
                 onChange={setLocalAvailableToday}
               />
             </div>
+
+            {marketplaceQuotes && tab === 'products' && (
+              <Input id="ready-by-filter" label="Ready by" type="date" min={today} max={addCalendarDays(today, 365)}
+                value={localReadyBy} onChange={(event) => setLocalReadyBy(event.target.value)}
+                hint="Estimates include seller days off and cutoffs. Confirm the timing with the seller." />
+            )}
 
             <Select
               id="sort"

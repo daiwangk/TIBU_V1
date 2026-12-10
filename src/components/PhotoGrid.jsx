@@ -68,6 +68,10 @@ export default function PhotoGrid({ images, max, upload, remove, noun = 'photo',
     const gone = pending.find((p) => p.key === key);
     if (gone?.preview) URL.revokeObjectURL(gone.preview);
     setPending((list) => list.filter((p) => p.key !== key));
+    setStatuses(({ [key]: discarded, ...remaining }) => {
+      void discarded;
+      return remaining;
+    });
   }
 
   return (
@@ -109,7 +113,9 @@ export default function PhotoGrid({ images, max, upload, remove, noun = 'photo',
       )}
       <div className="flex items-center gap-3">
         <PhotoPicker label={`Add ${noun}s`} multiple disabled={disabled || removingId !== null || room <= 0} onPick={handlePick} />
-        <p className="font-body text-sm text-muted">{images.length} of {max}</p>
+        <p role="status" className="font-body text-sm text-muted">
+          {images.length} of {max} uploaded
+        </p>
       </div>
     </div>
   );

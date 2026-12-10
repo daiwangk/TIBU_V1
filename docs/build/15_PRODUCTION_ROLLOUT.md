@@ -1,6 +1,6 @@
 # Production rollout for grievance and account deletion
 
-Run this only with explicit production release approval. The target is `tibu-prod` (`srsffetceelvlciscfat`), never the dev project `lxsnktdqjwgiymlakwem`. Record the approved release SHA, consent wording and version, release owner, rollback owner, and smoke window. Use an isolated checkout of that SHA. Keep passwords, connection strings, Storage and service credentials outside git and CI logs. Keep both production frontend flags off until step 4.
+Run this only with explicit production release approval. The target is `tibu-prod` (`srsffetceelvlciscfat`), never the dev project `lxsnktdqjwgiymlakwem`. Record the approved release SHA, consent wording and version, release owner, rollback owner, and smoke window. Use an isolated checkout of that SHA. Keep passwords, connection strings, Storage and service credentials outside git and CI logs. Keep grievance and account deletion off until step 4. Keep marketplace quotes off in Production until its separate release.
 
 ## Cloudflare Preview variables
 
@@ -12,9 +12,10 @@ In Cloudflare Pages → Settings → Variables and Secrets → Preview, set the 
 | `VITE_SUPABASE_URL` | `https://lxsnktdqjwgiymlakwem.supabase.co` |
 | `VITE_SUPABASE_ANON_KEY` | The dev project's public publishable key |
 | `VITE_FEATURES_GRIEVANCE` | `true` after confirming the grievance migration and `submit-complaint` deployment |
+| `VITE_FEATURES_MARKETPLACE_QUOTES` | `false` by default. Use `true` only in Preview with the verified quotes and seller schedule migrations on `tibu-dev`. |
 | `VITE_FEATURES_ACCOUNT_DELETION` | `false` by default. Set `true` only for an intended deletion test with the deletion migrations and `delete-account` already deployed. |
 
-For previews targeting any other project, leave both flags unset or set both to `false`. If previews share variables that cannot be scoped to the verified dev target, leave both flags off in the shared configuration. The app requires an explicit `true` for each flag, regardless of branch name or backend URL. Production has its own variables and release sequence below.
+For previews targeting any other project, leave all three flags unset or set them to `false`. If previews share variables that cannot be scoped to the verified dev target, leave all three flags off in the shared configuration. The app requires an explicit `true` for each flag, regardless of branch name or backend URL. Cloudflare Pages → Settings → Variables and Secrets → Production must leave all three flags unset or `false` for the frontend-only release. The build guard rejects a Production build with any of them enabled. The approved backend rollout needs a separately reviewed change to that guard.
 
 ## 1. Back up first
 
