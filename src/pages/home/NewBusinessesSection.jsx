@@ -6,8 +6,7 @@ import HomeSection from './HomeSection';
 import BusinessRowSkeleton from './BusinessRowSkeleton';
 
 // radiusKm: null keeps this row city-wide while still returning distances (DECISIONS D30);
-// `near` defaults to the stored origin, so distances appear once a location is set.
-const PARAMS = { sort: 'newest', limit: 8, radiusKm: null };
+const PARAMS = { sort: 'newest', limit: 8 };
 
 /** "New businesses" row. */
 export default function NewBusinessesSection() {
@@ -18,7 +17,7 @@ export default function NewBusinessesSection() {
       title="New businesses"
       icon={<Store size={20} strokeWidth={1.75} />}
       subtitle="Fresh on Tibu"
-      viewAllTo="/search?tab=businesses&sort=newest&scope=city"
+      viewAllTo="/search?tab=businesses&sort=newest"
       query={query}
       skeleton={<BusinessRowSkeleton />}
       errorMessage="We couldn't load new businesses."

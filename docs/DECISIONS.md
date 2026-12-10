@@ -33,7 +33,7 @@ Locked unless both of you agree to change one; record the change here in the sam
 - **D24 One business per seller** in Phase 1 (`businesses.owner_id` unique).
 
 - **D29 Onboarding requires one product with an image,** even though `submit_business_for_review()` only requires an active product. Stricter UI, same SQL.
-- **D30 Home "New" and "Available today" rows are city-wide** (`radiusKm: null`, distance still shown); "Near you", Search and Category use the SQL default 15 km radius when a location is set.
+- **D30 Discovery uses a 15 km radius when a location is set.** This includes the Home rows and their links, Search and Category. Search can expand to all areas by explicit choice. Changing location returns Search to the local radius.
 - **D31 Admins can read enquiry threads** (RLS `is_admin()`); state this in the privacy policy. **[CLIENT]**
 
 ## Process

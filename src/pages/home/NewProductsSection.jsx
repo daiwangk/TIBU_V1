@@ -6,8 +6,7 @@ import HomeSection from './HomeSection';
 import ProductRowSkeleton from './ProductRowSkeleton';
 
 // radiusKm: null keeps this row city-wide while still returning distances (DECISIONS D30);
-// `near` defaults to the stored origin, so distances appear once a location is set.
-const PARAMS = { sort: 'newest', limit: 8, radiusKm: null };
+const PARAMS = { sort: 'newest', limit: 8 };
 
 /** "New products" row. */
 export default function NewProductsSection() {
@@ -18,7 +17,7 @@ export default function NewProductsSection() {
       title="New products"
       icon={<ShoppingBag size={20} strokeWidth={1.75} />}
       subtitle="Just listed"
-      viewAllTo="/search?tab=products&sort=newest&scope=city"
+      viewAllTo="/search?tab=products&sort=newest"
       query={query}
       skeleton={<ProductRowSkeleton />}
       errorMessage="We couldn't load new products."

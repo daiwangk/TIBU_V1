@@ -6,9 +6,7 @@ import { useSearchOrigin } from '../../stores/location';
 import HomeSection from './HomeSection';
 import ProductRowSkeleton from './ProductRowSkeleton';
 
-// radiusKm: null keeps this row city-wide while still returning distances (DECISIONS D30).
-// `near` defaults to the stored origin; nearest first once a location is set.
-const PARAMS = { availableToday: true, limit: 8, radiusKm: null };
+const PARAMS = { availableToday: true, limit: 8 };
 
 /** "Available today" row. */
 export default function AvailableTodaySection() {
@@ -20,7 +18,7 @@ export default function AvailableTodaySection() {
       title="Available today"
       icon={<CalendarCheck size={20} strokeWidth={1.75} />}
       subtitle="Ready today"
-      viewAllTo={`/search?tab=products&today=1&scope=city&sort=${origin ? 'distance' : 'newest'}`}
+      viewAllTo={`/search?tab=products&today=1&sort=${origin ? 'distance' : 'newest'}`}
       query={query}
       skeleton={<ProductRowSkeleton />}
       errorMessage="We couldn't load today's products."

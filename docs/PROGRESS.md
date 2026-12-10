@@ -22,6 +22,10 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-10 — Location applied consistently to discovery
+- Home product and business sections now follow the selected location's 15 km radius. Home links open the same scope. Search keeps the explicit All areas option and returns to nearby results when the user changes location.
+- The production public API used the expected project and returned distinct geographic results. The approved shop cleanup was a separate operations action.
+
 ### 2026-12-09 — One-off closures and mobile quote polish
 - Sellers can block individual dates in Preparation time. Ready by counts working days and skips these closures alongside the weekly schedule and cutoff. Only the shop owner can make schedule changes.
 - Added a Ready by shortcut to the search header. The date picker offers Today, Tomorrow, In a week and a custom date. Product pages surface quote requests beside fulfilment details, and quote cards give price, timing and status a clearer hierarchy.
