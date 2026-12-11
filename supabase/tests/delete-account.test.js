@@ -3,13 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const userId = '00000000-0000-4000-8000-000000000001';
 const anotherId = '00000000-0000-4000-8000-000000000002';
 const email = 'account@example.invalid';
-const url = 'https://lxsnktdqjwgiymlakwem.supabase.co';
+const url = 'https://backend.example.invalid';
 let handle;
 let calls;
 let objects;
 let failStorage;
 let lastAdmin;
 let rateScope;
+let deletionEnabled;
 
 function request(input = { confirmation: 'DELETE', password: 'correct' }, authorization = 'Bearer caller-token') {
   return handle(new Request(url + '/functions/v1/delete-account', {
@@ -26,8 +27,16 @@ beforeEach(async () => {
   failStorage = false;
   lastAdmin = false;
   rateScope = '';
+  deletionEnabled = 'true';
   vi.stubGlobal('Deno', {
-    env: { get: (key) => key === 'SUPABASE_URL' ? url : 'fixture-key' },
+    env: {
+      get: (key) => ({
+        SUPABASE_URL: url,
+        SUPABASE_SERVICE_ROLE_KEY: 'fixture-key',
+        SUPABASE_ANON_KEY: 'fixture-key',
+        ACCOUNT_DELETION_ENABLED: deletionEnabled,
+      })[key],
+    },
     serve: (handler) => { handle = handler; },
   });
   vi.stubGlobal('fetch', vi.fn(async (resource, { headers, method, body } = {}) => {
@@ -83,6 +92,14 @@ beforeEach(async () => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('delete-account Edge handler', () => {
+  it('is unavailable until explicitly enabled', async () => {
+    deletionEnabled = undefined;
+    const result = await request();
+    expect(result.status).toBe(404);
+    expect(await result.json()).toEqual({ code: 'unavailable' });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it('throttles the account before checking its password', async () => {
     rateScope = 'account';
     const result = await request();

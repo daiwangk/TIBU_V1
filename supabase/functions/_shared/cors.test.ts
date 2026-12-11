@@ -25,7 +25,7 @@ describe.each([
     const settings: Record<string, string | undefined> = {
       SUPABASE_URL: 'https://backend.example.invalid',
       SUPABASE_SERVICE_ROLE_KEY: 'test-key',
-      ACCOUNT_DELETION_ENABLED: 'true',
+      ACCOUNT_DELETION_ENABLED: 'false',
       CORS_ALLOWED_ORIGIN: canonical,
       CORS_ALLOWED_ORIGIN_PATTERN: pattern,
     };
