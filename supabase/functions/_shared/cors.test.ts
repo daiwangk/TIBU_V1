@@ -18,6 +18,8 @@ describe.each([
     ['production exact origin', canonical, canonical, undefined, 204],
     ['production preview origin', preview, canonical, undefined, 403],
     ['production unknown origin', unknown, canonical, undefined, 403],
+    ['production missing Origin header', undefined, canonical, undefined, 403],
+    ['production null origin', 'null', canonical, undefined, 403],
     ['development preview origin', preview, canonical, developmentPattern, 204],
     ['development localhost', 'http://localhost:5173', canonical, developmentPattern, 204],
     ['development lookalike preview', preview + '.example.invalid', canonical, developmentPattern, 403],
@@ -47,11 +49,30 @@ describe.each([
     for (const method of methods) {
       const result = await respond!(new Request('https://backend.example.invalid', {
         method,
-        headers: { Origin: origin },
+        headers: origin === undefined ? {} : { Origin: origin },
       }));
       expect(result.status).toBe(status);
       expect(result.headers.get('Access-Control-Allow-Origin')).toBe(status === 204 ? origin : null);
     }
+    expect(network).not.toHaveBeenCalled();
+  });
+
+  it.runIf(_name === 'submit-complaint')('rejects an invalid complaint at the exact origin without an upstream call', async () => {
+    let respond: ((request: Request) => Response | Promise<Response>) | undefined;
+    const network = vi.fn();
+    vi.stubGlobal('fetch', network);
+    vi.stubGlobal('Deno', {
+      env: { get: (name: string) => name === 'CORS_ALLOWED_ORIGIN' ? canonical : 'fixture' },
+      serve: (handler: typeof respond) => { respond = handler; },
+    });
+    await loadHandler();
+    const result = await respond!(new Request('https://backend.example.invalid', {
+      method: 'POST',
+      headers: { Origin: canonical, 'Content-Type': 'application/json' },
+      body: '{',
+    }));
+    expect(result.status).toBe(400);
+    expect(await result.json()).toEqual({ code: 'invalid_complaint' });
     expect(network).not.toHaveBeenCalled();
   });
 });

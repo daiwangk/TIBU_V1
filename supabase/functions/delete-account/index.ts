@@ -77,6 +77,23 @@ async function removeAccountObjects(userId: string) {
   return false;
 }
 
+async function authenticateCaller(bearer: string) {
+  const response = await fetch(url + '/auth/v1/user', {
+    headers: { apikey: anonKey, Authorization: bearer },
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) {
+    return response.status >= 500
+      ? { status: 503, error: 'retry' } as const
+      : { status: 401, error: 'auth_required' } as const;
+  }
+  const { id, email } = await response.json();
+  if (typeof id !== 'string' || !uuid.test(id) || typeof email !== 'string') {
+    return { status: 401, error: 'auth_required' } as const;
+  }
+  return { id, email } as const;
+}
+
 Deno.serve(async (request) => {
   const origin = request.headers.get('Origin');
   const headers = new Headers({
@@ -93,8 +110,8 @@ Deno.serve(async (request) => {
   if (!allowsOrigin(origin)) return reply(403, 'origin_not_allowed');
   if (origin) headers.set('Access-Control-Allow-Origin', origin);
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
-  if (Deno.env.get('ACCOUNT_DELETION_ENABLED') !== 'true') return reply(404, 'unavailable');
-  if (request.method !== 'POST') {
+  const enabled = Deno.env.get('ACCOUNT_DELETION_ENABLED') === 'true';
+  if (enabled && request.method !== 'POST') {
     headers.set('Allow', 'POST, OPTIONS');
     return reply(405, 'method_not_allowed');
   }
@@ -102,6 +119,12 @@ Deno.serve(async (request) => {
   if (!bearer?.startsWith('Bearer ')) return reply(401, 'auth_required');
 
   try {
+    if (!enabled) {
+      const caller = await authenticateCaller(bearer);
+      if ('error' in caller) return reply(caller.status, caller.error);
+      return reply(404, 'unavailable');
+    }
+
     const forwarded = request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim();
     const network = request.headers.get('cf-connecting-ip') ?? forwarded ?? 'unknown';
     const networkDelay = await limit('network', network);
@@ -118,15 +141,9 @@ Deno.serve(async (request) => {
       return reply(400, 'invalid_confirmation');
     }
 
-    const who = await fetch(url + '/auth/v1/user', {
-      headers: { apikey: anonKey, Authorization: bearer },
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!who.ok) return reply(who.status >= 500 ? 503 : 401, who.status >= 500 ? 'retry' : 'auth_required');
-    const { id, email } = await who.json();
-    if (typeof id !== 'string' || !uuid.test(id) || typeof email !== 'string') {
-      return reply(401, 'auth_required');
-    }
+    const caller = await authenticateCaller(bearer);
+    if ('error' in caller) return reply(caller.status, caller.error);
+    const { id, email } = caller;
     const accountDelay = await limit('account', id);
     if (accountDelay > 0) return limited(accountDelay);
 
