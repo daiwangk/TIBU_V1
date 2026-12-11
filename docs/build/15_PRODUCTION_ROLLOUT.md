@@ -15,7 +15,7 @@ In Cloudflare Pages → Settings → Variables and Secrets → Preview, set the 
 | `VITE_FEATURES_MARKETPLACE_QUOTES` | `false` by default. Use `true` only in Preview with the verified quotes and seller schedule migrations on `tibu-dev`. |
 | `VITE_FEATURES_ACCOUNT_DELETION` | `false` by default. Set `true` only for an intended deletion test with the deletion migrations and `delete-account` already deployed. |
 
-For previews targeting any other project, leave all three flags unset or set them to `false`. If previews share variables that cannot be scoped to the verified dev target, leave all three flags off in the shared configuration. The app requires an explicit `true` for each flag, regardless of branch name or backend URL. Cloudflare Pages → Settings → Variables and Secrets → Production must leave all three flags unset or `false` for the frontend-only release. The build guard rejects a Production build with any of them enabled. The approved backend rollout needs a separately reviewed change to that guard.
+For previews targeting any other project, leave all three flags unset or set them to `false`. If previews share variables that cannot be scoped to the verified dev target, leave all three flags off in the shared configuration. The app requires an explicit `true` for each flag, regardless of branch name or backend URL. In Cloudflare Production, leave all three flags off until step 4. The production build guard rejects marketplace quotes and permits an explicit grievance or account deletion opt-in only with the production Supabase target.
 
 ## 1. Back up first
 
@@ -46,19 +46,15 @@ supabase migration list --linked
 supabase db push --linked --dry-run
 ```
 
-Confirm the dry run lists only the approved pending versions, in this order. Versions already present in production must match the reviewed history. Stop for unexpected pending migrations or drift.
+Use a scoped checkout for each push. Include the applied migration files and only the next approved migration. Stop if a dry run lists any other migration or the history has drifted. Keep the quote and scheduling migrations out of the scoped checkout.
 
 1. `20261207123452_grievances_consent.sql`
-2. `20261207170743_account_deletion.sql`
-3. `20261207182545_account_deletion_guards.sql`
-4. `20261207185053_account_deletion_private_jobs.sql`
+2. `20261207123453_approve_seller_consent_v1.sql` (consent version only)
+3. `20261207170743_account_deletion.sql`
+4. `20261207182545_account_deletion_guards.sql`
+5. `20261207185053_account_deletion_private_jobs.sql`
 
-If consent approval requires a new version, include its separately reviewed migration and update the expected list before running the push. Finish any pending deletion jobs before changing the queue schema.
-
-```bash
-supabase db push --linked
-supabase migration list --linked
-```
+For each migration, print the project ref and verify it is `srsffetceelvlciscfat`. Run `supabase db push --linked --dry-run`, confirm the single expected version, apply with `supabase db push --linked`, and record the new ledger with `supabase migration list --linked`. Finish any pending deletion jobs before changing the queue schema.
 
 Record the applied versions and verify the grievance config, deletion grants, REST pre-request hook, Storage policies, and discovery revision publication. Keep the flags off until both functions are ready.
 

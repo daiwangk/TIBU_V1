@@ -76,7 +76,7 @@ begin
     raise exception 'Stale consent was accepted';
   exception when invalid_parameter_value then null;
   end;
-  product := public.save_product_with_consent(null, payload, '2026-12-07-draft-1');
+  product := public.save_product_with_consent(null, payload, (select consent_version from public.grievance_config()));
   begin
     update public.products set name = 'Bypass' where id = product;
     raise exception 'Direct product write bypassed consent';
@@ -143,7 +143,7 @@ begin
   end if;
   reset role;
   if not exists (select 1 from public.content_consents where target_id = product
-      and user_id = seller and version = '2026-12-07-draft-1' and accepted_at is not null) then
+      and user_id = seller and version = (select consent_version from public.grievance_config()) and accepted_at is not null) then
     raise exception 'Acceptance was not recorded';
   end if;
 end
