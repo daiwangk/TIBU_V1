@@ -40,7 +40,9 @@ Verify that the manifest includes the public and Auth data and grants, Storage m
 
 Schedule a maintenance window for seller writes. The grievance migration changes the write path for onboarding and listings before the enabled browser assets are available. Coordinate older tabs and resume seller writes only after step 4 passes.
 
-Use a scoped checkout for each push and link that checkout with `supabase link --project-ref "$PROD_REF"`. Include the applied migration files and only the next approved migration. Stop if a dry run lists any other migration or the history has drifted. Keep the quote and scheduling migrations out of the scoped checkout.
+Use a scoped checkout for each push. Include the applied migration files and only the next approved migration. Keep the quote and scheduling migrations out of the checkout.
+
+Before applying any migration to production, restore the verified baseline into an isolated database and rehearse the exact checked-in file through the same pinned Supabase CLI version and `db push` command path and options used for production. Change only the target to the isolated database. Never wrap the migration in an outer transaction in the rehearsal harness. Check every pending file for statements that require a transaction or cannot run inside one. If a file requires a transaction, put the transaction boundaries in the reviewed file so the rehearsal and production execute identical SQL. Stop for unexpected migrations, ledger drift, or a failed rehearsal.
 
 1. `20261207123452_grievances_consent.sql`
 2. `20261207123453_approve_seller_consent_v1.sql` (consent version only)
@@ -48,7 +50,7 @@ Use a scoped checkout for each push and link that checkout with `supabase link -
 4. `20261207182545_account_deletion_guards.sql`
 5. `20261207185053_account_deletion_private_jobs.sql`
 
-For each migration, print the project ref and verify it is `srsffetceelvlciscfat`. Run `supabase db push --linked --dry-run`, confirm the single expected version, apply with `supabase db push --linked`, and record the new ledger with `supabase migration list --linked`. Finish any pending deletion jobs before changing the queue schema.
+For each migration, print the project ref and verify it is `srsffetceelvlciscfat`. In the scoped checkout, run `supabase db push --remote="$PROD_REF" --skip-vault --dry-run` and confirm the single expected version. Apply with `supabase db push --remote="$PROD_REF" --skip-vault` and record the new ledger with `supabase migration list --remote="$PROD_REF"`. Finish any pending deletion jobs before changing the queue schema.
 
 Record the applied versions and verify the grievance config, deletion grants, REST pre-request hook, Storage policies, and discovery revision publication. Keep the flags off until both functions are ready.
 

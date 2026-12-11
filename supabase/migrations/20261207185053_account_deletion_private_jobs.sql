@@ -1,3 +1,5 @@
+begin;
+
 -- The earlier queue uses UUIDs. Drain existing work before changing its keys.
 lock table public.account_deletion_jobs in access exclusive mode;
 do $$
@@ -92,3 +94,5 @@ begin
   end if;
   return old;
 end $$;
+
+commit;
