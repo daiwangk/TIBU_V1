@@ -22,6 +22,11 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-11 — Release 1 review
+- Prepared the Production build guard and approved seller consent version 2026-12-07-v1. The original draft and historical acceptance references are preserved.
+- The rollout runbook scopes each dry run and push to a single approved migration. Quotes and seller scheduling are outside this release.
+- The local lint, 596 unit tests, build, bundle scan and eight build-guard cases passed. Production migration and flag checks follow backup and diff review.
+
 ### 2026-12-10 — Location applied consistently to discovery
 - Home product and business sections now follow the selected location's 15 km radius. Home links open the same scope. Search keeps the explicit All areas option and returns to nearby results when the user changes location.
 - The production public API used the expected project and returned distinct geographic results. The approved shop cleanup was a separate operations action.
