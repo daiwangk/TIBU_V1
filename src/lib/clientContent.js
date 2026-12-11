@@ -21,9 +21,9 @@ export const clientContent = {
     designation: 'Founder & Grievance Officer',
   },
   contentConsent: {
-    version: '2026-12-07-draft-1',
-    text: 'I confirm that I own this content or have the necessary rights and permissions to provide it and allow Tibu to display it as part of the relevant listing. I am responsible for its accuracy and lawfulness.',
-    draft: true,
+    version: '2026-12-07-v1',
+    text: 'I confirm that I own this content or have the necessary rights and permissions to provide it and allow Tibu to display it as part of the relevant listing or platform feature. I am responsible for its accuracy and lawfulness.',
+    draft: false,
   },
   policies: {
     privacy: privacyContent,

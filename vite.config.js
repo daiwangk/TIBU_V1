@@ -25,9 +25,19 @@ export default defineConfig({
       apply: 'build',
       buildStart() {
         if (env.CF_PAGES_BRANCH === 'main') {
-          const flags = ['VITE_FEATURES_GRIEVANCE', 'VITE_FEATURES_ACCOUNT_DELETION', 'VITE_FEATURES_MARKETPLACE_QUOTES']
-          const enabled = flags.filter((flag) => env[flag] === 'true')
-          if (enabled.length) this.error(`Turn off these flags in Cloudflare Pages Production: ${enabled.join(', ')}.`)
+          if (env.VITE_FEATURES_MARKETPLACE_QUOTES === 'true') {
+            this.error('Turn off VITE_FEATURES_MARKETPLACE_QUOTES in Cloudflare Pages Production.')
+          }
+          const releaseEnabled = env.VITE_FEATURES_GRIEVANCE === 'true'
+            || env.VITE_FEATURES_ACCOUNT_DELETION === 'true'
+          const prodUrl = 'https://srsffetceelvlciscfat.supabase.co'
+          if (releaseEnabled && (
+            env.VITE_DATA_SOURCE !== 'supabase'
+            || env.VITE_SUPABASE_URL !== prodUrl
+            || (env.SUPABASE_URL && env.SUPABASE_URL !== prodUrl)
+          )) {
+            this.error('Grievance and account deletion in Cloudflare Pages Production require the tibu-prod Supabase target.')
+          }
         }
         if (env.CF_PAGES_BRANCH !== 'polish/pre-uat-ux' && env.VITE_FEATURES_MARKETPLACE_QUOTES !== 'true') return
         const devRef = 'lxsnktdqjwgiymlakwem'
