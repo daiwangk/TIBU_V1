@@ -34,19 +34,13 @@ pg_restore --list "$BACKUP" > "$BACKUP.manifest"
 sha256sum "$BACKUP" > "$BACKUP.sha256"
 ```
 
-Verify that the manifest includes the public and Auth data and grants, Storage metadata, and Supabase migration history. Back up the actual `avatars` and `business-media` objects separately through the project’s approved Storage export. Record an object inventory and check counts and sample checksums. The database backup covers metadata only. Rehearse restoration to an isolated project and require the rollback owner to confirm the backup before continuing.
+Verify that the manifest includes the public and Auth data and grants, Storage metadata, and Supabase migration history. Back up the actual `avatars` and `business-media` objects separately through the project’s approved Storage export. Record an object inventory and check counts and sample checksums. The database backup covers metadata only. Rehearse the approved migrations and SQL checks on the backup restored to a disposable PostgreSQL container without network access. Require the rollback owner to confirm the backup before continuing.
 
 ## 2. Apply reviewed migrations in order
 
 Schedule a maintenance window for seller writes. The grievance migration changes the write path for onboarding and listings before the enabled browser assets are available. Coordinate older tabs and resume seller writes only after step 4 passes.
 
-```bash
-supabase link --project-ref "$PROD_REF"
-supabase migration list --linked
-supabase db push --linked --dry-run
-```
-
-Use a scoped checkout for each push. Include the applied migration files and only the next approved migration. Stop if a dry run lists any other migration or the history has drifted. Keep the quote and scheduling migrations out of the scoped checkout.
+Use a scoped checkout for each push and link that checkout with `supabase link --project-ref "$PROD_REF"`. Include the applied migration files and only the next approved migration. Stop if a dry run lists any other migration or the history has drifted. Keep the quote and scheduling migrations out of the scoped checkout.
 
 1. `20261207123452_grievances_consent.sql`
 2. `20261207123453_approve_seller_consent_v1.sql` (consent version only)
@@ -65,7 +59,16 @@ supabase functions deploy submit-complaint --project-ref "$PROD_REF" --no-verify
 supabase functions deploy delete-account --project-ref "$PROD_REF" --no-verify-jwt
 ```
 
-The functions verify user sessions in their handlers. Confirm the expected origins against the production domain and verify that server credentials exist only in the Supabase function environment. Confirm the deletion function stays disabled outside dev until explicitly enabled. Record basic HTTP status and code only when checking both endpoints.
+The functions verify user sessions in their handlers. Verify that server credentials exist only in the Supabase function environment.
+
+- Production: set `CORS_ALLOWED_ORIGIN=https://tibu-app.pages.dev` and leave `CORS_ALLOWED_ORIGIN_PATTERN` unset. Check that the exact origin is accepted and that preview and unknown origins are refused.
+- Dev: use the same exact origin and set `CORS_ALLOWED_ORIGIN_PATTERN` to the expression below. The functions anchor the expression to the full origin.
+
+```text
+https://[a-z0-9-]+\.tibu-app\.pages\.dev|http://(?:localhost|127\.0\.0\.1)(?::\d{1,5})?
+```
+
+Account deletion requires `ACCOUNT_DELETION_ENABLED=true` in each environment. Keep it off on production until step 4. Record basic HTTP status and code only when checking both endpoints.
 
 ## 4. Enable the features
 

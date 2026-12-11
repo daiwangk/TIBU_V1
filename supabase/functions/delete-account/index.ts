@@ -1,10 +1,13 @@
+import { createOriginCheck } from '../_shared/cors.ts';
+
 const url = Deno.env.get('SUPABASE_URL')!;
 const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
-const pagesOrigin = /^https:\/\/(?:[a-z0-9-]+\.)?tibu-app\.pages\.dev$/;
-const localOrigin = /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d{1,5})?$/;
+const allowsOrigin = createOriginCheck(
+  Deno.env.get('CORS_ALLOWED_ORIGIN'),
+  Deno.env.get('CORS_ALLOWED_ORIGIN_PATTERN'),
+);
 const uuid = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
-const isDev = new URL(url).hostname === 'lxsnktdqjwgiymlakwem.supabase.co';
 const serviceHeaders = {
   apikey: serviceKey,
   Authorization: 'Bearer ' + serviceKey,
@@ -87,9 +90,9 @@ Deno.serve(async (request) => {
     headers.set('Retry-After', String(seconds));
     return reply(429, 'rate_limited');
   };
-  if (!isDev && Deno.env.get('ACCOUNT_DELETION_ENABLED') !== 'true') return reply(404, 'unavailable');
+  if (Deno.env.get('ACCOUNT_DELETION_ENABLED') !== 'true') return reply(404, 'unavailable');
   if (origin) {
-    if (!pagesOrigin.test(origin) && !(isDev && localOrigin.test(origin))) {
+    if (!allowsOrigin(origin)) {
       return reply(403, 'origin_not_allowed');
     }
     headers.set('Access-Control-Allow-Origin', origin);

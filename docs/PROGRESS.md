@@ -22,6 +22,10 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-11 — Release 1 function origins
+- Both Edge Functions use an exact origin and an optional environment-provided pattern. Production uses only the exact live origin. Dev retains the preview and localhost origins.
+- Added preflight tests for both functions and merged the duplicate migration instructions in the rollout runbook.
+
 ### 2026-12-11 — Release 1 review
 - Prepared the Production build guard and approved seller consent version 2026-12-07-v1. The original draft and historical acceptance references are preserved.
 - The rollout runbook scopes each dry run and push to a single approved migration. Quotes and seller scheduling are outside this release.

@@ -1,13 +1,16 @@
+import { createOriginCheck } from '../_shared/cors.ts';
+
 const url = Deno.env.get('SUPABASE_URL')!;
 const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
+const allowsOrigin = createOriginCheck(
+  Deno.env.get('CORS_ALLOWED_ORIGIN'),
+  Deno.env.get('CORS_ALLOWED_ORIGIN_PATTERN'),
+);
 const uuid = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
 const reasons = new Set(['misleading', 'rights', 'abuse', 'unsafe', 'other']);
 const targets = new Set(['product', 'business', 'thread']);
 const guestEmail = /^[a-z0-9_%+-]+(?:\.[a-z0-9_%+-]+)*@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i;
-const pagesOrigin = /^https:\/\/(?:[a-z0-9-]+\.)?tibu-app\.pages\.dev$/;
-const localOrigin = /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d{1,5})?$/;
-const onDev = new URL(url).hostname === 'lxsnktdqjwgiymlakwem.supabase.co';
 const cors = {
   'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
@@ -48,7 +51,7 @@ async function boundedJson(request: Request) {
 
 Deno.serve(async (request) => {
   const origin = request.headers.get('Origin');
-  const allowed = !origin || pagesOrigin.test(origin) || (onDev && localOrigin.test(origin));
+  const allowed = allowsOrigin(origin);
   const headers = new Headers(cors);
   if (origin && allowed) headers.set('Access-Control-Allow-Origin', origin);
   function reply(status: number, body: Record<string, string>) {
