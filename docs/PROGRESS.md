@@ -22,6 +22,10 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-11 — Private deletion jobs migration
+- Supabase CLI 3.4.0 requires an explicit transaction around the existing queue lock. The migration's schema and guards are unchanged.
+- The overall rollout is held at the first four applied release migrations pending isolated CLI rehearsal and rollout approval.
+
 ### 2026-12-11 — Release 1 function origins
 - Both Edge Functions use an exact origin and an optional environment-provided pattern. Production uses only the exact live origin. Dev retains the preview and localhost origins.
 - Added preflight tests for both functions and merged the duplicate migration instructions in the rollout runbook.
