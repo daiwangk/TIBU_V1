@@ -62,7 +62,7 @@ supabase functions deploy delete-account --project-ref "$PROD_REF" --no-verify-j
 The functions verify user sessions in their handlers. Verify that server credentials exist only in the Supabase function environment.
 
 - Production: set `CORS_ALLOWED_ORIGIN=https://tibu-app.pages.dev` and leave `CORS_ALLOWED_ORIGIN_PATTERN` unset. Check that the exact origin is accepted and that preview and unknown origins are refused.
-- Dev: use the same exact origin and set `CORS_ALLOWED_ORIGIN_PATTERN` to the expression below. The functions anchor the expression to the full origin.
+- Dev: use the same exact origin and set `CORS_ALLOWED_ORIGIN_PATTERN` to the expression below. The functions anchor the expression to the full origin. Both handlers reject requests carrying an Origin header when the exact origin setting is missing or blank, even if the optional pattern is set.
 
 ```text
 https://[a-z0-9-]+\.tibu-app\.pages\.dev|http://(?:localhost|127\.0\.0\.1)(?::\d{1,5})?

@@ -15,18 +15,23 @@ describe.each([
   ['delete-account', () => import('../delete-account/index.ts')],
 ] as const)('%s CORS', (_name, loadHandler) => {
   it.each([
-    ['production exact origin', canonical, undefined, 204],
-    ['production preview origin', preview, undefined, 403],
-    ['production unknown origin', unknown, undefined, 403],
-    ['development preview origin', preview, developmentPattern, 204],
-    ['development localhost', 'http://localhost:5173', developmentPattern, 204],
-    ['development lookalike preview', preview + '.example.invalid', developmentPattern, 403],
-  ] as const)('%s', async (_scenario, origin, pattern, status) => {
+    ['production exact origin', canonical, canonical, undefined, 204],
+    ['production preview origin', preview, canonical, undefined, 403],
+    ['production unknown origin', unknown, canonical, undefined, 403],
+    ['development preview origin', preview, canonical, developmentPattern, 204],
+    ['development localhost', 'http://localhost:5173', canonical, developmentPattern, 204],
+    ['development lookalike preview', preview + '.example.invalid', canonical, developmentPattern, 403],
+    ['missing allowed origin', canonical, undefined, undefined, 403],
+    ['empty allowed origin', canonical, '', undefined, 403],
+    ['pattern with missing allowed origin', preview, undefined, developmentPattern, 403],
+    ['pattern with blank allowed origin', preview, '   ', developmentPattern, 403],
+    ['empty Origin header', '', '', undefined, 403],
+  ] as const)('%s', async (_scenario, origin, exactOrigin, pattern, status) => {
     const settings: Record<string, string | undefined> = {
       SUPABASE_URL: 'https://backend.example.invalid',
       SUPABASE_SERVICE_ROLE_KEY: 'test-key',
       ACCOUNT_DELETION_ENABLED: 'false',
-      CORS_ALLOWED_ORIGIN: canonical,
+      CORS_ALLOWED_ORIGIN: exactOrigin,
       CORS_ALLOWED_ORIGIN_PATTERN: pattern,
     };
     let respond: ((request: Request) => Response | Promise<Response>) | undefined;
@@ -36,11 +41,17 @@ describe.each([
     });
     await loadHandler();
 
-    const result = await respond!(new Request('https://backend.example.invalid', {
-      method: 'OPTIONS',
-      headers: { Origin: origin },
-    }));
-    expect(result.status).toBe(status);
-    expect(result.headers.get('Access-Control-Allow-Origin')).toBe(status === 204 ? origin : null);
+    const network = vi.fn();
+    vi.stubGlobal('fetch', network);
+    const methods = status === 403 ? ['OPTIONS', 'POST'] : ['OPTIONS'];
+    for (const method of methods) {
+      const result = await respond!(new Request('https://backend.example.invalid', {
+        method,
+        headers: { Origin: origin },
+      }));
+      expect(result.status).toBe(status);
+      expect(result.headers.get('Access-Control-Allow-Origin')).toBe(status === 204 ? origin : null);
+    }
+    expect(network).not.toHaveBeenCalled();
   });
 });

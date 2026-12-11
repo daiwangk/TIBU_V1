@@ -90,12 +90,8 @@ Deno.serve(async (request) => {
     headers.set('Retry-After', String(seconds));
     return reply(429, 'rate_limited');
   };
-  if (origin) {
-    if (!allowsOrigin(origin)) {
-      return reply(403, 'origin_not_allowed');
-    }
-    headers.set('Access-Control-Allow-Origin', origin);
-  }
+  if (!allowsOrigin(origin)) return reply(403, 'origin_not_allowed');
+  if (origin) headers.set('Access-Control-Allow-Origin', origin);
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
   if (Deno.env.get('ACCOUNT_DELETION_ENABLED') !== 'true') return reply(404, 'unavailable');
   if (request.method !== 'POST') {
