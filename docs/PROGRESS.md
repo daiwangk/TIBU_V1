@@ -22,6 +22,10 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-11 — Edge Function verification
+- Require a configured browser Origin on both handlers. An unauthenticated deletion request is rejected before the disabled response. Disabled requests with a valid session only read Auth.
+- Added a status-only post-deploy check shared with the dev workflow. The authenticated browser request and the existing frontend error codes remain compatible.
+
 ### 2026-12-11 — Private deletion jobs migration
 - Supabase CLI 3.4.0 requires an explicit transaction around the existing queue lock. The migration's schema and guards are unchanged.
 - The isolated Supabase CLI 3.4.0 rehearsal reproduced the original failure at 16 versions and verified the corrected run at 17. The runbook now requires rehearsing the same CLI path without an outer transaction.

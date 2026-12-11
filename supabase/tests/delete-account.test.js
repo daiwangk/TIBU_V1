@@ -15,7 +15,10 @@ let deletionEnabled;
 function request(input = { confirmation: 'DELETE', password: 'correct' }, authorization = 'Bearer caller-token') {
   return handle(new Request(url + '/functions/v1/delete-account', {
     method: 'POST',
-    headers: authorization ? { Authorization: authorization } : {},
+    headers: {
+      Origin: 'https://tibu-app.pages.dev',
+      ...(authorization ? { Authorization: authorization } : {}),
+    },
     body: JSON.stringify(input),
   }));
 }
@@ -35,6 +38,7 @@ beforeEach(async () => {
         SUPABASE_SERVICE_ROLE_KEY: 'fixture-key',
         SUPABASE_ANON_KEY: 'fixture-key',
         ACCOUNT_DELETION_ENABLED: deletionEnabled,
+        CORS_ALLOWED_ORIGIN: 'https://tibu-app.pages.dev',
       })[key],
     },
     serve: (handler) => { handle = handler; },
@@ -92,12 +96,30 @@ beforeEach(async () => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('delete-account Edge handler', () => {
-  it('is unavailable until explicitly enabled', async () => {
+  it('rejects unauthenticated calls before the disabled check without upstream work', async () => {
+    deletionEnabled = undefined;
+    const result = await request(undefined, '');
+    expect(result.status).toBe(401);
+    expect(await result.json()).toEqual({ code: 'auth_required' });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('rejects an invalid bearer while disabled and only reads Auth', async () => {
+    deletionEnabled = undefined;
+    const result = await request(undefined, 'Bearer invalid-token');
+    expect(result.status).toBe(401);
+    expect(await result.json()).toEqual({ code: 'auth_required' });
+    expect(calls).toEqual(['/auth/v1/user']);
+    expect(fetch.mock.calls[0][1].method).toBeUndefined();
+  });
+
+  it('returns the disabled response to an authenticated caller without writing', async () => {
     deletionEnabled = undefined;
     const result = await request();
     expect(result.status).toBe(404);
     expect(await result.json()).toEqual({ code: 'unavailable' });
-    expect(fetch).not.toHaveBeenCalled();
+    expect(calls).toEqual(['/auth/v1/user']);
+    expect(fetch.mock.calls[0][1].method).toBeUndefined();
   });
 
   it('throttles the account before checking its password', async () => {

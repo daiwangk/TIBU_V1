@@ -6,7 +6,7 @@ export function createOriginCheck(
   const pattern = canonicalOrigin && originPattern
     ? new RegExp('^(?:' + originPattern + ')$')
     : undefined;
-  return (origin: string | null) => origin === null || Boolean(
-    canonicalOrigin && origin && (origin === canonicalOrigin || pattern?.test(origin)),
+  return (origin: string | null) => Boolean(
+    canonicalOrigin && origin && origin !== 'null' && (origin === canonicalOrigin || pattern?.test(origin)),
   );
 }

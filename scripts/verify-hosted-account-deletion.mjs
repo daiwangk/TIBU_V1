@@ -151,7 +151,7 @@ try {
   const deletionStartedAt = new Date().toISOString();
   const removal = await fetch(devOrigin + '/functions/v1/delete-account', {
     method: 'POST',
-    headers: { apikey: publicKey, Authorization: 'Bearer ' + seller.access_token, 'Content-Type': 'application/json' },
+    headers: { Origin: origin, apikey: publicKey, Authorization: 'Bearer ' + seller.access_token, 'Content-Type': 'application/json' },
     body: JSON.stringify({ confirmation: 'DELETE', password: fixture.seller.password }),
     signal: AbortSignal.timeout(30_000),
   });
