@@ -364,6 +364,7 @@ export function mapNotification(row) {
     type: row.type,
     title: String(row.title ?? ''),
     body: String(row.body ?? ''),
+    productUnavailable: row.payload?.product_unavailable,
     link: row.link == null || row.link === '' ? null : String(row.link),
     createdAt: String(row.created_at ?? ''),
     readAt: row.read_at ? String(row.read_at) : null,

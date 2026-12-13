@@ -213,7 +213,7 @@ export async function getThread(threadId, { as } = {}) {
       businessLogoUrl: threadRow.businesses?.logo_url ?? null,
       customerName,
       productId: threadRow.product_id ? String(threadRow.product_id) : null,
-      productName: threadRow.products?.name ?? null,
+      productName: threadRow.products?.name ?? matchingRow?.product_name ?? null,
       status: threadRow.status,
       lastMessageAt: String(lastMessageAt ?? ''),
       lastMessagePreview,

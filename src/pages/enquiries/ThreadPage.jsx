@@ -125,6 +125,9 @@ function Conversation({ as, threadId }) {
             <ChevronRight size={18} aria-hidden="true" />
           </Link>
         )}
+        {thread?.productName && !thread?.productId && (
+          <p className="border-t border-border bg-bg px-screen py-3 text-sm text-muted">{thread.productName}</p>
+        )}
         {marketplaceQuotes && thread && !blockingError && (
           <Suspense fallback={null}>
             <ThreadQuotes threadId={threadId} isSeller={isSeller} readOnly={thread.readOnly} refresh={quoteRefresh} />

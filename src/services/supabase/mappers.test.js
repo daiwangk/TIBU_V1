@@ -693,7 +693,7 @@ describe('supabase mappers', () => {
         title: 'Reply from Sweet Crumbs',
         body: null,
         link: '/enquiries/abc',
-        payload: { enquiry_id: 'abc' },
+        payload: { enquiry_id: 'abc', product_unavailable: true },
         created_at: '2026-10-24T10:00:00Z',
         read_at: null,
       });
@@ -703,6 +703,7 @@ describe('supabase mappers', () => {
         title: 'Reply from Sweet Crumbs',
         body: '',
         link: '/enquiries/abc',
+        productUnavailable: true,
         createdAt: '2026-10-24T10:00:00Z',
         readAt: null,
       });
@@ -711,6 +712,7 @@ describe('supabase mappers', () => {
         'createdAt',
         'id',
         'link',
+        'productUnavailable',
         'readAt',
         'title',
         'type',
@@ -726,6 +728,7 @@ describe('supabase mappers', () => {
       })).toMatchObject({
         id: '7',
         link: null,
+        productUnavailable: undefined,
         readAt: '2026-10-24T12:00:00Z',
       });
     });

@@ -21,7 +21,7 @@ export async function listNotifications({ limit, offset } = {}) {
   const skip = offset ?? 0;
   const { data, error } = await getSupabase()
     .from('notifications')
-    .select('id, type, title, body, link, created_at, read_at')
+    .select('id,type,title,body,link,created_at,read_at,payload')
     .order('created_at', { ascending: false })
     .range(skip, skip + take - 1);
   if (error) throw mapSupabaseError(error);

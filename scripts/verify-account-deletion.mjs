@@ -11,10 +11,14 @@ const enabled = mode !== '--off';
 const requireTools = createRequire(resolve(toolsDirectory, 'package.json'));
 const requireProject = createRequire(resolve(projectDirectory, 'package.json'));
 const requireLighthouse = createRequire(requireTools.resolve('lighthouse'));
-const { launch } = await import(pathToFileURL(requireLighthouse.resolve('chrome-launcher')));
-const { connect } = await import(pathToFileURL(requireLighthouse.resolve('puppeteer-core')));
+const { Launcher } = await import(pathToFileURL(requireLighthouse.resolve('chrome-launcher')));
+const { launch } = await import(pathToFileURL(requireLighthouse.resolve('puppeteer-core')));
 const { build, preview } = await import(pathToFileURL(requireProject.resolve('vite')));
 const user = { id: '00000000-0000-4000-8000-000000000001', email: 'buyer@example.invalid', aud: 'authenticated' };
+const removedThreadId = '00000000-0000-4000-8000-000000000002';
+const archivedMessage = 'A genuine message from the removed listing';
+const removedText = 'Product no longer available';
+const createdAt = '2026-12-11T10:20:00Z';
 let calls = 0;
 let logout = false;
 const unexpected = [];
@@ -30,6 +34,36 @@ const backend = createServer(async (req, res) => {
   if (path === '/auth/v1/user') return json(200, user);
   if (path === '/rest/v1/profiles') return json(200, [{ id: user.id, full_name: 'Fixture Buyer', role: 'customer' }]);
   if (path === '/rest/v1/rpc/unread_counts') return json(200, [{ notifications: 0, enquiries: 0 }]);
+  if (enabled && path === '/rest/v1/rpc/my_enquiries') {
+    return json(200, [{
+      enquiry_id: removedThreadId, business_id: null, business_name: 'Deleted user',
+      customer_name: 'Fixture Buyer', product_id: null, product_name: removedText,
+      last_message: archivedMessage, last_message_at: createdAt, unread: 0, status: 'open',
+    }]);
+  }
+  if (enabled && path === '/rest/v1/enquiries') {
+    if (new URL(req.url, 'http://127.0.0.1').searchParams.get('select')?.includes('latest:')) {
+      return json(200, [{ id: removedThreadId, latest: [{ sender_id: null, body: archivedMessage, created_at: createdAt }] }]);
+    }
+    return json(200, {
+      id: removedThreadId, customer_id: user.id, business_id: null, product_id: null,
+      status: 'open', businesses: null, products: null,
+    });
+  }
+  if (enabled && path === '/rest/v1/enquiry_messages') {
+    return json(200, [{
+      id: 'message-removed-product', enquiry_id: removedThreadId, sender_id: null,
+      body: archivedMessage, created_at: createdAt, read_at: createdAt,
+    }]);
+  }
+  if (enabled && path === '/rest/v1/rpc/mark_enquiry_read') return json(200, null);
+  if (enabled && path === '/rest/v1/notifications') {
+    return json(200, [{
+      id: 1, type: 'enquiry_reply', title: 'Deleted user replied', body: archivedMessage,
+      link: '/enquiries/' + removedThreadId, created_at: createdAt, read_at: createdAt,
+      payload: { enquiry_id: removedThreadId, product_unavailable: true },
+    }]);
+  }
   if (enabled && path === '/realtime/v1/websocket') return res.writeHead(404).end();
   if (enabled && path === '/rest/v1/rpc/account_deletion_available') return json(200, true);
   if (/^\/rest\/v1\/(categories|rpc\/search_products|rpc\/search_businesses|recent_views|saved_products|saved_businesses)$/.test(path)) {
@@ -57,7 +91,6 @@ function waitForText(page, text) {
 }
 
 const directory = await mkdtemp(join(tmpdir(), 'tibu-delete-account-'));
-let chrome;
 let server;
 try {
   await new Promise((done) => backend.listen(0, '127.0.0.1', done));
@@ -70,9 +103,11 @@ try {
   await build(config);
   server = await preview({ ...config, preview: { host: '127.0.0.1', port: 0 } });
   const origin = `http://127.0.0.1:${server.httpServer.address().port}`;
-  chrome = await launch({ chromeFlags: ['--headless=new', '--no-sandbox', '--disable-dev-shm-usage',
-    '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] });
-  const browser = await connect({ browserURL: `http://127.0.0.1:${chrome.port}` });
+  const browser = await launch({
+    executablePath: Launcher.getFirstInstallation(),
+    args: ['--no-sandbox', '--disable-dev-shm-usage',
+      '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'],
+  });
   try {
     const page = await browser.newPage();
     await page.setViewport({ width: 390, height: 844 });
@@ -87,6 +122,24 @@ try {
         expires_at: Math.floor(Date.now() / 1000) + 3600, user: fixtureUser,
       }));
     }, user);
+    if (enabled) {
+      await page.goto(origin + '/enquiries');
+      await waitForText(page, removedText);
+      await waitForText(page, archivedMessage);
+      await page.click('a[href="/enquiries/' + removedThreadId + '"]');
+      await waitForText(page, removedText);
+      await waitForText(page, archivedMessage);
+      await waitForText(page, 'This conversation is read-only.');
+      assert.equal(await page.$('a[href^="/p/"]'), null);
+      await page.goto(origin + '/notifications');
+      await waitForText(page, removedText);
+      await waitForText(page, archivedMessage);
+      await page.click('main button');
+      await page.waitForFunction((id) => location.pathname === '/enquiries/' + id, {}, removedThreadId);
+      await waitForText(page, removedText);
+      assert.deepEqual(errors, []);
+      console.log('PASS removed product: buyer inbox, retained thread and notification link');
+    }
     await page.goto(origin + '/profile');
     if (!enabled) {
       await waitForText(page, 'Fixture Buyer');
@@ -127,10 +180,9 @@ try {
       console.log('PASS account deletion browser retry, Home redirect, session cleanup and guest reload');
     }
   } finally {
-    browser.disconnect();
+    await browser.close();
   }
 } finally {
-  await chrome?.kill();
   await new Promise((done) => server ? server.httpServer.close(done) : done());
   await new Promise((done) => backend.close(done));
   await rm(directory, { recursive: true, force: true });
