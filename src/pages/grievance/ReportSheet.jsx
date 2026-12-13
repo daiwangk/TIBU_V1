@@ -57,7 +57,7 @@ export default function ReportSheet({ targetType, targetId, guest, onClose }) {
             <option value="" disabled>Choose a reason</option>
             {Object.entries(REASONS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </Select>
-          <Textarea id={`${base}-details`} name="details" label="What happened?" maxLength={2000} required rows={4} />
+          <Textarea id={`${base}-details`} name="details" label="What happened?" hint="Don't include phone numbers or personal details" maxLength={2000} required rows={4} />
           {guest && <TextField id={`${base}-email`} name="email" type="email" maxLength={254} label="Your email" required />}
           {submission.isError && <p role="alert" className="text-sm text-error">{submission.error.message}</p>}
           <Button type="submit" loading={submission.isPending}>Submit complaint</Button>
