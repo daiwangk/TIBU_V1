@@ -262,7 +262,6 @@ Filtering by a parent slug includes its children.
  * @property {'enquiry_new'|'enquiry_reply'|'business_approved'|'business_rejected'|'business_unpublished'|'review_new'|'digest_new_businesses' | 'system'} type
  * @property {string} title  @property {string} body  @property {string|null} link   // in-app route
  * @property {string} createdAt  @property {string|null} readAt
- * @property {boolean} [productUnavailable]  // the linked enquiry product was removed
  */
 ```
 
