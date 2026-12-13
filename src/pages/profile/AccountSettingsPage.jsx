@@ -71,6 +71,7 @@ export default function AccountSettingsPage() {
             <ul className="list-disc space-y-2 pl-5 text-sm text-body">
               <li>Your login, profile, profile images, saved items, recent views, connection history and notification data will be deleted.</li>
               <li>If you own a business, its listings and media will be removed from Tibu.</li>
+              <li>Complaint records may be kept without your details.</li>
               <li>Reviews and conversation history are retained with deleted accounts labelled “Deleted user”. Existing participants can still read the messages you sent.</li>
             </ul>
             <form onSubmit={submit} className="space-y-3" aria-busy={busy}>

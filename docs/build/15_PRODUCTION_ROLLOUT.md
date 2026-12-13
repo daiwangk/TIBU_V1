@@ -90,3 +90,9 @@ Enable only after the migration and deployed function checks pass. Allow the ser
 2. If grievance is affected, pause seller writes and stop accepting complaints before disabling its UI. Keep the compatible consent frontend available while consent enforcement is active. Disable `VITE_FEATURES_GRIEVANCE` and redeploy only after restoring a compatible seller write path. If you use the checked-in grievance rollback script, take a fresh backup, preserve required complaint and consent records, and rehearse in a transaction on an isolated restore. The script refuses to remove tables containing retained records.
 3. If account deletion has run, retain the nullable history foreign keys, audit rows and any pending retry jobs. Use a reviewed forward fix. If the REST hook itself must be removed, restore the previous setting and reload PostgREST after approval. Verify old-token protection through the replacement before reopening deletion.
 4. Use the database and Storage backups to recover collateral damage in isolation. A database rollback cannot restore Storage bytes or selectively undo completed deletions. Obtain approval before restoring any individual account or object. Reconcile migration history and repeat the seller write, browse, access and session smoke checks before reopening traffic.
+
+### Additional post-activation smoke checks
+
+- Upload unique synthetic objects to both Storage buckets. After deleting their owner, verify the object keys are absent from the Storage API and a cache-bypassed download fails for each key.
+- Exercise an expired access token without refresh credentials. Verify protected reads and writes fail and the UI offers sign-in.
+- Open one disposable account in two tabs. Delete it in the first tab, then navigate and attempt a protected action in the second. Verify access is denied and private cached content clears.

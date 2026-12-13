@@ -69,7 +69,7 @@ Deno.serve(async (request) => {
     try { input = await boundedJson(request); } catch { return reply(400, { code: 'invalid_complaint' }); }
     if (!input || !validUuid(input.requestId) || !validUuid(input.targetId)
       || !targets.has(input.targetType) || !reasons.has(input.reason)
-      || typeof input.details !== 'string' || !input.details.trim() || input.details.trim().length > 2000) {
+      || typeof input.details !== 'string' || !input.details.trim() || input.details.length > 2000) {
       return reply(400, { code: 'invalid_complaint' });
     }
 
