@@ -219,6 +219,7 @@
 
 /**
  * @typedef {Object} Notification
+ * @property {boolean} [productUnavailable] The enquiry's product was removed.
  * @property {string} id
  * @property {'enquiry_new'|'enquiry_reply'|'business_approved'|'business_rejected'|'business_unpublished'|'review_new'|'digest_new_businesses'|'system'} type
  * @property {string} title

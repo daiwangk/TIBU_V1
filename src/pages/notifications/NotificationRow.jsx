@@ -38,6 +38,9 @@ export default function NotificationRow({ item, onTap }) {
           </span>
         </div>
         <p className="mt-0.5 font-body text-xs text-body line-clamp-2">{item.body}</p>
+        {item.productUnavailable && (
+          <p className="mt-1 font-body text-xs text-muted">Product no longer available</p>
+        )}
       </div>
 
       {isUnread && (
