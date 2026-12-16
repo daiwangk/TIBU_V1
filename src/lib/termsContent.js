@@ -1,11 +1,10 @@
-// Add the full approved Terms and date before publishing.
-const draft = true;
+// Client-approved Terms copy goes here.
 /** @type {import('./clientContent.js').PolicyContent} */
 const termsContent = {
-  draft,
+  draft: true, // Set to false after pasting the approved sections and date.
   lastUpdated: '', // YYYY-MM-DD
-  sections: draft ? [] : [
-    { heading: 'Website', paragraphs: ['Tibu is available at https://thetibu.in.'] },
+  sections: [
+    // { heading: 'Section title', paragraphs: ['Paragraph'], list: ['List item'] },
   ],
 };
 

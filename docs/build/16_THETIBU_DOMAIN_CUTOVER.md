@@ -6,29 +6,7 @@ The site is live at `https://tibu-app.pages.dev`. Release 1 is verified on `srsf
 
 Start only after the release owner gives the OK. The owner handles Cloudflare Pages custom domains. Record the current Production deployment and the previous Supabase Auth URL, SMTP and CORS settings for rollback. Keep sensitive settings in the provider dashboards. The domain change adds no database migration. DNS must be ready before the canonical URL becomes active in the app.
 
-## 1. Authorize the new addresses in Supabase
-
-In **Supabase → tibu-prod → Authentication → URL Configuration**, add the four exact redirect URLs below and save. Keep the existing Site URL during preparation. Once the apex has active HTTPS and both Edge Functions pass verification, set **Site URL** to `https://thetibu.in` without a trailing slash.
-
-| Setting | Value |
-|---|---|
-| Site URL after cutover | `https://thetibu.in` |
-| Redirect URL for signup and resend | `https://thetibu.in/auth/callback` |
-| Redirect URL for recovery | `https://thetibu.in/reset-password` |
-| Redirect URL for Pages signup and resend | `https://tibu-app.pages.dev/auth/callback` |
-| Redirect URL for Pages recovery | `https://tibu-app.pages.dev/reset-password` |
-
-Add the new exact paths before updating any settings that emit new links. Keep the two Pages paths for already-sent emails and rollback. The app sends new signup and recovery emails to the configured site URL. The browser keeps separate sessions for each hostname. The `www` hostname forwards to the apex before the app starts, so its callback URLs are unnecessary. [Supabase redirect URL guidance](https://supabase.com/docs/guides/auth/redirect-urls)
-
-## 2. Connect HTTPS and the www redirect
-
-The release owner can do this after approval.
-
-1. In **Cloudflare → Workers & Pages → tibu-app → Custom domains → Set up a custom domain**, enter `thetibu.in` and confirm Pages' proposed DNS record for the zone on the same Cloudflare account. Wait until the domain is **Active** and serves a valid certificate. [Cloudflare Pages custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/)
-2. In the Cloudflare account's **Bulk Redirects**, create a list and enable its rule. Set source `www.thetibu.in`, target `https://thetibu.in`, and HTTP status **301**. Enable **Subpath matching**, **Preserve path suffix**, and **Preserve query string**. In **thetibu.in → DNS → Records → Add record**, use a proxied `A` record named `www` with `192.0.2.1` for the redirect and TTL **Auto**. Review any existing `www` record for conflicts before editing. Wait for a valid HTTPS certificate for `www`. [Cloudflare's www-to-apex setup](https://developers.cloudflare.com/pages/how-to/www-redirect/)
-3. Confirm the Pages hostname still serves the app directly, including paths from old shares and emails.
-
-## 3. Merge and verify both Edge Functions
+## 1. Merge and verify both Edge Functions
 
 After approval and green PR checks, merge the domain PR. Record the actual merge commit and use an isolated, clean checkout of that full SHA. The new Edge code accepts the existing single origin, so Pages continues working while both functions deploy. Set the three-origin secret only after both new sources are verified, because the older code treats a comma-separated value as one literal origin.
 
@@ -54,6 +32,32 @@ node scripts/verify-edge-functions.mjs "$PROD_REF" --domain-cutover
 
 The origin CSV is shared by `submit-complaint` and `delete-account`. An empty, missing or malformed list denies requests. The production list permits exact matches only. Both function entry points and their shared CORS dependency must match the merged Git source by SHA-256. The live preflight must return 204 with the matching CORS response header for each configured origin, and 403 without that header for preview, unknown, null, and missing origins. The probe also checks rejected POSTs without creating complaints. Stop on any mismatch.
 
+Stop after the two source and origin checks pass. The release owner will activate the custom domain.
+
+## 2. Connect HTTPS and the www redirect
+
+The release owner can do this after approval.
+
+1. In **Cloudflare → Workers & Pages → tibu-app → Custom domains → Set up a custom domain**, enter `thetibu.in` and confirm Pages' proposed DNS record for the zone on the same Cloudflare account. Wait until the domain is **Active** and serves a valid certificate. [Cloudflare Pages custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/)
+2. In the Cloudflare account's **Bulk Redirects**, create a list and enable its rule. Set source `www.thetibu.in`, target `https://thetibu.in`, and HTTP status **301**. Enable **Subpath matching**, **Preserve path suffix**, and **Preserve query string**. In **thetibu.in → DNS → Records → Add record**, use a proxied `A` record named `www` with `192.0.2.1` for the redirect and TTL **Auto**. Review any existing `www` record for conflicts before editing. Wait for a valid HTTPS certificate for `www`. [Cloudflare's www-to-apex setup](https://developers.cloudflare.com/pages/how-to/www-redirect/)
+3. Confirm the Pages hostname still serves the app directly, including paths from old shares and emails.
+
+Wait for the owner to say `domain active` before checking apex HTTPS, the certificates, the www redirect and the live app console. Stop after those read-only checks.
+
+## 3. Authorize the new addresses in Supabase
+
+In **Supabase → tibu-prod → Authentication → URL Configuration**, add the four exact redirect URLs below and save. Keep the existing Site URL during preparation. Once the apex has active HTTPS and both Edge Functions pass verification, set **Site URL** to `https://thetibu.in` without a trailing slash.
+
+| Setting | Value |
+|---|---|
+| Site URL after cutover | `https://thetibu.in` |
+| Redirect URL for signup and resend | `https://thetibu.in/auth/callback` |
+| Redirect URL for recovery | `https://thetibu.in/reset-password` |
+| Redirect URL for Pages signup and resend | `https://tibu-app.pages.dev/auth/callback` |
+| Redirect URL for Pages recovery | `https://tibu-app.pages.dev/reset-password` |
+
+Add the new exact paths before updating any settings that emit new links. Keep the two Pages paths for already-sent emails and rollback. The app sends new signup and recovery emails to the configured site URL. The browser keeps separate sessions for each hostname. The `www` hostname forwards to the apex before the app starts, so its callback URLs are unnecessary. [Supabase redirect URL guidance](https://supabase.com/docs/guides/auth/redirect-urls)
+
 ## 4. Make the apex canonical in Cloudflare Production
 
 Go to **Cloudflare → Workers & Pages → tibu-app → Settings → Variables and Secrets → Production**, then use **Add** or edit the existing variables. Use text values.
@@ -65,7 +69,7 @@ Go to **Cloudflare → Workers & Pages → tibu-app → Settings → Variables a
 
 Save, then open **Deployments → the intended Production deployment → Retry deployment** to rebuild the merged commit with the saved variables, or use the project's Production build flow. Confirm the resulting deployment shows **Production**, the merged commit and **Success**. The build log should contain no production target guard error. The production target continues to be `srsffetceelvlciscfat`. Read the effective HTML and a real share link to verify runtime and build-time values separately. [Cloudflare Pages variables and secrets](https://developers.cloudflare.com/pages/functions/bindings/) · [Build details and logs](https://developers.cloudflare.com/pages/configuration/debugging-pages/)
 
-The home, product and business HTML use the canonical origin. The sitemap lists the stable public pages and `robots.txt` points at `https://thetibu.in/sitemap.xml`. Both legal content files still have draft enabled. Record Laiba's approval of the domain wording before any policy publication.
+The home, product and business HTML use the canonical origin. The sitemap lists the stable public pages and `robots.txt` points at `https://thetibu.in/sitemap.xml`. Laiba’s approval is required before changing Privacy or Terms. Review the domain and publication changes at 390px and 1280px. Wait for the owner’s OK before publication.
 
 ## 5. Set up Resend for `mail.thetibu.in`
 
@@ -131,6 +135,8 @@ In **Supabase → tibu-prod → Authentication → Notifications → Email → T
 [Supabase email template variables](https://supabase.com/docs/guides/auth/auth-email-templates)
 
 ## 6. Post-switch checks
+
+Wait for `urls set` before running app checks. Run email delivery checks after `smtp set`.
 
 - **HTTPS and routing.** Confirm HTTP 200 on `https://thetibu.in/` and `https://tibu-app.pages.dev/`. Confirm `https://www.thetibu.in/search?q=tibu` returns 301 and preserves the full path and query. Check the TLS chain for apex and www. Verify that app network calls go to `srsffetceelvlciscfat.supabase.co`.
 - **Metadata and sharing.** Fetch home, a public business, and a public product as a link-preview crawler. Verify one canonical and one `og:url` per page with the apex host and the correct item path. Open `/sitemap.xml` and `/robots.txt` and confirm that the advertised URLs use the apex. Verify a shared product message contains the apex product link and that WhatsApp shows the title, price and public product image. Use a disposable listing if there is no existing public fixture.
