@@ -26,12 +26,12 @@ describe('WhatsApp helpers (CONTRACT §10)', () => {
   it('creates the exact product and business messages with ASCII apostrophes', () => {
     expect(productMessage(
       { name: 'Chocolate Chunk Cookies', price: 350 },
-      'https://tibu.in/p/cookies',
-    )).toBe("Hi! I discovered your business through Tibu and I'm interested in your Chocolate Chunk Cookies (₹350). I'd like to know more.\nhttps://tibu.in/p/cookies");
+      'https://thetibu.in/p/cookies',
+    )).toBe("Hi! I discovered your business through Tibu and I'm interested in your Chocolate Chunk Cookies (₹350). I'd like to know more.\nhttps://thetibu.in/p/cookies");
     expect(businessMessage(
       { name: 'Mithai & More' },
-      'https://tibu.in/b/mithai-and-more',
-    )).toBe("Hi! I discovered Mithai & More through Tibu and I'd like to know more.\nhttps://tibu.in/b/mithai-and-more");
+      'https://thetibu.in/b/mithai-and-more',
+    )).toBe("Hi! I discovered Mithai & More through Tibu and I'd like to know more.\nhttps://thetibu.in/b/mithai-and-more");
   });
 
   it('creates encoded WhatsApp and call links', () => {

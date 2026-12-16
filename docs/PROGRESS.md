@@ -22,6 +22,10 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-16 — thetibu.in cutover preparation
+- Release 1 is live at ledger 19 on `srsffetceelvlciscfat` with verified post-release backup `49600207088`.
+- Prepared exact Edge origins, canonical metadata and a cutover runbook covering Auth, Cloudflare, Resend and verification. The apex has yet to be attached to Pages. Production cutover awaits the release owner's approval.
+
 ### 2026-12-11 — Edge Function verification
 - Require a configured browser Origin on both handlers. An unauthenticated deletion request is rejected before the disabled response. Disabled requests with a valid session only read Auth.
 - Added a status-only post-deploy check shared with the dev workflow. The authenticated browser request and the existing frontend error codes remain compatible.
