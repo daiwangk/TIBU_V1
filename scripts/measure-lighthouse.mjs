@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -22,6 +22,7 @@ const { connect } = await import(pathToFileURL(createRequire(lighthouseEntry).re
 const routes = [
   ['Home', '/'],
   ['Search', '/search?q=candle'],
+  ['Category', '/category/handmade'],
   ['Product', '/p/aura-candles-vanilla-soy-candle'],
 ];
 const metricIds = ['largest-contentful-paint', 'cumulative-layout-shift', 'total-blocking-time'];
@@ -161,6 +162,63 @@ async function checkContactBarClearance(page, origin, failures) {
   }
 }
 
+async function captureComparisons(browser, directory) {
+  await mkdir(directory, { recursive: true });
+  const context = await browser.createBrowserContext();
+  try {
+    const page = await context.newPage();
+    for (const [label, server] of [['before', baseServer], ['after', headServer]]) {
+      for (const width of [390, 1280]) {
+        await page.setViewport({ width, height: 844, isMobile: width === 390, hasTouch: width === 390 });
+        for (const [name, path, ready] of [
+          ['home', '/', '.category-tile'],
+          ['search', '/search?q=candle', '.product-link'],
+          ['category', '/category/handmade', '.discovery-products article'],
+        ]) {
+          await page.goto(`http://127.0.0.1:${server.address().port}${path}`, { waitUntil: 'networkidle0' });
+          await page.waitForSelector(ready, { visible: true });
+          await page.evaluate(async () => {
+            await document.fonts.ready;
+            await Promise.all([...document.images].filter(img => img.loading !== 'lazy').map(img => img.decode().catch(() => {})));
+          });
+          await page.screenshot({ path: join(directory, `${name}-${width}-${label}.png`), fullPage: true });
+        }
+      }
+    }
+  } finally {
+    await context.close();
+  }
+}
+
+async function checkCategoryLayout(page, origin, widths) {
+  for (const [route, selector] of [['/', '.category-tile'], ['/category/crochet', '.category-banner h1'], ['/search?q=candle', '.product-link']]) {
+    await page.goto(origin + route);
+    await page.waitForSelector(selector, { visible: true });
+    if (route === '/') await page.waitForSelector('.category-heading a', { visible: true });
+    for (const width of widths) {
+      await page.setViewport({ width, height: 844 });
+      for (const size of [100, 150]) {
+        const issue = await page.evaluate(async (scale) => {
+          document.documentElement.style.fontSize = scale + '%';
+          await document.fonts.ready;
+          if (document.documentElement.scrollWidth > innerWidth) return 'page overflow';
+          const banner = document.querySelector('.category-banner');
+          if (banner && (banner.scrollHeight > banner.clientHeight || (innerWidth < 768 && banner.offsetHeight > 140))) return 'banner overflow';
+          if (location.pathname !== '/') return;
+          const tiles = [...document.querySelectorAll('.category-tile')];
+          if (tiles.map(a => a.pathname.split('/').pop()).join() !== 'desserts,handmade,crochet,jewellery,fashion,gifts') return 'tile order';
+          if (tiles.some(a => a.offsetHeight < 44 || a.offsetWidth < 44 || a.scrollWidth > a.clientWidth + 1)) return 'tile sizing';
+          const link = document.querySelector('.category-heading a');
+          if (!link || link.href !== document.querySelector('section[aria-label="Available today"] a.section-link')?.href) return 'availability link';
+        }, size);
+        if (issue) throw new Error(`${route} ${width}px ${size}% text: ${issue}`);
+      }
+    }
+    await page.evaluate(() => document.documentElement.style.removeProperty('font-size'));
+  }
+  console.log('Home, Search and Crochet passed reduced-motion checks at all widths with default and large text.');
+}
+
 async function smokeTest(server, chrome) {
   const browser = await connect({ browserURL: `http://127.0.0.1:${chrome.port}` });
   const context = await browser.createBrowserContext();
@@ -188,6 +246,7 @@ async function smokeTest(server, chrome) {
         if (overflow) failures.push(`${route} at ${width}px: document overflows horizontally`);
       }
     }
+    await checkCategoryLayout(page, `http://127.0.0.1:${server.address().port}`, widths);
     await verifyDiscovery(page, `http://127.0.0.1:${server.address().port}`, widths);
     console.log('Discovery grids, Search Back, inclusive prices, Category tabs and desktop details passed.');
     await verifyShell(page, `http://127.0.0.1:${server.address().port}`);
@@ -266,6 +325,7 @@ try {
   await smokeTest(headServer, chrome);
   const browser = await connect({ browserURL: `http://127.0.0.1:${chrome.port}` });
   try {
+    if (process.env.TIBU_DISCOVERY_SCREENSHOTS) await captureComparisons(browser, process.env.TIBU_DISCOVERY_SCREENSHOTS);
     await verifyOverlays(headDirectory, browser);
   } finally {
     browser.disconnect();

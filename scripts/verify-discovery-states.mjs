@@ -161,7 +161,6 @@ const emptyCases = [
   ['/', 'searchBusinesses', 'No new businesses yet'],
   ['/', 'searchBusinesses', 'Nothing near you yet'],
   ['/', 'searchProducts', 'No new products yet'],
-  ['/', 'searchProducts', 'Nothing marked for today yet'],
   [businessSearch, 'searchBusinesses', 'No results for these filters.', { art: true }],
   [category, 'searchProducts', 'No products found', { art: true }],
   [categoryBusinesses, 'searchBusinesses', 'No businesses found', { art: true }],
@@ -229,6 +228,11 @@ async function verifyCase(page, origin, [route, method, message, options = {}], 
   try {
     await page.goto(origin + route, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(stateHasMessage, { timeout: 8000 }, message, failure);
+    if (route === '/' && method === 'searchProducts' && !failure) {
+      await page.waitForFunction(() => !document.querySelector('[aria-label="Available today"] [aria-busy="true"]'));
+      assert.equal(await page.$('section[aria-label="Available today"], .category-heading a[href*="today=1"]'), null,
+        'Home must hide the row and shortcut when no products are available today');
+    }
     if (options.art) {
       assert.ok(await page.evaluate((text) => [...document.querySelectorAll('.state-layout')].some((state) =>
         state.textContent.includes(text) && state.querySelector('svg[viewBox="0 0 88 72"][aria-hidden="true"][focusable="false"]')),
