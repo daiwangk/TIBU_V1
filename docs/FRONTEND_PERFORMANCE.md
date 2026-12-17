@@ -1,5 +1,11 @@
 # Frontend performance baseline
 
+## Final pre-UAT polish baseline
+
+The final polish branch starts from `488b116`, the merge of PR #101. Its equivalent reviewed tree measured **221,924 bytes of initial JavaScript** and **18,029 bytes of emitted CSS**, both gzip. Use these values as the starting check and remeasure the merged base and final polish head in the same environment. Initial JavaScript must stay at or below the base measurement.
+
+PR #101's three paired, cold mobile runs used CI's loopback mock catalog. The reviewed tree medians were Home 753 ms LCP / 0.001 CLS / 36 ms TBT, Search 3,844 ms / 0.001 / 50 ms, and Product 3,967 ms / 0.002 / 57 ms. Repeat the comparison on the final polish head. [Baseline runs](https://github.com/daiwangk/TIBU_V1/actions/runs/48366744786)
+
 ## Current mobile Lighthouse baselines after PR #95
 
 Both baselines use the application source at `dd3e5e8`. Each value is the median of three cold mobile navigations using Lighthouse 13.6.0, simulated Slow 4G and 4× CPU slowdown.
