@@ -61,6 +61,12 @@ supabase functions deploy submit-complaint --project-ref "$PROD_REF" --no-verify
 supabase functions deploy delete-account --project-ref "$PROD_REF" --no-verify-jwt
 ```
 
+After deploying, verify the downloaded source for each Edge Function and its shared runtime files against the same full merged commit used to deploy. The check prints SHA-256 for each file after normalizing line endings and exits nonzero on a missing, unexpected, or different file. On failure, stop before activation and reconcile the deployment with the approved commit. Run the existing origin and complaint-length checks after the source check passes.
+
+```bash
+node scripts/verify-edge-source.mjs "$PROD_REF" "$MERGED_SHA"
+```
+
 The functions verify user sessions in their handlers. Verify that server credentials exist only in the Supabase function environment.
 
 - Production: set `CORS_ALLOWED_ORIGIN=https://tibu-app.pages.dev` and leave `CORS_ALLOWED_ORIGIN_PATTERN` unset. Check that the exact origin is accepted and that preview and unknown origins are refused.
