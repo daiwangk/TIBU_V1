@@ -198,7 +198,7 @@ async function checkCategoryLayout(page, origin, widths) {
     for (const width of widths) {
       await page.setViewport({ width, height: 844 });
       for (const size of [100, 150]) {
-        const issue = await page.evaluate(async (scale) => {
+        const layoutIssue = await page.evaluate(async (scale) => {
           document.documentElement.style.fontSize = scale + '%';
           await document.fonts.ready;
           if (document.documentElement.scrollWidth > innerWidth) return 'page overflow';
@@ -211,7 +211,7 @@ async function checkCategoryLayout(page, origin, widths) {
           const link = document.querySelector('.category-heading a');
           if (!link || link.href !== document.querySelector('section[aria-label="Available today"] a.section-link')?.href) return 'availability link';
         }, size);
-        if (issue) throw new Error(`${route} ${width}px ${size}% text: ${issue}`);
+        if (layoutIssue) throw new Error(`${route} ${width}px ${size}% text: ${layoutIssue}`);
       }
     }
     await page.evaluate(() => document.documentElement.style.removeProperty('font-size'));

@@ -22,6 +22,11 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-18 — Home and category discovery (draft #112)
+- A read-only production category lookup confirmed all six active slugs, including Crochet under Handmade. The draft lists Crochet separately on Home, hides Home Food from choices and preserves existing slugs. Available today now follows the product query.
+- The PR adds responsive banner and tile checks, a paired Handmade Lighthouse comparison and before/after screenshot capture. Draft taglines await client approval.
+- Use `node scripts/export-category-art.mjs <path-to-sheet.webp>` for the original 1536×1024 sheet or pass a folder of transparent slug-named PNGs. Review the six 192px WebPs in `src/assets/categories` before merging. Artwork and final measurements are pending.
+
 ### 2026-12-16 — thetibu.in cutover preparation
 - Release 1 is live at ledger 19 on `srsffetceelvlciscfat` with verified post-release backup `49600207088`.
 - Prepared exact Edge origins, canonical metadata and a cutover runbook covering Auth, Cloudflare, Resend and verification. The apex has yet to be attached to Pages. Production cutover awaits the release owner's approval.

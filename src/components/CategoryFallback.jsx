@@ -1,3 +1,4 @@
+import '../styles/category-fallback.css';
 import { createElement } from 'react';
 import { getCategoryIcon } from '../lib/categoryIcons';
 
