@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Image } from 'lucide-react';
 
 /**
@@ -32,6 +33,7 @@ export default function ImagePlaceholder({
   eager,
   ...imageProps
 }) {
+  const [failed, setFailed] = useState(null);
   const bgClass = {
     lavender: 'bg-lavender',
     blush: 'bg-blush',
@@ -48,8 +50,7 @@ export default function ImagePlaceholder({
 
   return (
     <span className={`relative flex w-full items-center justify-center text-muted ${bgClass} ${aspectClass} ${className}`}>
-      {fallback ?? <Image size={iconSize} strokeWidth={1.75} aria-hidden="true" />}
-      {src && (
+      {src && failed !== src ? (
         <img
           key={src}
           src={src}
@@ -58,9 +59,9 @@ export default function ImagePlaceholder({
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"
           {...imageProps}
-          onError={(event) => { event.currentTarget.hidden = true; }}
+          onError={() => setFailed(src)}
         />
-      )}
+      ) : fallback ?? <Image size={iconSize} strokeWidth={1.75} aria-hidden="true" />}
     </span>
   );
 }

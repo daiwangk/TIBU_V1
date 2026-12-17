@@ -17,18 +17,26 @@
 }
 
 @layer components {
-  .home-page { @apply flex min-w-0 flex-col gap-12 pb-12; }
+  .home-page { @apply flex min-w-0 flex-col gap-7 pb-12 md:gap-10; }
 
   .home-hero {
     @apply mx-screen grid min-w-0 items-center gap-2 rounded-card-lg px-5 py-6;
     grid-template-columns: minmax(0, 1fr) clamp(5rem, 24vw, 10rem);
-    background: linear-gradient(112deg, var(--color-surface), color-mix(in srgb, var(--color-lavender) 88%, var(--color-primary)));
+    background: linear-gradient(112deg, var(--color-hero-start), var(--color-hero-end));
   }
 
   .hero-copy { @apply flex min-w-0 flex-col gap-3; }
-  .hero-copy h1 { @apply font-heading text-page-title leading-[1.08] font-extrabold text-primary; text-wrap: balance; }
-  .hero-description { @apply max-w-md text-sm text-body; }
+  .hero-copy h1 { @apply font-heading text-page-title leading-[1.08] font-extrabold text-primary-fg; text-wrap: balance; }
+  .hero-description { @apply max-w-md text-sm text-primary-fg; }
   .hero-actions { @apply mt-1 flex flex-wrap items-center gap-x-4 gap-y-2; }
+  .hero-action {
+    @apply inline-flex min-h-11 items-center rounded-full bg-home-accent px-4 py-2 text-center text-sm font-bold text-ink press-feedback;
+  }
+  .hero-action:focus-visible { outline: 3px solid var(--color-primary-fg); outline-offset: 4px; }
+  .hero-action:hover { background: var(--color-lime); }
+  @media (width < 23rem) {
+    .home-hero { grid-template-columns: minmax(0, 1fr) 21%; padding-inline: var(--spacing-screen); }
+  }
   .hero-market { @apply block w-full; }
 
   @media (width >= 48rem) {

@@ -17,7 +17,7 @@ import ErrorState from '../../components/ui/ErrorState';
  *   query: { data?: T[], isPending: boolean, isError: boolean, refetch: () => unknown },
  *   skeleton: React.ReactNode,
  *   errorMessage: string,
- *   empty: { icon: React.ReactNode, title: string, text?: string, action?: { label: string, to?: string, onClick?: () => void } },
+ *   empty?: { icon: React.ReactNode, title: string, text?: string, action?: { label: string, to?: string, onClick?: () => void } },
  *   renderItem: (item: T) => React.ReactNode,
  * }} props
  */

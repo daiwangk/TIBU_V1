@@ -161,7 +161,6 @@ const emptyCases = [
   ['/', 'searchBusinesses', 'No new businesses yet'],
   ['/', 'searchBusinesses', 'Nothing near you yet'],
   ['/', 'searchProducts', 'No new products yet'],
-  ['/', 'searchProducts', 'Nothing marked for today yet'],
   [businessSearch, 'searchBusinesses', 'No results for these filters.', { art: true }],
   [category, 'searchProducts', 'No products found', { art: true }],
   [categoryBusinesses, 'searchBusinesses', 'No businesses found', { art: true }],
@@ -229,6 +228,11 @@ async function verifyCase(page, origin, [route, method, message, options = {}], 
   try {
     await page.goto(origin + route, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(stateHasMessage, { timeout: 8000 }, message, failure);
+    if (route === '/' && method === 'searchProducts' && !failure) {
+      await page.waitForFunction(() => !document.querySelector('[aria-label="Available today"] [aria-busy="true"]'));
+      assert.equal(await page.$('section[aria-label="Available today"], .category-heading a[href*="today=1"]'), null,
+        'Home must hide the row and shortcut when no products are available today');
+    }
     if (options.art) {
       assert.ok(await page.evaluate((text) => [...document.querySelectorAll('.state-layout')].some((state) =>
         state.textContent.includes(text) && state.querySelector('svg[viewBox="0 0 88 72"][aria-hidden="true"][focusable="false"]')),
@@ -251,6 +255,28 @@ async function verifyCase(page, origin, [route, method, message, options = {}], 
     throw new Error(`Discovery state failed: ${route}, ${method}, ${message}: ${error.message}\n${visible}`, { cause: error });
   } finally {
     await page.removeScriptToEvaluateOnNewDocument(identifier);
+  }
+}
+
+async function verifyCategoryLoading(page, origin) {
+  for (const [route, method, loading, ready] of [
+    ['/', 'listCategories', '.category-tile-skeleton', '.category-tile'],
+    ['/category/crochet', 'getCategory', 'main[aria-busy] .category-banner', '.category-banner h1'],
+  ]) {
+    const { identifier } = await page.evaluateOnNewDocument((holdFor) => {
+      window.discoveryFixture = { methods: [], holdFor };
+    }, method);
+    try {
+      await page.goto(origin + route, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(selector => window.discoveryFixture.held && document.querySelector(selector), {}, loading);
+      const height = await page.$eval(loading, element => element.offsetHeight);
+      await page.evaluate(() => window.discoveryFixture.release());
+      await page.waitForSelector(ready, { visible: true });
+      const loaded = await page.$eval(route === '/' ? ready : '.category-banner', element => element.offsetHeight);
+      assert.ok(height > 0 && Math.abs(height - loaded) <= 1, route + ' resized after loading categories');
+    } finally {
+      await page.removeScriptToEvaluateOnNewDocument(identifier);
+    }
   }
 }
 
@@ -323,6 +349,7 @@ export default async function verifyDiscoveryStates(context, origin) {
     for (const test of emptyCases) await verifyCase(page, origin, test, false);
     for (const test of errorCases) await verifyCase(page, origin, test, true);
     console.log(`Discovery empty, unavailable and retry states passed ${emptyCases.length + errorCases.length} cases.`);
+    await verifyCategoryLoading(page, origin);
     await verifyDetailStyleRetention(page, origin);
     console.log('Product and Business retained their stylesheet and contact bar height through loading.');
     await verifyDescriptionReflow(page, origin);

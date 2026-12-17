@@ -119,6 +119,7 @@ export default function SearchFiltersSheet({ open, onClose, tab, filters, onChan
               onChange={e => setLocalCategory(e.target.value)}
             >
               <option value="">All categories</option>
+              {localCategory === 'food' && <option hidden value="food">Current category</option>}
               {options.map(o => (
                 <option key={o.value} value={o.value}>{o.label}</option>
               ))}
