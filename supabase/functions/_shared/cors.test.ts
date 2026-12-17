@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const canonical = 'https://tibu-app.pages.dev';
+const apex = 'https://thetibu.in';
+const www = 'https://www.thetibu.in';
+const productionOrigins = [apex, www, canonical].join(',');
 const preview = 'https://pr-104.tibu-app.pages.dev';
 const unknown = 'https://example.invalid';
 const developmentPattern = String.raw`https://[a-z0-9-]+\.tibu-app\.pages\.dev|http://(?:localhost|127\.0\.0\.1)(?::\d{1,5})?`;
@@ -15,11 +18,17 @@ describe.each([
   ['delete-account', () => import('../delete-account/index.ts')],
 ] as const)('%s CORS', (_name, loadHandler) => {
   it.each([
-    ['production exact origin', canonical, canonical, undefined, 204],
-    ['production preview origin', preview, canonical, undefined, 403],
-    ['production unknown origin', unknown, canonical, undefined, 403],
-    ['production missing Origin header', undefined, canonical, undefined, 403],
-    ['production null origin', 'null', canonical, undefined, 403],
+    ['production apex origin', apex, productionOrigins, undefined, 204],
+    ['production www origin', www, productionOrigins, undefined, 204],
+    ['production Pages origin', canonical, productionOrigins, undefined, 204],
+    ['production hostname lookalike', apex + '.example.invalid', productionOrigins, undefined, 403],
+    ['production non-HTTPS origin', 'http://thetibu.in', productionOrigins, undefined, 403],
+    ['a list stays exact-only even if a pattern is configured', preview, productionOrigins, developmentPattern, 403],
+    ['a list with a trailing comma fails closed', apex, productionOrigins + ',', undefined, 403],
+    ['production preview origin', preview, productionOrigins, undefined, 403],
+    ['production unknown origin', unknown, productionOrigins, undefined, 403],
+    ['production missing Origin header', undefined, productionOrigins, undefined, 403],
+    ['production null origin', 'null', productionOrigins, undefined, 403],
     ['development preview origin', preview, canonical, developmentPattern, 204],
     ['development localhost', 'http://localhost:5173', canonical, developmentPattern, 204],
     ['development lookalike preview', preview + '.example.invalid', canonical, developmentPattern, 403],

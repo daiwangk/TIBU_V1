@@ -7,7 +7,7 @@
 export interface OgEnv {
   SUPABASE_URL: string;
   SUPABASE_ANON_KEY: string;
-  /** Public site origin, e.g. https://tibu-v1.pages.dev (no trailing slash needed). */
+  /** Public site origin, e.g. https://thetibu.in (no trailing slash needed). */
   SITE_URL?: string;
   ASSETS: { fetch(input: URL | string | Request): Promise<Response> };
 }
@@ -131,7 +131,8 @@ export function renderMeta(og: OgTags): string {
   if (og.image) {
     tags.push(['property', 'og:image', og.image], ['name', 'twitter:image', og.image]);
   }
-  return tags.map(([attr, key, value]) => `<meta ${attr}="${key}" content="${esc(value)}">`).join('');
+  const canonical = `<link rel="canonical" href="${esc(og.url)}">`;
+  return canonical + tags.map(([attr, key, value]) => `<meta ${attr}="${key}" content="${esc(value)}">`).join('');
 }
 
 /** Same query pattern for both functions: anon key over PostgREST, no supabase-js. */
@@ -154,6 +155,7 @@ declare const HTMLRewriter: new () => {
 export function withOgTags(shell: Response, og: OgTags): Response {
   const rewritten = new HTMLRewriter()
     .on('title', { element(e) { e.setInnerContent(og.title); } })
+    .on('link[rel="canonical"]', { element(e) { e.remove(); } })
     .on('meta[name="description"]', { element(e) { e.remove(); } })
     .on('meta[property^="og:"]', { element(e) { e.remove(); } })
     .on('meta[name^="twitter:"]', { element(e) { e.remove(); } })

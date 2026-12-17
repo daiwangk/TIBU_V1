@@ -70,7 +70,7 @@ describe('formatting helpers', () => {
 
   it('uses SITE_URL when set (trailing slash trimmed) and the request origin otherwise', () => {
     const request = new Request('https://abc123.tibu-v1.pages.dev/p/x?v=2');
-    expect(siteOrigin(env({ SITE_URL: 'https://tibu.example/' }), request)).toBe('https://tibu.example');
+    expect(siteOrigin(env({ SITE_URL: 'https://thetibu.in/' }), request)).toBe('https://thetibu.in');
     expect(siteOrigin(env(), request)).toBe('https://abc123.tibu-v1.pages.dev');
     expect(siteOrigin(env({ SITE_URL: '   ' }), request)).toBe('https://abc123.tibu-v1.pages.dev');
   });
@@ -183,6 +183,13 @@ describe('withOgTags response headers', () => {
     expect(out.headers.get('Cache-Control')).toBe('public, max-age=300');
     expect(out.headers.get('ETag')).toBeNull();
   });
+});
+
+it('emits matching canonical and Open Graph URLs on the custom domain', () => {
+  const url = 'https://thetibu.in/p/abc';
+  const html = renderMeta({ type: 'product', title: 'T', description: 'D', image: null, url });
+  expect(html).toContain(`<link rel="canonical" href="${url}">`);
+  expect(html).toContain(`<meta property="og:url" content="${url}">`);
 });
 
 describe('fallbackShell', () => {

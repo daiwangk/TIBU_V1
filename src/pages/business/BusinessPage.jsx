@@ -1,10 +1,10 @@
 import StateArt from '../../components/decor/StateArt';
 import ReportButton from '../grievance/ReportButton';
 import useRouteTitle from '../../layouts/useRouteTitle';
+import { shareListing } from '../../lib/shareListing';
 import { MessageCircle, Share2 } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { toast } from 'sonner';
 import { useBusiness } from '../../queries/catalog';
 import { useTrackView } from '../../queries/activity.js';
 import { useContactAction } from '../../queries/contact.js';
@@ -85,25 +85,6 @@ export default function BusinessPage() {
     );
   }
 
-  function handleShare() {
-    if (navigator.share) {
-      navigator
-        .share({
-          title: business.name,
-          text: `Check out ${business.name} on Tibu!`,
-          url: window.location.href,
-        })
-        .catch(() => {});
-    } else if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(window.location.href).then(
-        () => toast('Link copied to clipboard'),
-        () => toast("Couldn't copy the link"),
-      );
-    } else {
-      toast("Couldn't copy the link — copy it from the address bar");
-    }
-  }
-
   function handleContact(channel) {
     startContact(channel, { business });
   }
@@ -116,7 +97,7 @@ export default function BusinessPage() {
     <>
       <ReportButton key={business.id} targetType="business" targetId={business.id} />
       <SaveButton kind="business" id={business.id} />
-      <IconButton label="Share" onClick={handleShare}>
+      <IconButton label="Share" onClick={() => shareListing(business.name)}>
         <Share2 size={20} aria-hidden="true" />
       </IconButton>
     </>

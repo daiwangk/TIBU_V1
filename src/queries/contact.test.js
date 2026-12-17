@@ -8,7 +8,7 @@ vi.mock('sonner', () => ({ toast: { error: (...args) => toastError(...args) } })
 const { performContactAction } = await import('./contact.js');
 const { peekPending, resumePending, useLoginGateStore } = await import('../stores/loginGate.js');
 
-const SITE = 'https://tibu-app.pages.dev';
+const SITE = 'https://thetibu.in';
 const product = { id: 'p-123', name: 'Chocolate Chunk Cookies', price: 350 };
 const payload = { businessId: 'b-1', businessSlug: 'sweet-crumbs', businessName: 'Sweet Crumbs' };
 
