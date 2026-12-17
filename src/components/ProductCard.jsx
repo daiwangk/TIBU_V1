@@ -41,7 +41,7 @@ export default function ProductCard({ product, variant = 'grid', action, classNa
           {/* Available-today pill on the image (bottom-left; the save action owns the top-right corner) */}
           {availableToday && (
             <span className="absolute bottom-2 left-2">
-              <Badge tone="success">Available today</Badge>
+              <Badge tone="success" className="availability-badge">Available today</Badge>
             </span>
           )}
         </div>

@@ -1,4 +1,4 @@
-import Button from '../../components/ui/Button';
+import { Link } from 'react-router-dom';
 
 export default function HomeHero() {
   return (
@@ -6,10 +6,10 @@ export default function HomeHero() {
       <div className="hero-copy">
         <h1 id="home-title">Find your local favourites</h1>
         <p className="hero-description">
-          Browse handmade and home-cooked finds.
+          Discover small shops and makers near you.
         </p>
         <div className="hero-actions">
-          <Button to="/search?tab=products" className="hero-action">Browse products</Button>
+          <Link to="/search?tab=products" className="hero-action">Browse products</Link>
         </div>
       </div>
       <svg className="hero-market" viewBox="0 0 320 240" aria-hidden="true" focusable="false">

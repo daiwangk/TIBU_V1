@@ -9,8 +9,23 @@
   /* ── Brand / Primary ─────────────────────────────── */
   --color-primary: #71244f;   /* plum — logo, headings, active nav, icons, primary button */
   --color-primary-fg: #ffffff;
-  --color-home-accent: #eea78e; /* warm coral surface for Home interactions */
+}
 
+@theme static {
+  --color-home-accent: #ff9b83;
+  --color-hero-start: #580d47;
+  --color-hero-end: #af105f;
+  --color-discovery-accent: #a40e56;
+  --color-discovery-border: #cdb4c1;
+  --color-desserts: #ffdadf;
+  --color-handmade: #e0edcf;
+  --color-crochet: #ebdcff;
+  --color-jewellery: #ffedbd;
+  --color-fashion: #dceaff;
+  --color-gifts: #ffddc7;
+}
+
+@theme {
   /* ── Pastel surfaces ─────────────────────────────── */
   --color-lime: #f6e4d8;      /* soft peach accent (name kept, D40) */
   --color-blush: #f2e6ea;     /* pale pink hero tint */

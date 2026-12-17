@@ -9,6 +9,8 @@ import LocationChip from '../../components/LocationChip';
 import { useSearchOrigin } from '../../stores/location';
 import EmptyState from '../../components/ui/EmptyState';
 import ErrorState from '../../components/ui/ErrorState';
+import CategoryArt from '../../components/CategoryArt';
+import { taglines } from './taglines';
 import CategorySkeleton from './CategorySkeleton';
 import CategoryFilters from './CategoryFilters';
 import ProductGrid from './ProductGrid';
@@ -30,6 +32,7 @@ const BUSINESS_SORT_VALUES = new Set(['distance', 'newest', 'rating']);
  */
 export default function CategoryPage() {
   const { slug } = useParams();
+  const tagline = Object.hasOwn(taglines, slug) && taglines[slug];
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const tabsId = useId();
@@ -130,6 +133,7 @@ export default function CategoryPage() {
         <MarketplaceStyles />
         <h1 className="sr-only">Loading category</h1>
         <div className="h-14 bg-surface border-b border-border animate-pulse" aria-hidden="true" />
+        {tagline && <div aria-hidden="true" className="category-banner" data-tint={slug} />}
         <CategorySkeleton tab={tab} />
       </main>
     );
@@ -189,7 +193,16 @@ export default function CategoryPage() {
   return (
     <main className="marketplace-category flex flex-col pb-4">
       <MarketplaceStyles />
-      <PageHeader title={category.name} fallbackTo="/" actions={<LocationChip />} />
+      <PageHeader title={tagline ? 'Shop by category' : category.name} titleAs={tagline ? 'p' : 'h1'} fallbackTo="/" actions={<LocationChip />} />
+      {tagline && (
+        <section className="category-banner" data-tint={slug}>
+          <CategoryArt slug={slug} />
+          <div>
+            <h1>{category.name}</h1>
+            <p>{tagline}</p>
+          </div>
+        </section>
+      )}
 
       <CategoryFilters
         tabsId={tabsId}

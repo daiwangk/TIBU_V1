@@ -18,10 +18,21 @@
   .product-link, .business-link {
     @apply flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface text-inherit no-underline press-feedback hover:border-sage control-focus;
   }
+  .product-link, .business-link { border-color: var(--color-discovery-border); }
+  .product-media .availability-badge { background: var(--color-discovery-accent); color: var(--color-primary-fg); }
+  .save-button.save-overlay[aria-pressed="true"] { @apply bg-primary text-primary-fg; }
+
+  [data-tint="desserts"] { --tint: var(--color-desserts); }
+  [data-tint="handmade"] { --tint: var(--color-handmade); }
+  [data-tint="crochet"] { --tint: var(--color-crochet); }
+  [data-tint="jewellery"] { --tint: var(--color-jewellery); }
+  [data-tint="fashion"] { --tint: var(--color-fashion); }
+  [data-tint="gifts"] { --tint: var(--color-gifts); }
+
   .product-media, .business-logo { @apply relative w-full shrink-0 overflow-hidden; }
   .product-media, .product-media-skeleton { aspect-ratio: 4 / 3; }
   .business-logo, .business-logo-skeleton { aspect-ratio: 16 / 10; }
-  .product-title { @apply line-clamp-2 font-body text-sm leading-snug font-semibold text-ink; }
+  .product-title { @apply line-clamp-2 font-body text-sm leading-snug font-bold text-ink; }
   .product-shop { @apply min-w-0 truncate font-body text-sm text-muted; }
   .business-card-copy { @apply p-3; }
   .business-name { @apply truncate font-heading text-base leading-tight font-bold text-ink; }

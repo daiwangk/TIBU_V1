@@ -25,12 +25,17 @@ function withoutOffset(params = {}) {
   return rest;
 }
 
-/** All active categories. */
+// Hide the retired choice in lists only. Saved slugs and direct routes still resolve.
+function visibleCategories(categories) {
+  return categories.filter(({ slug }) => slug !== 'food');
+}
+
 export function useCategories() {
   return useQuery({
     meta: PAGE_QUERY_META,
     queryKey: qk.categories,
     queryFn: () => listCategories(),
+    select: visibleCategories,
   });
 }
 
