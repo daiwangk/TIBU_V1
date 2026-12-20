@@ -29,7 +29,7 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 ### 2026-12-18 — Home and category discovery (draft #112)
 - A read-only production category lookup confirmed all six active slugs, including Crochet under Handmade. The draft lists Crochet separately on Home, hides Home Food from choices and preserves existing slugs. Available today now follows the product query.
 - The PR adds responsive banner and tile checks, a paired Handmade Lighthouse comparison and before/after screenshot capture. Draft taglines await client approval.
-- Exported the six semi-realistic illustrations from the original 1536×1024 WhatsApp JPEG. The 192×192 WebPs total 46,922 bytes, with no file above 9,678 bytes. The 80px review at 3× shows some softness in fine flower stems and knit texture. Final measurements and phone review are pending.
+- Exported the six semi-realistic illustrations from the original 1536×1024 WhatsApp JPEG. The 192×192 WebPs total 46,922 bytes, with no file above 9,678 bytes. The 80px review at 3× shows some softness in fine flower stems and knit texture. Paired Lighthouse Home LCP stayed at 752 ms and CLS at 0.001. GitHub CI passed 641 tests with one existing skip. Nine widths and discovery-state checks passed. Initial JavaScript is 221,175 gzip bytes and the budget is ratcheted to match. Phone review is pending.
 
 ### 2026-12-16 — thetibu.in cutover preparation
 - Release 1 is live at ledger 19 on `srsffetceelvlciscfat` with verified post-release backup `49600207088`.
