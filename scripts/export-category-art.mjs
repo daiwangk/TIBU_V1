@@ -26,7 +26,8 @@ if (sheet) {
 }
 
 const outputs = [];
-for (const [slug, file] of Object.entries(categoryFiles)) {
+for (const slug of Object.keys(categoryFiles)) {
+  const file = slug + '.webp';
   const path = sheet ? input : join(input, slug + '.png');
   const [left, right] = bounds[slug];
   // Leave the illustration and its backing shape intact. The labels start below y=407.

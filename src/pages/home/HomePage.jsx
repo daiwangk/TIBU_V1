@@ -34,10 +34,10 @@ export default function HomePage() {
         />
         <CategoryShortcuts />
       </section>
-      <AvailableTodaySection query={today} viewAllTo={todayUrl} />
       <NewProductsSection />
       <NewBusinessesSection />
       <NearYouSection />
+      <AvailableTodaySection query={today} viewAllTo={todayUrl} />
       <footer className="home-section">
         <Link className="control-focus inline-flex min-h-11 items-center text-sm text-primary underline" to="/grievance-redressal">
           Grievance Redressal

@@ -187,7 +187,6 @@ const errorCases = [
   ['/', 'searchBusinesses', "We couldn't load new businesses."],
   ['/', 'searchBusinesses', "We couldn't load businesses near you."],
   ['/', 'searchProducts', "We couldn't load new products."],
-  ['/', 'searchProducts', "We couldn't load today's products."],
   [search, 'searchProducts', "We couldn't load the search results.", { art: true }],
   [businessSearch, 'searchBusinesses', "We couldn't load the search results.", { art: true }],
   [category, 'getCategory', "We couldn't load this category.", { art: true }],
@@ -228,10 +227,9 @@ async function verifyCase(page, origin, [route, method, message, options = {}], 
   try {
     await page.goto(origin + route, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(stateHasMessage, { timeout: 8000 }, message, failure);
-    if (route === '/' && method === 'searchProducts' && !failure) {
-      await page.waitForFunction(() => !document.querySelector('[aria-label="Available today"] [aria-busy="true"]'));
+    if (route === '/' && method === 'searchProducts') {
       assert.equal(await page.$('section[aria-label="Available today"], .category-heading a[href*="today=1"]'), null,
-        'Home must hide the row and shortcut when no products are available today');
+        'Home must hide the row and shortcut when the query is empty or fails');
     }
     if (options.art) {
       assert.ok(await page.evaluate((text) => [...document.querySelectorAll('.state-layout')].some((state) =>
