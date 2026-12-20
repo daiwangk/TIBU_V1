@@ -1,7 +1,7 @@
 import { categoryFiles } from '../assets/categories';
 
-// Let Vite fingerprint replacements and keep the WebPs out of the JS bundle.
-const icons = import.meta.glob('../assets/categories/*.webp', {
+// Let Vite fingerprint replacements and keep the artwork out of the JS bundle.
+const icons = import.meta.glob('../assets/categories/*.{webp,png}', {
   eager: true, query: '?url&no-inline', import: 'default',
 });
 

@@ -185,6 +185,19 @@ async function captureComparisons(browser, directory) {
         }
       }
     }
+    await page.setViewport({ width: 1280, height: 844, deviceScaleFactor: 3 });
+    await page.goto(`http://127.0.0.1:${headServer.address().port}/`, { waitUntil: 'networkidle0' });
+    await page.waitForSelector('.category-tile img', { visible: true });
+    await page.addStyleTag({ content: '.category-disc img { width: 80px; height: 80px; }' });
+    const sizes = await page.$$eval('.category-tile img', async images => {
+      await Promise.all(images.map(img => img.decode()));
+      return images.map(img => [img.naturalWidth, img.naturalHeight]);
+    });
+    if (sizes.length !== 6 || sizes.some(([width, height]) => width !== 192 || height !== 192)) {
+      throw new Error('Expected six category assets at 192 × 192 pixels');
+    }
+    const tiles = await page.$('.category-shortcuts');
+    await tiles.screenshot({ path: join(directory, 'category-icons-80px-3x.png') });
   } finally {
     await context.close();
   }

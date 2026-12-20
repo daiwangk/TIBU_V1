@@ -15,7 +15,7 @@
   width: 2rem;
   height: 3px;
   border-radius: 3px;
-  background: var(--color-discovery-accent);
+  background: var(--color-home-accent);
   margin-top: .3rem;
 }
 .home-page .category-heading { min-height: 45px; align-items: center; flex-wrap: wrap; }
@@ -23,12 +23,15 @@
   min-height: 44px;
   align-items: center;
   margin: 0;
-  background: var(--color-discovery-accent);
-  color: var(--color-primary-fg);
+  background: var(--color-home-accent);
+  color: var(--color-ink);
   font-size: var(--text-meta);
   padding-inline: .75rem;
 }
-.home-page .category-heading .section-link:is(:hover, :active) { background: var(--color-primary); }
+.home-page .category-heading .section-link:is(:hover, :active) {
+  background: var(--color-primary);
+  color: var(--color-primary-fg);
+}
 
 .home-page .location-prompt {
   border-radius: var(--radius-card-lg);

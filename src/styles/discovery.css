@@ -19,7 +19,7 @@
     @apply flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface text-inherit no-underline press-feedback hover:border-sage control-focus;
   }
   .product-link, .business-link { border-color: var(--color-discovery-border); }
-  .product-media .availability-badge.bg-mint { background: var(--color-discovery-accent); color: var(--color-primary-fg); }
+  .product-media .availability-badge.bg-mint { background: var(--color-primary); color: var(--color-primary-fg); }
   .save-button.save-overlay[aria-pressed="true"] { @apply bg-primary text-primary-fg; }
 
   [data-tint="desserts"] { --tint: var(--color-desserts); }
