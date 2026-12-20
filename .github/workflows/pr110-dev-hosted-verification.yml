@@ -1,0 +1,62 @@
+name: PR 110 hosted checks on tibu-dev
+
+on:
+  push:
+    branches: [ops/pr110-dev-hosted-verification]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tibu-dev-hosted-pr110
+  cancel-in-progress: false
+
+jobs:
+  open-tabs:
+    if: github.repository == 'daiwangk/TIBU_V1' && github.ref == 'refs/heads/ops/pr110-dev-hosted-verification'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: Prepare isolated Chromium tooling
+        run: npm install --prefix "$RUNNER_TEMP/tibu-lighthouse" --registry https://registry.npmjs.org/ --ignore-scripts --no-fund --no-audit lighthouse@13.6.0
+      - name: Create disposable tibu-dev fixture
+        id: fixture
+        env:
+          TIBU_DEV_SERVICE_ROLE_KEY: ${{ secrets.TIBU_DEV_SERVICE_ROLE_KEY }}
+        run: node scripts/hosted-account-deletion-fixture.mjs setup "$RUNNER_TEMP/tibu-open-tabs-fixture.json"
+      - name: Verify the hosted dev complaint flow
+        id: complaints
+        env:
+          TIBU_DEV_SMOKE_RUN: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          export TIBU_DEV_COMPLAINT_BUSINESS="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).businessId' "$RUNNER_TEMP/tibu-open-tabs-fixture.json")"
+          node scripts/verify-dev-complaints.mjs
+      - name: Verify already-open buyer tabs during hosted seller deletion
+        if: ${{ !cancelled() && steps.fixture.outcome == 'success' }}
+        id: browser
+        timeout-minutes: 5
+        env:
+          TIBU_TEST_HEAD_SHA: ${{ github.sha }}
+          TIBU_DEV_PUBLISHABLE_KEY: ${{ secrets.TIBU_DEV_PUBLISHABLE_KEY || vars.TIBU_DEV_PUBLISHABLE_KEY }}
+          TIBU_TEST_THREAD_ID: ${{ steps.fixture.outputs.thread_id }}
+        run: node scripts/verify-hosted-account-deletion.mjs "$RUNNER_TEMP/tibu-lighthouse" "$RUNNER_TEMP/tibu-open-tabs" "$RUNNER_TEMP/tibu-open-tabs-fixture.json"
+      - name: Clean up the disposable tibu-dev fixture
+        if: always() && (steps.fixture.outcome == 'success' || steps.fixture.outcome == 'failure' || steps.fixture.outcome == 'cancelled')
+        env:
+          TIBU_DEV_SERVICE_ROLE_KEY: ${{ secrets.TIBU_DEV_SERVICE_ROLE_KEY }}
+        run: node scripts/hosted-account-deletion-fixture.mjs cleanup "$RUNNER_TEMP/tibu-open-tabs-fixture.json"
+      - name: Attach redacted Chromium trace and assertions
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: account-deletion-open-tabs-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/tibu-open-tabs/*.json
+          if-no-files-found: ${{ steps.browser.outcome == 'success' && 'error' || 'ignore' }}
