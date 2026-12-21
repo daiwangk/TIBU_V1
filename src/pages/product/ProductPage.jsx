@@ -6,6 +6,7 @@ import { CalendarClock, MessageCircle, Share2 } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import ContactButtons from '../../components/ContactButtons';
+import CategoryImageArt from '../../components/CategoryImageArt';
 import EnquirySheet from '../../components/EnquirySheet';
 import FulfilmentInfo from '../../components/FulfilmentInfo';
 import Distance from '../../components/Distance';
@@ -112,7 +113,7 @@ export default function ProductPage() {
         <MarketplaceStyles />
         {/* Image Gallery */}
         <div className="detail-media">
-          <ImageGallery images={product.images} name={product.name} />
+          <ImageGallery images={product.images} name={product.name} imageFallback={<CategoryImageArt categorySlug={product.categorySlug} />} />
         </div>
 
         <div className="product-info detail-end">
