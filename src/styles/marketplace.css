@@ -1,3 +1,5 @@
+@import "./detail-layout.css";
+
 .app-shell:has(:is(.marketplace-search, .marketplace-category, .marketplace-saved, .product-detail, .business-detail)) {
   background: var(--color-bg);
 }
@@ -29,27 +31,28 @@
 .marketplace-results .save-button:active { background: var(--color-home-accent); color: var(--color-ink); }
 
 .category-banner {
+  position: relative;
   display: flex;
   align-items: center;
   gap: clamp(12px, 3vw, 32px);
   margin: 12px var(--spacing-screen);
   height: 116px;
   border-radius: var(--radius-card-lg);
-  padding-inline: clamp(12px, 4vw, 48px);
+  padding-inline: clamp(12px, 4vw, 48px) calc(var(--spacing-screen) + var(--spacing-icon-xl) * 1.75);
   background: linear-gradient(110deg, var(--tint), color-mix(in srgb, var(--tint) 50%, var(--color-surface)));
   color: var(--color-ink);
 }
-.category-banner img { flex: none; width: clamp(64px, 21vw, 96px); height: auto; border-radius: 24%; }
-.category-banner h1 { font: 900 1.5rem/1.12 var(--font-heading); color: var(--color-primary); }
-.category-banner p { margin-top: .25rem; font-size: var(--text-meta); line-height: 1.25; }
+.category-banner img { position: absolute; inset-inline-end: var(--spacing-screen); width: calc(var(--spacing-icon-xl) * 1.55); height: auto; border-radius: 24%; }
+.category-banner-title { font: 900 1.5rem/1.12 var(--font-heading); color: var(--color-primary); text-transform: capitalize; }
+.category-banner-tagline { margin-top: .25rem; font-size: var(--text-meta); line-height: 1.25; }
 @media (width >= 48rem) {
   .category-banner { height: 144px; }
-  .category-banner h1 { font-size: var(--text-page-title-desktop); }
-  .category-banner p { font-size: var(--text-reading); }
+  .category-banner-title { font-size: var(--text-page-title-desktop); }
+  .category-banner-tagline { font-size: var(--text-reading); }
 }
 @media (width < 26rem) {
-  .category-banner h1 { font-size: clamp(20px, 1.5rem, 8vw); }
-  .category-banner p { font-size: clamp(14px, .875rem, 5vw); }
+  .category-banner-title { font-size: clamp(20px, 1.5rem, 8vw); }
+  .category-banner-tagline { font-size: clamp(14px, .875rem, 5vw); }
 }
 
 .marketplace-empty.state-layout {

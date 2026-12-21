@@ -290,10 +290,10 @@ async function verifyDetailStyleRetention(page, origin) {
       await page.goto(origin + route, { waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => window.discoveryFixture?.held &&
         document.querySelector('main[aria-busy="true"] .detail-contact') &&
-        [...document.querySelectorAll('link[rel="stylesheet"]')].some((link) => link.href.includes('/marketplace') && link.sheet));
+        [...document.querySelectorAll('link[rel="stylesheet"]')].some((link) => /\/marketplacestyles-|\/marketplace-/i.test(link.href) && link.sheet));
       const loadingHeight = await page.evaluate(async () => {
         await document.fonts.ready;
-        window.discoveryFixture.detailSheet = [...document.querySelectorAll('link[rel="stylesheet"]')].find((link) => link.href.includes('/marketplace'));
+        window.discoveryFixture.detailSheet = [...document.querySelectorAll('link[rel="stylesheet"]')].find((link) => /\/marketplacestyles-|\/marketplace-/i.test(link.href));
         const height = document.querySelector('.detail-contact').getBoundingClientRect().height;
         window.discoveryFixture.release();
         return height;

@@ -133,7 +133,14 @@ export default function CategoryPage() {
         <MarketplaceStyles />
         <h1 className="sr-only">Loading category</h1>
         <div className="h-14 bg-surface border-b border-border animate-pulse" aria-hidden="true" />
-        {tagline && <div aria-hidden="true" className="category-banner" data-tint={slug} />}
+        {tagline && (
+          <section aria-hidden="true" className="category-banner" data-tint={slug}>
+            <div>
+              <p className="category-banner-title">{slug}</p>
+              <p className="category-banner-tagline">{tagline}</p>
+            </div>
+          </section>
+        )}
         <CategorySkeleton tab={tab} />
       </main>
     );
@@ -196,10 +203,10 @@ export default function CategoryPage() {
       <PageHeader title={tagline ? 'Shop by category' : category.name} titleAs={tagline ? 'p' : 'h1'} fallbackTo="/" actions={<LocationChip />} />
       {tagline && (
         <section className="category-banner" data-tint={slug}>
-          <CategoryArt slug={slug} />
+          <CategoryArt slug={slug} compact />
           <div>
-            <h1>{category.name}</h1>
-            <p>{tagline}</p>
+            <h1 className="category-banner-title">{category.name}</h1>
+            <p className="category-banner-tagline">{tagline}</p>
           </div>
         </section>
       )}

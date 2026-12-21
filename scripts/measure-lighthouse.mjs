@@ -91,12 +91,12 @@ function listen(server) {
   });
 }
 
-async function navigate(server, chrome, route) {
+async function navigate(server, chrome, route, throttlingMethod = 'simulate') {
   const url = `http://127.0.0.1:${server.address().port}${route}`;
   const { lhr } = await lighthouse(url, {
     port: chrome.port,
     onlyCategories: ['performance'],
-    throttlingMethod: 'simulate',
+    throttlingMethod,
     blockedUrlPatterns: ['https://*'],
     logLevel: 'error',
   });
@@ -104,7 +104,7 @@ async function navigate(server, chrome, route) {
   const data = metricIds.map((id) => lhr.audits[id]?.numericValue);
   if (data.some((value) => !Number.isFinite(value))) throw new Error(`Missing Lighthouse metrics for ${route}.`);
   const requests = (lhr.audits['network-requests']?.details?.items ?? [])
-    .filter((item) => item.url.startsWith(new URL(url).origin) && /\.(js|css|woff2?)$/.test(item.url))
+    .filter((item) => item.url.startsWith(new URL(url).origin))
     .map((item) => ({
       file: new URL(item.url).pathname,
       bytes: item.transferSize,
@@ -275,7 +275,7 @@ async function smokeTest(server, chrome) {
 }
 
 function median(samples) {
-  return metricIds.map((_, index) => samples.map((sample) => sample[index]).sort((a, b) => a - b)[1]);
+  return metricIds.map((_, index) => samples.map((sample) => sample[index]).sort((a, b) => a - b)[Math.floor(samples.length / 2)]);
 }
 
 function format([lcp, cls, tbt]) {
@@ -304,15 +304,15 @@ try {
   });
 
   console.log('');
-  console.log('## Lighthouse mobile · three cold runs per route');
+  console.log('## Lighthouse mobile · five cold runs per route');
   console.log('');
   const summaries = [];
   let environment;
   for (const [name, route] of routes) {
     const before = [];
     const after = [];
-    for (let run = 0; run < 3; run += 1) {
-      const order = run === 1 ? [['PR', headServer], ['main', baseServer]] : [['main', baseServer], ['PR', headServer]];
+    for (let run = 0; run < 5; run += 1) {
+      const order = run % 2 ? [['PR', headServer], ['main', baseServer]] : [['main', baseServer], ['PR', headServer]];
       const samples = {};
       for (const [label, server] of order) {
         samples[label] = await navigate(server, chrome, route);
@@ -326,6 +326,14 @@ try {
       before.push(previous.data);
       after.push(current.data);
       environment = current;
+    }
+    if (name !== 'Search') {
+      const networkBefore = await navigate(baseServer, chrome, route, 'devtools');
+      const networkAfter = await navigate(headServer, chrome, route, 'devtools');
+      console.log(JSON.stringify({ route: name, mode: 'devtools',
+        main: networkBefore.data, PR: networkAfter.data,
+        mainLcpNode: networkBefore.lcpNode, prLcpNode: networkAfter.lcpNode,
+        mainRequests: networkBefore.requests, prRequests: networkAfter.requests }));
     }
     summaries.push(`| ${name} | ${format(median(before))} | ${format(median(after))} |`);
   }
