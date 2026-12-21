@@ -157,6 +157,26 @@ try {
       });
       await page.evaluateOnNewDocument(() => {
         window.shiftTrace = [];
+        window.layoutSamples = [];
+        let last = '';
+        function sample() {
+          const query = [
+            '.shell-header', '.home-hero', '.home-intro', '.home-categories',
+            '.category-heading', '.category-shortcuts', '.location-prompt',
+          ];
+          const positions = query.map(selector => {
+            const e = document.querySelector(selector);
+            const rect = e?.getBoundingClientRect();
+            return rect ? [selector, Math.round(rect.y), Math.round(rect.height), e.getAttribute('aria-busy')] : [selector];
+          });
+          const key = JSON.stringify(positions);
+          if (key !== last && window.layoutSamples.length < 28) {
+            window.layoutSamples.push({ time: Math.round(performance.now()), positions });
+            last = key;
+          }
+          if (window.layoutSamples.length < 28 && performance.now() < 12000) requestAnimationFrame(sample);
+        }
+        requestAnimationFrame(sample);
         new PerformanceObserver(list => {
           for (const shift of list.getEntries()) {
             if (!shift.hadRecentInput) window.shiftTrace.push({
@@ -171,7 +191,7 @@ try {
         }).observe({ type: 'layout-shift', buffered: true });
       });
       await page.goto(`http://127.0.0.1:${servers.draft.address().port}${route}`, { waitUntil: 'networkidle0', timeout: 35000 });
-      console.log(JSON.stringify({ name, shifts: await page.evaluate(() => window.shiftTrace) }));
+      console.log(JSON.stringify({ name, shifts: await page.evaluate(() => window.shiftTrace), geometry: await page.evaluate(() => window.layoutSamples) }));
     } finally {
       await context.close();
     }
