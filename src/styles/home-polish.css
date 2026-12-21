@@ -1,3 +1,34 @@
+@import "./editorial-cards.css";
+
+.home-hero {
+    background:
+      radial-gradient(ellipse at 90% 60%, color-mix(in srgb, var(--color-editorial-magenta) 55%, transparent), transparent 62%),
+      linear-gradient(116deg, var(--color-editorial-plum) 24%, var(--color-editorial-magenta));
+}
+  .home-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(circle, currentColor 1px, transparent 1px) 0 0 / 13px 13px;
+    color: var(--color-primary-fg);
+    opacity: .07;
+  }
+  .home-hero::after {
+    content: '';
+    position: absolute;
+    width: var(--spacing-icon-sm);
+    aspect-ratio: 1;
+    border-radius: var(--radius-editorial-pill);
+    background: var(--color-editorial-coral);
+  }
+  .home-hero::after {
+    inset: 18% 13% auto auto;
+    box-shadow: -.95rem 1.1rem 0 -.22rem var(--color-editorial-coral), .8rem 5.7rem 0 -.3rem var(--color-editorial-coral);
+    pointer-events: none;
+  }
+
 .home-intro {
   isolation: isolate;
   padding-block: calc(var(--spacing) * 2) calc(var(--spacing) * 4);

@@ -76,7 +76,6 @@
 
 .card-media-inner { position: absolute; inset: 0; aspect-ratio: auto; }
 
-.product-media .availability-badge.bg-mint { background: var(--color-editorial-coral); color: var(--color-ink); }
 .catalog-card { position: relative; }
 .catalog-price {
   width: fit-content;
@@ -86,22 +85,3 @@
   color: var(--color-ink);
 }
 .catalog-save { position: absolute; inset: calc(var(--spacing) * 2) calc(var(--spacing) * 2) auto auto; }
-.catalog-save .save-button {
-  border-radius: var(--radius-editorial-pill);
-  box-shadow: var(--shadow-editorial-sm);
-  background: color-mix(in srgb, var(--color-surface) 92%, var(--color-editorial-cream));
-  color: var(--color-primary);
-  backdrop-filter: blur(5px);
-}
-.catalog-save .save-button[aria-pressed="true"] { background: var(--color-primary); color: var(--color-primary-fg); }
-.catalog-card:has(> a:active) { opacity: .9; }
-@media (hover: hover) and (pointer: fine) {
-  .catalog-card:hover > a { box-shadow: var(--shadow-editorial-lg); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .catalog-card { transition: transform var(--motion-fast) var(--ease-ui); }
-  .catalog-card:has(> a:active) { transform: scale(.98); }
-  @media (hover: hover) and (pointer: fine) {
-    .catalog-card:hover:not(:has(> a:active)) { transform: translateY(-3px); }
-  }
-}

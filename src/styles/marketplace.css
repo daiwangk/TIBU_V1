@@ -1,3 +1,4 @@
+@import "./editorial-cards.css";
 @import "./detail-layout.css";
 
 .app-shell:has(:is(.marketplace-search, .marketplace-category, .marketplace-saved, .product-detail, .business-detail)) {
