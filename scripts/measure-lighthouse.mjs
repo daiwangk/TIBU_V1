@@ -224,7 +224,7 @@ async function captureComparisons(browser, directory, beforeServer, afterServer)
           ['search', '/search?q=candle', '.product-link'],
           ['category', '/category/handmade', '.discovery-products article'],
           ['product', '/p/aura-candles-vanilla-soy-candle', '.product-info h1'],
-          ['home-empty', '/?empty-home=1', '.home-new-products .home-empty'],
+          ['home-empty', '/?empty-home=1', 'section[aria-label="New products"] .home-empty'],
         ]) {
           await page.goto(`http://127.0.0.1:${server.address().port}${path}`, { waitUntil: 'networkidle0' });
           await page.waitForSelector(ready, { visible: true });
