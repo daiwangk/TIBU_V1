@@ -111,7 +111,7 @@ async function navigate(server, chrome, route, throttlingMethod) {
   const observedLcp = lhr.audits.metrics?.details?.items?.[0]?.observedLargestContentfulPaint;
   const fcp = lhr.audits['first-contentful-paint'].numericValue;
   const lcpNode = lhr.audits['lcp-breakdown-insight']?.details?.items?.find((item) => item.type === 'node');
-  return { data, requests, observedLcp, fcp, lcpNode: lcpNode?.nodeLabel, blocking: lhr.audits['render-blocking-insight']?.details?.items, chains: lhr.audits['network-dependency-tree-insight']?.details?.items };
+  return { data, requests, observedLcp, fcp, lcpNode: lcpNode?.nodeLabel, shifts: lhr.audits['layout-shift-culprits-insight']?.details?.items, blocking: lhr.audits['render-blocking-insight']?.details?.items, chains: lhr.audits['network-dependency-tree-insight']?.details?.items };
 }
 
 
@@ -143,14 +143,14 @@ try {
     await listen(servers[variant]);
   }
   chrome = await launch({ chromeFlags: ['--headless=new', '--disable-background-networking', '--disable-dev-shm-usage', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1', '--no-sandbox'] });
-  for (const [name, route] of routes.filter(([name]) => name === 'Category')) {
+  for (const [name, route] of routes.filter(([name]) => ['Home', 'Category', 'Product'].includes(name))) {
     const applicable = Object.keys(variants);
     for (const method of ['devtools']) {
-      for (let run = 1; run <= 5; run++) {
+      for (let run = 1; run <= 1; run++) {
         for (const variant of run % 2 ? applicable : [...applicable].reverse()) {
           const result = await navigate(servers[variant], chrome, route, method);
           const requests = run === 1 ? result.requests.filter(r => /\.css$|\.webp$|\.jpg$|\.svg$|ProductPage|CategoryPage|CategoryArt|CategoryFallback|index-.*\.js|jsx-runtime|createLucideIcon|woff2/.test(r.file)) : undefined;
-          console.log(JSON.stringify({ route: name, variant, method, run, lcp: Math.round(result.data[0]), cls: result.data[1], observed: result.observedLcp, node: result.lcpNode, requests }));
+          console.log(JSON.stringify({ route: name, variant, method, run, lcp: Math.round(result.data[0]), cls: result.data[1], observed: result.observedLcp, node: result.lcpNode, shifts: result.shifts, requests }));
         }
       }
     }
