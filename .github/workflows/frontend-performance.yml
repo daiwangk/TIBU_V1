@@ -27,13 +27,8 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: e207b53cd19d1823ad10cada0a7c64278cfe8a13
+          ref: 6957f83544a04f6939e7025f0a9d0cc5fa21cf89
           path: before
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          ref: bf0f4c603ac540edfca8d387b1f7906050fd0578
-          path: pre-inline
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -43,18 +38,15 @@ jobs:
             base/package-lock.json
             head/package-lock.json
             before/package-lock.json
-            pre-inline/package-lock.json
       - run: npm ci
         working-directory: base
       - run: npm ci
         working-directory: head
       - run: npm ci
         working-directory: before
-      - run: npm ci
-        working-directory: pre-inline
       - name: Measure comparable production builds
         run: |
-          for checkout in base before pre-inline head; do
+          for checkout in base before head; do
             echo "::group::Production assets for $checkout"
             node head/scripts/check-bundle-size.mjs "$checkout" --measure-only
             echo "::endgroup::"

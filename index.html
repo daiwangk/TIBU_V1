@@ -10,117 +10,110 @@
       content="tibu — discover homegrown local businesses near you. Handmade, desserts, fashion, jewellery and more."
     />
     <style data-home-geometry>
-/* Home geometry is available before the first React paint. */
-.home-intro {
-  isolation: isolate;
-  padding-block: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
-  background:
-    radial-gradient(ellipse at 2% 20%, var(--color-editorial-blush), transparent 56%),
-    radial-gradient(ellipse at 95% 75%, var(--color-lavender), transparent 55%),
-    linear-gradient(var(--color-editorial-cream) 55%, var(--color-editorial-blush));
-}
+/* Reserve the Home layout before its route stylesheet arrives. */
+.home-intro { padding-block-start: calc(var(--spacing) * 2); }
+.home-categories { margin-block-start: calc(var(--spacing) * 3); }
+.home-section { display: flex; min-width: 0; flex-direction: column; gap: var(--spacing); }
+.home-section .section-heading { font-size: var(--text-section-title); }
+.home-section .section-header { min-height: 44px; }
+.home-page > .home-section { padding-block: calc(var(--spacing) * 3); }
+.home-page > .home-new-products { margin-block-start: calc(var(--spacing) * 3); }
 
-.home-categories { position: relative; z-index: 1; margin-block-start: calc(var(--spacing) * -19); }
-
-.home-categories .category-heading { position: relative; width: fit-content; margin-inline-start: var(--spacing-screen); border-radius: var(--radius-editorial-card); background: var(--color-editorial-plum); color: var(--color-primary-fg); min-height: 45px; flex-wrap: wrap; }
-
-.home-section { display: flex; min-width: 0; flex-direction: column; gap: calc(var(--spacing) * 3); }
-
-.home-section .section-heading { position: relative; font-size: var(--text-editorial-title); }
-
-.home-section .section-heading::after {
-  content: '';
-  display: block;
-  width: var(--spacing-icon-xl);
-  height: 3px;
-  margin-block-start: calc(var(--spacing) * 1);
-  border-radius: var(--radius-editorial-pill);
-  background: var(--color-editorial-coral);
-}
-
-.home-section .section-heading + p { order: -1; font-size: var(--text-editorial-label); font-weight: 700; }
-
-.home-page > .home-section { padding-block: calc(var(--spacing) * 4); background: var(--color-editorial-cream); }
-
+.category-shortcuts { gap: calc(var(--spacing) * 4); }
 .category-tile, .category-tile-skeleton {
   display: flex;
-  width: clamp(88px, 5.75rem, 150px);
+  width: calc(var(--spacing) * 18);
+  min-height: 44px;
   flex: none;
   scroll-snap-align: start;
   flex-direction: column;
   align-items: center;
-  gap: .5rem;
-  border-radius: var(--radius-card);
-  padding-block: .5rem;
-  text-decoration: none;
+  gap: calc(var(--spacing) * 1.5);
+  border-radius: var(--radius-editorial-card);
+  padding-block: var(--spacing);
 }
-
 .category-disc, .category-disc-skeleton {
   position: relative;
   display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  width: 100%;
+  width: calc(var(--spacing) * 18);
   aspect-ratio: 1;
   place-items: center;
   border-radius: var(--radius-editorial-card);
   background: var(--tint, var(--color-border));
-  box-shadow: var(--shadow-editorial-md);
 }
-.category-disc img { width: 92%; height: auto; border-radius: var(--radius-editorial-card); transform: translateY(-8%); }
+.category-disc img {
+  width: calc(var(--spacing) * 14);
+  height: auto;
+}
 .category-label, .category-label-skeleton {
-  border-radius: var(--radius-editorial-pill);
+  max-width: 100%;
   text-align: center;
-  font-size: var(--text-meta);
+  font-size: .8125rem;
   font-weight: 700;
   line-height: 1.3;
-  padding: .2rem .35rem;
-  color: var(--color-ink);
+  color: var(--color-editorial-plum);
+  overflow-wrap: anywhere;
 }
-.category-label-skeleton { width: 75%; height: 1.54rem; background: var(--color-border); }
+.category-label-skeleton { width: 75%; height: 1.05625rem; border-radius: var(--radius-editorial-pill); background: var(--color-border); }
 
-.home-page .home-row { padding-bottom: .75rem; }
-
-.home-row .product-card-copy { padding: .75rem; }
-
-.home-row .business-card-copy, .home-row .business-row-skeleton > div { padding: .75rem; }
-
-@media (width < 64rem) {
-  .app-shell:has(.home-page) .shell-header { padding-block-start: calc(.75rem + env(safe-area-inset-top)); }
-  .app-shell:has(.home-page) .shell-header > .header-search { margin-block: .75rem 1.25rem; }
-}
-
-@media (width >= 64rem) {
-  :root:has(.home-page) { --shell-top: 4.5rem; }
-  .app-shell:has(.home-page) .shell-toolbar { gap: 1rem; height: calc(var(--shell-top) - 1px); }
-  .home-page .location-prompt { flex-direction: row; align-items: center; justify-content: space-between; padding-right: 3.5rem; }
-  .home-page :is(.location-prompt-copy, .location-prompt-actions) { padding-right: 0; }
-
-  .home-page .category-shortcuts {
-    gap: .5rem;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-
-  .home-page :is(.category-tile, .category-tile-skeleton) { width: 100%; max-width: 8rem; }
-}
-
-@media (width < 30rem) {
-  .home-categories { margin-block-start: calc(var(--spacing) * -17); }
-}
-
-@media (width < 48rem) {
-  .home-hero .hero-market { transform: translateY(calc(var(--spacing) * 22 + 10%)); }
+.home-section .section-link {
+  margin-inline-end: 0;
+  padding-inline: 0;
+  text-decoration: underline;
+  text-underline-offset: .2em;
 }
 .home-section .section-link > svg { display: none; }
-.home-section .section-link {
-  margin: 0;
-  padding-inline: calc(var(--spacing) * 3);
-  border-radius: var(--radius-editorial-pill);
+.home-page .home-row { padding-bottom: calc(var(--spacing) * 3); }
+
+.home-page .location-prompt {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing);
+  min-height: 56px;
+  margin-block-start: calc(var(--spacing) * 4);
+  padding: 0 0 0 calc(var(--spacing) * 3);
+  border-radius: var(--radius-editorial-card);
+  overflow: visible;
   background: var(--color-editorial-blush);
-  color: var(--color-primary);
+  color: var(--color-editorial-plum);
 }
-.home-page .location-prompt-actions { min-block-size: 44px; }
-.location-title { font: 800 var(--text-reading)/1.2 var(--font-heading); }
-.location-dismiss { position: absolute; inset: calc(var(--spacing) * 1) calc(var(--spacing) * 1) auto auto; z-index: 1; color: inherit; }
+.home-page .location-prompt-copy,
+.home-page .location-prompt-actions {
+  align-items: center;
+  gap: var(--spacing);
+  padding: 0;
+}
+.home-page .location-prompt-actions { flex: 1; justify-content: flex-end; }
+.home-page .location-prompt-icon { width: auto; height: auto; background: none; color: inherit; }
+.location-title { font: 800 .8125rem/1.2 var(--font-heading); }
+.home-page .location-dismiss { flex: none; color: inherit; }
+.home-page .location-prompt-actions button { font-size: .75rem; color: inherit; }
+.home-page .location-gps { position: relative; border-color: transparent; background: none; padding-inline: calc(var(--spacing) * 2); }
+.home-page .location-gps::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--spacing) * 1.5) 0;
+  border: 1px solid color-mix(in srgb, var(--color-editorial-plum) 55%, var(--color-editorial-blush));
+  border-radius: inherit;
+  pointer-events: none;
+}
+.home-page .location-area {
+  padding-inline: var(--spacing);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.home-page .location-prompt button:hover { background: color-mix(in srgb, var(--color-surface) 65%, transparent); }
+
+@media (width < 64rem) {
+  .home-row[data-kind="products"] > .catalog-card { width: calc(var(--spacing) * 40); }
+  .app-shell:has(.home-page) .shell-header > .header-search { margin-block: calc(var(--spacing) * 2); }
+}
+@media (width >= 64rem) {
+  .home-page .category-shortcuts { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .home-page .location-prompt { padding-inline-start: calc(var(--spacing) * 4); }
+  .home-page .location-prompt-actions { gap: calc(var(--spacing) * 3); }
+}
 </style>
     <title>tibu — local homegrown businesses</title>
     <!-- Fonts are self-hosted via Fontsource (src/index.css, D40). -->

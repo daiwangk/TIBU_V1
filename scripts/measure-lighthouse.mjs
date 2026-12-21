@@ -59,19 +59,36 @@ function photoFixtures() {
         });
         businesses.forEach((business, index) => {
           if (index % 5 !== 4) business.logoUrl = existingPhotos[index % existingPhotos.length];
-        });`;
+        });
+        if (new URLSearchParams(location.search).has('empty-home')) {
+          products.length = 0;
+          businesses.length = 0;
+        }`;
     },
   };
 }
 
-async function buildFixture(root, outDir, photos = false) {
+function lazyCategoryIcons() {
+  return {
+    name: 'category-icon-loading-experiment',
+    enforce: 'pre',
+    transform(source, id) {
+      if (!id.replaceAll('\\', '/').endsWith('/src/components/CategoryArt.jsx')) return;
+      const variant = source.replace('<img src={src}', '<img loading="lazy" src={src}');
+      if (variant === source) throw new Error('Could not apply the category icon loading experiment.');
+      return variant;
+    },
+  };
+}
+
+async function buildFixture(root, outDir, fixturePlugin) {
   process.env.VITE_FEATURES_GRIEVANCE = 'true';
   const requireFromCheckout = createRequire(resolve(root, 'package.json'));
   const { build } = await import(pathToFileURL(requireFromCheckout.resolve('vite')));
   await build({
     root: resolve(root),
     envDir: false,
-    ...(photos ? { plugins: [photoFixtures()] } : {}),
+    ...(fixturePlugin ? { plugins: [fixturePlugin] } : {}),
     logLevel: 'error',
     define: {
       'import.meta.env.PROD': 'false',
@@ -206,10 +223,18 @@ async function captureComparisons(browser, directory, beforeServer, afterServer)
           ['home', '/', '.category-tile'],
           ['search', '/search?q=candle', '.product-link'],
           ['category', '/category/handmade', '.discovery-products article'],
+          ['product', '/p/aura-candles-vanilla-soy-candle', '.product-info h1'],
+          ['home-empty', '/?empty-home=1', '.home-new-products .home-empty'],
         ]) {
           await page.goto(`http://127.0.0.1:${server.address().port}${path}`, { waitUntil: 'networkidle0' });
           await page.waitForSelector(ready, { visible: true });
           if (name === 'home') await page.waitForFunction(() => document.querySelectorAll('.home-row article').length >= 12);
+          if (name === 'home-empty' && label === 'after') {
+            const heights = await page.$eval('.home-empty', cards => cards.map(card => card.offsetHeight));
+            if (heights.length !== 2 || heights.some(height => height < 88 || height > 100)) {
+              throw new Error('Expected two compact Home empty cards: ' + heights.join(', '));
+            }
+          }
           await page.evaluate(async () => {
             await document.fonts.ready;
             await Promise.all([...document.images].filter(img => img.loading !== 'lazy').map(img => img.decode().catch(() => {})));
@@ -254,8 +279,15 @@ async function checkCategoryLayout(page, origin, widths) {
           const tiles = [...document.querySelectorAll('.category-tile')];
           if (tiles.map(a => a.pathname.split('/').pop()).join() !== 'desserts,handmade,crochet,jewellery,fashion,gifts') return 'tile order';
           if (tiles.some(a => a.offsetHeight < 44 || a.offsetWidth < 44 || a.scrollWidth > a.clientWidth + 1)) return 'tile sizing';
+          if (tiles.some(tile => tile.hasAttribute('data-selected') || tile.hasAttribute('aria-current'))) return 'Home tile selection';
           const link = document.querySelector('.category-heading a');
-          if (!link || link.href !== document.querySelector('section[aria-label="Available today"] a.section-link')?.href) return 'availability link';
+          if (!link || link.href !== document.querySelector('.hero-action')?.href || link.textContent.trim() !== 'See all') return 'category link';
+          const hero = document.querySelector('.home-hero').getBoundingClientRect();
+          const art = document.querySelector('.hero-market').getBoundingClientRect();
+          if (art.left < hero.left || art.right > hero.right || art.bottom > hero.bottom) return 'hero art clipped';
+          if (scale === 100 && innerWidth < 768 && (hero.height > 200 || art.width < 120 || art.width > 140)) return 'mobile hero sizing';
+          const tagline = document.querySelector('.header-tagline');
+          if (tagline && (tagline.scrollWidth > tagline.clientWidth || tagline.getBoundingClientRect().bottom > document.querySelector('.header-search').getBoundingClientRect().top)) return 'brand tagline overflow';
         }, size);
         if (layoutIssue) throw new Error(`${route} ${width}px ${size}% text: ${layoutIssue}`);
       }
@@ -324,14 +356,18 @@ function format([lcp, cls, tbt]) {
 const scratch = await mkdtemp(join(tmpdir(), 'tibu-lighthouse-'));
 const base = join(scratch, 'base');
 const head = join(scratch, 'head');
+const lazyIcons = join(scratch, 'lazy-icons');
 const baseServer = staticServer(base);
 const headServer = staticServer(head);
+const lazyIconServer = staticServer(lazyIcons);
 let chrome;
 try {
   await buildFixture(baseDirectory, base);
   await buildFixture(headDirectory, head);
+  await buildFixture(headDirectory, lazyIcons, lazyCategoryIcons());
   await listen(baseServer);
   await listen(headServer);
+  await listen(lazyIconServer);
   chrome = await launch({
     chromeFlags: [
       '--headless=new',
@@ -366,9 +402,10 @@ try {
       after.push(current.data);
       environment = current;
     }
-    for (let run = 1; run <= 3; run++) {
+    for (let run = 1; name === 'Home' && run <= 3; run++) {
       const samples = {};
-      const order = run % 2 ? [['main', baseServer], ['PR', headServer]] : [['PR', headServer], ['main', baseServer]];
+      const order = [['main', baseServer], ['PR', headServer], ['lazyIcons', lazyIconServer]];
+      if (run % 2 === 0) order.reverse();
       for (const [label, server] of order) samples[label] = await navigate(server, chrome, route, 'devtools');
       const { main: networkBefore, PR: networkAfter } = samples;
       console.log(JSON.stringify({ route: name, mode: 'devtools', run,
@@ -377,6 +414,12 @@ try {
         mainLcpNode: networkBefore.lcpNode, prLcpNode: networkAfter.lcpNode,
         mainPhases: networkBefore.lcpPhases, prPhases: networkAfter.lcpPhases,
         ...(run === 1 ? { mainRequests: networkBefore.requests, prRequests: networkAfter.requests } : {}) }));
+      const iconRequests = ({ requests }) => requests.filter(({ file }) =>
+        /\/(?:desserts|handmade|crochet|jewellery|fashion|gifts)-[^/]+\.webp$/.test(file));
+      console.log(JSON.stringify({ route: name, mode: 'category-icon-experiment', run,
+        eager: networkAfter.data, lazy: samples.lazyIcons.data,
+        eagerRequests: iconRequests(networkAfter), lazyRequests: iconRequests(samples.lazyIcons),
+        lazyLcpNode: samples.lazyIcons.lcpNode }));
     }
     summaries.push(`| ${name} | ${format(median(before))} | ${format(median(after))} |`);
   }
@@ -392,8 +435,8 @@ try {
     if (process.env.TIBU_DISCOVERY_SCREENSHOTS) {
       const photoBefore = join(scratch, 'photo-before');
       const photoAfter = join(scratch, 'photo-after');
-      await buildFixture(beforeDirectory, photoBefore, true);
-      await buildFixture(headDirectory, photoAfter, true);
+      await buildFixture(beforeDirectory, photoBefore, photoFixtures());
+      await buildFixture(headDirectory, photoAfter, photoFixtures());
       const beforeServer = staticServer(photoBefore);
       const afterServer = staticServer(photoAfter);
       try {
@@ -413,5 +456,6 @@ try {
   await chrome?.kill();
   baseServer.close();
   headServer.close();
+  lazyIconServer.close();
   await rm(scratch, { recursive: true, force: true });
 }

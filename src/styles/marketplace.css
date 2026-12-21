@@ -29,12 +29,22 @@
   margin: 12px var(--spacing-screen);
   height: 116px;
   border-radius: var(--radius-editorial-card);
-  box-shadow: var(--shadow-editorial-md);
-  padding-inline: clamp(12px, 4vw, 48px) calc(var(--spacing-screen) + var(--spacing-icon-xl) * 1.75);
-  background: radial-gradient(ellipse at 88% 12%, var(--color-surface), transparent 55%), var(--tint);
+  box-shadow: var(--shadow-editorial-sm);
+  padding-inline: clamp(12px, 4vw, 48px) calc(var(--spacing-screen) + var(--spacing) * 21);
+  background: linear-gradient(105deg, var(--tint), color-mix(in srgb, var(--tint) 55%, var(--color-editorial-cream)));
   color: var(--color-ink);
 }
-.category-banner img { position: absolute; inset-inline-end: var(--spacing-screen); width: calc(var(--spacing-icon-xl) * 1.55); height: auto; border-radius: 24%; }
+.category-banner-art {
+  position: absolute;
+  inset-inline-end: var(--spacing-screen);
+  display: grid;
+  place-items: center;
+  width: calc(var(--spacing) * 18);
+  aspect-ratio: 1;
+  border-radius: var(--radius-editorial-card);
+  background: var(--tint);
+}
+.category-banner-art img { width: calc(var(--spacing) * 14); height: auto; }
 .category-banner-title { font: 900 1.5rem/1.12 var(--font-heading); color: var(--color-primary); text-transform: capitalize; }
 .category-banner-tagline { margin-top: .25rem; font-size: var(--text-meta); line-height: 1.25; }
 @media (width >= 48rem) {
@@ -51,12 +61,14 @@
   width: min(100% - 2 * var(--spacing-screen), 34rem);
   margin-inline: auto;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-card-lg);
-  background: var(--color-lavender);
+  border-radius: var(--radius-editorial-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-editorial-sm);
   padding: 1.5rem;
   overflow-wrap: anywhere;
 }
 .marketplace-empty .section-heading { font-size: var(--text-section-title); }
+.marketplace-saved .marketplace-results { padding-block-start: calc(var(--spacing) * 3); }
 
 .product-detail .gallery-frame { border-radius: var(--radius-card-lg); box-shadow: var(--shadow-marketplace-card); }
 .product-detail .gallery-track { border-radius: inherit; }

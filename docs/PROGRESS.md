@@ -22,6 +22,12 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 21 Dec 2026 — PR #112 phone review, Option A
+
+- Inset Home hero, pale location strip, unselected category tiles, compact product and business empty states, and a cream catalogue treatment. Production stays at its existing release while the draft is reviewed.
+- The frontend workflow compares the final preview with the preceding draft at 390 and 1280 px, and records the mobile LCP comparison and the Home icon loading experiment.
+
+
 ### 2026-12-20 — Domain and Home release preflight
 - Verified that the apex serves Tibu over HTTPS and that `www.thetibu.in` redirects to it. The release owner confirmed that `main` deploys there with the Release 1 flags enabled.
 - Confirmed that Crochet is active on the production catalog. The Home shortcut and row appear only after the shared Available today query returns eligible products. Phone preview review is required before the Home PR merges.

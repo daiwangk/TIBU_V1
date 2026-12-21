@@ -12,6 +12,7 @@ import ErrorState from '../../components/ui/ErrorState';
  *   title: string,
  *   icon?: React.ReactNode,
  *   subtitle?: string,
+ *   className?: string,
  *   viewAllTo?: string,
  *   kind?: 'products' | 'businesses',
  *   query: { data?: T[], isPending: boolean, isError: boolean, refetch: () => unknown },
@@ -25,6 +26,7 @@ export default function HomeSection({
   title,
   icon,
   subtitle,
+  className = '',
   viewAllTo,
   kind = 'products',
   query,
@@ -50,7 +52,7 @@ export default function HomeSection({
   }
 
   return (
-    <section aria-label={title} className="home-section">
+    <section aria-label={title} className={`home-section ${className}`}>
       <SectionHeader title={title} icon={icon} subtitle={subtitle} viewAllTo={hasData ? viewAllTo : undefined} />
       {body}
     </section>

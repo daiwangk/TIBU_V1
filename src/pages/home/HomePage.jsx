@@ -27,9 +27,7 @@ export default function HomePage() {
           <SectionHeader
             className="category-heading"
             title="Shop by category"
-            subtitle="Shop local"
-            viewAllLabel="Available today"
-            viewAllTo={today.isSuccess && today.data.length ? todayUrl : undefined}
+            viewAllTo="/search?tab=products"
           />
           <CategoryShortcuts />
         </section>

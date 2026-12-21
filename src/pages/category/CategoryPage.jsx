@@ -204,7 +204,7 @@ export default function CategoryPage() {
       <PageHeader title={tagline ? 'Shop by category' : category.name} titleAs={tagline ? 'p' : 'h1'} fallbackTo="/" actions={<LocationChip />} />
       {tagline && (
         <section key="category-banner" className="category-banner" data-tint={slug}>
-          <CategoryArt slug={slug} />
+          <span className="category-banner-art category-mark"><CategoryArt slug={slug} /></span>
           <div key="banner-copy">
             <h1 className="category-banner-title">{category.name}</h1>
             <p className="category-banner-tagline">{tagline}</p>

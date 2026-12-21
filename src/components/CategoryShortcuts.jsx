@@ -8,14 +8,6 @@ import CategoryArt from './CategoryArt';
 
 const SKELETON_COUNT = 6;
 
-// Remember the last tile opened when the shopper returns with Back.
-let lastOpened;
-function rememberTile(event) {
-  if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-    lastOpened = event.currentTarget.dataset.tint;
-  }
-}
-
 export default function CategoryShortcuts() {
   const { data, isPending, isError, refetch } = useCategories();
 
@@ -55,9 +47,8 @@ export default function CategoryShortcuts() {
     <section aria-label="Categories" className="w-full min-w-0">
       <HorizontalScroller className="category-shortcuts py-1">
         {tiles.map(({ slug, name }) => (
-          <Link key={slug} to={`/category/${slug}`} className="category-tile"
-            onClick={rememberTile} data-tint={slug} data-selected={slug === lastOpened || undefined}>
-            <span className="category-disc">
+          <Link key={slug} to={`/category/${slug}`} className="category-tile" data-tint={slug}>
+            <span className="category-disc category-mark">
               <CategoryArt slug={slug} />
             </span>
             <span className="category-label">{name}</span>

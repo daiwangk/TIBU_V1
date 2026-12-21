@@ -123,7 +123,7 @@
 }
 
 .header-tagline {
-  @apply -mt-1 w-full;
+  @apply -mt-1 w-full text-base leading-tight text-primary;
 }
 
 .header-action {

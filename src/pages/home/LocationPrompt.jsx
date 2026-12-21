@@ -49,23 +49,23 @@ export default function LocationPrompt() {
           aria-label="Find businesses near you"
           className="location-prompt"
         >
-          <IconButton label="Dismiss" onClick={markAsked} className="location-dismiss">
-            <X size={18} strokeWidth={1.75} aria-hidden="true" />
-          </IconButton>
           <div className="location-prompt-copy">
             <span className="location-prompt-icon">
-              <MapPin size={20} strokeWidth={1.75} aria-hidden="true" />
+              <MapPin size={16} strokeWidth={1.75} aria-hidden="true" />
             </span>
-            <h2 className="location-title">See what&apos;s near you</h2>
+            <h2 className="location-title">Near you?</h2>
           </div>
           <div className="location-prompt-actions">
-            <Button loading={locating} onClick={handleGps}>
+            <Button size="sm" variant="secondary" loading={locating} onClick={handleGps} className="location-gps">
               Use my location
             </Button>
-            <Button variant="secondary" onClick={handleChooseArea}>
+            <Button size="sm" variant="ghost" onClick={handleChooseArea} className="location-area">
               Choose area
             </Button>
           </div>
+          <IconButton label="Dismiss" onClick={markAsked} className="location-dismiss">
+            <X size={17} strokeWidth={1.75} aria-hidden="true" />
+          </IconButton>
         </section>
       )}
       <AreaPickerSheet open={pickerOpen} onClose={() => setPickerOpen(false)} notice={notice} />

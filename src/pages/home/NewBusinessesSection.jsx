@@ -15,8 +15,6 @@ export default function NewBusinessesSection() {
   return (
     <HomeSection kind="businesses"
       title="New businesses"
-      icon={<Store size={20} strokeWidth={1.75} />}
-      subtitle="Fresh on Tibu"
       viewAllTo="/search?tab=businesses&sort=newest"
       query={query}
       skeleton={<BusinessRowSkeleton />}
@@ -24,8 +22,6 @@ export default function NewBusinessesSection() {
       empty={{
         icon: <Store size={28} strokeWidth={1.75} aria-hidden="true" />,
         title: 'No new businesses yet',
-        text: 'Meet the local shops already on Tibu.',
-        action: { label: 'Explore Tibu', to: '/search' },
       }}
       renderItem={(b, index) => (
         <BusinessCard
