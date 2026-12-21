@@ -18,6 +18,7 @@
 .home-section .section-header { min-height: 44px; }
 .home-page > .home-section { padding-block: calc(var(--spacing) * 3); }
 .home-page > .home-new-products { margin-block-start: calc(var(--spacing) * 3); }
+.home-page > footer { margin-block-start: auto; }
 
 .category-shortcuts { gap: calc(var(--spacing) * 4); }
 .category-tile, .category-tile-skeleton {
@@ -84,11 +85,11 @@
   gap: var(--spacing);
   padding: 0;
 }
-.home-page .location-prompt-actions { flex: 1; justify-content: flex-end; }
+.home-page .location-prompt-actions { flex: 1; min-width: 0; flex-wrap: nowrap; justify-content: flex-end; }
 .home-page .location-prompt-icon { width: auto; height: auto; background: none; color: inherit; }
 .location-title { font: 800 .8125rem/1.2 var(--font-heading); }
 .home-page .location-dismiss { flex: none; color: inherit; }
-.home-page .location-prompt-actions button { font-size: .75rem; color: inherit; }
+.home-page .location-prompt-actions button { min-width: 44px; font-size: .75rem; color: inherit; }
 .home-page .location-gps { position: relative; border-color: transparent; background: none; padding-inline: calc(var(--spacing) * 2); }
 .home-page .location-gps::after {
   content: '';

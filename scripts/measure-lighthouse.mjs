@@ -285,7 +285,9 @@ async function checkCategoryLayout(page, origin, widths) {
           const hero = document.querySelector('.home-hero').getBoundingClientRect();
           const art = document.querySelector('.hero-market').getBoundingClientRect();
           if (art.left < hero.left || art.right > hero.right || art.bottom > hero.bottom) return 'hero art clipped';
-          if (scale === 100 && innerWidth < 768 && (hero.height > 200 || art.width < 120 || art.width > 140)) return 'mobile hero sizing';
+          if (scale === 100 && innerWidth < 768 && (hero.height > 200 || Math.round(art.width) < 120 || Math.round(art.width) > 140)) {
+            return `mobile hero sizing: ${hero.height}px high, illustration ${art.width}px wide`;
+          }
           const tagline = document.querySelector('.header-tagline');
           if (tagline && (tagline.scrollWidth > tagline.clientWidth || tagline.getBoundingClientRect().bottom > document.querySelector('.header-search').getBoundingClientRect().top)) return 'brand tagline overflow';
         }, size);

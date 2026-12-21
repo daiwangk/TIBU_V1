@@ -17,7 +17,7 @@
 }
 
 @layer components {
-  .home-page { @apply flex min-w-0 flex-col pb-12; }
+  .home-page { @apply flex min-w-0 flex-col pb-12; min-height: 100svh; }
 
   .home-hero {
     @apply relative isolate mx-screen grid min-w-0 items-center px-screen;
@@ -28,13 +28,19 @@
     border-radius: var(--radius-editorial-card);
     background: linear-gradient(116deg, var(--color-editorial-plum) 13%, var(--color-editorial-magenta));
   }
-  .hero-copy { @apply flex min-w-0 flex-col gap-2; }
+  .hero-copy { @apply flex min-w-0 flex-col gap-1; }
   .hero-copy h1 {
     @apply font-heading leading-[1.04] font-black text-primary-fg;
-    font-size: clamp(1.625rem, 7.2vw, 1.8125rem);
+    font-size: clamp(1.5rem, 6.8vw, 1.8125rem);
     letter-spacing: -.035em;
   }
   .hero-description { @apply max-w-md text-sm leading-tight text-primary-fg; }
+
+  @media (width < 48rem) {
+    .hero-copy h1 { margin-inline-end: calc(var(--spacing) * -6); }
+    .hero-copy h1 span { display: block; }
+    .hero-description { min-block-size: 2lh; }
+  }
   .hero-action {
     @apply inline-flex min-h-11 items-center rounded-full bg-editorial-coral px-4 py-2 text-center text-sm font-bold text-ink press-feedback;
   }
@@ -47,6 +53,7 @@
       @apply gap-8 px-10 py-8;
       grid-template-columns: minmax(0, 1fr) minmax(10rem, 32%);
     }
+    .hero-copy { gap: calc(var(--spacing) * 2); }
     .hero-copy h1 { font-size: var(--text-editorial-hero); max-width: 19ch; }
     .hero-market { @apply ml-auto; max-width: 19rem; }
   }

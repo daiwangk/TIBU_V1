@@ -4,7 +4,7 @@ export default function HomeHero() {
   return (
     <section aria-labelledby="home-title" className="home-hero">
       <div className="hero-copy">
-        <h1 id="home-title">Find your local favourites</h1>
+        <h1 id="home-title"><span>Find your local </span><span>favourites</span></h1>
         <p className="hero-description">
           Discover small shops and makers near you.
         </p>
