@@ -23,6 +23,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
+          ref: eeb41dc3b85f4064b1d1aeb5913d4a6617990422
           path: head
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -54,7 +55,7 @@ jobs:
           TIBU_DISCOVERY_SCREENSHOTS: ${{ runner.temp }}/discovery-screenshots
         run: |
           set -o pipefail
-          sed -i -e 's/of routes) {/of []) {/' -e '/environment.version/d' head/scripts/measure-lighthouse.mjs
+          sed -i -e 's/of routes) {/of []) {/' -e '/environment.version/d' -e '/^  await smokeTest(headServer, chrome);$/d' -e '/^    await verifyOverlays(headDirectory, browser);/i\    await smokeTest(headServer, chrome);' head/scripts/measure-lighthouse.mjs
           node head/scripts/measure-lighthouse.mjs "$RUNNER_TEMP/tibu-lighthouse" base head before | tee "$RUNNER_TEMP/tibu-lighthouse-comparison.md"
           cat "$RUNNER_TEMP/tibu-lighthouse-comparison.md" >> "$GITHUB_STEP_SUMMARY"
         shell: bash
