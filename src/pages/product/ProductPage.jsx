@@ -29,7 +29,6 @@ import { useMyBusiness } from '../../queries/seller.js';
 import ProductDetailsList from './ProductDetailsList';
 import ProductSkeleton from './ProductSkeleton';
 import { marketplaceQuotes } from '../../lib/quotePreview.js';
-import MarketplaceStyles from '../../components/MarketplaceStyles';
 
 const QuoteRequestSheet = lazy(() => import('./QuoteRequestSheet.jsx'));
 
@@ -110,7 +109,6 @@ export default function ProductPage() {
       <PageHeader title="Tibu" titleAs="p" fallbackTo="/" actions={headerActions} />
 
       <main className="product-detail">
-        <MarketplaceStyles />
         {/* Image Gallery */}
         <div className="detail-media">
           <ImageGallery images={product.images} name={product.name} imageFallback={<CategoryImageArt categorySlug={product.categorySlug} />} />

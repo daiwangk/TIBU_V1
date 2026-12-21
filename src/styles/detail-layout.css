@@ -32,3 +32,88 @@
     .business-panel { @apply px-0 pt-4; grid-area: 4 / 1 / 5 / -1; }
   }
 }
+
+.app-shell:has(:is(.product-detail, .business-detail)) { background: var(--color-bg); }
+
+.product-detail .gallery-frame { border-radius: var(--radius-card-lg); box-shadow: var(--shadow-marketplace-card); }
+.product-detail .gallery-track { border-radius: inherit; }
+.product-detail .gallery-thumbnails button {
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  border-radius: var(--radius-btn);
+  background: var(--color-surface);
+}
+.product-detail .gallery-thumbnails button:active { background: var(--color-home-accent); }
+.product-detail .gallery-thumbnails button > span { margin: 2px; border-radius: inherit; overflow: hidden; }
+.product-info { display: flex; flex-direction: column; gap: 1.5rem; }
+.product-info > * { margin-block: 0; }
+.product-info .product-detail-price { font-size: clamp(2rem, 3vw, 2.75rem); line-height: 1.1; }
+.product-info .section-heading { font-size: var(--text-section-title); }
+.product-seller {
+  display: grid;
+  gap: .75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card-lg);
+  background: var(--color-surface);
+  padding: 1rem;
+}
+.product-seller-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.product-seller-link { display: flex; min-width: 0; align-items: center; gap: .75rem; border-radius: var(--radius-btn); }
+.product-review-link { display: inline-flex; min-height: 2.75rem; align-items: center; border-radius: var(--radius-btn); padding-inline: .5rem; }
+.product-review-link:hover { background: var(--color-lavender); }
+.product-review-link:active { background: var(--color-home-accent); }
+.marketplace-contact { box-shadow: var(--shadow-marketplace-card); }
+.contact-heading { display: none; }
+
+.marketplace-contact .bg-primary:not([disabled], [aria-disabled="true"]):is(:hover, :active) {
+  background: var(--color-home-accent);
+  color: var(--color-ink);
+  opacity: 1;
+}
+.business-detail .business-banner { overflow: visible; border-radius: var(--radius-card-lg); background: var(--color-lavender); }
+.business-banner-media { height: 100%; overflow: hidden; border-radius: inherit; }
+.business-banner-logo {
+  position: absolute;
+  inset-inline-start: 1.25rem;
+  inset-block-end: -1.25rem;
+  box-shadow: var(--shadow-marketplace-card);
+  outline: 4px solid var(--color-surface);
+}
+.business-detail .business-tabs [role="tablist"] {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+.business-tabs [role="tab"]::after { display: none; }
+.business-tabs [role="tablist"]::after {
+  content: '';
+  position: absolute;
+  inset: auto auto 0 0;
+  width: calc(100% / 3);
+  height: 3px;
+  border-radius: var(--radius-btn);
+  background: var(--color-primary);
+  pointer-events: none;
+}
+.business-tabs [role="tablist"]:has([role="tab"]:nth-child(2)[aria-selected="true"])::after { transform: translateX(100%); }
+.business-tabs [role="tablist"]:has([role="tab"]:nth-child(3)[aria-selected="true"])::after { transform: translateX(200%); }
+
+@media (width < 64rem) {
+  .product-detail .detail-media { padding-inline: .75rem; }
+  .business-detail .business-header { padding-top: .75rem; }
+  .business-detail .business-banner { width: auto; margin-inline: var(--spacing-screen); }
+  .business-detail .business-info { margin: 0; padding-top: 2rem; }
+}
+
+@media (width >= 64rem) {
+  .product-detail { grid-template-columns: minmax(0, 1.23fr) minmax(0, 1fr); }
+  .product-info { gap: 2rem; }
+  .business-detail .business-panel { padding-inline: 0; }
+  .marketplace-contact { border-radius: var(--radius-card-lg); background: var(--color-lavender); }
+  .contact-heading { display: block; margin-bottom: .25rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .business-tabs [role="tablist"]::after { transition: transform var(--motion-standard) var(--ease-ui); }
+}

@@ -291,11 +291,11 @@ async function verifyDetailStyleRetention(page, origin) {
       await page.waitForFunction(() => window.discoveryFixture?.held &&
         document.querySelector('main[aria-busy="true"] .detail-contact') &&
         [...document.styleSheets].some(sheet =>
-          /\/marketplace(?:styles-|-|\.css)/i.test(sheet.href ?? sheet.ownerNode?.dataset.viteDevId ?? '')));
+          /\/detail-layout(?:-|\.css)/i.test(sheet.href ?? sheet.ownerNode?.dataset.viteDevId ?? '')));
       const loadingHeight = await page.evaluate(async () => {
         await document.fonts.ready;
         window.discoveryFixture.detailSheet = [...document.styleSheets].find(sheet =>
-          /\/marketplace(?:styles-|-|\.css)/i.test(sheet.href ?? sheet.ownerNode?.dataset.viteDevId ?? ''));
+          /\/detail-layout(?:-|\.css)/i.test(sheet.href ?? sheet.ownerNode?.dataset.viteDevId ?? ''));
         const height = document.querySelector('.detail-contact').getBoundingClientRect().height;
         window.discoveryFixture.release();
         return height;
