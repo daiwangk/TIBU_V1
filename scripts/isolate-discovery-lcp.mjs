@@ -143,10 +143,10 @@ try {
     await listen(servers[variant]);
   }
   chrome = await launch({ chromeFlags: ['--headless=new', '--disable-background-networking', '--disable-dev-shm-usage', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1', '--no-sandbox'] });
-  for (const [name, route] of routes.filter(([name]) => ['Category', 'Product'].includes(name))) {
-    const applicable = Object.keys(variants).filter(key => key !== (name === 'Category' ? 'no-detail-fallback' : 'no-banner-image'));
-    for (const method of ['simulate', 'devtools']) {
-      for (let run = 1; run <= (method === 'simulate' ? 3 : 1); run++) {
+  for (const [name, route] of routes.filter(([name]) => name === 'Category')) {
+    const applicable = Object.keys(variants).filter(key => key !== 'draft');
+    for (const method of ['devtools']) {
+      for (let run = 1; run <= 5; run++) {
         for (const variant of run % 2 ? applicable : [...applicable].reverse()) {
           const result = await navigate(servers[variant], chrome, route, method);
           const requests = run === 1 ? result.requests.filter(r => /\.css$|\.webp$|\.jpg$|\.svg$|ProductPage|CategoryPage|CategoryArt|CategoryFallback|index-.*\.js|jsx-runtime|createLucideIcon|woff2/.test(r.file)) : undefined;
