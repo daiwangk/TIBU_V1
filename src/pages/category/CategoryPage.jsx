@@ -126,6 +126,7 @@ export default function CategoryPage() {
     setParam('price', v || null);
   }
 
+  // Keep the keyed banner and title mounted when the loading content is replaced.
   // ── Loading state ──
   if (catPending || (category && categoriesPending)) {
     return (
@@ -134,9 +135,9 @@ export default function CategoryPage() {
         <h1 className="sr-only">Loading category</h1>
         <div className="h-14 bg-surface border-b border-border animate-pulse" aria-hidden="true" />
         {tagline && (
-          <section aria-hidden="true" className="category-banner" data-tint={slug}>
-            <div>
-              <p className="category-banner-title">{slug}</p>
+          <section key="category-banner" aria-hidden="true" className="category-banner" data-tint={slug}>
+            <div key="banner-copy">
+              <h1 className="category-banner-title">{slug.charAt(0).toUpperCase() + slug.slice(1)}</h1>
               <p className="category-banner-tagline">{tagline}</p>
             </div>
           </section>
@@ -202,9 +203,9 @@ export default function CategoryPage() {
       <MarketplaceStyles />
       <PageHeader title={tagline ? 'Shop by category' : category.name} titleAs={tagline ? 'p' : 'h1'} fallbackTo="/" actions={<LocationChip />} />
       {tagline && (
-        <section className="category-banner" data-tint={slug}>
+        <section key="category-banner" className="category-banner" data-tint={slug}>
           <CategoryArt slug={slug} />
-          <div>
+          <div key="banner-copy">
             <h1 className="category-banner-title">{category.name}</h1>
             <p className="category-banner-tagline">{tagline}</p>
           </div>

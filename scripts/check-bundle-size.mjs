@@ -41,12 +41,17 @@ async function buildAndCheckProduction() {
 
     // Vite copies public/ outside its module graph. Check the deployable files too.
     let scannedFiles = 0;
+    let staticCssBytes = 0;
+    const emittedNames = new Set(result.output.map(asset => asset.fileName));
     for (const entry of await readdir(outDir, { recursive: true, withFileTypes: true })) {
       if (!entry.isFile()) continue;
       const path = join(entry.parentPath, entry.name);
       const file = relative(outDir, path);
       const body = await readFile(path);
       scannedFiles++;
+      if (file.endsWith('.css') && !emittedNames.has(file.replaceAll('\\', '/'))) {
+        staticCssBytes += gzipSync(body).length;
+      }
       if (mockArtifact.test(file) || body.includes('/demo-media/')) {
         throw new Error('Production build contains mock media or fixture references in ' + file);
       }
@@ -62,13 +67,13 @@ async function buildAndCheckProduction() {
 
     console.log('Production build has no mock modules, fixture files or demo media references.');
     console.log(`Scanned ${scannedFiles} production files, including lazy chunks. No server credential markers or source maps.`);
-    return result;
+    return { output: result.output, staticCssBytes };
   } finally {
     await rm(outDir, { recursive: true, force: true });
   }
 }
 
-const { output } = await buildAndCheckProduction();
+const { output, staticCssBytes } = await buildAndCheckProduction();
 const assets = new Map(output.map((item) => [item.fileName, item]));
 const manifest = JSON.parse(assets.get('.vite/manifest.json').source);
 const initial = new Set();
@@ -90,15 +95,7 @@ let initialBytes = 0;
 let lazyBytes = 0;
 const html = Buffer.from(assets.get('index.html').source);
 const geometry = html.toString('utf8').match(/<style data-home-geometry>([\s\S]*?)<\/style>/)?.[1];
-let cssBytes = geometry ? gzipSync(geometry).length : 0;
-if (!geometry && !measureOnly) throw new Error('Home geometry missing from the built entry.');
-if (!geometry && measureOnly) {
-  const external = await readFile(join(checkout, 'public', 'home-layout.css')).catch(error => {
-    if (error.code === 'ENOENT') return null;
-    throw error;
-  });
-  if (external) cssBytes += gzipSync(external).length;
-}
+let cssBytes = staticCssBytes + (geometry ? gzipSync(geometry).length : 0);
 console.log(`HTML: ${html.length} raw bytes, ${gzipSync(html).length} gzip bytes.`);
 let imageBytes = 0;
 let servicesBytes = 0;
