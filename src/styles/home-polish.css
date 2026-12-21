@@ -32,15 +32,7 @@
 .home-categories .category-heading .section-heading,
 .home-categories .category-heading .section-heading + p { color: inherit; }
 .home-categories .category-heading .section-link { background: var(--color-editorial-coral); color: var(--color-ink); }
-.home-section .section-link {
-  margin: 0;
-  padding-inline: calc(var(--spacing) * 3);
-  border-radius: var(--radius-editorial-pill);
-  background: var(--color-editorial-blush);
-  color: var(--color-primary);
-}
 .home-section .section-link:is(:hover, :active) { background: var(--color-primary); color: var(--color-primary-fg); }
-.home-section .section-link > svg { display: none; }
 .home-page > .home-section:nth-of-type(even) { background: var(--color-editorial-blush); }
 
 .home-page .location-prompt {

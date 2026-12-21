@@ -98,3 +98,12 @@
 @media (width < 48rem) {
   .home-hero .hero-market { transform: translateY(calc(var(--spacing) * 22 + 10%)); }
 }
+.home-section .section-link > svg { display: none; }
+.home-section .section-link {
+  margin: 0;
+  padding-inline: calc(var(--spacing) * 3);
+  border-radius: var(--radius-editorial-pill);
+  background: var(--color-editorial-blush);
+  color: var(--color-primary);
+}
+.home-page .location-prompt-actions { min-block-size: 44px; }

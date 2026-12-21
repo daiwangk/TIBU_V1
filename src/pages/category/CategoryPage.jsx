@@ -55,7 +55,7 @@ export default function CategoryPage() {
   useRouteTitle(category?.name);
 
   // All categories — to find children of this category
-  const { data: allCategories } = useCategories();
+  const { data: allCategories, isPending: categoriesPending } = useCategories();
 
   // Children of this category
   const children = (allCategories ?? []).filter((c) => c.parentSlug === slug);
@@ -127,7 +127,7 @@ export default function CategoryPage() {
   }
 
   // ── Loading state ──
-  if (catPending) {
+  if (catPending || (category && categoriesPending)) {
     return (
       <main className="flex min-w-0 w-full flex-col" aria-busy="true">
         <MarketplaceStyles />
