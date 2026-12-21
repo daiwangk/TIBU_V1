@@ -56,10 +56,7 @@ export default function LocationPrompt() {
             <span className="location-prompt-icon">
               <MapPin size={20} strokeWidth={1.75} aria-hidden="true" />
             </span>
-            <div className="flex flex-col gap-0.5">
-              <h2 className="location-title">See what&apos;s near you</h2>
-              <p className="location-description">Find homegrown sellers close to you.</p>
-            </div>
+            <h2 className="location-title">See what&apos;s near you</h2>
           </div>
           <div className="location-prompt-actions">
             <Button loading={locating} onClick={handleGps}>

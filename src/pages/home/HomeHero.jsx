@@ -10,11 +10,9 @@ export default function HomeHero() {
         </p>
         <Link to="/search?tab=products" className="hero-action self-start">Browse products</Link>
       </div>
-      <span className="hero-decoration" aria-hidden="true">
-        <svg className="hero-market" viewBox="0 0 320 240" aria-hidden="true" focusable="false">
-          <use href="/home-market.svg#market" />
-        </svg>
-      </span>
+      <svg className="hero-market" viewBox="0 0 320 240" aria-hidden="true" focusable="false">
+        <use href="/home-market.svg#market" />
+      </svg>
     </section>
   );
 }

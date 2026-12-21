@@ -29,7 +29,7 @@ export default function ProductCard({ product, variant = 'grid', action, classNa
   } = product;
 
   return (
-    <article className={`catalog-card relative shrink-0 snap-start ${variant === 'row' ? 'w-40' : 'w-full'} ${className}`}>
+    <article className={`catalog-card shrink-0 snap-start ${variant === 'row' ? 'w-40' : 'w-full'} ${className}`}>
       <Link
         to={`/p/${id}`}
         className="product-link"

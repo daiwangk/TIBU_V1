@@ -51,18 +51,20 @@
   @media (width < 23rem) {
     .home-hero { grid-template-columns: minmax(0, 1fr) 21%; padding-inline: var(--spacing-screen); }
   }
-  .hero-decoration { position: relative; align-self: end; color: var(--color-editorial-coral); }
-  .hero-decoration::before, .hero-decoration::after {
+  .home-hero::after {
     content: '';
     position: absolute;
     width: var(--spacing-icon-sm);
     aspect-ratio: 1;
     border-radius: var(--radius-editorial-pill);
-    background: currentColor;
+    background: var(--color-editorial-coral);
   }
-  .hero-decoration::before { inset: -5% 14% auto auto; box-shadow: -.95rem 1.1rem 0 -.25rem currentColor; }
-  .hero-decoration::after { inset: auto auto 5% 4%; transform: scale(.45); }
-  .hero-market { display: block; width: 122%; max-width: none; margin-inline-start: -16%; transform: translateY(22%); }
+  .home-hero::after {
+    inset: 18% 13% auto auto;
+    box-shadow: -.95rem 1.1rem 0 -.22rem var(--color-editorial-coral), .8rem 5.7rem 0 -.3rem var(--color-editorial-coral);
+    pointer-events: none;
+  }
+  .hero-market { display: block; align-self: end; width: 122%; max-width: none; margin-inline-start: -16%; transform: translateY(22%); }
 
 
   @media (width >= 48rem) {

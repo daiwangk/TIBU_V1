@@ -77,6 +77,7 @@
 
 .card-media-inner { position: absolute; inset: 0; aspect-ratio: auto; }
 
+.catalog-card { position: relative; }
 .catalog-price {
   width: fit-content;
   padding: calc(var(--spacing) * .75) calc(var(--spacing) * 2);

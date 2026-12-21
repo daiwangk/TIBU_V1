@@ -7,5 +7,5 @@ const icons = import.meta.glob('../assets/categories/*.{webp,png}', {
 export default function CategoryArt({ slug }) {
   const src = icons[`../assets/categories/${categoryFiles[slug]}`];
   if (!src) return null;
-  return <img src={src} width="192" height="192" alt="" decoding="async" fetchPriority="low" />;
+  return <img src={src} width="192" height="192" alt="" fetchPriority="low" />;
 }

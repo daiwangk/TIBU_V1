@@ -28,14 +28,14 @@ export default function BusinessCard({ business, action, className = '', eager =
   } = business;
 
   return (
-    <article className={`catalog-card relative ${className}`}>
+    <article className={`catalog-card ${className}`}>
       <Link
         to={`/b/${slug}`}
         className="business-link"
       >
         {/* Logo */}
         <div className="business-logo">
-          <ImagePlaceholder className="card-media-inner" src={logoUrl} alt={`${name} – shop photo`} eager={eager} bg="mint" fallback={<CategoryImageArt categorySlug={business.categorySlug} />} />
+          <ImagePlaceholder className="card-media-inner" src={logoUrl} alt={`${name} logo`} eager={eager} bg="mint" fallback={<CategoryImageArt categorySlug={business.categorySlug} />} />
         </div>
 
         {/* Info */}
