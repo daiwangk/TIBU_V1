@@ -143,7 +143,41 @@ try {
     await listen(servers[variant]);
   }
   chrome = await launch({ chromeFlags: ['--headless=new', '--disable-background-networking', '--disable-dev-shm-usage', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1', '--no-sandbox'] });
-  for (const [name, route] of routes.filter(([name]) => ['Home', 'Category', 'Product'].includes(name))) {
+  const browser = await connect({ browserURL: `http://127.0.0.1:${chrome.port}` });
+  for (const [name, route] of [['Home', '/'], ['Handmade', '/category/handmade']]) {
+    const context = await browser.createBrowserContext();
+    try {
+      const page = await context.newPage();
+      await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+      await page.emulateCPUThrottling(4);
+      const session = await page.target().createCDPSession();
+      await session.send('Network.enable');
+      await session.send('Network.emulateNetworkConditions', {
+        offline: false, latency: 150, downloadThroughput: 204800, uploadThroughput: 93750,
+      });
+      await page.evaluateOnNewDocument(() => {
+        window.shiftTrace = [];
+        new PerformanceObserver(list => {
+          for (const shift of list.getEntries()) {
+            if (!shift.hadRecentInput) window.shiftTrace.push({
+              time: Math.round(shift.startTime), value: shift.value,
+              elements: shift.sources.map(item => ({
+                name: item.node?.tagName, class: item.node?.getAttribute?.('class'),
+                text: item.node?.textContent?.slice(0, 80),
+                old: item.previousRect?.toJSON?.(), next: item.currentRect?.toJSON?.(),
+              })),
+            });
+          }
+        }).observe({ type: 'layout-shift', buffered: true });
+      });
+      await page.goto(`http://127.0.0.1:${servers.draft.address().port}${route}`, { waitUntil: 'networkidle0', timeout: 35000 });
+      console.log(JSON.stringify({ name, shifts: await page.evaluate(() => window.shiftTrace) }));
+    } finally {
+      await context.close();
+    }
+  }
+  browser.disconnect();
+  for (const [name, route] of [].filter(([name]) => ['Home', 'Category', 'Product'].includes(name))) {
     const applicable = Object.keys(variants);
     for (const method of ['devtools']) {
       for (let run = 1; run <= 1; run++) {
