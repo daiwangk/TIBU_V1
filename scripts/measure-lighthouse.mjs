@@ -230,7 +230,7 @@ async function captureComparisons(browser, directory, beforeServer, afterServer)
           await page.waitForSelector(ready, { visible: true });
           if (name === 'home') await page.waitForFunction(() => document.querySelectorAll('.home-row article').length >= 12);
           if (name === 'home-empty' && label === 'after') {
-            const heights = await page.$eval('.home-empty', cards => cards.map(card => card.offsetHeight));
+            const heights = await page.evaluate(() => [...document.querySelectorAll('.home-empty')].map(card => card.offsetHeight));
             if (heights.length !== 2 || heights.some(height => height < 88 || height > 100)) {
               throw new Error('Expected two compact Home empty cards: ' + heights.join(', '));
             }
