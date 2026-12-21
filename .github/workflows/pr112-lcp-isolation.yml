@@ -1,0 +1,27 @@
+name: PR 112 LCP isolation
+on:
+  push:
+    branches: [ops/pr112-lcp-isolation]
+permissions:
+  contents: read
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 17
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fd75134acae9946ddf90048393ade598d1d132f5
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: head
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: head/.node-version
+      - run: npm ci --prefix base
+      - run: npm ci --prefix head
+      - run: npm install --prefix "$RUNNER_TEMP/tibu-lighthouse" --registry https://registry.npmjs.org/ --ignore-scripts --no-fund --no-audit lighthouse@13.6.0
+      - run: node head/scripts/isolate-discovery-lcp.mjs "$RUNNER_TEMP/tibu-lighthouse" base head
