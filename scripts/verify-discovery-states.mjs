@@ -290,10 +290,12 @@ async function verifyDetailStyleRetention(page, origin) {
       await page.goto(origin + route, { waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => window.discoveryFixture?.held &&
         document.querySelector('main[aria-busy="true"] .detail-contact') &&
-        [...document.querySelectorAll('link[rel="stylesheet"]')].some((link) => /\/marketplacestyles-|\/marketplace-/i.test(link.href) && link.sheet));
+        [...document.styleSheets].some(sheet =>
+          /\/marketplace(?:styles-|-|\.css)/i.test(sheet.href ?? sheet.ownerNode?.dataset.viteDevId ?? '')));
       const loadingHeight = await page.evaluate(async () => {
         await document.fonts.ready;
-        window.discoveryFixture.detailSheet = [...document.querySelectorAll('link[rel="stylesheet"]')].find((link) => /\/marketplacestyles-|\/marketplace-/i.test(link.href));
+        window.discoveryFixture.detailSheet = [...document.styleSheets].find(sheet =>
+          /\/marketplace(?:styles-|-|\.css)/i.test(sheet.href ?? sheet.ownerNode?.dataset.viteDevId ?? ''));
         const height = document.querySelector('.detail-contact').getBoundingClientRect().height;
         window.discoveryFixture.release();
         return height;
@@ -303,7 +305,7 @@ async function verifyDetailStyleRetention(page, origin) {
         await document.fonts.ready;
         const link = window.discoveryFixture.detailSheet;
         return {
-          retained: link.isConnected && !!link.sheet,
+          retained: [...document.styleSheets].includes(link),
           contactHeight: document.querySelector('.detail-contact').getBoundingClientRect().height,
         };
       });

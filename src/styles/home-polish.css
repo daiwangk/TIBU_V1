@@ -68,13 +68,13 @@
   width: 100%;
   aspect-ratio: 1;
   place-items: center;
-  border-radius: 26%;
+  border-radius: var(--radius-editorial-card);
   background: var(--tint, var(--color-border));
   box-shadow: var(--shadow-editorial-md);
 }
 .category-disc img { width: 92%; height: auto; border-radius: var(--radius-editorial-card); transform: translateY(-8%); }
 .category-label, .category-label-skeleton {
-  border-radius: 999px;
+  border-radius: var(--radius-editorial-pill);
   text-align: center;
   font-size: var(--text-meta);
   font-weight: 700;

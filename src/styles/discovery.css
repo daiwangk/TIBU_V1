@@ -21,7 +21,6 @@
     box-shadow: var(--shadow-editorial-md);
   }
 
-  .product-media .availability-badge.bg-mint { background: var(--color-editorial-coral); color: var(--color-ink); }
   .save-button.save-overlay[aria-pressed="true"] { @apply bg-primary text-primary-fg; }
 
   [data-tint="desserts"] { --tint: var(--color-desserts); }
@@ -77,6 +76,7 @@
 
 .card-media-inner { position: absolute; inset: 0; aspect-ratio: auto; }
 
+.product-media .availability-badge.bg-mint { background: var(--color-editorial-coral); color: var(--color-ink); }
 .catalog-card { position: relative; }
 .catalog-price {
   width: fit-content;
