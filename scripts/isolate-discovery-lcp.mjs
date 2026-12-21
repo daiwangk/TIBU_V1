@@ -111,12 +111,14 @@ async function navigate(server, chrome, route, throttlingMethod) {
   const observedLcp = lhr.audits.metrics?.details?.items?.[0]?.observedLargestContentfulPaint;
   const fcp = lhr.audits['first-contentful-paint'].numericValue;
   const lcpNode = lhr.audits['lcp-breakdown-insight']?.details?.items?.find((item) => item.type === 'node');
-  return { data, requests, observedLcp, fcp, lcpNode: lcpNode?.nodeLabel, shifts: lhr.audits['layout-shift-culprits-insight']?.details?.items, blocking: lhr.audits['render-blocking-insight']?.details?.items, chains: lhr.audits['network-dependency-tree-insight']?.details?.items };
+  return { data, requests, observedLcp, fcp, lcpNode: lcpNode?.nodeLabel, blocking: lhr.audits['render-blocking-insight']?.details?.items, chains: lhr.audits['network-dependency-tree-insight']?.details?.items };
 }
 
 
 const scratch = await mkdtemp(join(tmpdir(), 'tibu-lcp-diagnostics-'));
-const variants = { main: {}, draft: {} };
+const variants = { main: {}, draft: {}, inline: {
+  'index.html': source => source.replace('<link rel="stylesheet" href="/home-layout.css" />', "<style data-home-geometry>\n/* Home geometry is available before the first React paint. */\n.home-intro {\n  isolation: isolate;\n  padding-block: calc(var(--spacing) * 2) calc(var(--spacing) * 4);\n  background:\n    radial-gradient(ellipse at 2% 20%, var(--color-editorial-blush), transparent 56%),\n    radial-gradient(ellipse at 95% 75%, var(--color-lavender), transparent 55%),\n    linear-gradient(var(--color-editorial-cream) 55%, var(--color-editorial-blush));\n}\n\n.home-categories { position: relative; z-index: 1; margin-block-start: calc(var(--spacing) * -19); }\n\n.home-categories .category-heading { position: relative; width: fit-content; margin-inline-start: var(--spacing-screen); border-radius: var(--radius-editorial-card); background: var(--color-editorial-plum); color: var(--color-primary-fg); min-height: 45px; flex-wrap: wrap; }\n\n.home-section { display: flex; min-width: 0; flex-direction: column; gap: calc(var(--spacing) * 3); }\n\n.home-section .section-heading { position: relative; font-size: var(--text-editorial-title); }\n\n.home-section .section-heading::after {\n  content: '';\n  display: block;\n  width: var(--spacing-icon-xl);\n  height: 3px;\n  margin-block-start: calc(var(--spacing) * 1);\n  border-radius: var(--radius-editorial-pill);\n  background: var(--color-editorial-coral);\n}\n\n.home-section .section-heading + p { order: -1; font-size: var(--text-editorial-label); font-weight: 700; }\n\n.home-page > .home-section { padding-block: calc(var(--spacing) * 4); background: var(--color-editorial-cream); }\n\n.category-tile, .category-tile-skeleton {\n  display: flex;\n  width: clamp(88px, 5.75rem, 150px);\n  flex: none;\n  scroll-snap-align: start;\n  flex-direction: column;\n  align-items: center;\n  gap: .5rem;\n  border-radius: var(--radius-card);\n  padding-block: .5rem;\n  text-decoration: none;\n}\n\n.category-disc, .category-disc-skeleton {\n  position: relative;\n  display: grid;\n  grid-template: minmax(0, 1fr) / minmax(0, 1fr);\n  width: 100%;\n  aspect-ratio: 1;\n  place-items: center;\n  border-radius: var(--radius-editorial-card);\n  background: var(--tint, var(--color-border));\n  box-shadow: var(--shadow-editorial-md);\n}\n.category-disc img { width: 92%; height: auto; border-radius: var(--radius-editorial-card); transform: translateY(-8%); }\n.category-label, .category-label-skeleton {\n  border-radius: var(--radius-editorial-pill);\n  text-align: center;\n  font-size: var(--text-meta);\n  font-weight: 700;\n  line-height: 1.3;\n  padding: .2rem .35rem;\n  color: var(--color-ink);\n}\n.category-label-skeleton { width: 75%; height: 1.54rem; background: var(--color-border); }\n\n.home-page .home-row { padding-bottom: .75rem; }\n\n.home-row .product-card-copy { padding: .75rem; }\n\n.home-row .business-card-copy, .home-row .business-row-skeleton > div { padding: .75rem; }\n\n@media (width < 64rem) {\n  .app-shell:has(.home-page) .shell-header { padding-block-start: calc(.75rem + env(safe-area-inset-top)); }\n  .app-shell:has(.home-page) .shell-header > .header-search { margin-block: .75rem 1.25rem; }\n}\n\n@media (width >= 64rem) {\n  :root:has(.home-page) { --shell-top: 4.5rem; }\n  .app-shell:has(.home-page) .shell-toolbar { gap: 1rem; height: calc(var(--shell-top) - 1px); }\n  .home-page .location-prompt { flex-direction: row; align-items: center; justify-content: space-between; padding-right: 3.5rem; }\n  .home-page :is(.location-prompt-copy, .location-prompt-actions) { padding-right: 0; }\n\n  .home-page .category-shortcuts {\n    gap: .5rem;\n    grid-template-columns: repeat(6, minmax(0, 1fr));\n  }\n\n  .home-page :is(.category-tile, .category-tile-skeleton) { width: 100%; max-width: 8rem; }\n}\n\n@media (width < 30rem) {\n  .home-categories { margin-block-start: calc(var(--spacing) * -17); }\n}\n\n@media (width < 48rem) {\n  .home-hero .hero-market { transform: translateY(calc(var(--spacing) * 22 + 10%)); }\n}\n.home-section .section-link > svg { display: none; }\n.home-section .section-link {\n  margin: 0;\n  padding-inline: calc(var(--spacing) * 3);\n  border-radius: var(--radius-editorial-pill);\n  background: var(--color-editorial-blush);\n  color: var(--color-primary);\n}\n.home-page .location-prompt-actions { min-block-size: 44px; }\n.location-title { font: 800 var(--text-reading)/1.2 var(--font-heading); }\n.location-dismiss { position: absolute; inset: calc(var(--spacing) * 1) calc(var(--spacing) * 1) auto auto; z-index: 1; color: inherit; }\n</style>"),
+} };
 const servers = {};
 let chrome;
 try {
@@ -143,68 +145,14 @@ try {
     await listen(servers[variant]);
   }
   chrome = await launch({ chromeFlags: ['--headless=new', '--disable-background-networking', '--disable-dev-shm-usage', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1', '--no-sandbox'] });
-  const browser = await connect({ browserURL: `http://127.0.0.1:${chrome.port}` });
-  for (const [name, route] of [['Home', '/'], ['Handmade', '/category/handmade']]) {
-    const context = await browser.createBrowserContext();
-    try {
-      const page = await context.newPage();
-      await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
-      await page.emulateCPUThrottling(4);
-      const session = await page.target().createCDPSession();
-      await session.send('Network.enable');
-      await session.send('Network.emulateNetworkConditions', {
-        offline: false, latency: 150, downloadThroughput: 204800, uploadThroughput: 93750,
-      });
-      await page.evaluateOnNewDocument(() => {
-        window.shiftTrace = [];
-        window.layoutSamples = [];
-        let last = '';
-        function sample() {
-          const query = [
-            '.shell-header', '.home-hero', '.home-intro', '.home-categories',
-            '.category-heading', '.category-shortcuts', '.location-prompt',
-          ];
-          const positions = query.map(selector => {
-            const e = document.querySelector(selector);
-            const rect = e?.getBoundingClientRect();
-            return rect ? [selector, Math.round(rect.y), Math.round(rect.height), e.getAttribute('aria-busy')] : [selector];
-          });
-          const key = JSON.stringify(positions);
-          if (key !== last && window.layoutSamples.length < 28) {
-            window.layoutSamples.push({ time: Math.round(performance.now()), positions });
-            last = key;
-          }
-          if (window.layoutSamples.length < 28 && performance.now() < 12000) requestAnimationFrame(sample);
-        }
-        requestAnimationFrame(sample);
-        new PerformanceObserver(list => {
-          for (const shift of list.getEntries()) {
-            if (!shift.hadRecentInput) window.shiftTrace.push({
-              time: Math.round(shift.startTime), value: shift.value,
-              elements: shift.sources.map(item => ({
-                name: item.node?.tagName, class: item.node?.getAttribute?.('class'),
-                text: item.node?.textContent?.slice(0, 80),
-                old: item.previousRect?.toJSON?.(), next: item.currentRect?.toJSON?.(),
-              })),
-            });
-          }
-        }).observe({ type: 'layout-shift', buffered: true });
-      });
-      await page.goto(`http://127.0.0.1:${servers.draft.address().port}${route}`, { waitUntil: 'networkidle0', timeout: 35000 });
-      console.log(JSON.stringify({ name, shifts: await page.evaluate(() => window.shiftTrace), geometry: await page.evaluate(() => window.layoutSamples) }));
-    } finally {
-      await context.close();
-    }
-  }
-  browser.disconnect();
-  for (const [name, route] of [].filter(([name]) => ['Home', 'Category', 'Product'].includes(name))) {
+  for (const [name, route] of routes.filter(([name]) => name === 'Home')) {
     const applicable = Object.keys(variants);
-    for (const method of ['devtools']) {
-      for (let run = 1; run <= 1; run++) {
+    for (const method of ['simulate', 'devtools']) {
+      for (let run = 1; run <= (method === 'simulate' ? 3 : 1); run++) {
         for (const variant of run % 2 ? applicable : [...applicable].reverse()) {
           const result = await navigate(servers[variant], chrome, route, method);
           const requests = run === 1 ? result.requests.filter(r => /\.css$|\.webp$|\.jpg$|\.svg$|ProductPage|CategoryPage|CategoryArt|CategoryFallback|index-.*\.js|jsx-runtime|createLucideIcon|woff2/.test(r.file)) : undefined;
-          console.log(JSON.stringify({ route: name, variant, method, run, lcp: Math.round(result.data[0]), cls: result.data[1], observed: result.observedLcp, node: result.lcpNode, shifts: result.shifts, requests }));
+          console.log(JSON.stringify({ route: name, variant, method, run, lcp: Math.round(result.data[0]), cls: result.data[1], observed: result.observedLcp, node: result.lcpNode, requests }));
         }
       }
     }
