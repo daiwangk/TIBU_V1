@@ -6,7 +6,7 @@
 .home-new-products {
   background: radial-gradient(ellipse 90% 65% at 55% 50%, var(--color-editorial-blush), transparent);
 }
-.home-new-products .section-heading::after {
+.home-new-products .section-header .section-heading::after {
   content: '';
   display: block;
   width: calc(var(--spacing) * 6);
