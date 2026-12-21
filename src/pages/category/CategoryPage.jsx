@@ -129,7 +129,7 @@ export default function CategoryPage() {
   // ── Loading state ──
   if (catPending) {
     return (
-      <main className="flex flex-col" aria-busy="true">
+      <main className="flex min-w-0 w-full flex-col" aria-busy="true">
         <MarketplaceStyles />
         <h1 className="sr-only">Loading category</h1>
         <div className="h-14 bg-surface border-b border-border animate-pulse" aria-hidden="true" />
@@ -198,7 +198,7 @@ export default function CategoryPage() {
   const businessParams = { ...searchBase };
 
   return (
-    <main className="marketplace-category flex flex-col pb-4">
+    <main className="marketplace-category flex min-w-0 w-full flex-col pb-4">
       <MarketplaceStyles />
       <PageHeader title={tagline ? 'Shop by category' : category.name} titleAs={tagline ? 'p' : 'h1'} fallbackTo="/" actions={<LocationChip />} />
       {tagline && (

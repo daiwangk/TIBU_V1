@@ -285,8 +285,14 @@ async function smokeTest(server, chrome) {
         { timeout: 8000 }, expected);
       for (const width of widths) {
         await page.setViewport({ width, height: 844 });
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
-        if (overflow) failures.push(`${route} at ${width}px: document overflows horizontally`);
+        const overflow = await page.evaluate(() => {
+          if (document.documentElement.scrollWidth <= innerWidth) return null;
+          return [...document.querySelectorAll('main *')].filter(element => {
+            const rect = element.getBoundingClientRect();
+            return rect.width && rect.right > innerWidth && !element.closest('.discovery-scroll');
+          }).slice(0, 8).map(element => element.getAttribute('class') ?? element.tagName);
+        });
+        if (overflow) failures.push(`${route} at ${width}px: document overflows horizontally (${overflow.join(', ')})`);
       }
     }
     await checkCategoryLayout(page, `http://127.0.0.1:${server.address().port}`, widths);
