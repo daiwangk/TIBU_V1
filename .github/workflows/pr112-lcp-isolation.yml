@@ -18,10 +18,15 @@ jobs:
         with:
           path: head
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: eeb41dc3b85f4064b1d1aeb5913d4a6617990422
+          path: candidate
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: head/.node-version
       - run: npm ci --prefix base
-      - run: npm ci --prefix head
+      - run: npm ci --prefix candidate
       - run: npm install --prefix "$RUNNER_TEMP/tibu-lighthouse" --registry https://registry.npmjs.org/ --ignore-scripts --no-fund --no-audit lighthouse@13.6.0
-      - run: node head/scripts/isolate-discovery-lcp.mjs "$RUNNER_TEMP/tibu-lighthouse" base head
+      - run: node head/scripts/isolate-discovery-lcp.mjs "$RUNNER_TEMP/tibu-lighthouse" base candidate
