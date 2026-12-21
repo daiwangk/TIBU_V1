@@ -22,6 +22,11 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-21 — Home discovery release (#112)
+
+- The phone preview was approved. CI and the final Lighthouse job passed on `c8ef635`, and PR #112 merged as `23a2263`.
+- The browser-throttled Home LCP gap remains unexplained. Median LCP rose from 6,987 ms on main to 7,291 ms on the final PR commit (+304 ms). All six category WebP requests began after the hero text painted, ruling them out as the cause of the measured gap. Native lazy loading did not consistently change LCP in the three paired runs.
+
 ### 21 Dec 2026 — PR #112 phone review, Option A
 
 - Inset Home hero, pale location strip, unselected category tiles, compact product and business empty states, and a cream catalogue treatment. Production stays at its existing release while the draft is reviewed.
