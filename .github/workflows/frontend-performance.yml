@@ -52,7 +52,12 @@ jobs:
             echo "::endgroup::"
           done
       - name: Prepare isolated Lighthouse tooling
-        run: npm install --prefix "$RUNNER_TEMP/tibu-lighthouse" --registry https://registry.npmjs.org/ --ignore-scripts --no-fund --no-audit lighthouse@13.6.0
+        run: |
+          audit_dir="$RUNNER_TEMP/tibu-lighthouse"
+          mkdir -p "$audit_dir"
+          # Keep the audit install on a complete Sentry release. npm resolves Node and Core separately.
+          printf '%s\n' '{"private":true,"overrides":{"@sentry/node":"11.28.0"}}' > "$audit_dir/package.json"
+          npm install --prefix "$audit_dir" --registry https://registry.npmjs.org/ --ignore-scripts --no-fund --no-audit lighthouse@13.6.0
       - name: Verify the production build against the pre-grievance API
         run: node head/scripts/verify-grievance-compatibility.mjs "$RUNNER_TEMP/tibu-lighthouse" head
       - name: Verify default-off deletion against the legacy API
