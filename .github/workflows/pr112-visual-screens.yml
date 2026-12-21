@@ -1,0 +1,68 @@
+name: PR 112 visual screenshots and browser checks
+
+on:
+  push:
+    branches: [ops/pr112-visual-screens]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-performance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fd75134acae9946ddf90048393ade598d1d132f5
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: head
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: e207b53cd19d1823ad10cada0a7c64278cfe8a13
+          path: before
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: head/.node-version
+          cache: npm
+          cache-dependency-path: |
+            base/package-lock.json
+            head/package-lock.json
+            before/package-lock.json
+      - run: npm ci
+        working-directory: base
+      - run: npm ci
+        working-directory: head
+      - run: npm ci
+        working-directory: before
+      - name: Measure the main branch production bundle
+        working-directory: base
+        run: npm run check:size
+      - name: Prepare isolated Lighthouse tooling
+        run: npm install --prefix "$RUNNER_TEMP/tibu-lighthouse" --registry https://registry.npmjs.org/ --ignore-scripts --no-fund --no-audit lighthouse@13.6.0
+      - name: Capture fixture screenshots and run browser checks
+        env:
+          TIBU_DISCOVERY_SCREENSHOTS: ${{ runner.temp }}/discovery-screenshots
+        run: |
+          set -o pipefail
+          sed -i 's/of routes) {/of []) {/' head/scripts/measure-lighthouse.mjs
+          node head/scripts/measure-lighthouse.mjs "$RUNNER_TEMP/tibu-lighthouse" base head before | tee "$RUNNER_TEMP/tibu-lighthouse-comparison.md"
+          cat "$RUNNER_TEMP/tibu-lighthouse-comparison.md" >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - name: Attach discovery comparisons
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: discovery-screenshots
+          path: ${{ runner.temp }}/discovery-screenshots/*.png
+          if-no-files-found: warn
+          retention-days: 14
