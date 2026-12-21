@@ -16,19 +16,9 @@
 :is(.marketplace-filters, .marketplace-filter-form) button[aria-pressed]:active { background: var(--color-home-accent); color: var(--color-ink); filter: none; }
 
 .results-count { font-size: var(--text-meta); font-weight: 700; color: var(--color-body); }
-.marketplace-results :is(.product-link, .business-link, .marketplace-card-skeleton) {
-  border-radius: var(--radius-card-lg);
-  box-shadow: var(--shadow-marketplace-card);
-}
-.marketplace-results :is(.product-link, .business-link):hover {
-  border-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
-}
-.marketplace-results :is(.product-link, .business-link):active { border-color: var(--color-home-accent); }
+.marketplace-card-skeleton { border-radius: var(--radius-editorial-card); }
 .marketplace-results :is(.product-card-copy, .business-card-copy) { padding: .75rem; }
 .marketplace-results .product-title + span { font-size: var(--text-section-title); }
-.marketplace-results .save-button { border-radius: 50%; background: var(--color-surface); box-shadow: var(--shadow-marketplace-card); }
-.marketplace-results .save-button[aria-pressed="true"] { background: var(--color-primary); color: var(--color-primary-fg); }
-.marketplace-results .save-button:active { background: var(--color-home-accent); color: var(--color-ink); }
 
 .category-banner {
   position: relative;
@@ -37,9 +27,10 @@
   gap: clamp(12px, 3vw, 32px);
   margin: 12px var(--spacing-screen);
   height: 116px;
-  border-radius: var(--radius-card-lg);
+  border-radius: var(--radius-editorial-card);
+  box-shadow: var(--shadow-editorial-md);
   padding-inline: clamp(12px, 4vw, 48px) calc(var(--spacing-screen) + var(--spacing-icon-xl) * 1.75);
-  background: linear-gradient(110deg, var(--tint), color-mix(in srgb, var(--tint) 50%, var(--color-surface)));
+  background: radial-gradient(ellipse at 88% 12%, var(--color-surface), transparent 55%), var(--tint);
   color: var(--color-ink);
 }
 .category-banner img { position: absolute; inset-inline-end: var(--spacing-screen); width: calc(var(--spacing-icon-xl) * 1.55); height: auto; border-radius: 24%; }

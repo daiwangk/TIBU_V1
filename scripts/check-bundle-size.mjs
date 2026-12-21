@@ -85,6 +85,7 @@ const initialFiles = new Set([...initial].map((key) => manifest[key].file));
 let initialBytes = 0;
 let lazyBytes = 0;
 let cssBytes = 0;
+let imageBytes = 0;
 let servicesBytes = 0;
 
 for (const asset of output) {
@@ -95,6 +96,8 @@ for (const asset of output) {
     if (asset.moduleIds.some((id) => /[/\\]src[/\\]services[/\\]index\.js$/.test(id))) servicesBytes = size;
   } else if (asset.fileName.endsWith('.css')) {
     cssBytes += gzipSync(asset.source).length;
+  } else if (/\.(?:webp|png|jpe?g|svg|avif)$/i.test(asset.fileName)) {
+    imageBytes += Buffer.byteLength(asset.source);
   }
 }
 
@@ -103,6 +106,7 @@ if (servicesBytes === 0) throw new Error('Bundle size check did not find the ser
 const delta = initialBytes - maxInitialBytes;
 console.log(`Initial JS: ${initialBytes} gzip bytes across ${initialFiles.size} chunks (ceiling: ${maxInitialBytes}).`);
 console.log(`Other JS: ${lazyBytes} gzip bytes. Emitted CSS: ${cssBytes} gzip bytes.`);
+console.log(`Emitted images: ${imageBytes} bytes, excluding static public assets.`);
 console.log(`Services JS: ${servicesBytes} gzip bytes.`);
 if (delta > 0) {
   console.error(`Initial JS exceeds the ceiling by ${delta} gzip bytes.`);

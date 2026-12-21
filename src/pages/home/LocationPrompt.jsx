@@ -49,7 +49,7 @@ export default function LocationPrompt() {
           aria-label="Find businesses near you"
           className="location-prompt"
         >
-          <IconButton label="Dismiss" onClick={markAsked} className="absolute right-1 top-1 z-10">
+          <IconButton label="Dismiss" onClick={markAsked} className="location-dismiss">
             <X size={18} strokeWidth={1.75} aria-hidden="true" />
           </IconButton>
           <div className="location-prompt-copy">
@@ -57,8 +57,8 @@ export default function LocationPrompt() {
               <MapPin size={20} strokeWidth={1.75} aria-hidden="true" />
             </span>
             <div className="flex flex-col gap-0.5">
-              <h2 className="font-heading text-base font-bold text-ink">See what&apos;s near you</h2>
-              <p className="font-body text-sm text-body">Find homegrown sellers close to you.</p>
+              <h2 className="location-title">See what&apos;s near you</h2>
+              <p className="location-description">Find homegrown sellers close to you.</p>
             </div>
           </div>
           <div className="location-prompt-actions">

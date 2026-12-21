@@ -21,19 +21,20 @@ export default function HomePage() {
   return (
     <main className="home-page">
       <link rel="stylesheet" href={homePolish} data-home-styles />
-      <div className="flex flex-col gap-5">
+      <div className="home-intro">
         <HomeHero />
-        <LocationPrompt />
+        <section aria-label="Shop by category" className="home-section home-categories">
+          <SectionHeader
+            className="category-heading"
+            title="Shop by category"
+            subtitle="Find your favourites"
+            viewAllLabel="Available today"
+            viewAllTo={today.isSuccess && today.data.length ? todayUrl : undefined}
+          />
+          <CategoryShortcuts />
+        </section>
       </div>
-      <section aria-label="Shop by category" className="home-section">
-        <SectionHeader
-          className="category-heading"
-          title="Shop by category"
-          viewAllLabel="Available today"
-          viewAllTo={today.isSuccess && today.data.length ? todayUrl : undefined}
-        />
-        <CategoryShortcuts />
-      </section>
+      <LocationPrompt />
       <NewProductsSection />
       <NewBusinessesSection />
       <NearYouSection />

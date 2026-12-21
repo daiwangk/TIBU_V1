@@ -2,6 +2,20 @@
 
 /* D40 defines the palette. D41 defines the responsive and motion scales. */
 @theme {
+  --color-editorial-plum: #580d47;
+  --color-editorial-magenta: #af105f;
+  --color-editorial-coral: #ff9b83;
+  --color-editorial-cream: #f6f1eb;
+  --color-editorial-blush: #f2e6ea;
+  --radius-editorial-card: 20px;
+  --radius-editorial-pill: 999px;
+  --shadow-editorial-sm: 0 1px 3px color-mix(in srgb, var(--color-editorial-plum) 12%, transparent);
+  --shadow-editorial-md: var(--shadow-editorial-sm), 0 7px 16px color-mix(in srgb, var(--color-editorial-plum) 12%, transparent);
+  --shadow-editorial-lg: var(--shadow-editorial-sm), 0 14px 34px color-mix(in srgb, var(--color-editorial-plum) 17%, transparent);
+  --text-editorial-label: 0.75rem;
+  --text-editorial-title: clamp(1.375rem, 3vw, 2rem);
+  --text-editorial-hero: clamp(2rem, 6vw, 4.25rem);
+
   /* ── Backgrounds ─────────────────────────────────── */
   --color-bg: #f6f1eb;        /* warm cream page and app column */
   --color-surface: #fffdf9;   /* cards and sheets (warm white) */

@@ -9,7 +9,7 @@ import verifyDiscovery from './verify-discovery.mjs';
 import verifyShell from './verify-shell.mjs';
 import verifyOverlays from './verify-overlays.mjs';
 
-const [toolsDirectory, baseDirectory, headDirectory] = process.argv.slice(2);
+const [toolsDirectory, baseDirectory, headDirectory, beforeDirectory = baseDirectory] = process.argv.slice(2);
 if (!toolsDirectory || !baseDirectory || !headDirectory) {
   throw new Error('Provide the audit-tool, base checkout and head checkout directories.');
 }
@@ -35,15 +35,44 @@ const contentTypes = {
   '.woff': 'font/woff',
   '.webp': 'image/webp',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
 };
 
-async function buildFixture(root, outDir) {
+function photoFixtures() {
+  return {
+    name: 'discovery-screenshot-fixtures',
+    enforce: 'pre',
+    transform(source, id) {
+      if (!id.replaceAll('\\', '/').endsWith('/src/services/mock/fixtures.js')) return;
+      return source + `
+        const existingPhotos = [candlesPhoto, crochetPhoto, cakesPhoto, jewelleryPhoto];
+        const names = [
+          'Hand-poured amber and vanilla candle in a reusable glass jar',
+          'Handmade crochet flower bouquet with individually wrapped stems',
+          'Chocolate and strawberry cupcakes with whipped ganache',
+          'Freshwater pearl earrings with gold-toned hoops',
+        ];
+        products.forEach((product, index) => {
+          const photo = index % existingPhotos.length;
+          product.imageUrl = index % 5 === 4 ? null : existingPhotos[photo];
+          if (index % 3 === 0) product.name = names[photo];
+          product.price = [349, 1250, 2400, 580][photo];
+        });
+        businesses.forEach((business, index) => {
+          if (index % 5 !== 4) business.logoUrl = existingPhotos[index % existingPhotos.length];
+        });`;
+    },
+  };
+}
+
+async function buildFixture(root, outDir, photos = false) {
   process.env.VITE_FEATURES_GRIEVANCE = 'true';
   const requireFromCheckout = createRequire(resolve(root, 'package.json'));
   const { build } = await import(pathToFileURL(requireFromCheckout.resolve('vite')));
   await build({
     root: resolve(root),
     envDir: false,
+    ...(photos ? { plugins: [photoFixtures()] } : {}),
     logLevel: 'error',
     define: {
       'import.meta.env.PROD': 'false',
@@ -162,12 +191,12 @@ async function checkContactBarClearance(page, origin, failures) {
   }
 }
 
-async function captureComparisons(browser, directory) {
+async function captureComparisons(browser, directory, beforeServer, afterServer) {
   await mkdir(directory, { recursive: true });
   const context = await browser.createBrowserContext();
   try {
     const page = await context.newPage();
-    for (const [label, server] of [['before', baseServer], ['after', headServer]]) {
+    for (const [label, server] of [['before', beforeServer], ['after', afterServer]]) {
       for (const width of [390, 1280]) {
         await page.setViewport({ width, height: 844, isMobile: width === 390, hasTouch: width === 390 });
         for (const [name, path, ready] of [
@@ -177,6 +206,7 @@ async function captureComparisons(browser, directory) {
         ]) {
           await page.goto(`http://127.0.0.1:${server.address().port}${path}`, { waitUntil: 'networkidle0' });
           await page.waitForSelector(ready, { visible: true });
+          if (name === 'home') await page.waitForFunction(() => document.querySelectorAll('.home-row article').length >= 12);
           await page.evaluate(async () => {
             await document.fonts.ready;
             await Promise.all([...document.images].filter(img => img.loading !== 'lazy').map(img => img.decode().catch(() => {})));
@@ -186,7 +216,7 @@ async function captureComparisons(browser, directory) {
       }
     }
     await page.setViewport({ width: 1280, height: 844, deviceScaleFactor: 3 });
-    await page.goto(`http://127.0.0.1:${headServer.address().port}/`, { waitUntil: 'networkidle0' });
+    await page.goto(`http://127.0.0.1:${afterServer.address().port}/`, { waitUntil: 'networkidle0' });
     await page.waitForSelector('.category-tile img', { visible: true });
     await page.addStyleTag({ content: '.category-disc img { width: 80px; height: 80px; }' });
     const sizes = await page.$$eval('.category-tile img', async images => {
@@ -346,7 +376,22 @@ try {
   await smokeTest(headServer, chrome);
   const browser = await connect({ browserURL: `http://127.0.0.1:${chrome.port}` });
   try {
-    if (process.env.TIBU_DISCOVERY_SCREENSHOTS) await captureComparisons(browser, process.env.TIBU_DISCOVERY_SCREENSHOTS);
+    if (process.env.TIBU_DISCOVERY_SCREENSHOTS) {
+      const photoBefore = join(scratch, 'photo-before');
+      const photoAfter = join(scratch, 'photo-after');
+      await buildFixture(beforeDirectory, photoBefore, true);
+      await buildFixture(headDirectory, photoAfter, true);
+      const beforeServer = staticServer(photoBefore);
+      const afterServer = staticServer(photoAfter);
+      try {
+        await listen(beforeServer);
+        await listen(afterServer);
+        await captureComparisons(browser, process.env.TIBU_DISCOVERY_SCREENSHOTS, beforeServer, afterServer);
+      } finally {
+        beforeServer.close();
+        afterServer.close();
+      }
+    }
     await verifyOverlays(headDirectory, browser);
   } finally {
     browser.disconnect();

@@ -29,7 +29,7 @@ export default function ProductCard({ product, variant = 'grid', action, classNa
   } = product;
 
   return (
-    <article className={`relative shrink-0 snap-start ${variant === 'row' ? 'w-40' : 'w-full'} ${className}`}>
+    <article className={`catalog-card relative shrink-0 snap-start ${variant === 'row' ? 'w-40' : 'w-full'} ${className}`}>
       <Link
         to={`/p/${id}`}
         className="product-link"
@@ -51,7 +51,7 @@ export default function ProductCard({ product, variant = 'grid', action, classNa
           <p className="product-title">
             {name}
           </p>
-          <Price value={price} size="md" />
+          <Price value={price} size="md" className="catalog-price" />
           <div className="product-card-shop">
             <span className="product-shop">{businessName}</span>
             {distanceM != null && (
@@ -63,7 +63,7 @@ export default function ProductCard({ product, variant = 'grid', action, classNa
           </div>
         </div>
       </Link>
-      {action && <span className="absolute top-1 right-1">{action}</span>}
+      {action && <span className="catalog-save">{action}</span>}
     </article>
   );
 }

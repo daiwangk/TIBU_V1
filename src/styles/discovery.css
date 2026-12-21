@@ -16,10 +16,12 @@
   .error-blob { @apply absolute inset-0 h-full w-full text-blush; }
 
   .product-link, .business-link {
-    @apply flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface text-inherit no-underline press-feedback hover:border-sage control-focus;
+    @apply flex h-full flex-col overflow-hidden bg-surface text-inherit no-underline control-focus;
+    border-radius: var(--radius-editorial-card);
+    box-shadow: var(--shadow-editorial-md);
   }
-  .product-link, .business-link { border-color: var(--color-discovery-border); }
-  .product-media .availability-badge.bg-mint { background: var(--color-primary); color: var(--color-primary-fg); }
+
+  .product-media .availability-badge.bg-mint { background: var(--color-editorial-coral); color: var(--color-ink); }
   .save-button.save-overlay[aria-pressed="true"] { @apply bg-primary text-primary-fg; }
 
   [data-tint="desserts"] { --tint: var(--color-desserts); }
@@ -31,7 +33,7 @@
 
   .product-media, .business-logo { @apply relative w-full shrink-0 overflow-hidden; }
   .product-media, .product-media-skeleton { aspect-ratio: 4 / 3; }
-  .business-logo, .business-logo-skeleton { aspect-ratio: 16 / 10; }
+  .business-logo, .business-logo-skeleton { aspect-ratio: 4 / 3; }
   .product-title { @apply line-clamp-2 font-body text-sm leading-snug font-bold text-ink; }
   .product-shop { @apply min-w-0 truncate font-body text-sm text-muted; }
   .business-card-copy { @apply p-3; }
@@ -74,3 +76,31 @@
 }
 
 .card-media-inner { position: absolute; inset: 0; aspect-ratio: auto; }
+
+.catalog-price {
+  width: fit-content;
+  padding: calc(var(--spacing) * .75) calc(var(--spacing) * 2);
+  border-radius: var(--radius-editorial-pill);
+  background: var(--color-editorial-coral);
+  color: var(--color-ink);
+}
+.catalog-save { position: absolute; inset: calc(var(--spacing) * 2) calc(var(--spacing) * 2) auto auto; }
+.catalog-save .save-button {
+  border-radius: var(--radius-editorial-pill);
+  box-shadow: var(--shadow-editorial-sm);
+  background: color-mix(in srgb, var(--color-surface) 92%, var(--color-editorial-cream));
+  color: var(--color-primary);
+  backdrop-filter: blur(5px);
+}
+.catalog-save .save-button[aria-pressed="true"] { background: var(--color-primary); color: var(--color-primary-fg); }
+.catalog-card:has(> a:active) { opacity: .9; }
+@media (hover: hover) and (pointer: fine) {
+  .catalog-card:hover > a { box-shadow: var(--shadow-editorial-lg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .catalog-card { transition: transform var(--motion-fast) var(--ease-ui); }
+  .catalog-card:has(> a:active) { transform: scale(.98); }
+  @media (hover: hover) and (pointer: fine) {
+    .catalog-card:hover:not(:has(> a:active)) { transform: translateY(-3px); }
+  }
+}
