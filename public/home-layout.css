@@ -107,3 +107,5 @@
   color: var(--color-primary);
 }
 .home-page .location-prompt-actions { min-block-size: 44px; }
+.location-title { font: 800 var(--text-reading)/1.2 var(--font-heading); }
+.location-dismiss { position: absolute; inset: calc(var(--spacing) * 1) calc(var(--spacing) * 1) auto auto; z-index: 1; color: inherit; }
