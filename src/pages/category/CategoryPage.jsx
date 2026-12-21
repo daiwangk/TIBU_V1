@@ -9,6 +9,8 @@ import LocationChip from '../../components/LocationChip';
 import { useSearchOrigin } from '../../stores/location';
 import EmptyState from '../../components/ui/EmptyState';
 import ErrorState from '../../components/ui/ErrorState';
+import CategoryArt from '../../components/CategoryArt';
+import { taglines } from './taglines';
 import CategorySkeleton from './CategorySkeleton';
 import CategoryFilters from './CategoryFilters';
 import ProductGrid from './ProductGrid';
@@ -30,6 +32,7 @@ const BUSINESS_SORT_VALUES = new Set(['distance', 'newest', 'rating']);
  */
 export default function CategoryPage() {
   const { slug } = useParams();
+  const tagline = Object.hasOwn(taglines, slug) && taglines[slug];
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const tabsId = useId();
@@ -52,7 +55,7 @@ export default function CategoryPage() {
   useRouteTitle(category?.name);
 
   // All categories — to find children of this category
-  const { data: allCategories } = useCategories();
+  const { data: allCategories, isPending: categoriesPending } = useCategories();
 
   // Children of this category
   const children = (allCategories ?? []).filter((c) => c.parentSlug === slug);
@@ -123,13 +126,22 @@ export default function CategoryPage() {
     setParam('price', v || null);
   }
 
+  // Keep the keyed banner and title mounted when the loading content is replaced.
   // ── Loading state ──
-  if (catPending) {
+  if (catPending || (category && categoriesPending)) {
     return (
-      <main className="flex flex-col" aria-busy="true">
+      <main className="flex min-w-0 w-full flex-col" aria-busy="true">
         <MarketplaceStyles />
         <h1 className="sr-only">Loading category</h1>
         <div className="h-14 bg-surface border-b border-border animate-pulse" aria-hidden="true" />
+        {tagline && (
+          <section key="category-banner" aria-hidden="true" className="category-banner" data-tint={slug}>
+            <div key="banner-copy">
+              <h1 className="category-banner-title">{slug.charAt(0).toUpperCase() + slug.slice(1)}</h1>
+              <p className="category-banner-tagline">{tagline}</p>
+            </div>
+          </section>
+        )}
         <CategorySkeleton tab={tab} />
       </main>
     );
@@ -187,9 +199,18 @@ export default function CategoryPage() {
   const businessParams = { ...searchBase };
 
   return (
-    <main className="marketplace-category flex flex-col pb-4">
+    <main className="marketplace-category flex min-w-0 w-full flex-col pb-4">
       <MarketplaceStyles />
-      <PageHeader title={category.name} fallbackTo="/" actions={<LocationChip />} />
+      <PageHeader title={tagline ? 'Shop by category' : category.name} titleAs={tagline ? 'p' : 'h1'} fallbackTo="/" actions={<LocationChip />} />
+      {tagline && (
+        <section key="category-banner" className="category-banner" data-tint={slug}>
+          <span className="category-banner-art category-mark"><CategoryArt slug={slug} /></span>
+          <div key="banner-copy">
+            <h1 className="category-banner-title">{category.name}</h1>
+            <p className="category-banner-tagline">{tagline}</p>
+          </div>
+        </section>
+      )}
 
       <CategoryFilters
         tabsId={tabsId}

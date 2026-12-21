@@ -28,7 +28,7 @@ export default function BusinessCard({ business, action, className = '', eager =
   } = business;
 
   return (
-    <article className={`relative ${className}`}>
+    <article className={`catalog-card ${className}`}>
       <Link
         to={`/b/${slug}`}
         className="business-link"
@@ -54,7 +54,7 @@ export default function BusinessCard({ business, action, className = '', eager =
           <Rating rating={rating} reviewCount={reviewCount} className="mt-0.5" />
         </div>
       </Link>
-      {action && <span className="absolute top-1 right-1">{action}</span>}
+      {action && <span className="catalog-save">{action}</span>}
     </article>
   );
 }

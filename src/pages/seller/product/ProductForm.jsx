@@ -26,11 +26,7 @@ import { formToProductInput, PRODUCT_IMAGES_MAX, prefillDetails, productSchema, 
 
 /**
  * Shared product form for onboarding and the dashboard. Save before adding photos.
- * @param {{
- *   business: import('../../../services/contract.js').MyBusiness,
- *   productId: string|null,
- *   onClose: () => void,
- * }} props
+ * @param {{ business: import('../../../services/contract.js').MyBusiness, productId: string|null, onClose: () => void }} props
  */
 export default function ProductForm({ business, productId, onClose }) {
   const id = useId();
@@ -155,6 +151,7 @@ export default function ProductForm({ business, productId, onClose }) {
         })}
       >
         <option value="">Same as my shop</option>
+        {defaults.categorySlug === 'food' && <option hidden value="food">Keep current category</option>}
         {singles.map((c) => (
           <option key={c.slug} value={c.slug}>{c.name}</option>
         ))}

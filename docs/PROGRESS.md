@@ -4,27 +4,42 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Now
 - Week: 5 (26–30 Oct 2026) · Target: Notifications UI, push, reviews, production on the client's domain. Week 4 is closed (all build tasks merged and hand-verified on `tibu-dev`; only the M2 demo + invoice remains, owner A).
-- Data source on preview: `supabase` · Production URL: `https://tibu-app.pages.dev`
+- Data source on preview: `supabase` · Production URL: `https://thetibu.in`
 - Last green commit on main: `8446285` (merge PR #65; Actions CI run 42484861706 green on 8 Nov 2026). The PR's Cloudflare Pages check passed; the post-merge production deployment has not been independently verified.
 - Database: linked CLI project is `tibu-dev` (ref `lxsnktdqjwgiymlakwem`); `npx supabase migration list` on 18 Oct 2026 shows migrations 0001–0010 applied on the remote, including 0008, 0009 and 0010. R1 SQL checks (5 rows · 18 tables · 0 rows without RLS) passed on 19 Oct 2026 and `docs/kit/rpc-signatures.txt` is current (see Log).
 - Merged this week: A3.1 auth and profile services, auth store, route guards (#21) · B3.1 auth pages (#26, includes the contract commit `023e5d6` — `resendConfirmation`, CONTRACT v1.2.2, D39) · B3.2 login sheet (#27) · B3.3 contact buttons live (#28) · B3.4 profile and edit profile (#29) · B3.5 saved / recently viewed / previously connected (#30) · gitlink removal (#31) · gitlink guard in `npm run check` (#32) · saved-products fix (#33: `products` has `category_id`, not `category_slug`) · edit-profile phone-error fix (#34) · Week 3 close in PROGRESS (#35) · A3.5 profile home area → default search location (#36) · client design references (#37)
 - Week 4: A4.1 seller services + R3 (#44) · A4.2 image pipeline (#45) · A4.3 admin services (#46); subsequent PRs added seller and admin UI and query hooks.
 - Merged: B4.1 (#48), B4.2a (#49), B4.2b-1 (#50), B4.2b-2 (#51), A4.4 (#52), A4.5 (#53), B4.3 (#55), A5.1 (#56), A5.2-probes (#57), B4.4 (#58), B5.1 (#59).
-- Next task: Production launch / client domain on tibu-prod. Also open: adapter fix for rejected → `approve` in `src/services/supabase/admin.js` (the UI sends `republish`; see the B4.4 log entry).
+- Next task: Phone review of the Cloudflare preview for the Home discovery release (#112). Also open: adapter fix for rejected → `approve` in `src/services/supabase/admin.js` (the UI sends `republish`; see the B4.4 log entry).
 - Implemented: A5.1 notifications adapter and hooks; B5.1 chat; B5.2 reviews; B5.3 notifications UI and legacy deletion; B5.4 accessibility fixes; A5.4 lazy routes and card images; W6 fixes merged in #65. Production setup, push and real-device regression remain open.
 - Open: A3.5 Resend SMTP half only — blocked on the client's domain (the profile home area → default search location half is DONE, PR #36)
 - Carry-overs: (1) DONE in B4.1: the "Sell on Tibu" / "Seller dashboard" profile rows are live; (2) DONE in B4.4: the Admin row on /profile resolves; (3) `src/pages/search/SearchPage.jsx` was 321 lines vs the 250-line limit — 222 after the D3 split (#40), carry-over closed; (4) `src/queries/contact.js` and the auth service now share `src/lib/siteUrl.js`.
 - Deferred follow-ups: none from Week 2 pages (the legacy Saved screen and its reel taps are gone with B3.5).
-- Blocked: SMTP / real-customer sign-up (needs the domain)
-- Waiting on client: real domain and Resend access, final Privacy and Terms copy, Laiba's additions, support phone, logo, and launch sellers. Also awaiting D12 answer and reel links. The Help email is configured in `src/lib/clientContent.js`.
-- Hosting: Cloudflare Pages project is `tibu-app` (`https://tibu-app.pages.dev`).
+- SMTP and real-customer sign-up status need separate verification.
+- Waiting on client: Resend access, final Privacy and Terms copy, Laiba's additions, support phone, logo, and launch sellers. Also awaiting D12 answer and reel links. The Help email is configured in `src/lib/clientContent.js`.
+- Hosting: Cloudflare Pages project `tibu-app` serves `https://thetibu.in`. The `www` hostname redirects to the apex.
 - Unavailable evenings this week: —
 
 ## Log
 
+### 21 Dec 2026 — PR #112 phone review, Option A
+
+- Inset Home hero, pale location strip, unselected category tiles, compact product and business empty states, and a cream catalogue treatment. Production stays at its existing release while the draft is reviewed.
+- The frontend workflow compares the final preview with the preceding draft at 390 and 1280 px, and records the mobile LCP comparison and the Home icon loading experiment.
+
+
+### 2026-12-20 — Domain and Home release preflight
+- Verified that the apex serves Tibu over HTTPS and that `www.thetibu.in` redirects to it. The release owner confirmed that `main` deploys there with the Release 1 flags enabled.
+- Confirmed that Crochet is active on the production catalog. The Home shortcut and row appear only after the shared Available today query returns eligible products. Phone preview review is required before the Home PR merges.
+
+### 2026-12-18 — Home and category discovery (draft #112)
+- A read-only production category lookup confirmed all six active slugs, including Crochet under Handmade. The draft lists Crochet separately on Home, hides Home Food from choices and preserves existing slugs. Available today now follows the product query.
+- The PR adds responsive banner and tile checks, a paired Handmade Lighthouse comparison and before/after screenshot capture. Draft taglines await client approval.
+- Exported the six semi-realistic illustrations from the original 1536×1024 WhatsApp JPEG. The 192×192 WebPs total 46,922 bytes, with no file above 9,678 bytes. The 80px review at 3× shows some softness in fine flower stems and knit texture. Paired Lighthouse Home LCP stayed at 752 ms and CLS at 0.001. GitHub CI passed 641 tests with one existing skip. Nine widths and discovery-state checks passed. Initial JavaScript is 221,175 gzip bytes and the budget is ratcheted to match. Phone review is pending.
+
 ### 2026-12-16 — thetibu.in cutover preparation
 - Release 1 is live at ledger 19 on `srsffetceelvlciscfat` with verified post-release backup `49600207088`.
-- Prepared exact Edge origins, canonical metadata and a cutover runbook covering Auth, Cloudflare, Resend and verification. The apex has yet to be attached to Pages. Production cutover awaits the release owner's approval.
+- Prepared exact Edge origins, canonical metadata and a cutover runbook covering Auth, Cloudflare, Resend and verification. The domain was awaiting attachment at the time of this entry. See the 20 December live HTTPS and redirect verification above.
 
 ### 2026-12-11 — Edge Function verification
 - Require a configured browser Origin on both handlers. An unauthenticated deletion request is rejected before the disabled response. Disabled requests with a valid session only read Auth.

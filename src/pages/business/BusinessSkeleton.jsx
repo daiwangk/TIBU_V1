@@ -1,6 +1,7 @@
 import DetailContactSkeleton from '../../components/DetailContactSkeleton';
 import Skeleton from '../../components/ui/Skeleton';
 import MarketplaceStyles from '../../components/MarketplaceStyles';
+import '../../styles/detail-layout.css';
 import PageHeader from '../../components/ui/PageHeader';
 import SearchResultsSkeleton from '../search/SearchResultsSkeleton';
 

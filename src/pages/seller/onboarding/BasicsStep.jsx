@@ -88,6 +88,7 @@ export default function BasicsStep({ business, onBack, onSaved, submitLabel = 'N
 
       <Select id={`${id}-category`} label="Category" error={errors.categorySlug?.message} {...register('categorySlug')}>
         <option value="">Choose a category</option>
+        {business?.categorySlug === 'food' && <option hidden value="food">Keep current category</option>}
         {singles.map((c) => (
           <option key={c.slug} value={c.slug}>{c.name}</option>
         ))}

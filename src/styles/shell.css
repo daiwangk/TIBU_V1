@@ -123,7 +123,10 @@
 }
 
 .header-tagline {
-  @apply -mt-1 w-full;
+  @apply -mt-1 w-full text-base leading-tight text-primary;
+}
+@media (width < 23rem) {
+  .header-tagline { font-size: .9375rem; }
 }
 
 .header-action {

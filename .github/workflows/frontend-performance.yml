@@ -13,7 +13,7 @@ concurrency:
 jobs:
   lighthouse:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,6 +25,11 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           path: head
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6957f83544a04f6939e7025f0a9d0cc5fa21cf89
+          path: before
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: head/.node-version
@@ -32,15 +37,27 @@ jobs:
           cache-dependency-path: |
             base/package-lock.json
             head/package-lock.json
+            before/package-lock.json
       - run: npm ci
         working-directory: base
       - run: npm ci
         working-directory: head
-      - name: Measure the main branch production bundle
-        working-directory: base
-        run: npm run check:size
+      - run: npm ci
+        working-directory: before
+      - name: Measure comparable production builds
+        run: |
+          for checkout in base before head; do
+            echo "::group::Production assets for $checkout"
+            node head/scripts/check-bundle-size.mjs "$checkout" --measure-only
+            echo "::endgroup::"
+          done
       - name: Prepare isolated Lighthouse tooling
-        run: npm install --prefix "$RUNNER_TEMP/tibu-lighthouse" --registry https://registry.npmjs.org/ --ignore-scripts --no-fund --no-audit lighthouse@13.6.0
+        run: |
+          audit_dir="$RUNNER_TEMP/tibu-lighthouse"
+          mkdir -p "$audit_dir"
+          # Keep the audit install on a complete Sentry release. npm resolves Node and Core separately.
+          printf '%s\n' '{"private":true,"overrides":{"@sentry/node":"11.28.0"}}' > "$audit_dir/package.json"
+          npm install --prefix "$audit_dir" --registry https://registry.npmjs.org/ --ignore-scripts --no-fund --no-audit lighthouse@13.6.0
       - name: Verify the production build against the pre-grievance API
         run: node head/scripts/verify-grievance-compatibility.mjs "$RUNNER_TEMP/tibu-lighthouse" head
       - name: Verify default-off deletion against the legacy API
@@ -51,12 +68,21 @@ jobs:
         run: node head/scripts/verify-edge-functions.mjs lxsnktdqjwgiymlakwem
       - name: Compare throttled mobile navigations
         env:
+          TIBU_DISCOVERY_SCREENSHOTS: ${{ runner.temp }}/discovery-screenshots
           TIBU_GRIEVANCE_SCREENSHOTS: ${{ contains(github.event.pull_request.labels.*.name, 'test-dev-complaints') && format('{0}/tibu-grievance-screenshots', runner.temp) || '' }}
         run: |
           set -o pipefail
-          node head/scripts/measure-lighthouse.mjs "$RUNNER_TEMP/tibu-lighthouse" base head | tee "$RUNNER_TEMP/tibu-lighthouse-comparison.md"
+          node head/scripts/measure-lighthouse.mjs "$RUNNER_TEMP/tibu-lighthouse" base head before | tee "$RUNNER_TEMP/tibu-lighthouse-comparison.md"
           cat "$RUNNER_TEMP/tibu-lighthouse-comparison.md" >> "$GITHUB_STEP_SUMMARY"
         shell: bash
+      - name: Attach discovery comparisons
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: discovery-screenshots
+          path: ${{ runner.temp }}/discovery-screenshots/*.png
+          if-no-files-found: warn
+          retention-days: 14
       - name: Attach grievance screenshots
         if: always() && contains(github.event.pull_request.labels.*.name, 'test-dev-complaints')
         uses: actions/upload-artifact@v4

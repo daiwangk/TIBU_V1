@@ -1,19 +1,17 @@
-import Button from '../../components/ui/Button';
+import { Link } from 'react-router-dom';
 
 export default function HomeHero() {
   return (
     <section aria-labelledby="home-title" className="home-hero">
       <div className="hero-copy">
-        <h1 id="home-title">Find your local favourites</h1>
+        <h1 id="home-title"><span>Find your local </span><span>favourites</span></h1>
         <p className="hero-description">
-          Browse handmade and home-cooked finds.
+          Discover small shops and makers near you.
         </p>
-        <div className="hero-actions">
-          <Button to="/search?tab=products" className="hero-action">Browse products</Button>
-        </div>
+        <Link to="/search?tab=products" className="hero-action self-start">Browse products</Link>
       </div>
-      <svg className="hero-market" viewBox="0 0 320 240" aria-hidden="true" focusable="false">
-        <use href="/home-market.svg#market" />
+      <svg className="hero-market" viewBox="16 15 278 211" aria-hidden="true" focusable="false">
+        <use href="/home-market.svg#market" width="320" height="240" />
       </svg>
     </section>
   );

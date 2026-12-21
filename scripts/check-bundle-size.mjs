@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
@@ -5,7 +6,9 @@ import { gzipSync } from 'node:zlib';
 import { build } from 'vite';
 
 // Ratchet this down when a PR reduces the production initial JS.
-const maxInitialBytes = 221_937;
+const checkout = resolve(process.argv[2] ?? '.');
+const measureOnly = process.argv[3] === '--measure-only';
+const maxInitialBytes = 220_956;
 
 // Exercise the production adapter with deterministic placeholders. This build
 // writes to a temporary directory and is never served or deployed.
@@ -25,6 +28,7 @@ async function buildAndCheckProduction() {
   const outDir = await mkdtemp(join(tmpdir(), 'tibu-production-'));
   try {
     const result = await build({
+      root: checkout,
       envDir: false,
       build: { manifest: true, outDir, emptyOutDir: true, reportCompressedSize: false },
     });
@@ -37,12 +41,17 @@ async function buildAndCheckProduction() {
 
     // Vite copies public/ outside its module graph. Check the deployable files too.
     let scannedFiles = 0;
+    let staticCssBytes = 0;
+    const emittedNames = new Set(result.output.map(asset => asset.fileName));
     for (const entry of await readdir(outDir, { recursive: true, withFileTypes: true })) {
       if (!entry.isFile()) continue;
       const path = join(entry.parentPath, entry.name);
       const file = relative(outDir, path);
       const body = await readFile(path);
       scannedFiles++;
+      if (file.endsWith('.css') && !emittedNames.has(file.replaceAll('\\', '/'))) {
+        staticCssBytes += gzipSync(body).length;
+      }
       if (mockArtifact.test(file) || body.includes('/demo-media/')) {
         throw new Error('Production build contains mock media or fixture references in ' + file);
       }
@@ -58,13 +67,13 @@ async function buildAndCheckProduction() {
 
     console.log('Production build has no mock modules, fixture files or demo media references.');
     console.log(`Scanned ${scannedFiles} production files, including lazy chunks. No server credential markers or source maps.`);
-    return result;
+    return { output: result.output, staticCssBytes };
   } finally {
     await rm(outDir, { recursive: true, force: true });
   }
 }
 
-const { output } = await buildAndCheckProduction();
+const { output, staticCssBytes } = await buildAndCheckProduction();
 const assets = new Map(output.map((item) => [item.fileName, item]));
 const manifest = JSON.parse(assets.get('.vite/manifest.json').source);
 const initial = new Set();
@@ -84,7 +93,11 @@ if (initial.size === 0) throw new Error('Bundle size check did not find an app e
 const initialFiles = new Set([...initial].map((key) => manifest[key].file));
 let initialBytes = 0;
 let lazyBytes = 0;
-let cssBytes = 0;
+const html = Buffer.from(assets.get('index.html').source);
+const geometry = html.toString('utf8').match(/<style data-home-geometry>([\s\S]*?)<\/style>/)?.[1];
+let cssBytes = staticCssBytes + (geometry ? gzipSync(geometry).length : 0);
+console.log(`HTML: ${html.length} raw bytes, ${gzipSync(html).length} gzip bytes.`);
+let imageBytes = 0;
 let servicesBytes = 0;
 
 for (const asset of output) {
@@ -95,6 +108,8 @@ for (const asset of output) {
     if (asset.moduleIds.some((id) => /[/\\]src[/\\]services[/\\]index\.js$/.test(id))) servicesBytes = size;
   } else if (asset.fileName.endsWith('.css')) {
     cssBytes += gzipSync(asset.source).length;
+  } else if (/\.(?:webp|png|jpe?g|svg|avif)$/i.test(asset.fileName)) {
+    imageBytes += Buffer.byteLength(asset.source);
   }
 }
 
@@ -103,8 +118,9 @@ if (servicesBytes === 0) throw new Error('Bundle size check did not find the ser
 const delta = initialBytes - maxInitialBytes;
 console.log(`Initial JS: ${initialBytes} gzip bytes across ${initialFiles.size} chunks (ceiling: ${maxInitialBytes}).`);
 console.log(`Other JS: ${lazyBytes} gzip bytes. Emitted CSS: ${cssBytes} gzip bytes.`);
+console.log(`Emitted images: ${imageBytes} bytes, excluding static public assets.`);
 console.log(`Services JS: ${servicesBytes} gzip bytes.`);
-if (delta > 0) {
+if (delta > 0 && !measureOnly) {
   console.error(`Initial JS exceeds the ceiling by ${delta} gzip bytes.`);
   process.exitCode = 1;
 } else if (delta < 0) {

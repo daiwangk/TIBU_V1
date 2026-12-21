@@ -1,4 +1,4 @@
-import { PackageOpen, ShoppingBag } from 'lucide-react';
+import { PackageOpen } from 'lucide-react';
 import ProductCard from '../../components/ProductCard';
 import SaveButton from '../../components/SaveButton';
 import { useProductSearch } from '../../queries/catalog';
@@ -15,8 +15,7 @@ export default function NewProductsSection() {
   return (
     <HomeSection
       title="New products"
-      icon={<ShoppingBag size={20} strokeWidth={1.75} />}
-      subtitle="Just listed"
+      className="home-new-products"
       viewAllTo="/search?tab=products&sort=newest"
       query={query}
       skeleton={<ProductRowSkeleton />}
@@ -24,8 +23,6 @@ export default function NewProductsSection() {
       empty={{
         icon: <PackageOpen size={28} strokeWidth={1.75} aria-hidden="true" />,
         title: 'No new products yet',
-        text: 'Browse more finds from local sellers.',
-        action: { label: 'Search products', to: '/search?tab=products' },
       }}
       renderItem={(p) => (
         <ProductCard

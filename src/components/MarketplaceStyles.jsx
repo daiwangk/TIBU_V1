@@ -1,6 +1,6 @@
-import stylesheet from '../styles/marketplace.css?url&no-inline';
+import '../styles/marketplace.css';
 
-/** Load on marketplace routes and retain the stylesheet when their loading UI unmounts. */
+/** Load shared marketplace layout as a route dependency. */
 export default function MarketplaceStyles() {
-  return <link rel="stylesheet" href={stylesheet} precedence="default" />;
+  return null;
 }

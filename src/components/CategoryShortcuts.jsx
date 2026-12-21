@@ -3,14 +3,11 @@ import HorizontalScroller from './HorizontalScroller';
 import EmptyState from './ui/EmptyState';
 import ErrorState from './ui/ErrorState';
 import { useCategories } from '../queries/catalog';
-import { getCategoryIcon } from '../lib/categoryIcons';
+import { homeCategories } from '../assets/categories';
+import CategoryArt from './CategoryArt';
 
 const SKELETON_COUNT = 6;
 
-/**
- * Top-level category shortcuts (parentSlug === null) as round pastel tiles.
- * Renders loading, error and empty states for the category query.
- */
 export default function CategoryShortcuts() {
   const { data, isPending, isError, refetch } = useCategories();
 
@@ -39,8 +36,8 @@ export default function CategoryShortcuts() {
     );
   }
 
-  const topLevel = (data ?? []).filter((c) => c.parentSlug === null);
-  if (topLevel.length === 0) {
+  const tiles = homeCategories(data ?? []);
+  if (tiles.length === 0) {
     return (
       <EmptyState className="home-empty" title="No categories available" text="Explore local finds while we get these ready." action={{ label: 'Search', to: '/search' }} />
     );
@@ -49,23 +46,14 @@ export default function CategoryShortcuts() {
   return (
     <section aria-label="Categories" className="w-full min-w-0">
       <HorizontalScroller className="category-shortcuts py-1">
-        {topLevel.map((cat) => {
-          const Icon = getCategoryIcon(cat.slug);
-          return (
-            <Link
-              key={cat.slug}
-              to={`/category/${cat.slug}`}
-              className="category-tile"
-            >
-              <span className="category-disc">
-                <Icon size={36} strokeWidth={1.75} aria-hidden="true" />
-              </span>
-              <span className="category-label">
-                {cat.name}
-              </span>
-            </Link>
-          );
-        })}
+        {tiles.map(({ slug, name }) => (
+          <Link key={slug} to={`/category/${slug}`} className="category-tile" data-tint={slug}>
+            <span className="category-disc category-mark">
+              <CategoryArt slug={slug} />
+            </span>
+            <span className="category-label">{name}</span>
+          </Link>
+        ))}
       </HorizontalScroller>
     </section>
   );
