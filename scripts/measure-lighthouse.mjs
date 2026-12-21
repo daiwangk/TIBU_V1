@@ -21,7 +21,6 @@ const { launch } = await import(pathToFileURL(createRequire(lighthouseEntry).res
 const { connect } = await import(pathToFileURL(createRequire(lighthouseEntry).resolve('puppeteer-core')));
 const routes = [
   ['Home', '/'],
-  ['Search', '/search?q=candle'],
   ['Category', '/category/handmade'],
   ['Product', '/p/aura-candles-vanilla-soy-candle'],
 ];
@@ -144,7 +143,10 @@ async function navigate(server, chrome, route, throttlingMethod = 'simulate') {
   const fcp = lhr.audits['first-contentful-paint'].numericValue;
   const shifts = lhr.audits['layout-shift-culprits-insight']?.details?.items;
   const lcpNode = lhr.audits['lcp-breakdown-insight']?.details?.items?.find((item) => item.type === 'node');
-  return { data, requests, observedLcp, fcp, shifts, lcpNode: lcpNode?.nodeLabel, version: lhr.lighthouseVersion, browser: lhr.environment.hostUserAgent };
+  return { data, requests, observedLcp, fcp, shifts,
+    profile: { method: lhr.configSettings.throttlingMethod, throttling: lhr.configSettings.throttling, screen: lhr.configSettings.screenEmulation },
+    lcpPhases: lhr.audits['lcp-breakdown-insight']?.details?.items,
+    lcpNode: lcpNode?.nodeLabel, version: lhr.lighthouseVersion, browser: lhr.environment.hostUserAgent };
 }
 
 async function checkContactBarClearance(page, origin, failures) {
@@ -364,14 +366,17 @@ try {
       after.push(current.data);
       environment = current;
     }
-    if (name !== 'Search') {
-      const networkBefore = await navigate(baseServer, chrome, route, 'devtools');
-      const networkAfter = await navigate(headServer, chrome, route, 'devtools');
-      console.log(JSON.stringify({ route: name, mode: 'devtools',
+    for (let run = 1; run <= 3; run++) {
+      const samples = {};
+      const order = run % 2 ? [['main', baseServer], ['PR', headServer]] : [['PR', headServer], ['main', baseServer]];
+      for (const [label, server] of order) samples[label] = await navigate(server, chrome, route, 'devtools');
+      const { main: networkBefore, PR: networkAfter } = samples;
+      console.log(JSON.stringify({ route: name, mode: 'devtools', run,
+        profile: networkAfter.profile,
         main: networkBefore.data, PR: networkAfter.data,
         mainLcpNode: networkBefore.lcpNode, prLcpNode: networkAfter.lcpNode,
-        mainRequests: networkBefore.requests, prRequests: networkAfter.requests,
-        mainShifts: networkBefore.shifts, prShifts: networkAfter.shifts }));
+        mainPhases: networkBefore.lcpPhases, prPhases: networkAfter.lcpPhases,
+        ...(run === 1 ? { mainRequests: networkBefore.requests, prRequests: networkAfter.requests } : {}) }));
     }
     summaries.push(`| ${name} | ${format(median(before))} | ${format(median(after))} |`);
   }

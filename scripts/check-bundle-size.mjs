@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
@@ -5,6 +6,8 @@ import { gzipSync } from 'node:zlib';
 import { build } from 'vite';
 
 // Ratchet this down when a PR reduces the production initial JS.
+const checkout = resolve(process.argv[2] ?? '.');
+const measureOnly = process.argv[3] === '--measure-only';
 const maxInitialBytes = 221_175;
 
 // Exercise the production adapter with deterministic placeholders. This build
@@ -25,6 +28,7 @@ async function buildAndCheckProduction() {
   const outDir = await mkdtemp(join(tmpdir(), 'tibu-production-'));
   try {
     const result = await build({
+      root: checkout,
       envDir: false,
       build: { manifest: true, outDir, emptyOutDir: true, reportCompressedSize: false },
     });
@@ -84,7 +88,18 @@ if (initial.size === 0) throw new Error('Bundle size check did not find an app e
 const initialFiles = new Set([...initial].map((key) => manifest[key].file));
 let initialBytes = 0;
 let lazyBytes = 0;
-let cssBytes = gzipSync(await readFile(new URL('../public/home-layout.css', import.meta.url))).length;
+const html = Buffer.from(assets.get('index.html').source);
+const geometry = html.toString('utf8').match(/<style data-home-geometry>([\s\S]*?)<\/style>/)?.[1];
+let cssBytes = geometry ? gzipSync(geometry).length : 0;
+if (!geometry && !measureOnly) throw new Error('Home geometry missing from the built entry.');
+if (!geometry && measureOnly) {
+  const external = await readFile(join(checkout, 'public', 'home-layout.css')).catch(error => {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  });
+  if (external) cssBytes += gzipSync(external).length;
+}
+console.log(`HTML: ${html.length} raw bytes, ${gzipSync(html).length} gzip bytes.`);
 let imageBytes = 0;
 let servicesBytes = 0;
 
@@ -108,7 +123,7 @@ console.log(`Initial JS: ${initialBytes} gzip bytes across ${initialFiles.size} 
 console.log(`Other JS: ${lazyBytes} gzip bytes. Emitted CSS: ${cssBytes} gzip bytes.`);
 console.log(`Emitted images: ${imageBytes} bytes, excluding static public assets.`);
 console.log(`Services JS: ${servicesBytes} gzip bytes.`);
-if (delta > 0) {
+if (delta > 0 && !measureOnly) {
   console.error(`Initial JS exceeds the ceiling by ${delta} gzip bytes.`);
   process.exitCode = 1;
 } else if (delta < 0) {

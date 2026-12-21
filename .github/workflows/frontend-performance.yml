@@ -30,6 +30,11 @@ jobs:
           ref: e207b53cd19d1823ad10cada0a7c64278cfe8a13
           path: before
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: bf0f4c603ac540edfca8d387b1f7906050fd0578
+          path: pre-inline
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: head/.node-version
@@ -38,15 +43,22 @@ jobs:
             base/package-lock.json
             head/package-lock.json
             before/package-lock.json
+            pre-inline/package-lock.json
       - run: npm ci
         working-directory: base
       - run: npm ci
         working-directory: head
       - run: npm ci
         working-directory: before
-      - name: Measure the main branch production bundle
-        working-directory: base
-        run: npm run check:size
+      - run: npm ci
+        working-directory: pre-inline
+      - name: Measure comparable production builds
+        run: |
+          for checkout in base before pre-inline head; do
+            echo "::group::Production assets for $checkout"
+            node head/scripts/check-bundle-size.mjs "$checkout" --measure-only
+            echo "::endgroup::"
+          done
       - name: Prepare isolated Lighthouse tooling
         run: npm install --prefix "$RUNNER_TEMP/tibu-lighthouse" --registry https://registry.npmjs.org/ --ignore-scripts --no-fund --no-audit lighthouse@13.6.0
       - name: Verify the production build against the pre-grievance API
