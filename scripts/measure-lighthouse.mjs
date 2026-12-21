@@ -142,8 +142,9 @@ async function navigate(server, chrome, route, throttlingMethod = 'simulate') {
     }));
   const observedLcp = lhr.audits.metrics?.details?.items?.[0]?.observedLargestContentfulPaint;
   const fcp = lhr.audits['first-contentful-paint'].numericValue;
+  const shifts = lhr.audits['layout-shift-culprits-insight']?.details?.items;
   const lcpNode = lhr.audits['lcp-breakdown-insight']?.details?.items?.find((item) => item.type === 'node');
-  return { data, requests, observedLcp, fcp, lcpNode: lcpNode?.nodeLabel, version: lhr.lighthouseVersion, browser: lhr.environment.hostUserAgent };
+  return { data, requests, observedLcp, fcp, shifts, lcpNode: lcpNode?.nodeLabel, version: lhr.lighthouseVersion, browser: lhr.environment.hostUserAgent };
 }
 
 async function checkContactBarClearance(page, origin, failures) {
@@ -369,7 +370,8 @@ try {
       console.log(JSON.stringify({ route: name, mode: 'devtools',
         main: networkBefore.data, PR: networkAfter.data,
         mainLcpNode: networkBefore.lcpNode, prLcpNode: networkAfter.lcpNode,
-        mainRequests: networkBefore.requests, prRequests: networkAfter.requests }));
+        mainRequests: networkBefore.requests, prRequests: networkAfter.requests,
+        mainShifts: networkBefore.shifts, prShifts: networkAfter.shifts }));
     }
     summaries.push(`| ${name} | ${format(median(before))} | ${format(median(after))} |`);
   }

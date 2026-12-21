@@ -84,7 +84,7 @@ if (initial.size === 0) throw new Error('Bundle size check did not find an app e
 const initialFiles = new Set([...initial].map((key) => manifest[key].file));
 let initialBytes = 0;
 let lazyBytes = 0;
-let cssBytes = 0;
+let cssBytes = gzipSync(await readFile(new URL('../public/home-layout.css', import.meta.url))).length;
 let imageBytes = 0;
 let servicesBytes = 0;
 
