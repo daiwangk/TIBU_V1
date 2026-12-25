@@ -28,7 +28,7 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Kept D41 defaults for blur, masking and circular wipes. Added Search to the paired performance run and a lab exclusion check. [Draft PR #113](https://github.com/daiwangk/TIBU_V1/pull/113) is for visual review only.
 - Verified the first offline Chromium pass on all nine widths, all four states and five local scenarios. Reviewed 390px and desktop captures, then tightened the phone toolbar. The full review ZIP contains Tibu-Motion-Lab.html and 14 PNGs. For local regeneration run `node scripts/build-motion-review.mjs` from the branch after `npm ci`.
 - Automatic Tailwind discovery initially added 33 gzip bytes to CSS. Explicit source exclusions restored the CI baseline on `82787c9` to 220,956 B initial JS, 189,667 B other JS and 21,365 B CSS. CI passed 645 tests with one existing skip. No dependency or budget change.
-- See the latest PR jobs for the expanded interaction suite, production fingerprints and five cold paired runs per route. Physical phone and assistive technology checks remain open. Do not promote any interaction without design review.
+- The [expanded offline suite](https://github.com/daiwangk/TIBU_V1/actions/runs/51768370727/job/160039724139) passed at `ef625b1`, including touch swipe, pointer reorder, alternative confirmation, keyboard navigation, accessibility tree, contrast, reduced motion, filtered scroll return and draft retry. The latest PR jobs report production file fingerprints and five cold paired runs per route. Physical phone and assistive technology checks remain open. Do not promote any interaction without design review.
 
 ### 2026-12-21 — Home discovery release (#112)
 

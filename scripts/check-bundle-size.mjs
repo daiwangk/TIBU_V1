@@ -75,7 +75,17 @@ async function buildAndCheckProduction() {
     }
 
     console.log('Production build has no mock modules, fixture files or demo media references.');
-    console.log('Production tree SHA256:', createHash('sha256').update(fingerprints.sort().join('\n')).digest('hex'));
+    // The measurement-only Vite manifest can vary in key order. Compare actual app files independently.
+    const shipped = fingerprints.filter(row => !row.startsWith('.vite/manifest.json ')).sort();
+    const digest = rows => createHash('sha256').update(rows.join('\n')).digest('hex');
+    console.log('Production payload SHA256:', digest(shipped), shipped.length, 'files');
+    console.log('Production CSS SHA256:', digest(shipped.filter(row => row.includes('.css '))));
+    if (measureOnly) {
+      fingerprints.sort();
+      for (let i = 0; i < fingerprints.length; i += 30) {
+        console.log('Production inventory:', JSON.stringify(fingerprints.slice(i, i + 30)));
+      }
+    }
     console.log(`Scanned ${scannedFiles} production files, including lazy chunks. No server credential markers or source maps.`);
     return { output: result.output, staticCssBytes };
   } finally {
