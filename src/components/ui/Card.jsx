@@ -21,7 +21,7 @@ export default function Card({
   return (
     <div
       className={`
-        bg-surface
+        ui-card bg-surface
         ${lg ? 'rounded-card-lg' : 'rounded-card'}
         ${bordered ? 'border border-border' : ''}
         ${padded ? 'p-4' : ''}
