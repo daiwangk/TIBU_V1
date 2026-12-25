@@ -1,0 +1,89 @@
+/* Scoped to the gallery. The application keeps its current light theme. */
+.review[data-night="true"], body:has(.review[data-night="true"]) [data-sonner-toaster] {
+  color-scheme: dark;
+  --color-bg: #211821;
+  --color-surface: #332431;
+  --color-ink: #fff2ec;
+  --color-body: #f1e1eb;
+  --color-muted: #d2c0ca;
+  --color-primary: #ffb5d4;
+  --color-primary-fg: #43132f;
+  --color-sage: #a9bab1;
+  --color-sage-strong: #a8d3bd;
+  --color-mint: #28453a;
+  --color-error: #ffaaa5;
+  --color-blush: #503949;
+  --color-border: #675163;
+  --color-lavender: #4b3447;
+  --color-lime: #583927;
+  --shadow-soft: 0 4px 18px #0002;
+}
+.review {
+  --rv-gap: clamp(1rem, 3vw, 2rem);
+  padding-inline: var(--rv-gap);
+  background: var(--color-bg);
+  color: var(--color-body);
+  padding-bottom: max(2rem,env(safe-area-inset-bottom));
+}
+#root > main > .review:only-child { min-height: 100svh; }
+.rv-head, .rv-spread { max-width: 66rem; margin-inline: auto; }
+.rv-head, .rv-caption, .rv-maker, .rv-title, .rv-row, .rv-maker > span:last-child {
+  display: flex; align-items: center; gap: .75rem;
+}
+.rv-head { padding-block: .75rem; border-bottom: 1px solid var(--color-border); }
+.rv-head > span:nth-child(2) {
+  color: var(--color-muted); font-size: .875rem; font-weight: 700;
+  padding-inline-start: .875rem; border-inline-start: 1px solid var(--color-border);
+}
+.rv-head button { margin-inline-start: auto; background: var(--color-surface); }
+.rv-spread { display: grid; gap: var(--rv-gap); padding-block-start: var(--rv-gap); }
+.rv-spread > *, .rv-controls > *, .rv-fields > * { min-width: 0; }
+.rv-listing { overflow: hidden; border-radius: 1.5rem; }
+.rv-image { position: relative; }
+.rv-image > span:first-child { aspect-ratio: 4/3; }
+.rv-image > span:last-child:not(:first-child) { position: absolute; bottom: .875rem; left: 1rem; padding: .35rem .625rem; }
+.rv-image .rv-heart {
+  position: absolute; top: .875rem; right: .875rem; border-radius: 50%;
+  color: var(--color-primary); background: var(--color-surface);
+}
+.rv-caption { align-items: baseline; justify-content: space-between; padding: 1rem 1.25rem .5rem; }
+.rv-caption h2, .rv-title h2, .rv-summary h2 {
+  font: 800 clamp(1.25rem, 2vw, 1.625rem)/1.15 var(--font-heading);
+  color: var(--color-ink); letter-spacing: -.025em; overflow-wrap: anywhere;
+}
+.rv-caption { flex-wrap: wrap; gap: .5rem; }
+.rv-caption > span { font-size: clamp(1.375rem, 2vw, 1.625rem); }
+.rv-maker { padding: 0 1.25rem 1.125rem; flex-wrap: wrap; font-size: .875rem; gap: .5rem; }
+.rv-maker > span:last-child { margin-left: auto; gap: .25rem; color: var(--color-muted); }
+.rv-thumbs { display: flex; gap: .75rem; justify-content: center; margin-top: 1rem; }
+.rv-thumbs button { width: clamp(3.25rem, 14vw, 4rem); aspect-ratio: 1; border-radius: 1rem; }
+.rv-thumbs img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.rv-thumbs [aria-pressed="true"] { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.review :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+.review [role="tab"]:focus-visible { outline-offset: -4px; }
+.rv-thumbs button:focus-visible { outline-offset: 5px; }
+.rv-title { justify-content: space-between; margin-bottom: .75rem; }
+.rv-title h2 { font-size: clamp(1.5rem, 3vw, 2.25rem); }
+.rv-controls [role="tabpanel"]:not([hidden]), .rv-summary, .rv-state > [role="status"] {
+  display: grid; gap: 1rem; padding-top: 1.25rem; overflow-wrap: anywhere;
+}
+.rv-summary { justify-items: start; padding: 1rem; }
+.rv-summary button { width: 100%; }
+.rv-fields { display: grid; grid-template-columns: 2fr 3fr; gap: .75rem; }
+.rv-row { flex-wrap: wrap; gap: .5rem; }
+.rv-controls legend { margin-bottom: .75rem; font-weight: 700; }
+.rv-state .state-layout { padding-block: 1rem; }
+.rv-state > [role="status"] { justify-items: start; padding-top: 0; }
+.rv-state [role="status"] > div { width: 100%; }
+@media (width >= 48rem) {
+  .rv-head { padding-block: 1rem; }
+  .rv-spread { grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); align-items: start; gap: clamp(2rem,5vw,5rem); }
+  .rv-image > span:first-child { aspect-ratio: 1; }
+  .rv-caption, .rv-maker { padding-inline: 1.5rem; }
+  .rv-maker { padding-bottom: 1.5rem; }
+  .rv-thumbs { margin-top: 1.5rem; }
+}
+@media (width < 24rem) {
+  .rv-caption { padding-inline: 1rem; }
+  .rv-maker { padding-inline: 1rem; }
+}
