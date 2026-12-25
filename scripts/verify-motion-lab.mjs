@@ -1,3 +1,4 @@
+import { current } from '../src/pages/dev/motion/upgrade/review/current.mjs';
 /** Exercise the actual downloadable review with the browser from the isolated LH tools. */
 import { strict as assert } from 'node:assert';
 import { createRequire } from 'node:module';
@@ -12,6 +13,7 @@ const { connect } = await import(pathToFileURL(audit.resolve('puppeteer-core')))
 const chrome = await launch({ chromeFlags: ['--headless=new', '--no-sandbox', '--disable-background-networking', '--disable-dev-shm-usage'] });
 try {
   const browser = await connect({ browserURL: 'http://127.0.0.1:' + chrome.port });
+  await current(browser, folder);
   const page = await browser.newPage();
   const failures = [];
   const verify = (value, label) => { if (!value) failures.push(label); };
