@@ -95,7 +95,7 @@ export default function SearchPage() {
   }, { enabled: isSearching });
 
   const query = tab === 'products' ? productSearch : businessSearch;
-  const { remember, returning } = useSearchReturn(query.isSuccess);
+  const autoFocus = useSearchReturn(isSearching);
 
   function saveRecent(text) {
     const term = text.trim();
@@ -194,7 +194,7 @@ export default function SearchPage() {
           if (localQ.trim() !== q) handleSearchInputSelect(localQ.trim());
         }}
         onClear={handleClearQuery}
-        autoFocus={!returning && !isSearching}
+        autoFocus={autoFocus}
         readyPicker={marketplaceQuotes && tab === 'products' && <ReadyByPicker date={readyBy} onChange={(date) => updateParam('readyBy', date)} />}
         refinements={filterCount > 0 && (
           <SearchRefinements
@@ -231,7 +231,7 @@ export default function SearchPage() {
             onResetFilters={handleResetFilters}
             onBrowseAllAreas={origin && !cityWide ? () => updateParam('scope', 'city') : undefined}
             onClearQuery={handleClearQuery}
-            onOpenResult={() => { remember(); saveRecent(q); }}
+            onOpenResult={() => saveRecent(q)}
           />
         )}
       </div>

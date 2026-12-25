@@ -23,7 +23,7 @@
   }
 
   .search-input {
-    @apply w-full min-h-12 rounded-full border border-sage bg-surface pr-4 pl-12 font-body text-base text-ink text-ellipsis placeholder:text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-shadow motion-safe:duration-150;
+    @apply w-full min-h-12 rounded-full border border-sage bg-surface pr-4 pl-12 font-body text-base text-ink text-ellipsis placeholder:text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary;
   }
 
   .search-input::-webkit-search-cancel-button {
@@ -46,7 +46,7 @@
   }
 
   .location-pill {
-    @apply inline-flex min-w-0 items-center gap-1 rounded-full bg-mint py-1.5 pr-2.5 pl-2 font-body text-sm font-semibold text-ink motion-safe:transition motion-safe:duration-150;
+    @apply inline-flex min-w-0 items-center gap-1 rounded-full bg-mint py-1.5 pr-2.5 pl-2 font-body text-sm font-semibold text-ink;
   }
 
   .location-pill > svg:first-child { @apply shrink-0 text-primary; }
@@ -58,7 +58,7 @@
   }
 
   .page-header {
-    @apply z-10 flex h-14 items-center gap-2 border-b border-border bg-bg/95 px-screen backdrop-blur-[14px];
+    @apply z-10 flex h-14 items-center gap-2 border-b border-border bg-bg px-screen;
   }
 
   .page-heading {
@@ -142,8 +142,44 @@
 }
 
 .shell-header > .header-search {
-  @apply mt-4 mb-4 px-screen;
+  @apply mt-2 mb-3 px-screen;
 }
+.header-search .search-input {
+  border-color: var(--color-discovery-border);
+  box-shadow: var(--shadow-editorial-sm);
+}
+.header-search .search-icon { color: var(--color-primary); }
+.header-action[aria-current], .header-resume {
+  color: var(--color-primary);
+  background: var(--color-lavender);
+}
+.header-resume {
+  @apply min-h-11 rounded-full px-5 text-sm font-bold;
+}
+.header-profile-label { display: none; }
+@media (width >= 75rem) {
+  .header-profile-label { display: inline; }
+}
+@media (width < 48rem) and (height >= 38rem) {
+  /* The brand row scrolls away. Keep the search field immediately accessible. */
+  .shell-header {
+    position: sticky;
+    z-index: 30;
+    top: calc(-52px - 1.25rem);
+  }
+  .shell-header:has(.shell-toolbar:focus-within) { top: 0; }
+  .shell-header > .header-search { margin-bottom: 0; padding-bottom: 12px; }
+}
+@media (width < 64rem) {
+  :root:has(.bottom-nav) { scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+  :root:has(.detail-contact) { scroll-padding-bottom: calc(9rem + env(safe-area-inset-bottom)); }
+  /* At high text zoom, leave room for labels before adding extra rows. */
+  .shell-toolbar .location-trigger { max-width: min(46%, 11rem); }
+}
+@media (height < 32rem) {
+  .shell-body .bottom-nav, .shell-body .marketplace-filters { position: static; }
+}
+
 
 .route-sticky {
   position: sticky;
@@ -154,30 +190,69 @@
   inset-block-start: calc(var(--shell-top) + var(--spacing-page-header));
 }
 
+/* Keep the dock in flow. Its bottom padding, including the device inset,
+   is also reserved at the end of every list. */
 .bottom-nav {
-  @apply sticky bottom-0 z-40 flex w-full justify-around border-t border-border bg-bg/95 pt-2 backdrop-blur-sm;
-  padding-block-end: calc(.5rem + env(safe-area-inset-bottom));
+  @apply sticky bottom-0 z-40 mx-auto w-full shrink-0;
+  max-width: 466px;
+  padding: 6px 13px calc(8px + env(safe-area-inset-bottom));
+  pointer-events: none;
 }
+
+.dock-track {
+  @apply relative grid grid-cols-4 rounded-full border border-border bg-surface;
+  isolation: isolate;
+  box-shadow: var(--shadow-editorial-md), 0 0 26px color-mix(in srgb, var(--color-primary) 9%, transparent);
+  padding: 6px;
+  pointer-events: auto;
+}
+
+/* One interpolated pill. CSS retargets it from its current position even on rapid taps. */
+.dock-track::before {
+  content: '';
+  z-index: -1;
+  position: absolute;
+  inset: 6px auto 6px 6px;
+  width: calc(25% - 3px);
+  border-radius: inherit;
+  background: var(--color-lavender);
+  opacity: 0;
+}
+
+.dock-track:has([aria-current])::before { opacity: 1; }
+.dock-track:has(:nth-child(2)[aria-current])::before { transform: translateX(100%); }
+.dock-track:has(:nth-child(3)[aria-current])::before { transform: translateX(200%); }
+.dock-track:has(:nth-child(4)[aria-current])::before { transform: translateX(300%); }
 
 .bottom-nav-link {
-  @apply relative flex min-h-11 min-w-12 flex-col items-center justify-center gap-1 rounded-btn px-1 pb-1.5 font-body text-xs text-muted control-focus;
+  @apply relative flex min-w-0 flex-col items-center justify-center rounded-full font-body text-xs font-semibold text-muted control-focus;
+  min-height: max(54px, 3.375rem);
+  gap: 3px;
+  padding: 4px 1px;
+  overflow-wrap: anywhere;
+  text-align: center;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.bottom-nav-link[aria-current="page"] {
-  @apply font-bold text-primary;
+.bottom-nav-link[aria-current] { @apply font-bold text-primary; }
+.bottom-nav-link svg { stroke-width: 1.75; }
+.bottom-nav-link[aria-current] svg { stroke-width: 2.15; }
+.bottom-nav-link > span { position: relative; }
+.bottom-nav-link:active { color: var(--color-primary); background: var(--color-editorial-blush); }
+@supports not selector(:has(*)) {
+  .bottom-nav-link[aria-current] { background: var(--color-lavender); }
+}
+@media (forced-colors: active) {
+  .bottom-nav-link[aria-current] { outline: 2px solid Highlight; outline-offset: -4px; }
 }
 
-.bottom-nav-link[aria-current="page"]::after {
-  @apply absolute bottom-0 h-0.5 w-5 rounded-full bg-primary;
-  content: '';
-}
-
-.bottom-nav-link svg {
-  stroke-width: 1.75;
-}
-
-.bottom-nav-link > span {
-  position: relative;
+@media (prefers-reduced-motion: no-preference) {
+  .dock-track::before {
+    transition: transform var(--motion-standard) var(--ease-ui), opacity var(--motion-fast) var(--ease-ui);
+  }
+  .bottom-nav-link > span { transition: transform var(--motion-fast) var(--ease-ui); }
+  .bottom-nav-link:active > span { transform: scale(.9); }
 }
 
 .app-shell [data-unread]::before {
@@ -210,13 +285,34 @@
   }
 
   .shell-toolbar {
-    @apply flex-nowrap gap-3;
+    @apply flex-nowrap gap-2;
     height: calc(var(--spacing-desktop-header) - 1px);
     max-width: var(--container-page);
   }
 
   .header-search {
-    @apply min-w-0 max-w-lg flex-1;
+    @apply mx-auto min-w-0 max-w-lg flex-1;
+  }
+  .shell-toolbar .header-brand { margin-right: .5rem; }
+  .shell-toolbar .header-action { padding-inline: .75rem; font-size: var(--text-meta); }
+  .shell-toolbar .header-resume { flex: none; margin-right: auto; margin-left: 0; }
+  .shell-header { box-shadow: var(--shadow-soft); }
+  .shell-toolbar .location-trigger { max-width: 15%; }
+  .header-search > div {
+    margin-inline: min(1.25vw, 1rem);
+  }
+  .header-search:focus-within > div { margin-inline: 0; }
+  .header-search:focus-within .search-input {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Layout changes only once. Animate the new field inside its reserved slot. */
+    .header-search:focus-within > div { animation: search-open var(--motion-standard) var(--ease-ui); }
+    @keyframes search-open { from { transform: scaleX(.95); } }
+  }
+  @media (width < 72rem) {
+    .header-action.header-home { display: none; }
   }
 }
 
@@ -225,8 +321,17 @@
     animation: page-entry var(--motion-fast) var(--ease-ui);
   }
 
+  .marketplace-search .search-input { animation: search-arrive var(--motion-standard) var(--ease-ui); }
+  @keyframes search-arrive {
+    from { transform: scaleX(.965); }
+  }
   @keyframes page-entry {
-    from { opacity: .92; }
+    from { opacity: .91; }
     to { opacity: 1; }
   }
+  .shell-content > main > :is(.product-info, .marketplace-results, .home-intro, .business-info) {
+    animation: content-step var(--motion-standard) var(--ease-ui);
+  }
+  @keyframes content-step { from { transform: translateY(var(--entry-step, 4px)); } }
+  .shell-body[data-return] { --entry-step: -3px; }
 }

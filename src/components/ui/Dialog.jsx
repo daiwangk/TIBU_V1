@@ -64,6 +64,16 @@ export default function Dialog({ open, onClose, title, children, footer, busy = 
     const dialog = dialogRef.current;
     const opener = document.activeElement;
     const root = document.documentElement;
+    const box = opener?.getBoundingClientRect();
+    if (box?.width && opener !== document.body) {
+      const x = (box.left + box.width / 2) / innerWidth;
+      const y = (box.top + box.height / 2) / innerHeight;
+      dialog.dataset.origin = x < .35 ? 'left' : x > .65 ? 'right' : 'center';
+      dialog.dataset.edge = y < .5 ? 'top' : 'bottom';
+    } else {
+      delete dialog.dataset.origin;
+      delete dialog.dataset.edge;
+    }
     dialog.showModal();
     dialog.firstElementChild.focus({ preventScroll: true });
     if (++openDialogs === 1) root.classList.add('dialog-scroll-lock');

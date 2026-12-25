@@ -17,18 +17,19 @@ jobs:
           node-version-file: .node-version
       - run: npm ci
       - run: |
-          cp vite.config.js "$RUNNER_TEMP/base.js"
-          for i in 1 2 3 4 5; do
-            cp "$RUNNER_TEMP/base.js" vite.config.js
-            echo "Budget $i"
-            node --input-type=module - "$i" <<'CHECK'
-          import fs from 'node:fs'
-          const n=+process.argv[2];
-          const services='services/(?:index|errors|supabase/(?:auth|me|details|mappers|selects|catalog|contact|saved|activity|push|notifications|reviews|index))';
-          const shared='lib/(?:storage|errors|geo|siteUrl|format)|stores/(?:auth|loginGate)|queries/keys';
-          const mods=[services,services+'|'+shared,shared,services+'|'+shared+'|components/(?:ui/(?:Dialog|Sheet|Button|Spinner|IconButton)|decor/Blob)',services+'|'+shared][n-1];
-          const config=fs.readFileSync('vite.config.js','utf8').replace('groups: [{', 'groups: [{name:"services",test: /src\\/(?:'+mods.replaceAll('/','\\/')+')\\.jsx?$/,includeDependenciesRecursively:false,priority:20}, {'+(n===5?'name:"react-query", test:/node_modules\\/@tanstack\\/(query-core|react-query)\\//, includeDependenciesRecursively:false,priority:5},{':''));
-          fs.writeFileSync('vite.config.js',config);
-          CHECK
-            node scripts/check-bundle-size.mjs . --measure-only | grep -E 'Initial JS|Other JS'
-          done
+          VITE_DATA_SOURCE=supabase npm run check
+          npm run check:size
+          tools="$RUNNER_TEMP/tools"
+          mkdir -p "$tools"
+          printf '%s\n' '{"private":true,"overrides":{"@sentry/node":"11.28.0"}}' > "$tools/package.json"
+          npm install --prefix "$tools" --ignore-scripts --no-fund --no-audit lighthouse@13.6.0
+          cat > scripts/inspect-local.mjs <<'INSPECT'
+          import {createRequire} from 'node:module';
+          import {pathToFileURL} from 'node:url';
+          const req=createRequire(createRequire(process.argv[2]+'/package.json').resolve('lighthouse'));
+          const {launch}=await import(pathToFileURL(req.resolve('puppeteer-core')));
+          const browser=await launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
+          process.env.VITE_FEATURES_GRIEVANCE = 'true';
+          try {const {default: run}=await import('./verify-overlays.mjs');await run(process.cwd(),browser);}finally{await browser.close()}
+          INSPECT
+          node scripts/inspect-local.mjs "$tools"
