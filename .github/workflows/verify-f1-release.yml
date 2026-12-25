@@ -1,0 +1,186 @@
+name: Read-only F1 release verification
+on:
+  push:
+    branches: [verify/f1-5829c5d]
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Inspect public pages in clean Chromium
+        run: |
+          cd "$RUNNER_TEMP"
+          printf '%s\n' '{"private":true,"overrides":{"@sentry/node":"11.28.0"}}' > package.json
+          npm install --ignore-scripts --no-fund --no-audit lighthouse@13.6.0
+          cat > smoke.mjs <<'CHECK'
+          import {strict as assert} from 'node:assert';
+          import {createRequire} from 'node:module';
+          const req=createRequire(createRequire(import.meta.url).resolve('lighthouse'));
+          const {launch}=await import(req.resolve('puppeteer-core'));
+          const browser=await launch({executablePath:process.env.CHROME,headless:true,args:['--disable-dev-shm-usage','--no-sandbox']});
+          const log=(...args)=>process.stdout.write(args.join(' ')+'\n');
+          const db='srsffetceelvlciscfat.supabase.co';
+          const release='https://cfaf89d3.tibu-app.pages.dev';
+          const script=s=>s.match(/\/assets\/index-[\w-]+\.js/)?.[0];
+          const stamp=await fetch(release,{redirect:'manual'});
+          log('Deployment alias HTTP',stamp.status,new URL(stamp.url).hostname);
+          const html=await stamp.text();
+          const expected=script(html);
+          log('Release 5829c5d',expected||'deployment alias unavailable');
+          import {createHash} from 'node:crypto';
+          const digest=async url=>{let r=await fetch(url,{redirect:'error'});assert.equal(r.status,200);return createHash('sha256').update(Buffer.from(await r.arrayBuffer())).digest('hex')};
+          let first;
+          try{
+          for(const origin of ['https://thetibu.in','https://tibu-app.pages.dev']){
+           const ctx=await browser.createBrowserContext();
+           const page=await ctx.newPage();
+           await page.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
+           page.setDefaultTimeout(12000);
+           let beacons=0;
+           const blocked=[],failed=[],errors=[],reads=new Set();
+           await page.setBypassServiceWorker(true);
+           await page.setRequestInterception(true);
+           page.on('request',r=>{
+             const u=new URL(r.url()),m=r.method(),rpc=u.pathname.split('/rpc/')[1];
+             const backend=u.hostname===db;
+             if(m==='POST' && (u.pathname.startsWith('/cdn-cgi/')||u.hostname==='cloudflareinsights.com')){beacons++;return r.respond({status:204});}
+             const allowed=(u.origin===origin||backend||['data:','blob:'].includes(u.protocol)||u.hostname==='static.cloudflareinsights.com')&&
+               (['GET','HEAD','OPTIONS'].includes(m)||backend&&m==='POST'&&['search_products','search_businesses','grievance_config','search_ready_products'].includes(rpc));
+             if(!allowed){blocked.push(m+' '+u.hostname+' '+(rpc||r.resourceType()));return r.abort();}
+             return r.continue();
+           });
+           page.on('response',r=>{
+             const u=new URL(r.url());
+             if(r.status()>=400)failed.push(r.status()+' '+u.hostname+' '+r.request().resourceType());
+             if(u.hostname===db&&r.ok()&&r.request().method()!=='OPTIONS'&&u.pathname.startsWith('/rest/v1/'))reads.add(u.pathname.split('/').at(-1));
+           });
+           page.on('pageerror',()=>errors.push('uncaught'));
+           page.on('console',m=>{if(m.type()==='error')errors.push('console '+m.text().replace(/https?:\S+/g,'url').slice(0,70))});
+           const go=async path=>{const r=await page.goto(origin+path,{waitUntil:'networkidle2',timeout:35000});log(origin,path.split('/')[1]||'Home',r.status());assert(r.ok());assert.equal(new URL(page.url()).origin,origin)};
+           const button=async label=>{
+             const b=await page.waitForFunction(t=>Array.from(document.querySelectorAll('button')).find(n=>n.textContent.trim()===t&&!n.disabled&&n.offsetWidth),{},label);
+             await b.asElement().click();
+           };
+           const close=async()=>{await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('dialog[open]'))};
+           try{
+             await go('/');
+             const entry=await page.evaluate(()=>[...document.scripts].find(s=>s.type==='module'&&s.src.includes('/assets/index-'))?.src);
+             log('Loaded entry',entry&&script(entry));if(expected)assert.equal(script(entry),expected);
+             assert(entry && !entry.endsWith('index-BE7d80P_.js'));
+             const css=await page.evaluate(()=>[...document.querySelectorAll('link[rel=stylesheet]')].map(e=>e.href).find(v=>v.includes('/assets/index-')));
+             const fingerprints=[await digest(entry),await digest(css)];
+             log('Assets',script(entry),new URL(css).pathname,'SHA256',...fingerprints);
+             if(first)assert.deepEqual(first,fingerprints);else first=fingerprints;
+             log('Merge stylesheet match',css.endsWith('/index-DirxYH00.css'));
+             await page.waitForSelector('#home-title',{visible:true});
+             await page.waitForSelector('.category-tile',{visible:true});
+             await page.waitForNetworkIdle({idleTime:600});
+             const link=()=>page.evaluate(()=>document.querySelector('.product-link')?.getAttribute('href'));
+             let product=await link();
+             log('PASS Home hero and categories, listing',Boolean(product));
+             const visible=sel=>page.waitForSelector(sel,{visible:true});
+             const tiles=await page.$eval('.category-tile img',async imgs=>{await Promise.all(imgs.map(i=>i.decode()));return imgs.map(i=>[i.naturalWidth,i.closest('a').pathname.split('/').pop()])});
+             log('Category tiles',JSON.stringify(tiles));
+             assert(tiles.length&&tiles.every(([w])=>w===192));
+             assert.equal(await page.$eval('.bottom-nav a',a=>a.filter(el=>el.offsetWidth>=44&&el.offsetHeight>=44).length),4);
+             await page.click('.category-tile[href="/category/desserts"]');
+             await visible('.marketplace-category');
+             assert.equal(new URL(page.url()).pathname,'/category/desserts');
+             await page.click('button.location-trigger');
+             await visible('dialog[open]');
+             await close();
+             await page.goBack({waitUntil:'networkidle2'});
+             await visible('#home-title');
+             log('PASS Category navigation, location sheet, Escape, browser Back');
+             await page.click('.bottom-nav a[href="/search"]');
+             await visible('button[aria-label^="Open filters"]');
+             if(!new URL(page.url()).searchParams.has('tab'))await go('/search?tab=products');
+             await page.waitForSelector('.product-link,.marketplace-empty',{visible:true});
+             product=(await link())||product;
+             assert(reads.has('search_products'));
+             log('PASS Search, public listing',Boolean(product));
+             const before=page.url();
+             await page.click('button[aria-label^="Open filters"]');
+             await visible('dialog[open] select#sort.ui-field');
+             await page.select('#sort','newest');
+             await page.select('#category','desserts');
+             assert.equal(await page.$eval('#sort',e=>e.value),'newest');
+             const sw='dialog[open] #availableToday.ui-switch';
+             const orig=await page.$eval(sw,e=>e.getAttribute('aria-checked'));
+             await page.click(sw);
+             await page.waitForFunction((s,v)=>document.querySelector(s)?.getAttribute('aria-checked')!==v,{},sw,orig);
+             await close();
+             await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')?.startsWith('Open filters'));
+             assert.equal(page.url(),before);
+             log('PASS F1 selects, switch, unsubmitted filter sheet, focus restoration');
+             log('Field stylesheet',await page.evaluate(()=>performance.getEntriesByType('resource').map(r=>new URL(r.name).pathname).find(p=>p.includes('/fields-'))));
+             await go('/grievance-redressal');
+             await page.waitForFunction(()=>document.body.innerText.includes('Use Report on a product'));
+             log('PASS public grievance guidance');
+             for(const next of ['/profile/settings','/profile/complaints','/saved','/seller','/seller/onboarding','/seller/products/new']){
+               await go(next);
+               await page.waitForSelector('input[type=email]',{visible:true});
+               assert.equal(new URL(page.url()).pathname,'/login');
+               assert.equal(new URL(page.url()).searchParams.get('next'),next);
+               log('PASS guest guard',next);
+             }
+             await visible('form button[type="submit"].ui-action');
+             await page.type('input[type=email]','check.invalid');
+             const toggle='button[aria-label="Show password"]';
+             await page.click(toggle);
+             assert.equal(await page.$eval(toggle,b=>b.getAttribute('aria-pressed')),'true');
+             await page.click(toggle);
+             assert.equal(await page.$eval('input[type=email]',e=>e.value),'check.invalid');
+             log('PASS login fields, password visibility and retained input without submit');
+             await go('/sell');
+             const sell='a.ui-action[href^="/signup"]';
+             await visible(sell);
+             await page.click(sell);
+             await visible('input[name=fullName]');
+             const signup=new URL(page.url());
+             assert.equal(signup.searchParams.get('as'),'seller');
+             assert.equal(signup.searchParams.get('next'),'/seller/onboarding');
+             assert.equal(await page.$eval('form input',e=>e.length),4);
+             assert.equal(await page.$eval('form button[type=submit]',b=>b.innerText.trim()),'Create seller account');
+             log('PASS seller landing to registration fields and onboarding return URL, no submit');
+             if(!product){
+                await go('/p/unavailable');
+                await page.waitForFunction(()=>document.body.innerText.includes("This product isn't available"));
+                log('PASS unavailable Product. GAP no live listing, no replacement data.');
+             }
+             if(product&&/^\/p\/[a-f0-9-]+$/i.test(product)){
+                await go(product);
+                await page.waitForSelector('footer.detail-contact',{visible:true});
+                assert(await page.$eval('h1',e=>!!e.textContent.trim()));
+                log('PASS Product Detail','public listing');
+                for(const name of ['WhatsApp','Call']){
+                  await button(name);
+                  await page.waitForSelector('dialog[open] input[type=email]',{visible:true});
+                  log('PASS guest login gate',name);
+                  await close();
+                }
+                await button('Report');
+                await page.waitForSelector('dialog[open] textarea[name=details]',{visible:true});
+                assert(await page.$('dialog[open] select[name=reason]'));
+                log('PASS guest Report form, no submission');
+                await close();
+             }else log('GAP no public listing for Product');
+           }catch(e){
+             log("Diagnostics path",new URL(page.url()).pathname.split('/')[1],"active",await page.evaluate(()=>document.activeElement?.tagName),"dialogs",await page.$eval('dialog[open]',els=>els.length));
+             throw e;
+           }finally{
+             log('Backend',db,'observed reads',Array.from(reads).join(','));
+             log('Diagnostics',JSON.stringify({beaconsSuppressed:beacons,failed,errors,blocked:[...new Set(blocked)]}).slice(0,750));
+             await ctx.close();
+           }
+           assert.equal(failed.length+errors.length+blocked.length,0);
+           assert(reads.has('grievance_config'));
+           log('PASS public checks',origin);
+          }
+          }finally{await browser.close()}
+          CHECK
+          CHROME=$(which google-chrome) node smoke.mjs
