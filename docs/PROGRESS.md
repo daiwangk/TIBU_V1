@@ -21,6 +21,15 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-25 — F1A–F1D · Shared components for review
+
+- [Draft PR #115](https://github.com/daiwangk/TIBU_V1/pull/115) starts at the verified release 9a2dff7. Used the approved #113 gallery at fb93c9f as a visual reference only. No F2 work, new dependencies, production theme switch, route, data, feature flag or hosting changes.
+- Shared component CSS and theme tokens cover buttons, cards, form fields, chips, switches, tabs, feedback and native overlays. Kept public props, prevented activation of disabled links, improved fallback imagery and made confirmation actions wrap. The complementary dark palette stays in the interactive development gallery.
+- Open the latest component-review job's tibu-f1 ZIP. Tibu-F1.html and Tibu-Before.html use the same examples with each checkout's primitives. The gallery also appears at /dev/ui. Examples are in-memory only. Images in the ZIP use existing local sample photos. No API or account is required.
+- [Review at 2cd33db](https://github.com/daiwangk/TIBU_V1/actions/runs/51807351545/job/160164299533) passed 108 cases across nine widths and two themes, keyboard operation, focus return, Undo, draft retention, disabled links, error recovery and reduced motion. Minimum sampled contrast 6.34:1 light and 8.26:1 dark. Checked 200% text at 360, 768, 1024 and 1440. Inspected both phone and desktop renders. Physical devices, mobile Safari and live assistive technology remain unverified.
+- [CI](https://github.com/daiwangk/TIBU_V1/actions/runs/51807351576/job/160164175573) passed 641 tests with one skip. Initial JS 220,956 → 220,725 B gzip, ceiling lowered. Other JS 189,667 → 188,742 B and CSS 21,365 → 22,025 B. The final PR links the paired five-run mobile Lighthouse report for Home, Search, Category and Product.
+- For rollback, revert only the F1 component and gallery changes together with their size ratchet. Preserve the Vite fix and the release verification log. Await approval before integration.
+
 ### 2026-12-25 — Production verification after security PR #114
 
 - Verified main at 36b256b and the approved head 2da7aa7 with green checks before merging #114. GitHub recorded merge commit 9a2dff74635967a9a9b0d02e65d7bfb8bbe18ff9. [Cloudflare Pages](https://github.com/daiwangk/TIBU_V1/runs/160158552968) reported deployment success for this exact commit. The deployment-specific URL requires Cloudflare Access.

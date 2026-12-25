@@ -183,6 +183,23 @@ try {
       await p.evaluate(()=>{document.documentElement.style.removeProperty('font-size')});
     }
     log('Review enlarged text passed at 360, 768, 1024 and 1440');
+    await p.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
+    await p.reload();
+    await p.waitForSelector('#rv-today');
+    await ready();
+    await p.tap('#rv-today');
+    await p.waitForSelector('#rv-today[aria-checked=false]');
+    const imageSelector='.rv-image > span:first-child';
+    const height = () => p.$eval('.rv-image', el=>el.getBoundingClientRect().height);
+    const original = await height();
+    await p.$eval(imageSelector+' img', img=>img.dispatchEvent(new Event('error')));
+    await p.waitForSelector(imageSelector+' svg[role=img]');
+    assert.equal(await height(),original);
+    await p.tap('[aria-label="Daisy crochet tote"]');
+    await p.waitForSelector(imageSelector+' img');
+    await ready();
+    assert.equal(await height(),original);
+    log('Review touch switch and photo failure/recovery with reserved dimensions passed');
     log('Review '+count+' combinations across all nine widths, themes, controls and four feedback states');
   }
   log('Review '+name+' issues '+JSON.stringify([...failures].slice(0,10)));
