@@ -126,3 +126,38 @@ jobs:
           path: ${{ runner.temp }}/components
           if-no-files-found: error
           retention-days: 14
+
+  shell-review:
+    if: github.event.pull_request.head.ref == 'frontend/f2-navigation-shell'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: head
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: head/.node-version
+      - name: Build paired offline shells and verify fixture navigation
+        run: |
+          tools="$RUNNER_TEMP/review-tools"
+          mkdir -p "$tools"
+          printf '%s\n' '{"private":true,"overrides":{"@sentry/node":"11.28.0"}}' > "$tools/package.json"
+          npm install --prefix "$tools" --ignore-scripts --no-fund --no-audit lighthouse@13.6.0
+          cp head/scripts/review-shell.mjs base/scripts/
+          for checkout in base head; do
+            (cd "$checkout" && npm ci && node scripts/review-shell.mjs "$tools" "$RUNNER_TEMP/shell-preview" "$checkout")
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tibu-f2-shell
+          path: ${{ runner.temp }}/shell-preview
+          if-no-files-found: error
+          retention-days: 14
