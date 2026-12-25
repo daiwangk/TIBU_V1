@@ -38,6 +38,12 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Neither host returned a live product. A browser-only substitute for one product read verified the deployed Product UI, WhatsApp and Call login gates, and guest Report form on both hosts. No production account, contact, report or deletion operations were performed. Authenticated deletion and report submission remain covered by isolated tests on the [security head](https://github.com/daiwangk/TIBU_V1/actions/runs/51782055861/job/160083640739). Recheck a live listing when one is available.
 - No regression observed in the exercised flows. Preserved #113 at fb93c9f as the frozen reference. No hosting settings or feature flags changed.
 
+### 2026-12-25 — Category artwork cleanup
+
+- Removed stray strokes, flecks and the decorative star from Desserts, Crochet, Jewellery, Fashion and Gifts. The Handmade jar had no marks and is unchanged. The six 192 × 192 WebPs total 46,720 bytes, previously 46,922. Alpha values match the originals.
+- [Isolated Chromium review](https://github.com/daiwangk/TIBU_V1/actions/runs/51819006015/job/160201307985) checked all six images and link target sizes at the nine repository widths. Inspected both ends of the row at 390 × 844 and the full row at 1280 px. No physical device check.
+- [PR #116](https://github.com/daiwangk/TIBU_V1/pull/116) reconciled with F1 at 5829c5d. The isolated F1 build with the five cleaned images measured 220,748 gzip bytes of initial JS, down from 220,763. Lowered the ceiling to that measurement. No runtime code or dependency changes. Merge only, with the Pages build skipped. Verify the category row after the next authorized release.
+
 ### 2026-12-25 — Vite development-server security remediation
 
 - [Draft PR #114](https://github.com/daiwangk/TIBU_V1/pull/114) starts from main at 36b256b. Pinned Vite 8.1.7 for GHSA-p4f5-76q4-ffq7. npm resolved Rolldown 1.1.8, its corresponding platform bindings and the WASM binding's required runtime. Excluded unrelated lockfile metadata changes.
