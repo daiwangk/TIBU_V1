@@ -1,4 +1,3 @@
-import '../../styles/fields.css';
 /**
  * Toggle switch. role="switch" with aria-checked.
  *
@@ -26,7 +25,7 @@ export default function Switch({ id, checked, onChange, label, disabled = false,
         aria-checked={checked}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className="relative ui-switch control-focus"
+        className="ui-switch control-focus"
       >
         <span aria-hidden="true" />
       </button>

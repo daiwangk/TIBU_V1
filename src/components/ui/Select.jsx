@@ -1,4 +1,3 @@
-import '../../styles/fields.css';
 import { ChevronDown } from 'lucide-react';
 
 /**

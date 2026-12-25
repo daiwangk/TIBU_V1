@@ -1,4 +1,3 @@
-import '../../styles/fields.css';
 /**
  * Labelled textarea.
  *

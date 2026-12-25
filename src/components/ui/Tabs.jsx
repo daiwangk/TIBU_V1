@@ -1,4 +1,3 @@
-import '../../styles/fields.css';
 /**
  * Controlled, automatically activated tab list. The owner renders the selected
  * panel with IDs based on the same per-instance prefix.
