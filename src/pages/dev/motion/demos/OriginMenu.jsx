@@ -11,8 +11,8 @@ export default function OriginMenu() {
     <button ref={trigger} className="lab-primary" aria-expanded={!!side} aria-controls={id}
       onClick={e => set(side ? '' : innerHeight - e.currentTarget.getBoundingClientRect().bottom < 144 ? 'above' : 'below')}>{choice}</button>
     <div id={id} hidden={!side} data-side={side}>
-      {['Copy details', 'Save for later'].map((name, i) => <button key={name}
-        onClick={() => { choose(i ? 'Saved locally' : 'Cake · Bandra'); close(); }}>{i ? name : 'View details'}</button>)}
+      {['View details', 'Save for later'].map((name, i) => <button key={name}
+        onClick={() => { choose(i ? 'Saved locally' : 'Cake · Bandra'); close(); }}>{name}</button>)}
     </div>
   </div>;
 }

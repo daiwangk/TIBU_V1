@@ -12,6 +12,7 @@ concurrency:
 
 jobs:
   motion-lab:
+    if: github.head_ref == 'design/f0-motion-lab'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

@@ -35,7 +35,7 @@ try {
     await settle();
   };
   const seen = text => page.evaluate(t => document.body.innerText.includes(t), text);
-  const snap = async (name, sample = false) => {
+  const snap = async name => {
     await page.evaluate(async () => {
       document.activeElement?.blur();
       await document.fonts.ready;
@@ -43,11 +43,25 @@ try {
       await Promise.all(document.getAnimations().filter(a => a.effect.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
       window.scrollTo(0, 0);
     });
+    const contrast = await page.evaluate(() => {
+      const root = document.querySelector('.f0');
+      const read = name => getComputedStyle(root).getPropertyValue('--' + name).trim();
+      const luminance = color => {
+        const hex = color === 'white' ? 'ffffff' : color.slice(1);
+        const rgb = hex.length === 3 ? [...hex].map(d => d + d).join('') : hex;
+        return [0.2126, 0.7152, 0.0722].reduce((total, coef, i) => {
+          const v = parseInt(rgb.slice(2*i, 2*i+2), 16) / 255;
+          return total + coef * (v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+        }, 0);
+      };
+      return [['plum','on'],['text','page'],['dim','paper'],['dim','page'],['plum','pink'],['plum','paper']].map(pair => {
+        const [a,b] = pair.map(name => luminance(read(name)));
+        return (Math.max(a,b) + .05) / (Math.min(a,b) + .05);
+      });
+    });
+    verify(contrast.every(value => value >= 4.5), 'text contrast ' + name + ' ' + contrast.join(','));
     await page.screenshot({ path: join(folder, name + '.png'), fullPage: true });
-    if (sample) {
-      const shot = await page.screenshot({ type: 'jpeg', quality: 55, encoding: 'base64' });
-      for (let i = 0; i < shot.length; i += 6000) console.log('Visual sample ' + name + ' ' + shot.slice(i, i + 6000));
-    }
+
   };
   const widths = [360,390,430,767,768,1023,1024,1280,1440];
   const check = async label => {
@@ -82,7 +96,7 @@ try {
       }
       if (width === 390 || width === 1440) {
         const name = screen.split(' ')[0] + '-' + width;
-        await snap(name, screen === 'Home' || width === 390);
+        await snap(name);
         await button('Dark mode');
         await snap(name + '-night');
         await button('Dark mode');
@@ -110,9 +124,13 @@ try {
   await button('Search nearby');
   await page.type('.lab-input input', 'cake');
   await button('Available today');
-  await page.click('.lab-tile');
+  await page.evaluate(() => window.scrollTo(0, 100));
+  await settle();
+  const savedY = await page.evaluate(() => scrollY);
+  await page.$eval('.lab-tile', node => node.click());
   await settle();
   await button('Back to Search');
+  verify(await page.evaluate(y => Math.abs(scrollY - y) < 2, savedY), 'scroll restoration');
   verify(await page.$eval('.lab-input input', el => el.value === 'cake'), 'query restoration');
   verify(await page.$('.lab-search .lab-outline[aria-pressed=true]'), 'filter restoration');
   await button('Seller availability');
@@ -139,10 +157,10 @@ try {
   await button('Reduce motion');
   await button('Compare');
   await button('Play both');
-  verify((await page.$('.lab-heart[aria-pressed=true]')).length === 2, 'paired hearts');
+  verify((await page.$$('.lab-heart[aria-pressed=true]')).length === 2, 'paired hearts');
   await snap('Heart-390');
   await page.setViewport({ width:1440, height:960 });
-  await snap('Heart-1440', true);
+  await snap('Heart-1440');
   await button('Compare');
   const choose = async id => {
     await page.select('select[aria-label="Interaction"]', String(id));
@@ -216,7 +234,7 @@ try {
   await button('Decode Bandra');
   await page.waitForFunction(() => document.querySelector('.lab-code').textContent === 'BANDRA');
   await choose(19);
-  const [first, second] = await page.$('.lab-grip');
+  const [first, second] = await page.$$('.lab-grip');
   await first.hover();
   await page.mouse.down();
   const dest = await second.boundingBox();
@@ -229,9 +247,27 @@ try {
   verify(await seen('Loop & Purl'), 'avatars');
   await choose(21);
   for (let n = 0; n < 4; n++) await button('Save a find');
-  verify((await page.$('.lab-toasts > div')).length === 3, 'toast limit');
+  verify((await page.$$('.lab-toasts > div')).length === 3, 'toast limit');
   await button('Dismiss item 4');
   await choose(22);
+  const touch = await page.createCDPSession();
+  await touch.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  const box = await page.$eval('.lab-swipe', node => {
+    node.scrollIntoView({ block: 'center' });
+    const r = node.getBoundingClientRect();
+    return { x: r.x + 125, y: r.y + 30 };
+  });
+  const dispatch = (type, offset) => touch.send('Input.dispatchTouchEvent', {
+    type, touchPoints: type === 'touchEnd' ? [] : [{ x: box.x + offset, y: box.y }],
+  });
+  await dispatch('touchStart', 0);
+  await dispatch('touchMove', -80);
+  await dispatch('touchEnd', -80);
+  await settle();
+  verify(await page.$('.lab-swipe[data-open=true]'), 'touch reveal');
+  await touch.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+  await touch.detach();
+  await button('Close');
   await button('Actions');
   await button('Remove');
   await button('Removed · Undo');

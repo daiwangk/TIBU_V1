@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 export default function HoldConfirm({ quiet }) {
   const frame = useRef(0);
+  const bounds = useRef(null);
   const dialog = useRef(null);
   const [progress, set] = useState(0);
   const [done, confirm] = useState(false);
@@ -11,6 +12,7 @@ export default function HoldConfirm({ quiet }) {
   }
   function start(e) {
     if (!e.isPrimary || e.button !== 0) return;
+    bounds.current = e.currentTarget.getBoundingClientRect();
     e.currentTarget.setPointerCapture(e.pointerId);
     const startTime = performance.now();
     function tick(time) {
@@ -27,7 +29,12 @@ export default function HoldConfirm({ quiet }) {
   }, []);
   return done ? <button onClick={() => { cancel(); confirm(false); }}>Draft removed · Undo</button> :
     <div className="lab-stack">
-      <button className="lab-primary" onPointerDown={start} onPointerUp={cancel} onPointerCancel={cancel}
+      <button className="lab-primary" onPointerDown={start} onPointerUp={cancel}
+        onPointerMove={e => {
+          if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+          const r = bounds.current;
+          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) cancel();
+        }} onPointerCancel={cancel}
         onLostPointerCapture={cancel} onKeyDown={e => { if (e.key === 'Escape') cancel(); }}
         onClick={e => { if (e.detail === 0) dialog.current.showModal(); }}>Hold to remove</button>
       {!quiet && <progress aria-label="Hold duration" value={progress} max={1}/>}
