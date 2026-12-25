@@ -1,3 +1,4 @@
+import './gallery.css';
 import { useId, useState } from 'react';
 import {
   ShoppingBag, Info, Heart,
@@ -30,6 +31,7 @@ import Tagline from '../../components/brand/Tagline';
 import { formatPrice } from '../../lib/format';
 import TokenSwatches from './TokenSwatches';
 import DecorSet from './DecorSet';
+import ComponentReview from './review/ComponentReview';
 import GalleryControls from './GalleryControls';
 import GalleryFields from './GalleryFields';
 import GalleryCards from './GalleryCards';
@@ -145,6 +147,7 @@ export default function UiGalleryPage() {
         </span>
       </div>
 
+      <ComponentReview />
       {/* ── D2 component states (own files) ── */}
       <GalleryControls />
       <GalleryFields />

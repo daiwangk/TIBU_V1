@@ -1,6 +1,6 @@
 @layer components {
   .icon-button {
-    @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-btn text-body hover:bg-lavender active:bg-lavender press-feedback control-focus;
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-primary hover:bg-lavender active:bg-lavender press-feedback control-focus;
   }
 
   .wordmark {

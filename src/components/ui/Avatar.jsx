@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 /**
  * User avatar — shows image when available, falls back to initials.
  *
@@ -12,6 +14,7 @@
  * }} props
  */
 export default function Avatar({ src, name = '', size = 40, className = '' }) {
+  const [failed, setFailed] = useState(null);
   const initials = name
     .trim()
     .split(/\s+/)
@@ -28,10 +31,11 @@ export default function Avatar({ src, name = '', size = 40, className = '' }) {
     64: 'w-16 h-16 text-xl',
   }[size] ?? 'w-10 h-10 text-sm';
 
-  if (src) {
+  if (src && failed !== src) {
     return (
       <img
         src={src}
+        onError={() => setFailed(src)}
         alt={name || 'Avatar'}
         className={`rounded-full object-cover flex-shrink-0 ${sizeClass} ${className}`}
       />
@@ -40,10 +44,11 @@ export default function Avatar({ src, name = '', size = 40, className = '' }) {
 
   return (
     <span
+      role="img"
       aria-label={name || 'Avatar'}
       className={`
         rounded-full flex-shrink-0 inline-flex items-center justify-center
-        bg-lavender text-ink font-heading font-bold select-none
+        bg-blush text-primary font-heading font-extrabold select-none
         ${sizeClass} ${className}
       `}
     >

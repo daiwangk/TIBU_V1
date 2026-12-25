@@ -61,7 +61,7 @@ export default function ImagePlaceholder({
           {...imageProps}
           onError={() => setFailed(src)}
         />
-      ) : fallback ?? <Image size={iconSize} strokeWidth={1.75} aria-hidden="true" />}
+      ) : fallback ?? <Image size={iconSize} strokeWidth={1.75} role={alt ? 'img' : undefined} aria-label={alt || undefined} aria-hidden={!alt} />}
     </span>
   );
 }

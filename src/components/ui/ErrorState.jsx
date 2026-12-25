@@ -30,7 +30,7 @@ export default function ErrorState({
         <Blob variant={3} className="error-blob" />
         <AlertCircle size={28} strokeWidth={1.75} className="relative text-error" />
       </span>}
-      <p className="font-body text-body text-sm">{message ?? userMessage(error)}</p>
+      <p role="alert" className="font-body text-body text-sm">{message ?? userMessage(error)}</p>
       {onRetry && (
         <Button variant="secondary" onClick={onRetry}>
           Try again

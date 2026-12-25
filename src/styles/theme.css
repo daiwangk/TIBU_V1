@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source("../");
 
 /* D40 defines the palette. D41 defines the responsive and motion scales. */
 @theme {
@@ -26,6 +26,11 @@
 }
 
 @theme static {
+  --spacing-control: 2.75rem;
+  --radius-field: 1rem;
+  --shadow-soft: 0 4px 18px color-mix(in srgb, var(--color-ink) 6%, transparent);
+  --tracking-title: -.025em;
+  --press-scale: .98;
   --color-home-accent: #ff9b83;
   --color-hero-start: #580d47;
   --color-hero-end: #af105f;
@@ -106,7 +111,7 @@
     transition: transform var(--motion-fast) var(--ease-ui), opacity var(--motion-fast) var(--ease-ui);
 
     &:active:not(:disabled):not([aria-disabled="true"]) {
-      transform: scale(0.98);
+      transform: scale(var(--press-scale));
     }
   }
 }
@@ -138,6 +143,8 @@
   @apply flex w-full max-w-dialog flex-col rounded-t-card-lg bg-surface outline-none md:rounded-card-lg;
   max-height: calc(100% - var(--spacing-screen));
   padding-bottom: env(safe-area-inset-bottom);
+  box-shadow: var(--shadow-editorial-lg);
+  color: var(--color-body);
 }
 
 .app-dialog-header {
@@ -145,11 +152,14 @@
 }
 
 .app-dialog-header > h2 {
-  @apply flex-1 font-heading text-section-title font-extrabold text-ink;
+  @apply min-w-0 flex-1 font-heading text-section-title font-extrabold text-ink;
+  letter-spacing: var(--tracking-title);
+  overflow-wrap: anywhere;
 }
 
 .app-dialog-body {
   @apply min-h-0 overflow-y-auto overscroll-contain;
+  scroll-padding-block: 1rem;
 }
 
 @supports (transition-behavior: allow-discrete) and (overlay: auto) {
