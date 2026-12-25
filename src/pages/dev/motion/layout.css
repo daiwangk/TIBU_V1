@@ -25,6 +25,7 @@
 }
 .f0 [hidden] { display:none !important }
 .f0 :where(button, select, input, textarea) { color:inherit; font:inherit; min-height:44px; min-width:0 }
+.f0 button { min-height:44px; min-width:44px }
 .f0 :where(button) { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:44px; border-radius:99px; font-size:14px; font-weight:700; padding:0 10px }
 .f0 button:hover:not(:disabled) { text-decoration:underline; text-underline-offset:4px }
 .f0 button:disabled { cursor:default; opacity:.5 }
@@ -57,7 +58,7 @@
 .lab-choices button[aria-pressed=true],.lab-outline[aria-pressed=true],.lab-work button[aria-pressed=true] { background:var(--plum); color:var(--on) }
 .lab-bar { padding:14px 0; gap:4px }
 .lab-bar label { color:var(--dim); font-size:14px }
-.lab-bar select { padding:0 4px; font-size:14px; background:transparent; color:var(--text); border:none }
+.lab-bar select { padding:0 4px; font-size:16px; background:transparent; color:var(--text); border:none }
 .lab-bar option { background:var(--page) }
 .lab-shop { padding:var(--pad); border-radius:24px; background:var(--page); border:1px solid var(--edge); margin-bottom:20px }
 .lab-brand { margin-bottom:16px; gap:0 }

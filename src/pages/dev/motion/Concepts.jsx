@@ -23,7 +23,7 @@ export default function Concepts({ start = 0, journey = false }) {
   const [state, setState] = useState(states[0]);
   const [contact, setContact] = useState('');
   const [feature, setFeature] = useState(0);
-  const back = useRef({ screen: start, y: 0 });
+  const [back, setBack] = useState({ screen: start, y: 0 });
   const title = useRef(null);
   const featured = products[feature];
   const filtered = products.filter(p => matches(p, query, kind, today) && (!onlySaved || saved.includes(p)));
@@ -31,14 +31,14 @@ export default function Concepts({ start = 0, journey = false }) {
   const search = screen === 1;
 
   function visit(index, item, restoring = false) {
-    if (index === 2 && screen !== 2) back.current = { screen, y: window.scrollY };
+    if (index === 2 && screen !== 2) setBack({ screen, y: window.scrollY });
     if (item) setCurrent(item);
     setContact('');
     setState(states[0]);
     setScreen(index);
     requestAnimationFrame(() => {
       title.current?.focus({ preventScroll: true });
-      window.scrollTo(0, restoring ? back.current.y : 0);
+      window.scrollTo(0, restoring ? back.y : 0);
     });
   }
 
@@ -87,7 +87,7 @@ export default function Concepts({ start = 0, journey = false }) {
           {home && <>
             <div className="lab-hero">
               <div className="lab-copy">
-                <span className="lab-kicker">The Bandra edit　/　0{feature + 1}</span>
+                <span className="lab-kicker">The Bandra edit / 0{feature + 1}</span>
                 <h1>{['A slice of home.', 'Made stitch by stitch.', 'A softer glow.', 'Little heirlooms.'][feature]}</h1>
                 <p>{featured.name} by {featured.maker}</p>
                 <button className="lab-primary" onClick={() => visit(2, featured)}>Discover the piece <ArrowRight/></button>
@@ -122,11 +122,11 @@ export default function Concepts({ start = 0, journey = false }) {
               text={onlySaved ? 'Tap the heart on a listing to keep it here.' : 'Try a maker’s name or clear a filter.'}
               action={{ label: 'Browse all', onClick: clear }}/>}
           </div> : <>
-            <button onClick={() => visit(back.current.screen, null, true)}><ArrowLeft/> Back to {screens[back.current.screen]}</button>
+            <button onClick={() => visit(back.screen, null, true)}><ArrowLeft/> Back to {screens[back.screen]}</button>
             <div className="lab-detail">
               <article><img src={current.photo} alt={current.name}/>{heart(current)}</article>
               <div className="lab-stack">
-                <span className="lab-kicker">{current.kind}　/　{current.area}</span>
+                <span className="lab-kicker">{current.kind} / {current.area}</span>
                 <h1>{current.name}</h1><h2>{formatPrice(current.price)}</h2>
                 <p>{current.copy}</p>
                 <div className="lab-maker"><strong>{current.maker}</strong><Star/> 4.9 · Pickup {current.today ? 'today' : 'by arrangement'}</div>
