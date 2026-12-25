@@ -17,7 +17,7 @@ export default function Skeleton({
   lines = 3,
   className = '',
 }) {
-  const base = 'motion-safe:animate-pulse bg-border rounded';
+  const base = 'ui-skeleton bg-border rounded-md';
 
   const circleSize = {
     sm: 'w-8 h-8',

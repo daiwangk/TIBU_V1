@@ -39,7 +39,7 @@ export default function EmptyState({
           <span className="relative text-primary">{icon}</span>
         </span>
       )}
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-2">
         <Title className="section-heading">{title}</Title>
         {text && <p className="font-body text-muted text-sm">{text}</p>}
       </div>
