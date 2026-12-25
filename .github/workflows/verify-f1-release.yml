@@ -83,10 +83,10 @@ jobs:
              let product=await link();
              log('PASS Home hero and categories, listing',Boolean(product));
              const visible=sel=>page.waitForSelector(sel,{visible:true});
-             const tiles=await page.$eval('.category-tile img',async imgs=>{await Promise.all(imgs.map(i=>i.decode()));return imgs.map(i=>[i.naturalWidth,i.closest('a').pathname.split('/').pop()])});
+             const tiles=await page.$$eval('.category-tile img',async imgs=>{await Promise.all(imgs.map(i=>i.decode()));return imgs.map(i=>[i.naturalWidth,i.closest('a').pathname.split('/').pop()])});
              log('Category tiles',JSON.stringify(tiles));
              assert(tiles.length&&tiles.every(([w])=>w===192));
-             assert.equal(await page.$eval('.bottom-nav a',a=>a.filter(el=>el.offsetWidth>=44&&el.offsetHeight>=44).length),4);
+             assert.equal(await page.$$eval('.bottom-nav a',a=>a.filter(el=>el.offsetWidth>=44&&el.offsetHeight>=44).length),4);
              await page.click('.category-tile[href="/category/desserts"]');
              await visible('.marketplace-category');
              assert.equal(new URL(page.url()).pathname,'/category/desserts');
@@ -144,7 +144,7 @@ jobs:
              const signup=new URL(page.url());
              assert.equal(signup.searchParams.get('as'),'seller');
              assert.equal(signup.searchParams.get('next'),'/seller/onboarding');
-             assert.equal(await page.$eval('form input',e=>e.length),4);
+             assert.equal(await page.$$eval('form input',e=>e.length),4);
              assert.equal(await page.$eval('form button[type=submit]',b=>b.innerText.trim()),'Create seller account');
              log('PASS seller landing to registration fields and onboarding return URL, no submit');
              if(!product){
@@ -170,7 +170,7 @@ jobs:
                 await close();
              }else log('GAP no public listing for Product');
            }catch(e){
-             log("Diagnostics path",new URL(page.url()).pathname.split('/')[1],"active",await page.evaluate(()=>document.activeElement?.tagName),"dialogs",await page.$eval('dialog[open]',els=>els.length));
+             log("Diagnostics path",new URL(page.url()).pathname.split('/')[1],"active",await page.evaluate(()=>document.activeElement?.tagName),"dialogs",await page.$$eval('dialog[open]',els=>els.length));
              throw e;
            }finally{
              log('Backend',db,'observed reads',Array.from(reads).join(','));
