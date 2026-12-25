@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -35,11 +36,15 @@ async function buildAndCheckProduction() {
 
     for (const asset of result.output) {
       const sources = asset.type === 'chunk' ? asset.moduleIds : asset.originalFileNames;
+      if (sources.some(source => source.replaceAll('\\', '/').includes('/pages/dev/motion/'))) {
+        throw new Error('Development Motion Lab source in ' + asset.fileName);
+      }
       const mockSource = sources.find((source) => mockModule.test(source));
       if (mockSource) throw new Error('Production bundle contains ' + mockSource + ' in ' + asset.fileName);
     }
 
     // Vite copies public/ outside its module graph. Check the deployable files too.
+    const fingerprints = [];
     let scannedFiles = 0;
     let staticCssBytes = 0;
     const emittedNames = new Set(result.output.map(asset => asset.fileName));
@@ -48,6 +53,7 @@ async function buildAndCheckProduction() {
       const path = join(entry.parentPath, entry.name);
       const file = relative(outDir, path);
       const body = await readFile(path);
+      fingerprints.push(file.replaceAll('\\', '/') + ' ' + createHash('sha256').update(body).digest('hex'));
       scannedFiles++;
       if (file.endsWith('.css') && !emittedNames.has(file.replaceAll('\\', '/'))) {
         staticCssBytes += gzipSync(body).length;
@@ -57,6 +63,9 @@ async function buildAndCheckProduction() {
       }
       const isTextAsset = /\.(?:js|mjs|css|html|json|svg|txt)$/i.test(file);
       const contents = isTextAsset ? body.toString('utf8') : '';
+      if (file.includes('pages/dev/motion/') || /lab-mast|lab-stage|Motion Lab · Tibu/.test(contents)) {
+        throw new Error('Motion Lab content in production asset ' + file);
+      }
       if (/\.map$/i.test(file) || /sourceMappingURL\s*=/.test(contents)) {
         throw new Error('Production build contains a source map in ' + file);
       }
@@ -66,6 +75,17 @@ async function buildAndCheckProduction() {
     }
 
     console.log('Production build has no mock modules, fixture files or demo media references.');
+    // The measurement-only Vite manifest can vary in key order. Compare actual app files independently.
+    const shipped = fingerprints.filter(row => !row.startsWith('.vite/manifest.json ')).sort();
+    const digest = rows => createHash('sha256').update(rows.join('\n')).digest('hex');
+    console.log('Production payload SHA256:', digest(shipped), shipped.length, 'files');
+    console.log('Production CSS SHA256:', digest(shipped.filter(row => row.includes('.css '))));
+    if (measureOnly) {
+      fingerprints.sort();
+      for (let i = 0; i < fingerprints.length; i += 30) {
+        console.log('Production inventory:', JSON.stringify(fingerprints.slice(i, i + 30)));
+      }
+    }
     console.log(`Scanned ${scannedFiles} production files, including lazy chunks. No server credential markers or source maps.`);
     return { output: result.output, staticCssBytes };
   } finally {

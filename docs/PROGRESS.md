@@ -21,6 +21,31 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-25 — F0.1 · Final Home, seller photos and reachable actions
+
+- In [draft #113](https://github.com/daiwangk/TIBU_V1/pull/113), keep the approved plum Home panel, tagline, category art, search and location controls. One generated still life represents textiles, ceramics and sweets. Bring products up without reducing the square photos. Check first-price visibility at 390×844 and 1440×960 in Present.
+- Open the Actions ZIP and compare the paired Home screenshots in Refinements. Try Preview options → Test seller photos, then Search, Product and full photo. Four generated fixtures simulate tall, sideways, panoramic and low-resolution uploads. Use my location, area selection and reporting are local simulations. No hosted data, actual permissions, contact or report submissions.
+- Dock, feedback and contact controls occupy layout space. The [first browser pass](https://github.com/daiwangk/TIBU_V1/actions/runs/51782476863/job/160084865893) covered 576 screen cases and 132 bar layout checks including synthetic insets and 100–200% bar text. Corrected the desktop fold and touch presentation exit after inspection. Physical phones and assistive technology still need verification.
+- [Checks at f8b408d](https://github.com/daiwangk/TIBU_V1/actions/runs/51782476889/job/160084866219) passed 645 tests with one existing skip. Initial JS 220,956 B gzip, CSS 21,365 B. See final head checks for paired mobile Lighthouse and archive. The Vite fix is separate in #114. No changes to production UI, dependencies, flags, backend or deployment. F1 awaits approval.
+
+### 2026-12-25 — F0.1 · One Tibu refinement for visual approval
+
+- Extended the development-only Motion Lab in [draft PR #113](https://github.com/daiwangk/TIBU_V1/pull/113). Open `Tibu-Motion-Lab.html` from the latest successful `tibu-motion-lab` Actions ZIP. Motion Lab in the toolbar returns to all 26 F0 studies and five journeys.
+- Added connected Home, Search, Category, Product, Storefront, Saved, Profile and Seller previews. Existing logo, category art, fonts and brand colours are paired with local F0 images and nine generated sample photos. Contact, login, enquiries and editing are simulations. No new client copy has been approved.
+- Compare uses paired light-mode captures at 390×844 and 1440×960. Current uses the app components built in a temporary loopback-only mock environment. Both sides use the same synthetic catalogue. The interactive screens include a complementary dark theme, selectable data states, reduced motion, focus and scroll return, and reversible local actions.
+- Inspected phone and desktop renders and corrected dock overlap, repeated Home imagery, price alignment, seller stats and desktop contact placement. Compared with the Product mockup. Preserved transform/opacity motion and D41 fallbacks. No dependency, production screen, data, route, flag, policy or budget change.
+- Repository checks at `54612a0` passed 645 tests with one existing skip. Initial JS stayed 220,956 B gzip, other JS 189,667 B and CSS 21,365 B. The non-blocking dependency audit flagged the existing Vite advisory GHSA-p4f5-76q4-ffq7. Keep development servers private.
+- The [offline review at 54612a0](https://github.com/daiwangk/TIBU_V1/actions/runs/51777930388/job/160070495790) passed eight screens × four states × nine widths. Both themes passed the sampled palette checks (minimum 5.73 and 7.17 to 1). The browser also exercised the enquiry failure path, scroll restoration, profile editing, switch undo, keyboard and accessible names. Original F0 studies and journeys passed.
+- The final PR jobs provide the downloadable comparison, Chromium results at all nine widths and paired mobile Lighthouse measurements. Physical device and assistive technology sessions remain outstanding. Visual approval pending. No merge, deployment or F1 work.
+
+
+### 2026-12-25 — F0 Motion Lab review
+
+- Added a standalone development entry under `src/pages/dev/motion/index.html`, 26 interactions, five local scenarios and Home, Search and Product concepts. No changes to application routes or data access.
+- Kept D41 defaults for blur, masking and circular wipes. Added Search to the paired performance run and a lab exclusion check. [Draft PR #113](https://github.com/daiwangk/TIBU_V1/pull/113) is for visual review only.
+- Verified the first offline Chromium pass on all nine widths, all four states and five local scenarios. Reviewed 390px and desktop captures, then tightened the phone toolbar. The full review ZIP contains Tibu-Motion-Lab.html and 14 PNGs. For local regeneration run `node scripts/build-motion-review.mjs` from the branch after `npm ci`.
+- Automatic Tailwind discovery initially added 33 gzip bytes to CSS. Explicit source exclusions restored the CI baseline on `82787c9` to 220,956 B initial JS, 189,667 B other JS and 21,365 B CSS. CI passed 645 tests with one existing skip. No dependency or budget change.
+- The [expanded offline suite](https://github.com/daiwangk/TIBU_V1/actions/runs/51768370727/job/160039724139) passed at `ef625b1`, including touch swipe, pointer reorder, alternative confirmation, keyboard navigation, accessibility tree, contrast, reduced motion, filtered scroll return and draft retry. The latest PR jobs report production file fingerprints and five cold paired runs per route. Physical phone and assistive technology checks remain open. Do not promote any interaction without design review.
 
 ### 2026-12-21 — Home discovery release (#112)
 
