@@ -21,6 +21,16 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-25 — F0.1 · One Tibu refinement for visual approval
+
+- Extended the development-only Motion Lab in [draft PR #113](https://github.com/daiwangk/TIBU_V1/pull/113). Open `Tibu-Motion-Lab.html` from the latest successful `tibu-motion-lab` Actions ZIP. Motion Lab in the toolbar returns to all 26 F0 studies and five journeys.
+- Added connected Home, Search, Category, Product, Storefront, Saved, Profile and Seller previews. Existing logo, category art, fonts and brand colours are paired with local F0 images and nine generated sample photos. Contact, login, enquiries and editing are simulations. No new client copy has been approved.
+- Compare uses paired light-mode captures at 390×844 and 1440×960. Current uses the app components built in a temporary loopback-only mock environment. Both sides use the same synthetic catalogue. The interactive screens include a complementary dark theme, selectable data states, reduced motion, focus and scroll return, and reversible local actions.
+- Inspected phone and desktop renders and corrected dock overlap, repeated Home imagery, price alignment, seller stats and desktop contact placement. Compared with the Product mockup. Preserved transform/opacity motion and D41 fallbacks. No dependency, production screen, data, route, flag, policy or budget change.
+- Repository checks at `54612a0` passed 645 tests with one existing skip. Initial JS stayed 220,956 B gzip, other JS 189,667 B and CSS 21,365 B. The non-blocking dependency audit flagged the existing Vite advisory GHSA-p4f5-76q4-ffq7. Keep development servers private.
+- The [offline review at 54612a0](https://github.com/daiwangk/TIBU_V1/actions/runs/51777930388/job/160070495790) passed eight screens × four states × nine widths. Both themes passed the sampled palette checks (minimum 5.73 and 7.17 to 1). The browser also exercised the enquiry failure path, scroll restoration, profile editing, switch undo, keyboard and accessible names. Original F0 studies and journeys passed.
+- The final PR jobs provide the downloadable comparison, Chromium results at all nine widths and paired mobile Lighthouse measurements. Physical device and assistive technology sessions remain outstanding. Visual approval pending. No merge, deployment or F1 work.
+
 
 ### 2026-12-25 — F0 Motion Lab review
 
