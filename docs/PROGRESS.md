@@ -21,6 +21,12 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-25 — Category artwork cleanup
+
+- Removed stray strokes, flecks and the decorative star from Desserts, Crochet, Jewellery, Fashion and Gifts. The Handmade jar had no marks and is unchanged. The six 192 × 192 WebPs total 46,720 bytes, previously 46,922. Alpha values match the originals.
+- [Isolated Chromium review](https://github.com/daiwangk/TIBU_V1/actions/runs/51819006015/job/160201307985) checked all six images and link target sizes at the nine repository widths. Inspected both ends of the row at 390 × 844 and the full row at 1280 px. No physical device check.
+- With the updated images, initial JS measured 220,942 gzip bytes on main (9a2dff7) and 220,748 in a separate build of F1 (ea6ba6f). PRs #113 and #115 remain untouched. No deployment.
+
 ### 2026-12-25 — Vite development-server security remediation
 
 - [Draft PR #114](https://github.com/daiwangk/TIBU_V1/pull/114) starts from main at 36b256b. Pinned Vite 8.1.7 for GHSA-p4f5-76q4-ffq7. npm resolved Rolldown 1.1.8, its corresponding platform bindings and the WASM binding's required runtime. Excluded unrelated lockfile metadata changes.
