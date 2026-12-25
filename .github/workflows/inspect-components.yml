@@ -27,42 +27,10 @@ jobs:
           import {createRequire} from 'node:module';
           import {pathToFileURL} from 'node:url';
           const req=createRequire(createRequire(process.argv[2]+'/package.json').resolve('lighthouse'));
-          import {execFileSync} from 'node:child_process';
-          execFileSync('node',['scripts/check-bundle-size.mjs','.', '--measure-only'],{stdio:'inherit'});
           const {launch}=await import(pathToFileURL(req.resolve('puppeteer-core')));
           const browser=await launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
-          import {createServer} from 'vite';
-          import {strict as assert} from 'node:assert';
-          const app=await createServer({envDir:false,define:{'import.meta.env.VITE_DATA_SOURCE':'"mock"'},server:{host:'127.0.0.1',port:0,hmr:false},logLevel:'error'});
-          try{
-           await app.listen();
-           const p=await browser.newPage();
-           const issues=[];
-           p.on('pageerror',e=>issues.push(e.message));
-           await p.setRequestInterception(true);
-           p.on('request',r=>/^(http:\/\/127\.0\.0\.1:|data:|blob:)/.test(r.url())?r.continue():r.abort());
-           await p.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
-           await p.goto('http://127.0.0.1:'+app.httpServer.address().port+'/dev/ui',{waitUntil:'networkidle2'});
-           await p.waitForSelector('#rv-name',{visible:true,timeout:12000});
-           console.log('Test swatches',await p.evaluate(()=>JSON.stringify(Array.from(document.querySelectorAll('ul.grid-cols-3 li span:first-child'),s=>getComputedStyle(s).backgroundColor))));
-           console.log('Test gallery generated',await p.evaluate(()=>JSON.stringify(Array.from(document.querySelectorAll('style[data-vite-dev-id*="gallery.css"]'),s=>[s.textContent.length,s.textContent.includes('.bg-sage-strong')]))));
-           for(const width of [360,390,430,767,768,1023,1024,1280,1440]){
-             await p.setViewport({width,height:844,isMobile:true,hasTouch:true});
-             const result=await p.evaluate(()=>{
-                const input=document.querySelector('#rv-name');
-                const sample=document.querySelector('.review');
-                const rect=input.getBoundingClientRect();
-                return {width:innerWidth,control:rect.height,radius:getComputedStyle(input).borderRadius,overflow:sample.scrollWidth-sample.clientWidth,photos:[...sample.querySelectorAll('img')].every(img=>img.complete&&img.naturalWidth),kit:getComputedStyle(document.querySelector('#buttons > div:last-child')).display};
-             });
-             console.log('Test gallery',width,result);
-             assert(result.control>=44&&result.radius==='16px'&&result.overflow<=1&&result.photos);
-           }
-           await p.click('#review-tab-Options');
-           await p.waitForSelector('#rv-area:disabled');
-           await p.click('#review-tab-Feedback');
-           await p.waitForSelector('.rv-state [role=status]');
-           assert.deepEqual(issues,[]);
-           console.log('Pass gallery local dev route in all widths with active gallery utilities and no uncaught errors');
-          }finally{await app.close();await browser.close()}
+          process.env.VITE_FEATURES_GRIEVANCE = 'true'; // same isolated mock fixture as measure-lighthouse
+          try {const {default: run}=await import('./verify-overlays.mjs');await run(process.cwd(),browser);}finally{await browser.close()}
+          
           INSPECT
           node scripts/inspect-local.mjs "$tools"
