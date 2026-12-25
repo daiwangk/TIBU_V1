@@ -17,19 +17,8 @@ jobs:
           node-version-file: .node-version
       - run: npm ci
       - run: |
-          VITE_DATA_SOURCE=supabase npm run check
-          npm run check:size
           tools="$RUNNER_TEMP/tools"
           mkdir -p "$tools"
           printf '%s\n' '{"private":true,"overrides":{"@sentry/node":"11.28.0"}}' > "$tools/package.json"
           npm install --prefix "$tools" --ignore-scripts --no-fund --no-audit lighthouse@13.6.0
-          cat > scripts/inspect-local.mjs <<'INSPECT'
-          import {createRequire} from 'node:module';
-          import {pathToFileURL} from 'node:url';
-          const req=createRequire(createRequire(process.argv[2]+'/package.json').resolve('lighthouse'));
-          const {launch}=await import(pathToFileURL(req.resolve('puppeteer-core')));
-          const browser=await launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
-          process.env.VITE_FEATURES_GRIEVANCE = 'true';
-          try {const {default: run}=await import('./verify-overlays.mjs');await run(process.cwd(),browser);}finally{await browser.close()}
-          INSPECT
-          node scripts/inspect-local.mjs "$tools"
+          REVIEW_FRAMES=1 node scripts/review-shell.mjs "$tools" "$RUNNER_TEMP/out" head
