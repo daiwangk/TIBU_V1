@@ -1,0 +1,57 @@
+name: F1 isolated runner
+on:
+  push:
+    branches: [verify/f1-components]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm ci
+      - name: Check local fixtures
+        run: |
+          tools="$RUNNER_TEMP/tools"
+          mkdir -p "$tools"
+          printf '%s\n' '{"private":true,"overrides":{"@sentry/node":"11.28.0"}}' > "$tools/package.json"
+          npm install --prefix "$tools" --ignore-scripts --no-fund --no-audit lighthouse@13.6.0
+          cat > scripts/inspect-local.mjs <<'INSPECT'
+          import fs from 'node:fs';
+          import {createRequire} from 'node:module';
+          import {pathToFileURL} from 'node:url';
+          const req=createRequire(createRequire(process.argv[2]+'/package.json').resolve('lighthouse'));
+          const {launch}=await import(pathToFileURL(req.resolve('puppeteer-core')));
+          const browser=await launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
+          const file='scripts/verify-management.mjs';
+          const overlays='scripts/verify-overlays.mjs';
+          fs.writeFileSync(overlays,fs.readFileSync(overlays,'utf8').replace(/    await captureGrievanceEvidence\(context, url,[\s\S]*?    await verifyManagement\(context, url\);/,'    await verifyManagement(context, url);').replace('    await verifyGrievance(context, url);',''));
+          fs.writeFileSync(file,fs.readFileSync(file,'utf8').replace('await verifyRoleGuards(context, origin);','').replace('await verifyModeration(context, origin);','').replace("  await (await button(page, 'Retry')).click();",`
+            const b=await button(page, 'Retry');
+            await page.evaluate(()=>document.addEventListener('pointerdown', e=>window.aim = [e.target.outerHTML.slice(0,100),e.pageY,e.clientY],{once:true}));
+            const snap=async label=>{
+              console.log('Inspect',label,await page.evaluate(()=>{
+                const b=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Retry');
+                return JSON.stringify({aim:window.aim,button:b?.getBoundingClientRect(),held:window.discoveryFixture.held,scroll:scrollY,top:document.elementFromPoint(innerWidth/2,50)?.outerHTML.slice(0,85),toast:document.querySelector('[data-sonner-toast]')?.getBoundingClientRect()});
+              }));
+            };
+            await snap("before");
+            await b.click();
+            await snap("click");
+            await new Promise(r=>setTimeout(r,400));
+            await snap("after");
+            if(!await page.evaluate(()=>window.discoveryFixture.held)) {
+              const shot=await page.screenshot({encoding:'base64',type:'jpeg',quality:55});
+              for(const part of shot.match(/.{1,6000}/g)) console.log('Frame retry '+part);
+              await b.evaluate(el=>el.scrollIntoView({block:'center'}));
+              await b.click();
+            }`));
+          try {const {default: run}=await import('./verify-overlays.mjs');await run(process.cwd(),browser);}finally{await browser.close()}
+          INSPECT
+          node scripts/inspect-local.mjs "$tools"
