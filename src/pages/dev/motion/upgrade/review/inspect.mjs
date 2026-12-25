@@ -70,7 +70,7 @@ export async function inspect(browser, folder) {
             return Math.round(document.querySelector('.u-scroll').getBoundingClientRect().bottom-price.bottom);
           });
           process.stdout.write('Review '+width+' first price clearance '+gap+'px\n');
-          if(width===390&&gap<0)issues.add('First price below scroll area by '+(-gap));
+          if(gap<0)issues.add('First price below scroll area by '+(-gap));
         }
         await page.keyboard.press('Escape');
         if(night) await click('Dark mode');

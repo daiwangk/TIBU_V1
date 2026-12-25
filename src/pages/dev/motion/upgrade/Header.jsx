@@ -4,7 +4,7 @@ import Navigation from './Navigation';
 import Heart from './Heart';
 import { screens } from './catalog';
 
-export default function Header({ui}) {
+export default function Header({ui,exit}) {
   const {nav:{page,q},patch,go,back,open,maker,item,area}=ui;
   const detail=page===3||page===4;
   const search=page===1;
@@ -16,10 +16,10 @@ export default function Header({ui}) {
     <button aria-label="Filters" onClick={()=>open('Filters')}><SlidersHorizontal/></button></div> :
     <button className="u-find" onClick={()=>go(1,{search:true})}><Search/>Search cakes, crochet, candles…</button>;
   return <header className="u-head"><div className="u-wrap">
-    <div className="u-wide u-between"><div className="u-brand">{logo}{page===0 && <p className="u-tag">Discover Homegrown Businesses around you.</p>}</div>{location}{find}<Navigation ui={ui} top/><button aria-label="Notifications" onClick={()=>open('Notifications')}><Bell/></button></div>
+    <div className="u-wide u-between"><div className="u-brand">{logo}{page===0 && <p className="u-tag">Discover Homegrown Businesses around you.</p>}</div>{location}{find}<Navigation ui={ui} top/><button aria-label="Notifications" onClick={()=>open('Notifications')}><Bell/></button>{exit}</div>
     <div className="u-small">
       {page===0 ? <>
-        <div className="u-between">{logo}<div className="u-flex">{location}<button aria-label="Notifications" onClick={()=>open('Notifications')}><Bell/></button></div></div>
+        <div className="u-between">{logo}<div className="u-flex">{location}<button aria-label="Notifications" onClick={()=>open('Notifications')}><Bell/></button>{exit}</div></div>
         <p className="u-tag">Discover Homegrown Businesses around you.</p>{find}
       </> : <div className="u-flex u-local">
         <button aria-label="Back" onClick={back}><ArrowLeft/></button>

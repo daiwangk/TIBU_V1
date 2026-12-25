@@ -21,6 +21,13 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-25 — F0.1 · Final Home, seller photos and reachable actions
+
+- In [draft #113](https://github.com/daiwangk/TIBU_V1/pull/113), keep the approved plum Home panel, tagline, category art, search and location controls. One generated still life represents textiles, ceramics and sweets. Bring products up without reducing the square photos. Check first-price visibility at 390×844 and 1440×960 in Present.
+- Open the Actions ZIP and compare the paired Home screenshots in Refinements. Try Preview options → Test seller photos, then Search, Product and full photo. Four generated fixtures simulate tall, sideways, panoramic and low-resolution uploads. Use my location, area selection and reporting are local simulations. No hosted data, actual permissions, contact or report submissions.
+- Dock, feedback and contact controls occupy layout space. The [first browser pass](https://github.com/daiwangk/TIBU_V1/actions/runs/51782476863/job/160084865893) covered 576 screen cases and 132 bar layout checks including synthetic insets and 100–200% bar text. Corrected the desktop fold and touch presentation exit after inspection. Physical phones and assistive technology still need verification.
+- [Checks at f8b408d](https://github.com/daiwangk/TIBU_V1/actions/runs/51782476889/job/160084866219) passed 645 tests with one existing skip. Initial JS 220,956 B gzip, CSS 21,365 B. See final head checks for paired mobile Lighthouse and archive. The Vite fix is separate in #114. No changes to production UI, dependencies, flags, backend or deployment. F1 awaits approval.
+
 ### 2026-12-25 — F0.1 · One Tibu refinement for visual approval
 
 - Extended the development-only Motion Lab in [draft PR #113](https://github.com/daiwangk/TIBU_V1/pull/113). Open `Tibu-Motion-Lab.html` from the latest successful `tibu-motion-lab` Actions ZIP. Motion Lab in the toolbar returns to all 26 F0 studies and five journeys.

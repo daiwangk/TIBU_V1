@@ -108,5 +108,19 @@ export async function refinements({page, folder, jump, click, ready, issues}) {
       }
     }
   }
+  await page.setViewport({width:390,height:844,isMobile:true,hasTouch:true,deviceScaleFactor:1});
+  await page.reload();
+  await page.waitForSelector('.u-hero');
+  await click('Present');
+  await ready();
+  const clearance=await page.evaluate(()=>{
+    const bottom=document.querySelector('.u-scroll').getBoundingClientRect().bottom;
+    return Math.round(bottom-document.querySelector('.u-latest b').getBoundingClientRect().bottom);
+  });
+  process.stdout.write('Review touch 390 first price clearance '+clearance+'px\n');
+  assert(clearance>=0);
+  await sample(page,'touch',60);
+  await page.tap('.u-small .u-exit');
+  await page.waitForSelector('[aria-label="Present"]');
   process.stdout.write('Review navigation and contact geometry '+passes+' cases, 100/150/200% bar text, safe insets, short and landscape views\n');
 }

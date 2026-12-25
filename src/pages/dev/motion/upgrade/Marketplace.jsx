@@ -84,12 +84,13 @@ export default function Marketplace({uploads, start, select, state, show, quiet,
     available,toggle,user,edit,modal,open,toast,quiet,drafts,write,visited,
     item:items[product], maker:makers[page===3?items[product].maker:shop]};
   const contact=page===3||page===4;
+  const exit=present && <button className="u-exit" aria-label="Exit presentation" onClick={()=>hide(false)}><Minimize2/></button>;
   return <div className="u-app" data-page={page} data-compact={compact}>
     <div className="u-scroll" ref={panel} onScroll={e=>{
       const y=e.currentTarget.scrollTop;
       if (compact ? y<12 : y>64) compress(!compact);
     }}>
-      <Header ui={ui}/>
+      <Header ui={ui} exit={page===0 && exit}/>
       <main className="u-wrap u-content" key={[page,product,shop].join('-')} tabIndex={-1} aria-label={screens[page]}>
         {state!=='Populated' ? <Feedback {...{state,page}} retry={()=>show('Populated')} go={go}/> :
           contact ? <Detail key={String(uploads)} ui={ui}/> : page>=6 ? <Account ui={ui}/> : <Discovery ui={ui}/>}
@@ -100,6 +101,6 @@ export default function Marketplace({uploads, start, select, state, show, quiet,
       <button aria-label="Dismiss" onClick={()=>notify(null)}><X/></button></div>}</div>
     {(!contact || state==='Populated') && <Navigation ui={ui}/>}
     {modal && <Sheet key={modal} ui={ui}/>}
-    {present && <button className="u-exit" aria-label="Exit presentation" onClick={()=>hide(false)}><Minimize2/></button>}
+    {page!==0 && exit}
   </div>;
 }

@@ -230,3 +230,13 @@
 .u-dock button{flex:1 1 58px}
 .u-scroll:focus-within{scroll-padding-block:124px 24px}
 .u-content :is(h1,h2,strong,small){overflow-wrap:anywhere}
+
+@container(min-width:1024px){
+ .u-app[data-page="0"] .u-content{gap:18px;padding-top:16px}
+ .u-app[data-page="0"] .u-content section>.u-between{margin-bottom:8px}
+ .u-hero>div{padding-block:24px}
+ .u-hero p{margin-block:8px 16px}
+}
+@container(max-width:374px){
+ .u-head .u-flex:has(.u-exit){gap:3px}
+}
