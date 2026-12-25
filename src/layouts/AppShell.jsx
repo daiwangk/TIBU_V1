@@ -20,6 +20,32 @@ function watchDesktop(change) {
   return () => desktopQuery.removeEventListener('change', change);
 }
 
+// Some phone keyboards resize the visual viewport only. No scroll polling.
+function watchKeyboard() {
+  const viewport = window.visualViewport;
+  if (!viewport) return;
+  const root = document.documentElement;
+  function resize() {
+    const field = document.activeElement;
+    const typing = field?.matches('input, textarea, [contenteditable="true"]');
+    const open = typing && viewport.scale === 1 && innerHeight - viewport.height > 96;
+    root.toggleAttribute('data-keyboard', open);
+    if (open && !field.closest('dialog')) {
+      const box = field.getBoundingClientRect();
+      if (box.bottom > viewport.offsetTop + viewport.height || box.top < viewport.offsetTop) {
+        field.scrollIntoView({ block: 'center', behavior: 'instant' });
+      }
+    }
+  }
+  viewport.addEventListener('resize', resize);
+  document.addEventListener('focusin', resize);
+  return () => {
+    viewport.removeEventListener('resize', resize);
+    document.removeEventListener('focusin', resize);
+    root.removeAttribute('data-keyboard');
+  };
+}
+
 // Chromium can leave keyboard focus behind a sticky row when it considers the
 // target inside the viewport. Clear the actual visible header stack.
 function clearStickyHeaders(target) {
@@ -69,6 +95,7 @@ export default function AppShell() {
   const sessionVersion = useAuthStore((state) => state.sessionVersion);
   const { data: unread } = useUnreadCounts();
   const search = useShellHistory(sessionVersion);
+  useEffect(watchKeyboard, []);
   useShellTitle(pathname);
 
   return (

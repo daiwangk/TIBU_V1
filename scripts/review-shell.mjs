@@ -18,30 +18,21 @@ const fixtures = {
     if (path.endsWith('/src/App.jsx')) return code.replaceAll('BrowserRouter', 'HashRouter');
     if (path.endsWith('/src/pages/home/HomeHero.jsx')) return code.replace('/home-market.svg#market', '#market');
     if (path.endsWith('/src/services/mock/fixtures.js')) return code + `
-      const examples = [
-        [cakesPhoto, 'Strawberry cream cake', 1250],
-        [crochetPhoto, 'Crochet flower bouquet', 850],
-        [jewelleryPhoto, 'Pearl drop earrings', 640],
-        [candlesPhoto, 'Vanilla soy candle', 350]
+      const featured = [
+        ['berry-bakes-strawberry-cupcakes', cakesPhoto, 'Strawberry cream cake', 1250],
+        ['crochet-by-sarah-crochet-flowers', crochetPhoto, 'Crochet flower bouquet', 850],
+        ['pearl-bloom-pearl-earrings', jewelleryPhoto, 'Pearl drop earrings', 640],
+        ['aura-candles-vanilla-soy-candle', candlesPhoto, 'Vanilla soy candle', 350],
       ];
-      products.forEach((p, i) => {
-        const photo = p.categorySlug === 'candles' ? 3 : p.categorySlug === 'crochet' ? 1
-          : p.categorySlug === 'jewellery' ? 2 : p.categorySlug === 'desserts' ? 0 : i % 4;
-        const [url, title, price] = examples[photo];
-        p.imageUrl = url;
-        p.images = [{ id: p.id, url, position: 0 }];
-        if (i < 8) {
-          const [cover, label, value] = examples[i % 4];
-          p.name = label;
-          p.price = value;
-          p.imageUrl = cover;
-          p.images = [{ id: p.id, url: cover, position: 0 }];
-        } else if (!p.name) {
-          p.name = title;
-          p.price = price;
-        }
-      });
-      businesses.forEach((b, i) => { b.logoUrl ??= examples[i % 4][0]; });
+      for (const [index,[id,url,name,price]] of featured.entries()) {
+        const product = products.find(p => p.id === id);
+        if (!product) throw Error('Missing local listing ' + id);
+        const shop = businesses.find(b => b.id === product.businessId);
+        shop.logoUrl = url;
+        Object.assign(product, { imageUrl: url, images: [{ id, url, position: 0 }], name, price,
+          createdAt: new Date(BASE_DATE + (4 - index) * 60000).toISOString() });
+      }
+      products.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     `;
   },
 };
@@ -68,11 +59,13 @@ for (const item of output) {
 const css = output.filter(item => item.fileName.endsWith('.css') && !item.fileName.includes('home-polish'))
   .map(item => item.source).join('\n');
 assert(css.length > 100);
+const geometry = (await readFile('index.html','utf8')).match(/<style data-home-geometry>[\s\S]*?<\/style>/)?.[0];
+assert(geometry);
 const sprite = (await readFile('public/home-market.svg', 'utf8')).replace('<svg ', '<svg width="0" height="0" aria-hidden="true" ');
 await writeFile(file, `<!doctype html><html lang="en-IN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' data:; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'">
-<title>Tibu · ${name}</title><style>${css}</style></head><body>${sprite}<div id="root"></div>
+<title>Tibu · ${name}</title>${geometry}<style>${css}</style></head><body>${sprite}<div id="root"></div>
 <script type="module">${js.replaceAll('</script', '<\\/script')}</script></body></html>`);
 
 const req = createRequire(createRequire(resolve(tools, 'package.json')).resolve('lighthouse'));
@@ -119,6 +112,36 @@ try {
       await page.waitForSelector('footer.detail-contact', { visible: true });
       await page.waitForNetworkIdle();
       await shot('detail-' + width);
+    }
+    if (name === 'F2') {
+      await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+      await open('/search?tab=products&sort=newest&price=0-5000', '.product-link');
+      const results = page.url();
+      await page.evaluate(() => scrollTo(0, 300));
+      await page.waitForFunction(() => scrollY >= 295);
+      await page.evaluate(() => document.querySelectorAll('.product-link')[4].click());
+      await page.waitForSelector('footer.detail-contact');
+      await page.click('button[aria-label="Go back"]');
+      await page.waitForFunction(() => document.querySelector('.product-link') && Math.abs(scrollY - 300) < 2);
+      assert.equal(page.url(), results);
+      await page.click('.bottom-nav a:first-child');
+      await page.waitForSelector('#home-title');
+      await page.click('.bottom-nav a:nth-child(2)');
+      await page.waitForFunction(() => document.querySelector('.product-link') && Math.abs(scrollY - 300) < 2);
+      assert.equal(page.url(), results);
+      process.stdout.write('PASS result Back and dock resume at the same URL and offset\\n');
+
+      await page.click('.bottom-nav a:first-child');
+      await page.waitForSelector('#home-title');
+      await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+      assert.equal(await page.$eval('.dock-track', n => getComputedStyle(n, '::before').transitionDuration), '0s');
+      await page.click('.header-search input');
+      await page.waitForFunction(() => document.activeElement.matches('.marketplace-search input'));
+      await page.click('button[aria-label^="Open filters"]');
+      await page.waitForSelector('dialog[open] #sort');
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => document.activeElement.getAttribute('aria-label')?.startsWith('Open filters'));
+      process.stdout.write('PASS reduced motion, search focus and filter focus return\\n');
     }
     assert.deepEqual(errors, []);
   } finally {

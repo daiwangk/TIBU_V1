@@ -335,3 +335,26 @@
   @keyframes content-step { from { transform: translateY(var(--entry-step, 4px)); } }
   .shell-body[data-return] { --entry-step: -3px; }
 }
+
+/* Let the viewport shrink without fixing two layers around a focused field. */
+:root[data-keyboard] .bottom-nav,
+:root[data-keyboard] .marketplace-filters { position: static; }
+
+:root[data-keyboard] .detail-contact { position: relative; }
+@media (height < 32rem) {
+  .shell-body .detail-contact { position: relative; }
+}
+
+/* Keep feedback outside the dock, status area and the sticky toolbar. */
+html [data-sonner-toaster][data-y-position="top"] {
+  top: calc(env(safe-area-inset-top) + var(--shell-top) + .75rem);
+}
+@media (width < 64rem) {
+  html:has(.shell-header) [data-sonner-toaster][data-y-position="top"],
+  html:has(.route-sticky) [data-sonner-toaster][data-y-position="top"] {
+    top: calc(env(safe-area-inset-top) + 4.25rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html [data-sonner-toaster] [data-sonner-toast] { transition: none; animation: none; }
+}
