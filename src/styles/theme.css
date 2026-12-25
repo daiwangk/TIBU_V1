@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source("../");
 
 /* D40 defines the palette. D41 defines the responsive and motion scales. */
 @theme {
