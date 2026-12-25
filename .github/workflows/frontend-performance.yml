@@ -161,3 +161,92 @@ jobs:
           path: ${{ runner.temp }}/shell-preview
           if-no-files-found: error
           retention-days: 14
+
+  shell-paint-comparison:
+    if: github.event.pull_request.head.ref == 'frontend/f2-navigation-shell'
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: head
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: head/.node-version
+      - name: Compare the same shell with a separate navigation stylesheet in an isolated checkout
+        run: |
+          tools="$RUNNER_TEMP/review-tools"
+          mkdir -p "$tools"
+          printf '%s\n' '{"private":true,"overrides":{"@sentry/node":"11.28.0"}}' > "$tools/package.json"
+          npm install --prefix "$tools" --ignore-scripts --no-fund --no-audit lighthouse@13.6.0
+          (cd base && npm ci)
+          (cd head && npm ci)
+          sed '/^const scratch = await mkdtemp/,$d' head/scripts/measure-lighthouse.mjs > head/scripts/probe.mjs
+          cat >> head/scripts/probe.mjs <<'ENDPROBE'
+          
+          import { writeFile, readdir, stat } from 'node:fs/promises';
+          const scratch = await mkdtemp(join(tmpdir(), 'shell-'));
+          const runs = [];
+          let chrome;
+          async function inspect(label, checkout) {
+            const dir = join(scratch, label);
+            await buildFixture(checkout, dir);
+            let html = await readFile(join(dir, 'index.html'), 'utf8');
+            const files = Array.from(html.matchAll(/href="\/(assets\/[^"]+\.css)"/g), x => x[1]);
+            for (const file of files) {
+              const css = await readFile(join(dir, file),'utf8');
+              console.log('STYLES',label,file,gzipSync(css).length,css.includes('.dock-track'),css.includes('--container-page:'),css.includes('--spacing-desktop-header:'));
+            }
+            const server = staticServer(dir);
+            await listen(server);
+            runs.push([label,server]);
+          }
+          try {
+            await inspect('base',baseDirectory);
+            await inspect('original',headDirectory);
+            const shellPath = join(headDirectory,'src/styles/shell.css');
+            const css = await readFile(shellPath,'utf8');
+            const pivot = css.indexOf(':root {');
+            await writeFile(shellPath, css.slice(0,pivot).trimEnd()+'\n');
+            await writeFile(join(headDirectory,'src/styles/navigation.css'),'@reference "./theme.css";\n\n'+css.slice(pivot));
+            const app = join(headDirectory,'src/layouts/AppShell.jsx');
+            await writeFile(app,(await readFile(app,'utf8')).replace("import DesktopHeader from './DesktopHeader';","import DesktopHeader from './DesktopHeader';\nimport '../styles/navigation.css';"));
+            const config = join(headDirectory,'vite.config.js');
+            await writeFile(config,(await readFile(config,'utf8')).replace('test: /[\\\\/]src[\\\\/]components','test: /[\\\\/]src[\\\\/]styles[\\\\/]navigation\\.css$|[\\\\/]src[\\\\/]components'));
+            await inspect('split',headDirectory);
+            chrome = await launch({chromeFlags:['--headless=new','--no-sandbox','--disable-background-networking','--disable-dev-shm-usage','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1']});
+            const browser=await connect({browserURL:'http://127.0.0.1:'+chrome.port});
+            const page=await browser.newPage();
+            for (const width of [390,1024,1280]) {
+              await page.setViewport({width,height:844});
+              for (const [label,server] of runs.slice(1)) {
+                await page.goto('http://127.0.0.1:'+server.address().port);
+                await page.waitForSelector('#home-title');
+                await page.evaluate(()=>document.fonts.ready);
+                console.log('LAYOUT',width,label,await page.evaluate(()=>['.shell-header','.shell-toolbar','#home-title','.bottom-nav','.dock-track','.header-action'].map(s=>{let r=document.querySelector(s)?.getBoundingClientRect();return r ? [r.x,r.y,r.width,r.height].map(Math.round).join(','):'-'}).join(' ')));
+              }
+            }
+            await page.close();browser.disconnect();
+            for (const route of ['/','/category/handmade']) {
+              for (let n=0;n<4;n++) {
+                for (const [label,server] of n%2?[...runs].reverse():runs) {
+                  const {data,fcp,observedLcp,lcpNode,requests}=await navigate(server,chrome,route);
+                  console.log('SAMPLE',route,n,label,Math.round(data[0]),Math.round(fcp),observedLcp,lcpNode,requests.filter(a=>a.file.endsWith('.css')).map(a=>a.bytes).join(','));
+                }
+              }
+            }
+          } finally {
+            await chrome?.kill();for(const [,s] of runs)s.close();
+            await rm(scratch,{recursive:true,force:true});
+          }
+          
+          ENDPROBE
+          node head/scripts/probe.mjs "$tools" base head
+          node head/scripts/check-bundle-size.mjs head --measure-only
