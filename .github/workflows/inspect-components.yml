@@ -33,26 +33,13 @@ jobs:
           const file='scripts/verify-management.mjs';
           const overlays='scripts/verify-overlays.mjs';
           fs.writeFileSync(overlays,fs.readFileSync(overlays,'utf8').replace(/    await captureGrievanceEvidence\(context, url,[\s\S]*?    await verifyManagement\(context, url\);/,'    await verifyManagement(context, url);').replace('    await verifyGrievance(context, url);',''));
-          fs.writeFileSync(file,fs.readFileSync(file,'utf8').replace('await verifyRoleGuards(context, origin);','').replace('await verifyModeration(context, origin);','').replace("  await (await button(page, 'Retry')).click();",`
-            const b=await button(page, 'Retry');
-            await page.evaluate(()=>document.addEventListener('pointerdown', e=>window.aim = [e.target.outerHTML.slice(0,100),e.pageY,e.clientY],{once:true}));
-            const snap=async label=>{
-              console.log('Inspect',label,await page.evaluate(()=>{
-                const b=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Retry');
-                return JSON.stringify({aim:window.aim,button:b?.getBoundingClientRect(),held:window.discoveryFixture.held,scroll:scrollY,top:document.elementFromPoint(innerWidth/2,50)?.outerHTML.slice(0,85),toast:document.querySelector('[data-sonner-toast]')?.getBoundingClientRect()});
-              }));
-            };
-            await snap("before");
-            await b.click();
-            await snap("click");
-            await new Promise(r=>setTimeout(r,400));
-            await snap("after");
-            if(!await page.evaluate(()=>window.discoveryFixture.held)) {
-              const shot=await page.screenshot({encoding:'base64',type:'jpeg',quality:55});
-              for(const part of shot.match(/.{1,6000}/g)) console.log('Frame retry '+part);
-              await b.evaluate(el=>el.scrollIntoView({block:'center'}));
-              await b.click();
-            }`));
           try {const {default: run}=await import('./verify-overlays.mjs');await run(process.cwd(),browser);}finally{await browser.close()}
+          import {execFileSync} from 'node:child_process';
+          execFileSync('node',['scripts/check-bundle-size.mjs','.', '--measure-only'],{stdio:'inherit'});
+          const lh='scripts/measure-lighthouse.mjs';
+          const code=fs.readFileSync(lh,'utf8');
+          fs.writeFileSync('scripts/short-review.mjs',code.slice(0,code.indexOf("  console.log('## Lighthouse mobile"))+
+          "  const v=await navigate(headServer,chrome,'/'); console.log('Test Home',v.data,v.requests.filter(q=>q.file.endsWith('.css')));\n"+code.slice(code.lastIndexOf('} finally {\n  await chrome')));
+          execFileSync('node',['scripts/short-review.mjs',process.argv[2],'.','.'],{stdio:'inherit'});
           INSPECT
           node scripts/inspect-local.mjs "$tools"
