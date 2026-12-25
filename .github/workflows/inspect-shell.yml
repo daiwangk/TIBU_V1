@@ -1,0 +1,27 @@
+name: Isolated shell checks
+on:
+  push:
+    branches: [frontend/f2-navigation-shell]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm ci
+      - run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const script=fs.readFileSync('scripts/check-bundle-size.mjs','utf8');
+          fs.writeFileSync('scripts/inspect.mjs',script.replace('const delta =',`
+          for(const chunk of output)if(initialFiles.has(chunk.fileName))console.log('Eager',chunk.fileName,gzipSync(chunk.code).length, Object.keys(chunk.modules).filter(p=>p.includes('/src/')&&!p.includes('node_modules')).map(s=>s.split('/src/').at(-1)).join(' '));
+          const delta =`));
+          JS
+          node scripts/inspect.mjs . --measure-only | grep -E 'Eager |Initial JS'
