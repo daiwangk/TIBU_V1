@@ -21,6 +21,14 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-25 — F1 production verification after #115
+
+- [PR #115](https://github.com/daiwangk/TIBU_V1/pull/115) merged as `5829c5d35a1381a43c9b4c628b4d11516f9125cb` from approved head `ea6ba6f6591edc94d55bc6fe53c3122eb75b1d3d` and base `9a2dff74635967a9a9b0d02e65d7bfb8bbe18ff9`. The merge tree matches the approved head. CI, component review and paired Lighthouse passed before integration. The two hosted workflows were out of scope.
+- [Post-merge CI](https://github.com/daiwangk/TIBU_V1/actions/runs/51821221126/job/160208389420) passed 641 tests with one pre-existing skip. The production audit found zero vulnerabilities. Initial JS 220,956 → 220,763 gzip bytes, now at the ceiling. Other JS 189,667 → 188,798 B and CSS 21,365 → 22,817 B. No new dependencies.
+- [Cloudflare Pages](https://github.com/daiwangk/TIBU_V1/runs/160208534583) reported success for this exact merge, deployment cfaf89d3-5293-47fe-962c-d8425c974f6b. [Read-only guest verification](https://github.com/daiwangk/TIBU_V1/actions/runs/51821630223/job/160209683690) at 390 × 844 on thetibu.in and tibu-app.pages.dev found matching SHA-256 digests for index-BzWGxsIZ.js and index-DirxYH00.css. Both main and fields-B1xDetGO.css stylesheet names matched the merged build. The deployment URL redirected (302), so domain attribution relies on the Cloudflare commit record and matching assets. The hosts do not expose a direct Git SHA.
+- Both hosts read categories, product and business search and grievance configuration from srsffetceelvlciscfat. Verified Home, six category images, navigation to Desserts and Back, location picker, Search, F1 filter fields, switch, Escape and focus return, public reporting guidance, login inputs, password visibility, seller signup entry and return URL. Guest guards preserved the destinations for Saved, settings, complaints, seller dashboard, onboarding and new product. Zero failed requests, unexpected operations or browser errors. Analytics beacons were suppressed. An earlier runner error used a single-element selector for a list. Correcting the runner required no app changes.
+- Neither host returned a live listing. The unavailable Product state passed. Populated Product, WhatsApp, Call, listing Report, signed-in workflows, seller uploads, submissions, account deletion, physical phones and assistive technology remain unverified on this release. No replacement product data, production writes, flags or hosting changes. #113 stays frozen. #116 remains separate. F2 awaits plan approval.
+
 ### 2026-12-25 — F1A–F1D · Shared components for review
 
 - [Draft PR #115](https://github.com/daiwangk/TIBU_V1/pull/115) starts at the verified release 9a2dff7. Used the approved #113 gallery at fb93c9f as a visual reference only. No F2 work, new dependencies, production theme switch, route, data, feature flag or hosting changes.
