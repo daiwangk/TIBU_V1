@@ -30,13 +30,13 @@
 .rv-head, .rv-caption, .rv-maker, .rv-title, .rv-row, .rv-maker > span:last-child {
   display: flex; align-items: center; gap: .75rem;
 }
-.rv-head { padding-block: .75rem; border-bottom: 1px solid var(--color-border); }
+.rv-head { flex-wrap: wrap; padding-block: .75rem; border-bottom: 1px solid var(--color-border); }
 .rv-head > span:nth-child(2) {
   color: var(--color-muted); font-size: .875rem; font-weight: 700;
   padding-inline-start: .875rem; border-inline-start: 1px solid var(--color-border);
 }
 .rv-head button { margin-inline-start: auto; background: var(--color-surface); }
-.rv-spread { display: grid; gap: var(--rv-gap); padding-block-start: var(--rv-gap); }
+.rv-spread { display: grid; grid-template-columns: minmax(0,1fr); gap: var(--rv-gap); padding-block-start: var(--rv-gap); }
 .rv-spread > *, .rv-controls > *, .rv-fields > * { min-width: 0; }
 .rv-listing { overflow: hidden; border-radius: 1.5rem; }
 .rv-image { position: relative; }
@@ -52,10 +52,10 @@
   color: var(--color-ink); letter-spacing: -.025em; overflow-wrap: anywhere;
 }
 .rv-caption { flex-wrap: wrap; gap: .5rem; }
-.rv-caption > span { font-size: clamp(1.375rem, 2vw, 1.625rem); }
+.rv-caption > span { overflow-wrap: anywhere; font-size: clamp(1.375rem, 2vw, 1.625rem); }
 .rv-maker { padding: 0 1.25rem 1.125rem; flex-wrap: wrap; font-size: .875rem; gap: .5rem; }
 .rv-maker > span:last-child { margin-left: auto; gap: .25rem; color: var(--color-muted); }
-.rv-thumbs { display: flex; gap: .75rem; justify-content: center; margin-top: 1rem; }
+.rv-thumbs { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; margin-top: 1rem; }
 .rv-thumbs button { width: clamp(3.25rem, 14vw, 4rem); aspect-ratio: 1; border-radius: 1rem; }
 .rv-thumbs img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .rv-thumbs [aria-pressed="true"] { outline: 2px solid var(--color-primary); outline-offset: 2px; }
@@ -69,8 +69,9 @@
 }
 .rv-summary { justify-items: start; padding: 1rem; }
 .rv-summary button { width: 100%; }
-.rv-fields { display: grid; grid-template-columns: 2fr 3fr; gap: .75rem; }
+.rv-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,8rem),1fr)); gap: .75rem; }
 .rv-row { flex-wrap: wrap; gap: .5rem; }
+.rv-controls fieldset { min-width: 0; }
 .rv-controls legend { margin-bottom: .75rem; font-weight: 700; }
 .rv-state .state-layout { padding-block: 1rem; }
 .rv-state > [role="status"] { justify-items: start; padding-top: 0; }

@@ -74,6 +74,24 @@ try {
   }
   if (!before) {
     await p.setViewport({width:390,height:844});
+    for (const mode of ['Dark mode','Light mode']) {
+      const contrast=await p.evaluate(()=>{
+        const luminance = color => {
+          const [r,g,b]=color.match(/\d+/g).map(v=>Number(v)/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4);
+          return r*.2126+g*.7152+b*.0722;
+        };
+        return Math.min(...['.ui-action[data-size=lg]','#rv-price','.rv-maker strong','.rv-maker > span:last-child','.rv-caption h2','.rv-image > span:last-child','.ui-tabs button[aria-selected=false]'].map(sel=>{
+          let el=document.querySelector(sel);
+          const fg=luminance(getComputedStyle(el).color);
+          while (getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)') el=el.parentElement;
+          const bg=luminance(getComputedStyle(el).backgroundColor);
+          return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05);
+        }));
+      });
+      log('Review lowest sampled contrast '+contrast.toFixed(2));
+      assert(contrast>=4.5);
+      await click(mode);
+    }
     await p.focus('#review-tab-Details');
     await p.keyboard.press('ArrowRight');
     await p.waitForSelector('#rv-today');
@@ -107,6 +125,13 @@ try {
     assert(await p.$('[role=switch][aria-checked=true]'));
     await click('Daisy crochet tote');
     await click('Save product');
+    // Wait for the Sonner action to be in view and hit-testable.
+    await p.waitForFunction(() => {
+      const b = document.querySelector('[data-sonner-toast] [data-button]');
+      if (!b) return false;
+      const r = b.getBoundingClientRect();
+      return b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+    });
     await click('Undo');
     await p.waitForSelector('[aria-label="Save product"]');
     await click('Feedback');
@@ -116,6 +141,8 @@ try {
     assert.equal(await p.$eval('a[aria-disabled=true]',e=>e.hasAttribute('href')),false);
     await p.goto(pathToFileURL(file).href);
     await p.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
+    await p.waitForSelector('#rv-price');
+    await p.evaluate(()=>scrollTo(0,0));
     await p.keyboard.press('Tab');
     assert(await p.evaluate(()=>document.activeElement.matches('button:focus-visible')));
     const ax = await p.accessibility.snapshot();
@@ -147,6 +174,15 @@ try {
         await click(night?'Light mode':'Dark mode');
       }
     }
+    await click('Details');
+    for (const width of [360,768,1024,1440]) {
+      await p.setViewport({width,height:844});
+      await p.evaluate(()=>{document.documentElement.style.fontSize='200%'});
+      await ready();
+      assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Large type overflow at '+width);
+      await p.evaluate(()=>{document.documentElement.style.removeProperty('font-size')});
+    }
+    log('Review enlarged text passed at 360, 768, 1024 and 1440');
     log('Review '+count+' combinations across all nine widths, themes, controls and four feedback states');
   }
   log('Review '+name+' issues '+JSON.stringify([...failures].slice(0,10)));
