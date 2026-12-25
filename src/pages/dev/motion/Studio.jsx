@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { RotateCcw, Columns2 } from 'lucide-react';
 import { catalogue } from './registry';
 import DemoFrame from './DemoFrame';
@@ -7,6 +7,11 @@ export default function Studio({ quiet, bold }) {
   const [id, select] = useState(10);
   const [compare, setCompare] = useState(false);
   const [cycle, replay] = useState(0);
+  const stages = useRef(null);
+  const paired = [1, 3, 5, 6, 10, 11, 12, 13, 14, 16, 17, 18, 20, 21, 23, 26].includes(id);
+  function playBoth() {
+    for (const stage of stages.current.children) stage.querySelector('button')?.click();
+  }
   const demo = catalogue[id - 1];
   return <section className="lab-studio">
     <div className="lab-between lab-head"><h1>Interactions</h1>
@@ -24,7 +29,8 @@ export default function Studio({ quiet, bold }) {
           <div className="lab-row"><button aria-pressed={compare} disabled={quiet} onClick={() => setCompare(!compare)}><Columns2/> Compare</button>
             <button onClick={() => replay(c => c + 1)}><RotateCcw/> Reset</button></div>
         </div>
-        <div className="lab-pair" key={id + '-' + cycle}>
+        {compare && !quiet && paired && <button className="lab-outline" onClick={playBoth}>Play both</button>}
+        <div ref={stages} className="lab-pair" key={id + '-' + cycle}>
           {(compare && !quiet ? [false, true] : [bold]).map(value => <div key={String(value)}
             className="lab-stage" data-intensity={value ? 'expressive' : 'subtle'}>
             <small>{quiet ? 'Reduced' : value ? 'Expressive' : 'Subtle'}</small>

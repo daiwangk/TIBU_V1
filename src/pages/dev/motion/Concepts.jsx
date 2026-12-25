@@ -77,7 +77,7 @@ export default function Concepts({ start = 0, journey = false }) {
             <HeartIcon fill={saved.length ? 'currentColor' : 'none'}/>{saved.length || ''}</button>
         </div>
       </div>
-      <div ref={title} tabIndex={-1} aria-label={screens[screen]} role="region">
+      <div ref={title} tabIndex={-1} aria-label={screens[screen]} role="region" className="lab-region">
         {state === 'Loading' ? <div className="lab-grid" role="status" aria-label="Loading listings">
           {products.map(p => <Skeleton key={p.id} variant="rect" className="lab-placeholder"/>)}</div>
         : state === 'Error' ? <ErrorState message="We couldn’t load this selection. Check your connection and try again." onRetry={clear}/>
@@ -90,14 +90,14 @@ export default function Concepts({ start = 0, journey = false }) {
                 <span className="lab-kicker">The Bandra edit / 0{feature + 1}</span>
                 <h1>{['A slice of home.', 'Made stitch by stitch.', 'A softer glow.', 'Little heirlooms.'][feature]}</h1>
                 <p>{featured.name} by {featured.maker}</p>
-                <button className="lab-primary" onClick={() => visit(2, featured)}>Discover the piece <ArrowRight/></button>
+                <button className="lab-primary" onClick={() => visit(2, featured)}>View {['cake', 'pouch', 'duo', 'set'][feature]} <ArrowRight/></button>
               </div>
               <div className="lab-cover"><img key={featured.id} src={featured.photo} alt={featured.name}/>
                 <div className="lab-dots">{products.map((p, i) => <button key={p.id} aria-label={'Feature ' + p.name}
                   aria-pressed={i === feature} onClick={() => setFeature(i)}><span/></button>)}</div>
               </div>
             </div>
-            <div className="lab-between lab-head"><h2>Picked nearby</h2>
+            <div className="lab-between lab-head"><h2>Local favourites</h2>
               <button onClick={() => { clear(); visit(1); }}>See all <ArrowRight/></button></div>
           </>}
           {search && <div className="lab-stack lab-search">

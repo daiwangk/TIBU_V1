@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -43,6 +44,7 @@ async function buildAndCheckProduction() {
     }
 
     // Vite copies public/ outside its module graph. Check the deployable files too.
+    const fingerprints = [];
     let scannedFiles = 0;
     let staticCssBytes = 0;
     const emittedNames = new Set(result.output.map(asset => asset.fileName));
@@ -51,6 +53,7 @@ async function buildAndCheckProduction() {
       const path = join(entry.parentPath, entry.name);
       const file = relative(outDir, path);
       const body = await readFile(path);
+      fingerprints.push(file.replaceAll('\\', '/') + ' ' + createHash('sha256').update(body).digest('hex'));
       scannedFiles++;
       if (file.endsWith('.css') && !emittedNames.has(file.replaceAll('\\', '/'))) {
         staticCssBytes += gzipSync(body).length;
@@ -72,6 +75,7 @@ async function buildAndCheckProduction() {
     }
 
     console.log('Production build has no mock modules, fixture files or demo media references.');
+    console.log('Production tree SHA256:', createHash('sha256').update(fingerprints.sort().join('\n')).digest('hex'));
     console.log(`Scanned ${scannedFiles} production files, including lazy chunks. No server credential markers or source maps.`);
     return { output: result.output, staticCssBytes };
   } finally {

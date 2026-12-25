@@ -68,11 +68,12 @@
 .lab-brand > span svg { width:16px }
 .lab-brand .lab-row { gap:0 }
 .lab-circle { padding:0; height:44px; min-width:44px }
+.lab-region:focus-visible { outline-offset:5px; border-radius:16px }
 .lab-hero { background:var(--pink); border-radius:20px; display:grid; overflow:hidden; align-items:stretch }
 .lab-copy { display:flex; align-items:flex-start; justify-content:center; flex-direction:column; padding:24px; gap:12px }
 .lab-kicker { font-size:12px; color:var(--plum); text-transform:uppercase; font-weight:700; letter-spacing:.14em }
 .lab-copy h1 { font-size:clamp(36px,5.4vw,74px); line-height:1; max-width:10ch }
-.lab-copy p { color:var(--text); max-width:28ch }
+.lab-copy p { color:var(--text); max-width:36ch; text-wrap:balance }
 .lab-primary,.lab-outline { min-height:46px; padding:10px 18px; font-size:15px; font-weight:700; border-radius:99px; justify-content:center }
 .lab-primary { background:var(--plum); color:var(--on) }
 .lab-outline { border:1px solid var(--plum); color:var(--plum) }
@@ -123,10 +124,15 @@
 .f0 dialog::backdrop { background:#30132788 }
 @media (max-width:767px) {
   .lab-shop:not(.lab-stack) { margin-inline:-16px; border-radius:0; border-inline:0 }
-  .lab-bar label { margin-inline:auto }
-  .lab-bar { justify-content:center }
+  .lab-bar label { margin-inline:0 }
+  .lab-bar label { font-size:0 }
+  .lab-bar select { font-size:16px; max-width:114px; padding-inline:6px; background:var(--page); border-radius:99px }
+  .lab-bar .lab-choices button { padding-inline:6px }
+  .lab-bar { padding-block:10px }
+  .lab-bar { justify-content:space-between }
   .lab-copy { gap:10px; padding:20px }
   .lab-copy h1 { max-width:100% }
+  .lab-copy p { font-size:15px }
   .lab-cover { min-height:0 }
   .lab-brand .wordmark-name { font-size:23px }
   .lab-mast .lab-circle { padding:0 }
