@@ -59,6 +59,7 @@
     @apply relative isolate min-h-control min-w-control shrink-0 grow rounded-full px-3 py-2 text-sm font-bold text-body;
     outline-offset: -3px;
   }
+  .ui-tabs > button:focus-visible { outline: 2px solid var(--color-primary); }
   .ui-tabs > button[aria-selected="true"] { color: var(--color-primary); }
   .ui-tabs > button::before {
     content: "";
