@@ -28,7 +28,7 @@ function watchKeyboard() {
   function resize() {
     const field = document.activeElement;
     const typing = field?.matches('input, textarea, [contenteditable="true"]');
-    const open = typing && viewport.scale === 1 && innerHeight - viewport.height > 96;
+    const open = !!typing && viewport.scale === 1 && innerHeight - viewport.height > 96;
     root.toggleAttribute('data-keyboard', open);
     if (open && !field.closest('dialog')) {
       const box = field.getBoundingClientRect();
@@ -55,6 +55,8 @@ function clearStickyHeaders(target) {
     const { top, bottom: edge } = header.getBoundingClientRect();
     if (top <= bottom + 1) bottom = Math.max(bottom, edge);
   }
+  const notice = document.querySelector('[data-sonner-toast][data-front="true"]');
+  if (notice) bottom = Math.max(bottom, notice.getBoundingClientRect().bottom);
   const rect = target.getBoundingClientRect();
   const bar = document.querySelector('.bottom-nav, .detail-contact');
   const end = bar && getComputedStyle(bar).position === 'sticky'

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Bell, Clock, Heart, User } from 'lucide-react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import Logo from '../components/brand/Logo';
@@ -12,6 +13,7 @@ export default function DesktopHeader({ desktop, unread, resume }) {
   const { pathname } = useLocation();
   const onSearch = pathname === '/search';
   const previous = resume?.query ?? '';
+  const [dismissed, dismiss] = useState(false);
   const previousQuery = new URLSearchParams(previous).get('q');
   const count = unread?.notifications ?? 0;
   const badge = formatBadgeCount(count);
@@ -28,10 +30,21 @@ export default function DesktopHeader({ desktop, unread, resume }) {
     </button>
   ) : (
     <form key={pathname} role="search" className="header-search" onSubmit={submit}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) dismiss(false);
+      }}
       onKeyDown={(event) => {
+        const input = event.currentTarget.elements.q;
+        if (event.key === 'ArrowDown' && desktop && previous && !input.value) {
+          event.preventDefault();
+          dismiss(false);
+          const menu = event.currentTarget.querySelector('.search-history');
+          requestAnimationFrame(() => menu?.focus());
+        }
         if (event.key === 'Escape') {
           event.preventDefault();
-          event.target.blur();
+          dismiss(true);
+          input.focus();
         }
       }}>
       <SearchField
@@ -47,7 +60,7 @@ export default function DesktopHeader({ desktop, unread, resume }) {
         }}
       />
       {desktop && previous && (
-        <Link className="search-history control-focus" to={'/search' + previous} state={{ resume: resume.key }}>
+        <Link hidden={dismissed} className="search-history control-focus" to={'/search' + previous} state={{ resume: resume.key }}>
           <Clock size={18} aria-hidden="true" />
           <span className="truncate">{previousQuery || 'Search'}</span>
         </Link>

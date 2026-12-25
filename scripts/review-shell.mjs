@@ -117,6 +117,18 @@ try {
     }
     if (name === 'F2') {
       await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+      await open('/', '.home-row .product-link');
+      const row = '.home-new-products .home-row';
+      const left = await page.$eval(row, el => {
+        el.scrollTo({ left: 180, behavior: 'instant' });
+        return el.scrollLeft;
+      });
+      assert(left > 0);
+      await page.$eval(row, el => el.querySelectorAll('.product-link')[1].click());
+      await page.waitForSelector('footer.detail-contact');
+      await page.click('button[aria-label="Go back"]');
+      await page.waitForFunction((sel, x) => Math.abs(document.querySelector(sel)?.scrollLeft - x) < 2, {}, row, left);
+      process.stdout.write('PASS Home horizontal position restored after a detail visit\n');
       await open('/search?tab=products&sort=newest&price=0-5000', '.product-link');
       const results = page.url();
       await page.evaluate(() => scrollTo(0, 300));
@@ -146,6 +158,22 @@ try {
       process.stdout.write('PASS reduced motion, search focus and filter focus return\n');
     }
     if (name === 'F2') {
+      await page.setViewport({ width: 1280, height: 900 });
+      await open('/search?q=candle&sort=newest', '.product-link');
+      await page.click('.product-link');
+      await page.waitForSelector('footer.detail-contact');
+      await page.focus('.header-search input');
+      await page.keyboard.press('ArrowDown');
+      await page.waitForFunction(() => document.activeElement.matches('.search-history'));
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => document.activeElement.matches('.header-search input') && !document.querySelector('.search-history').offsetWidth);
+      await page.keyboard.press('ArrowDown');
+      await page.waitForFunction(() => document.activeElement.matches('.search-history'));
+      await page.keyboard.press('Enter');
+      await page.waitForSelector('.marketplace-search .product-link');
+      assert(page.url().endsWith('#/search?q=candle&sort=newest'));
+      process.stdout.write('PASS keyboard search history, Escape and filtered resume\n');
+
       const client = await page.createCDPSession();
       for (const width of [360, 390, 430, 767, 768, 1023, 1024, 1280, 1440]) {
         await page.setViewport({ width, height: 844, isMobile: width < 768, hasTouch: width < 768 });

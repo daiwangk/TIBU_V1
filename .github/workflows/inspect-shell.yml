@@ -17,7 +17,7 @@ jobs:
           node-version-file: .node-version
       - run: npm ci
       - run: |
-          npm run lint
+          VITE_DATA_SOURCE=supabase npm run check
           npm run check:size
           tools="$RUNNER_TEMP/tools"
           mkdir -p "$tools"

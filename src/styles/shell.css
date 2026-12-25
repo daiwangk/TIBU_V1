@@ -306,14 +306,15 @@
     box-shadow: var(--shadow-editorial-md);
     transform-origin: center top;
   }
-  .header-search:focus-within:has(:placeholder-shown) .search-history { display: flex; }
+  .header-search:focus-within:has(:placeholder-shown) .search-history:not([hidden]) { display: flex; }
   .search-history svg { flex: none; color: var(--color-primary); }
   .search-history:hover { background: var(--color-lavender); }
   .header-search > div {
     margin-inline: min(1.25vw, 1rem);
   }
   .header-search:focus-within > div { margin-inline: 0; }
-  .header-search:focus-within .search-input {
+  .header-search:has(.search-history:focus-visible) .search-input { outline: none; }
+  .header-search .search-input:focus {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
@@ -358,6 +359,10 @@
   .shell-body .detail-contact { position: relative; }
 }
 
+/* Older engines use conservative offsets. With anchor positioning, a taller
+   header or a second row of tabs automatically moves the notification. */
+[data-sticky-header] { anchor-name: --toolbar; }
+
 /* Keep feedback outside the dock, status area and the sticky toolbar. */
 html [data-sonner-toaster][data-y-position="top"] {
   top: calc(env(safe-area-inset-top) + var(--shell-top) + .75rem);
@@ -366,6 +371,12 @@ html [data-sonner-toaster][data-y-position="top"] {
   html:has(.shell-header) [data-sonner-toaster][data-y-position="top"],
   html:has(.route-sticky) [data-sonner-toaster][data-y-position="top"] {
     top: calc(env(safe-area-inset-top) + 4.25rem);
+  }
+}
+@supports (top: anchor(bottom)) {
+  html:root body [data-sonner-toaster][data-y-position="top"] {
+    position-anchor: --toolbar;
+    top: max(calc(env(safe-area-inset-top) + .5rem), calc(anchor(bottom, var(--shell-top)) + .5rem));
   }
 }
 @media (prefers-reduced-motion: reduce) {
