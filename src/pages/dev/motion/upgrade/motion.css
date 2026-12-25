@@ -5,7 +5,7 @@
 @media(prefers-reduced-motion:no-preference){
  .up[data-quiet=false] button{transition:transform var(--fast),opacity var(--fast)}
  .up[data-quiet=false] button:not(:disabled):active{transform:scale(.98)}
- .up[data-quiet=false] :is(.u-photo img,.u-content){animation:up-image var(--standard)}
+ .up[data-quiet=false] .u-content{animation:up-image var(--standard)}
  .up[data-quiet=false] :is(.u-info,.u-story,.u-toast,.u-tabs span,.u-feedback){animation:up-in var(--standard)}
  .up[data-quiet=false] .u-heart:active svg{transform:scale(.85)}
  .up[data-quiet=false] .u-heart[aria-pressed=true]:focus svg{animation:up-heart var(--motion-slow,300ms) var(--ease-ui)}

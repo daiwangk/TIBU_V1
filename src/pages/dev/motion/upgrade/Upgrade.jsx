@@ -52,7 +52,7 @@ export default function Upgrade({ leave }) {
       <label>Viewport<select value={mode} onChange={e=>choose(e.target.value)}>{['Responsive','Phone','Tablet','Desktop'].map(s=><option key={s}>{s}</option>)}</select></label>
       <label>Screen state<select value={state} onChange={e=>show(e.target.value)}>{['Populated','Loading','Empty','Error'].map(s=><option key={s}>{s}</option>)}</select></label>
       <label><input type="checkbox" checked={quiet} disabled={quiet && !reduce} onChange={e=>motion(e.target.checked)}/> Reduce motion</label>
-      <p>Local sample listings. Changes last for this session. Use Escape to leave presentation mode.</p>
+      <p>Sample listings only. Changes reset when you reload or leave Tibu 2.0. Press Escape to exit presentation.</p>
       <button className="u-primary" onClick={() => settings.current.close()}>Done</button>
     </dialog>
     <div className="u-frame">

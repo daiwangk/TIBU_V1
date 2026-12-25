@@ -58,7 +58,7 @@
 .u-account{display:grid;gap:24px}
 .u-account>div{min-width:0}
 @container(max-width:767px){
- .u-seller>div:first-child{display:contents!important}
+ .u-account.u-seller>div:first-child{display:contents}
  .u-seller{gap:14px}
  .u-seller>div:first-child>.u-rows{grid-row:5}
  .u-seller>div+div{margin-top:6px}
@@ -131,7 +131,7 @@
 .up .u-feedback button{color:var(--on);background:var(--brand);padding:0 18px}
 .u-loading>div:first-child,.u-loading .u-grid div{background:var(--hair);border-radius:20px;height:168px;margin-bottom:20px}
 .u-loading .u-grid div{height:auto;aspect-ratio:4/5}
-@media(max-width:640px){.up dialog.u-sheet{margin:auto auto 0;width:100%;border-radius:24px 24px 0 0}}
+@media(max-width:767px){.up dialog.u-sheet{margin:auto auto 0;width:100%;border-radius:24px 24px 0 0}}
 @container(max-width:385px){
  .u-filters button,.u-filters label{font-size:12px;padding-inline:8px}
  .u-person{gap:7px}
@@ -146,8 +146,8 @@
  .u-category{padding:20px}
  .u-category img{width:96px;height:96px}
  .u-category strong{font-size:34px}
- .u-product,.u-account,.u-storehead{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4cqw,64px);align-items:start}
- .u-product{grid-template-columns:1.1fr 1fr}
+ .u-account,.u-storehead{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4cqw,64px);align-items:start}
+ .u-product{max-width:680px;width:100%;margin:auto}
  .u-info{padding-top:0}
  .u-info p,.u-story p{font-size:17px;margin-block:16px}
  .u-account{padding-top:20px}
@@ -163,7 +163,7 @@
 }
 @container(min-width:1024px){
  .u-account{grid-template-columns:2fr 3fr;max-width:1080px;width:100%;margin:0 auto}
- .u-product,.u-storehead{grid-template-columns:1fr 1fr}
+ .u-product,.u-storehead{display:grid;align-items:start;gap:clamp(24px,4cqw,64px);grid-template-columns:1fr 1fr;max-width:none}
  .u-info{padding-top:24px}
  .u-price{margin-block:16px 24px}
  .u-info .u-by{margin-top:32px}

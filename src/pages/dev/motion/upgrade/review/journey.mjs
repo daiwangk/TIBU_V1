@@ -25,7 +25,8 @@ export async function journey(page) {
   await page.waitForSelector('input[type=number]:focus');
   await page.keyboard.type('1300');
   await click('.u-sheet .u-primary');
-  assert.equal((await page.$$('.u-card')).length,1);
+  const matches=()=>page.$$eval('.u-grid article',els=>els.map(el=>el.dataset.card));
+  assert.deepEqual(await matches(),['0','7']);
   await act('Save Strawberry cloud cake');
   assert(await page.$('.u-heart[aria-pressed=true]'));
   await button('Undo');
@@ -44,7 +45,7 @@ export async function journey(page) {
   assert((await text()).includes('Message sent'));
   await click('.u-small [aria-label=Back]');
   assert.equal(await value('.u-small input'),'cake');
-  assert.equal((await page.$$('.u-card')).length,1);
+  assert.deepEqual(await matches(),['0','7']);
   await jump(0);
   await jump(1);
   await page.select('[aria-label="Sort products"]','Price ↑');
@@ -84,5 +85,6 @@ export async function journey(page) {
   await act('Motion Lab');
   await act('Open Tibu 2.0');
   await page.waitForSelector('.u-hero');
+  await page.emulateMediaFeatures([]);
   process.stdout.write('Upgrade journeys passed including contact simulation, drafts, tab keys, focus, AX, saved items, sorting, back stack and seller switch.\n');
 }

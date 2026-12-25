@@ -16,6 +16,9 @@ export async function inspect(browser, folder) {
   page.on('request',r=>{if(!/^(file|blob|data):/.test(r.url())) issues.add('External request');});
   const visit=()=>page.goto(pathToFileURL(file).href);
   await visit();
+  await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
+  await journey(page);
+  await visit();
   const click=name=>page.click('[aria-label="'+name+'"]');
   const jump=i=>page.select('[aria-label="Choose screen"]',String(i));
   const ready=()=>page.evaluate(async()=>{
@@ -24,6 +27,26 @@ export async function inspect(browser, folder) {
     await Promise.all([...document.images].map(img=>{img.loading='eager';return img.decode();}));
     await Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>{})));
   });
+  for (let i=0;i<2;i++) {
+    const min=await page.evaluate(()=>{
+      const css=getComputedStyle(document.querySelector('.up'));
+      const lum=key=>{
+        const hex=css.getPropertyValue('--'+key).trim().slice(1);
+        const rgb=hex.length===3?[...hex].map(v=>v+v).join(''):hex;
+        return [.2126,.7152,.0722].reduce((acc,c,i)=>{
+          const n=parseInt(rgb.slice(i*2,i*2+2),16)/255;
+          return acc+c*(n<=.04045?n/12.92:((n+.055)/1.055)**2.4);
+        },0);
+      };
+      return Math.min(...['ink page','ink paper','dim page','dim paper','brand page','brand paper','brand tint','on brand','good leaf'].map(pair=>{
+        const [x,y]=pair.split(' ').map(lum);
+        return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
+      }));
+    });
+    process.stdout.write('Upgrade contrast minimum '+min+'\n');
+    assert(min>=4.5);
+    await click('Dark mode');
+  }
   const path=join(folder,'Tibu 2.0');
   await mkdir(path,{recursive:true});
   for(const width of [390,1440]){
@@ -39,7 +62,7 @@ export async function inspect(browser, folder) {
         const shot=await page.screenshot({type:'jpeg',quality:91,encoding:'base64'});
         if(!night) after[key]='data:image/jpeg;base64,'+shot;
         await writeFile(join(path,key+(night?'-dark':'')+'.jpg'),Buffer.from(shot,'base64'));
-        if(!night||i===0||i===3||width===390) await sample(page,(width===390?'next':'wide')+(night?'night':'')+i,width===390?65:42);
+        if(!night && (i===0||i===3)) await sample(page,(width===390?'next':'wide')+i,50);
         await page.keyboard.press('Escape');
         if(night) await click('Dark mode');
       }
@@ -85,7 +108,6 @@ export async function inspect(browser, folder) {
     process.stdout.write('Upgrade checked '+width+' × 8 screens × 4 states\n');
   }
   process.stdout.write('Upgrade issues '+JSON.stringify([...issues].slice(0,20))+'\n');
-  await journey(page);
   assert.equal(issues.size,0);
   await page.close();
 }

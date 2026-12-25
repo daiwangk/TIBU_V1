@@ -11,6 +11,10 @@ export default function Photo({ item, index = item.photo, alt = '', eager = fals
   if (!src || failed === src) return <ImagePlaceholder alt={alt}/>;
   return <span className="u-photo" data-cell={sheet ? index : undefined}>
     <img key={index} alt={alt} src={src} loading={eager ? 'eager' : 'lazy'} decoding="async"
+      onLoad={e=>{
+        const img=e.currentTarget;
+        if (img.closest('[data-quiet=false]')) img.animate([{opacity:.65},{opacity:1}],{duration:200,easing:'ease-out'});
+      }}
       onError={() => set(src)} width="410" height="410"/>
   </span>;
 }

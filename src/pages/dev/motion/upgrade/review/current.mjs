@@ -103,7 +103,8 @@ export async function current(browser, folder) {
         process.stdout.write('Reference '+key+' '+body.replaceAll('\n',' ').slice(0,120)+'\n');
         const photo = await page.screenshot({type:'jpeg',quality:87,encoding:'base64'});
         data.references[key] = 'data:image/jpeg;base64,'+photo;
-        await writeFile(join(folder,'Current-'+key+'.jpg'),Buffer.from(photo,'base64'));
+        await mkdir(join(folder,'Current'),{recursive:true});
+        await writeFile(join(folder,'Current',key+'.jpg'),Buffer.from(photo,'base64'));
         if (!body.includes(expected[i])) throw Error('Missing sample data in '+key);
       }
     }

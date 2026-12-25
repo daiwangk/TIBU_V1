@@ -92,6 +92,8 @@
 .u-head .u-brand .u-tag{margin:-4px 0 0;font-size:15px}
 @container(max-width:1199px){.u-head .u-brand .u-tag{display:none}}
 .u-app .u-head:has(.u-tag){top:-74px}
+.u-app .u-head:has(.u-tag):focus-within{top:0}
+.u-app .u-head:has(.u-tag):has(.u-find:focus){top:-74px}
 .u-dock,.u-contact{bottom:calc(7px + env(safe-area-inset-bottom))}
 .u-app .u-contact.u-inline{display:none}
 .u-app .u-live{bottom:calc(94px + env(safe-area-inset-bottom))}
@@ -171,7 +173,7 @@
  .u-app .u-live{bottom:30px}
  .u-app .u-contact:not(.u-inline){display:none}
  .u-app .u-contact.u-inline{position:static;display:flex;transform:none;margin-top:28px;width:100%;padding:7px;box-shadow:var(--shadow)}
- .u-app .u-head:has(.u-tag){top:0}
+ .u-app .u-head:has(.u-tag),.u-app .u-head:has(.u-tag):has(.u-find:focus){top:0}
  .u-feature>span+span{display:flex;gap:8px;align-items:center;position:absolute;bottom:18px;right:20px;background:var(--paper);color:var(--brand);padding:8px 14px;border-radius:22px;font-size:14px}
  .u-hero button.u-feature{border-radius:33% 0 0 33% / 75% 0 0 75%}
  .u-list.u-grid{grid-template-columns:repeat(2,1fr)}
