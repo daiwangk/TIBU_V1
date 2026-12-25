@@ -35,6 +35,9 @@ async function buildAndCheckProduction() {
 
     for (const asset of result.output) {
       const sources = asset.type === 'chunk' ? asset.moduleIds : asset.originalFileNames;
+      if (sources.some(source => source.replaceAll('\\', '/').includes('/pages/dev/motion/'))) {
+        throw new Error('Development Motion Lab source in ' + asset.fileName);
+      }
       const mockSource = sources.find((source) => mockModule.test(source));
       if (mockSource) throw new Error('Production bundle contains ' + mockSource + ' in ' + asset.fileName);
     }
@@ -57,6 +60,9 @@ async function buildAndCheckProduction() {
       }
       const isTextAsset = /\.(?:js|mjs|css|html|json|svg|txt)$/i.test(file);
       const contents = isTextAsset ? body.toString('utf8') : '';
+      if (file.includes('pages/dev/motion/') || /lab-mast|lab-stage|Motion Lab · Tibu/.test(contents)) {
+        throw new Error('Motion Lab content in production asset ' + file);
+      }
       if (/\.map$/i.test(file) || /sourceMappingURL\s*=/.test(contents)) {
         throw new Error('Production build contains a source map in ' + file);
       }

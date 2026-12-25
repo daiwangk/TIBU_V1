@@ -1,0 +1,87 @@
+[data-intensity=subtle] { --lift:4px; --pop:1.04; --press:.98; --tempo:var(--motion-fast,120ms) }
+[data-intensity=expressive] { --lift:12px; --pop:1.10; --press:.94; --tempo:var(--motion-slow,300ms) }
+.f0 { --move:var(--tempo) var(--ease-ui,cubic-bezier(.2,0,0,1)) }
+.f0 [data-intensity] { --move:var(--tempo) var(--ease-ui,cubic-bezier(.2,0,0,1)) }
+.lab-photo { position:relative; overflow:hidden; border-radius:20px; width:min(100%,216px); aspect-ratio:1; margin:auto; padding:0 }
+.lab-photo img,.lab-photo > span:first-child { height:100%; width:100%; object-fit:cover }
+.lab-toggle button > span > span { transform-origin:center }
+.lab-pill { position:relative; isolation:isolate; border:none; padding:4px; background:var(--page); border-radius:99px }
+.lab-pill button { width:50%; padding:0 4px; font-size:14px }
+.lab-pill button::after { display:none }
+.lab-pill button[aria-selected=true] { color:var(--on) }
+.lab-pill::before { content:''; position:absolute; z-index:-1; inset:4px auto 4px 4px; width:calc(50% - 4px); background:var(--plum); border-radius:99px }
+.lab-pill:has(button:last-child[aria-selected=true])::before { transform:translateX(100%) }
+.lab-pop { position:relative }
+.lab-pop > div { position:absolute; z-index:3; background:var(--page); width:100%; border:1px solid var(--edge); padding:6px; border-radius:18px; transform-origin:top center; text-align:center }
+.lab-pop > [data-side=above] { bottom:100%; transform-origin:bottom center }
+.lab-expand { transform-origin:left center }
+.lab-expand input { color:var(--text); background:var(--page); padding-inline:36px; border-radius:99px }
+.lab-cross { display:grid }
+.lab-cross svg { grid-area:1/1 }
+[aria-pressed=false] > .lab-cross svg:first-child,[aria-pressed=true] > .lab-cross svg:last-child { opacity:0 }
+.lab-swatch { width:210px; height:160px; border-radius:22px; background:#fffdf9; color:#71244f }
+.lab-swatch[aria-pressed=true] { background:#231923; color:#f0a9d0 }
+.lab-swatch span { display:flex; gap:10px; align-items:center }
+.lab-number { overflow:hidden; font:800 30px var(--font-heading); font-variant-numeric:tabular-nums; text-align:center }
+.lab-number span { display:inline-block }
+.lab-code,.f0 pre { font:bold 20px/1.15 monospace; color:var(--plum); letter-spacing:.1em; text-align:center }
+.f0 pre { font-size:clamp(14px,3.3vw,20px); letter-spacing:0 }
+.lab-grip { touch-action:none; cursor:grab; user-select:none; padding:6px 0; min-width:64px }
+.lab-grip img { width:46px; border-radius:10px; pointer-events:none }
+.lab-order { padding:4px; border-bottom:1px solid var(--edge); border-radius:12px }
+.lab-order[data-lift=true] { background:var(--pink); position:relative; z-index:1 }
+.lab-fan { padding:20px 0; gap:0 }
+.lab-fan > span:first-child { transform:translateX(16px) }
+.lab-fan > span:last-child { transform:translateX(-16px) }
+.lab-fan[aria-expanded=true] > span:first-child { transform:translate(-8px,-8px) }
+.lab-fan[aria-expanded=true] > span:last-child { transform:translate(8px,-8px) }
+.lab-toasts > div { display:flex; justify-content:space-between; align-items:center; background:var(--page); padding:4px 12px; border:1px solid var(--edge); border-radius:16px }
+.lab-toasts > div:nth-child(2) { transform:scale(.96) }
+.lab-toasts > div:nth-child(3) { transform:scale(.92) }
+.lab-swipe { width:100%; max-width:300px; position:relative; overflow:hidden; border-radius:16px; color:white; background:#94271e }
+.lab-danger { position:absolute; inset:0 0 0 auto; width:84px }
+.lab-swipe > div { position:relative; touch-action:pan-y; padding:12px; display:flex; align-items:center; justify-content:space-between; gap:4px; background:var(--page); color:var(--text); user-select:none }
+.lab-swipe[data-open=true] > div { transform:translateX(-84px) }
+.lab-check { position:relative; width:22px; height:18px; transform:rotate(-45deg) }
+.lab-check::before,.lab-check::after { content:''; position:absolute; background:currentColor; border-radius:3px }
+.lab-check::before { width:3px; height:10px; top:0; left:0; transform-origin:top }
+.lab-check::after { width:20px; height:3px; left:0; top:8px; transform-origin:left }
+.lab-depth { display:grid; place-items:center }
+.lab-depth img { width:60%; grid-area:1/1; border-radius:16px; position:relative }
+.lab-depth [data-place="0"] { z-index:1 }
+.lab-depth [data-place="-1"] { transform:translateX(-42%) scale(.8); opacity:.6 }
+.lab-depth [data-place="1"] { transform:translateX(42%) scale(.8); opacity:.6 }
+.f0 progress { accent-color:var(--plum); max-width:100%; margin:auto }
+@keyframes lab-in { from { opacity:0; transform:translateY(var(--lift)) } }
+@keyframes lab-fade { from { opacity:.3 } }
+@keyframes lab-heart { 0% { transform:scale(.78,.68) } 62% { transform:scale(var(--pop),1.16) } }
+@keyframes lab-pulse { 50% { transform:scale(var(--pop)) } }
+@keyframes lab-pop { from { opacity:0; transform:scale(.9) } }
+@keyframes lab-roll { from { transform:translateY(100%) } }
+@keyframes lab-squash { 50% { transform:scale(1.18,.78) } }
+@keyframes lab-crop { from { transform:translateX(-100%) } }
+@keyframes lab-x { from { transform:scaleX(0) } }
+@keyframes lab-y { from { transform:scaleY(0) } }
+@media (prefers-reduced-motion:no-preference) {
+  .lab-in,.lab-cover img { animation:lab-in var(--move) }
+  .lab-swatch span { animation:lab-fade var(--move) }
+  .lab-later { animation:lab-in var(--move) 80ms backwards }
+  .lab-pop > div,.f0 dialog[open] { animation:lab-pop var(--move) }
+  .lab-toggle [aria-checked=true] > span > span { animation:lab-squash var(--move) }
+  .lab-toggle [aria-checked=false] > span > span { animation:lab-pulse var(--move) }
+  .lab-pill::before,.lab-depth img,.lab-fan > span,.lab-swipe > div,.lab-order,.lab-primary,.lab-outline { transition:transform var(--move),opacity var(--move) }
+  .lab-primary:active,.lab-outline:active { transform:scale(var(--press)) }
+  .lab-heart[aria-pressed=true] svg { animation:lab-heart var(--move) }
+  .lab-pulse { animation:lab-pulse var(--move) }
+  .lab-cross svg { transition:opacity var(--move) }
+  .lab-reveal { animation:lab-crop var(--move) }
+  .lab-expand { animation:lab-pop var(--move) }
+  .lab-number span { animation:lab-roll var(--move) }
+  .lab-order[data-lift=true] { transform:translateY(calc(-1 * var(--lift))) scale(1.02) }
+  .lab-check::before { animation:lab-y 120ms var(--ease-ui) backwards }
+  .lab-check::after { animation:lab-x 120ms var(--ease-ui) 100ms backwards }
+  .f0 pre[data-play=true] { animation:lab-pulse 300ms var(--ease-ui) 3 }
+}
+.f0[data-quiet=true] *, .f0[data-quiet=true] *::before,.f0[data-quiet=true] *::after {
+  animation:none !important; transition:none !important; scroll-behavior:auto !important;
+}

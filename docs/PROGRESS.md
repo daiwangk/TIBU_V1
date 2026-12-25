@@ -22,6 +22,11 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-25 — F0 Motion Lab review
+
+- Added a standalone development entry under `src/pages/dev/motion/index.html`, 26 interactions, five local scenarios and Home, Search and Product concepts. No changes to application routes or data access.
+- Kept D41 defaults for blur, masking and circular wipes. Added Search to the paired performance run and a lab exclusion check. Verification pending on the review branch.
+
 ### 2026-12-21 — Home discovery release (#112)
 
 - The phone preview was approved. CI and the final Lighthouse job passed on `c8ef635`, and PR #112 merged as `23a2263`.
