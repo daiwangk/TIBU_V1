@@ -60,7 +60,31 @@ jobs:
            // Match each clean background patch to its boundary, then feather the local colour correction.
            for(const [i,col] of inds)for(let k=0;k<3;k++)buf[i+k]=col[k];
            const delta=new Float32Array(buf.length);
-           for(let loop=0;loop<600;loop++)for(const [i,col] of inds)for(let k=0;k<3;k++){
+            // Continue the outline of each pastel shape across the little scratch at its edge.
+           const idPatch=masks[0][4];
+           const curve={
+            1:[32,55,56,34,-0.5, [24,30],[56,49]],
+            2:[129,31,154,48,-1.5, [146,19],[128,46]],
+            3:[125,31,154,53,-1.5, [140,19],[124,40]]
+           }[idPatch];
+           const pins=new Set();
+           if(curve){
+             const [l,yl,r,yr,bend,p,q]=curve;
+             const sample=([x,y],k)=>{let total=0;for(let v=-2;v<=2;v++)for(let u=-2;u<=2;u++)total+=original[4*((y+v)*192+x+u)+k];return total/25};
+             const outer=[0,1,2].map(k=>sample([20,12],k));
+             const inner=[0,1,2].map(k=>sample(q,k));
+             console.log('Palette',idPatch,JSON.stringify([outer,inner]));
+             for(const [i,col] of inds){
+               const x=(i/4)%192,y=(i/4-x)/192,t=(x-l)/(r-l);
+               if(t<0||t>1)continue;
+               const offset=y-(yl+(yr-yl)*t+4*bend*t*(1-t));
+               if(Math.abs(offset)>4)continue;
+               const f=Math.min(1,Math.max(0,0.5+offset/2.8));
+               for(let k=0;k<3;k++)delta[i+k]=outer[k]*(1-f)+inner[k]*f-col[k];
+               pins.add(i);
+             }
+           }
+          for(let loop=0;loop<600;loop++)for(const [i,col] of inds)if(!pins.has(i))for(let k=0;k<3;k++){
              let s=0;
              for(const off of [4,-4,768,-768])s+=inds.has(i+off)?delta[i+k+off]:original[i+k+off]-col[k];
              delta[i+k]=s/4;
@@ -81,7 +105,7 @@ jobs:
            return outputs
           };
           const emit=(label,data)=>{for(let off=0;off<data.length;off+=5500)console.log('Frame '+label+' '+data.slice(off,off+5500))};
-          const opts={};
+          page.on('console',m=>console.log(m.text()));const opts={};
           for(const slug in masks){
             const data=readFileSync('src/assets/categories/'+slug+'.webp','base64');
             const out=await page.evaluate(retouch,{data,masks:masks[slug],patches});
@@ -91,14 +115,19 @@ jobs:
           }
           let chosen;
           const measure=(dir)=>execFileSync(process.execPath,['scripts/check-bundle-size.mjs','.', '--measure-only'],{cwd:dir,encoding:'utf8'}).match(/Initial JS: (\d+)/)[1]*1;
-          for(let i=0;i<24;i++){
-           const choice=Object.entries(opts).map(([name,list],j)=>{let index=i===0?0:(i<=10?(j===(i-1)%5?(i<=5?1:2):0):((i*(j+2)+j*j+i*i)%4));let x=list[index%list.length];
+          let best;for(let i=0;i<34;i++){
+           const choice=Object.entries(opts).map(([name,list],j)=>{let index=i===0?0:(i<=10?(j===(i-1)%5?(i<=5?1:2):0):(Math.floor((i-10)/2**j)%2===0?0:3));let x=list[index%list.length];
            for(const root of ['.','../f1'])writeFileSync(root+'/src/assets/categories/'+name+'.webp',x.enc,'base64');return [name,x.q]});
            const main=measure('.'),f1=measure('../f1');console.log('Budget',i,main,f1,JSON.stringify(choice));
-           if(main<=220956&&f1<=220763){chosen=choice;break;}
+           if(main<=220956&&f1<=220763){
+              if(!best)best=choice;
+              if(i===0||main===220956||i>=10){chosen=choice;break;}
+           }
+           if(best&&i>9){chosen=best;break;}
           }
           if(!chosen)console.log('No joint budget candidate');
-          for(const name in masks)emit(name,readFileSync('src/assets/categories/'+name+'.webp','base64'));
+          if(chosen)for(const [name,q] of chosen)writeFileSync('src/assets/categories/'+name+'.webp',opts[name].find(o=>o.q===q).enc,'base64');
+          console.log('Selected',JSON.stringify(chosen));for(const name in masks)emit(name,readFileSync('src/assets/categories/'+name+'.webp','base64'));
           const app=await createServer({envDir:false,define:{'import.meta.env.VITE_DATA_SOURCE':'"mock"','import.meta.env.VITE_SENTRY_DSN':'""'},server:{host:'127.0.0.1',port:0,hmr:false},logLevel:'error'});
           await app.listen();
           await page.setViewport({width:390,height:844});
