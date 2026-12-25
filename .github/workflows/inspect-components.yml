@@ -29,6 +29,7 @@ jobs:
           const req=createRequire(createRequire(process.argv[2]+'/package.json').resolve('lighthouse'));
           const {launch}=await import(pathToFileURL(req.resolve('puppeteer-core')));
           const browser=await launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
+          process.env.VITE_FEATURES_GRIEVANCE = 'true'; // same isolated mock fixture as measure-lighthouse
           const file='scripts/verify-management.mjs';
           const overlays='scripts/verify-overlays.mjs';
           fs.writeFileSync(overlays,fs.readFileSync(overlays,'utf8').replace(/    await captureGrievanceEvidence\(context, url,[\s\S]*?    await verifyManagement\(context, url\);/,'    await verifyManagement(context, url);').replace('    await verifyGrievance(context, url);',''));
