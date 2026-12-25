@@ -21,6 +21,12 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-25 — Vite development-server security remediation
+
+- [Draft PR #114](https://github.com/daiwangk/TIBU_V1/pull/114) starts from main at 36b256b. Pinned Vite 8.1.7 for GHSA-p4f5-76q4-ffq7. npm resolved Rolldown 1.1.8, its corresponding platform bindings and the WASM binding's required runtime. Excluded unrelated lockfile metadata changes.
+- The isolated npm audit returned six moderate findings and no high or critical findings. No unrelated packages were upgraded. The review-only resolver has been removed. CI verifies a fresh install, the production audit, tests and gzip ceiling. Added Search to the existing paired Lighthouse routes so this PR can be reviewed independently of #113.
+- No application, hosting, backend, database or feature flag changes. Keep the development server private. Pending review, no merge or deployment.
+
 
 ### 2026-12-21 — Home discovery release (#112)
 
