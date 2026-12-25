@@ -32,3 +32,31 @@ jobs:
           VITE_DATA_SOURCE: supabase
       - name: Production build, credentials, source maps and JavaScript gzip budget
         run: npm run check:size
+
+  vite-lock-review:
+    if: github.head_ref == 'security/vite-8-1-7'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Resolve the Vite patch and inspect its transitive changes
+        run: |
+          cp package-lock.json "$RUNNER_TEMP/original.json"
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund --save-dev --save-exact vite@8.1.7
+          node --input-type=commonjs <<'NODE'
+          const old = require(process.env.RUNNER_TEMP + '/original.json').packages;
+          const next = require('./package-lock.json').packages;
+          for (const path of new Set([...Object.keys(old),...Object.keys(next)])) {
+            if (JSON.stringify(old[path]) !== JSON.stringify(next[path])) {
+              process.stdout.write('LockReview ' + JSON.stringify([path,next[path]||null]) + '\n');
+            }
+          }
+          NODE
+          npm audit --audit-level=high
