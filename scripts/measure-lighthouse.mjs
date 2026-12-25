@@ -21,6 +21,7 @@ const { launch } = await import(pathToFileURL(createRequire(lighthouseEntry).res
 const { connect } = await import(pathToFileURL(createRequire(lighthouseEntry).resolve('puppeteer-core')));
 const routes = [
   ['Home', '/'],
+  ['Search', '/search?q=candle'],
   ['Category', '/category/handmade'],
   ['Product', '/p/aura-candles-vanilla-soy-candle'],
 ];
