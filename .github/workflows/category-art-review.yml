@@ -1,0 +1,121 @@
+name: Isolated category WebP review
+on:
+  push:
+    branches: [verify/category-art-cleanup]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: f1
+          ref: ea6ba6f6591edc94d55bc6fe53c3122eb75b1d3d
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: app/.node-version
+      - run: npm ci
+        working-directory: app
+      - run: npm ci
+        working-directory: f1
+      - name: Export and verify in isolated checkouts
+        working-directory: app
+        run: |
+          tools="$RUNNER_TEMP/tools"
+          mkdir -p "$tools"
+          printf '%s\n' '{"private":true,"overrides":{"@sentry/node":"11.28.0"}}' > "$tools/package.json"
+          npm install --prefix "$tools" --ignore-scripts --no-fund --no-audit lighthouse@13.6.0
+          cat > review-tile.mjs <<'REVIEW'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {createRequire} from 'node:module';
+          import {pathToFileURL} from 'node:url';
+          import {execFileSync} from 'node:child_process';
+          import {createServer} from 'vite';
+          const req=createRequire(createRequire(process.argv[2]+'/package.json').resolve('lighthouse'));
+          const {launch}=await import(pathToFileURL(req.resolve('puppeteer-core')));
+          const browser=await launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
+          const page=await browser.newPage();
+          const masks={"crochet":[[109,34,122,55,0]],"desserts":[[17,16,46,45,1],[17,42,38,52,1],[35,36,52,52,1]],"fashion":[[137,8,169,40,2],[133,30,150,46,2]],"gifts":[[131,8,165,40,3],[128,28,149,46,3],[140,37,153,49,3]],"jewellery":[[124,36,147,65,4],[139,119,155,148,5]]};
+          const patches=["89jd8tjd8tje89je8tjc8tjc8tfc8tfc89jd89jd89jd89jd89jd89jd8tfd8tfc8tfe89je8tjc8tfc89jd89jd8tfc8tfc8tjd8tjc89fc8tjd8tfc89jd8tfc89jd8tjd8tjd89nd8tjd8tfd89je89jd89jd8tfc8tjd8tfc8tfc89jd89jd89jd89fd89jd89fc8tfc89jd89jd8tfd89jd89jd8tfd89jc8tfc89jd8tfc89jd8tjd8tfd89jd89jd8tjd8tjd89fc8tfc8tjc89jc89jd89jd8tjd8tjd89jd89jd89jd89fc89jd8tfc89jc89jd8tfd8tfc89jc8tjb8tfc89jd8tfd8tfd89jd89fd89jd89jc8tfd8tfd89jd8tjd8tje89je89jd89fd89fe89je89jd89jd8tfd8tfd89jd89fc8tfc8tfc8tjd89jd89jd89jd89jd8tfc8tjc89fd89jd8dfc8tfc89jd8tfd89jd89jd8tfd8tfe89je89jd89jd89jd8dfc8tfd89jd89jd8dfc8tfc89jd8tje89je8tfd89jd89jd8tfd89jd8tfc8tjc89jd8tfd8tjd89jd8tfc8dfc89jd89jd8tjd8tjd8tjd8tfc8tfc89jd89jd89jd89fd8tfd89jd89je89je89jd89je89je89jd8tjc8tfc8tjd8tjc8tfc8tjd8tjd8tjd89fd89fd8tjd8tfd89fd89jd89jd8tfc89jd8tjd8tjd89jd89jd8tfd8tfd89jd89jd89jd89je8tfe8tfd89jd89fd8tfd8tfd8tjd8tfd8tfd8tjd8tjc89fc89fc8tfc89fd89fd8tfc8tfc8tfd89fd89fd89jd8tjd89jd89jd8dfc8tfc89jc8tfc89fc89jd89jc89fc89fd8tfd89jd9Njd89jc8tfc8tfd8tbc89fd89jd8tfc8tjd8tjd8tfd89jd8tjc8tfc89jd8tjc8tfd","/vPr/vPr/vLq/vPq/fLq/vLr/fLq/vLq/vLq/vHp/vPr/vLq/fLq/vPq/fLq/vLp/vLq/vLq/vPq/vPr/vLr/vHq/vLr/vPr/vLq/vPr/vPr/vPr/vPq/fLq/vPr/vPq/vLq/vPr/fLq/vLr/vPr/vPr/vLq/vLp/fLq/vLr/vLq/vPr/fLq/vPr/vLq/vHq/vLr/vLq/vLq/vPr/vLq/fHp/fLq/fLq/vPr/vPr/fLq/fLq/fHp/vPq/vLq/fLq/vLr/vLq/vLr/vLq/vLq/vPr/fLq/vPr/fLq/fLq/fLq/vPq/fLp/fLq/vLq/fLp/vLp/vHq/vPr/vPr/vLq/vLr/vPr/vPr/vLr/fLr/vLq/vLq/PHp/vLq/vPq/vLq/fLq/vPr/vLr/vPr/fLq/vPr/fLq/vLr/vPr/vLq/fLq/fLq/fLq/fLq/fLq/vLq/vPr/vPr/vLq/vPr/vPr/vPr/vPr/vLq/vLq/fHp/fLr/fLq/fLq/fLq/fLq/vPr/fLq/vLr/vPr/vLr/vLr/vLr/fLq/vLq/fLq/vPr/fHp/fLq/fLq/vLq/fLq/fLq/vLq/vPq/vLr/vPr/vLq/fLq/vPr/vPr/vPr/vLq/vPr/vPq/fLq/fLq/fLq/vPr/fLq/vLq/vLr/vLr/fLq/vLq/fLq/fLq/vPr/vLq/vLq/vLq/vLq/vPq/fLq/fLq/vPr/vLr/vPr/fHp/vPr/vPr/vLr/vPr/vPr/vPq/vPr/fLq/fLq/vPr/vLq/fLq/vLr/vPr/fLq/vPr/fLq/vLr/vLq/vLq/fLq/vLq/fLq/vPr/fLq/vLq/vPr/vLq/fLq/vPr/vPr/vPr/vPr/vPr/vLp/vLq/fLq/vPr/vPr/vPr/vPr/vLq/vPr/vLq/fLq/vLq/vPr/vLr/vPr/vHp/fLq/vPr/vLq/fLq/vPr/vHp/vPr/vPq/fLq/vPr/vPr/vPr/PHp/vPr/vPr/vPr/vPr/vPr/vPr/vLp/vPq/vPr/vPq/vPq/vLp/vPr","/vPr/vLr/fLr/vPr/vLq/vLq/vPr/vLr/vPr/vPq/vLq/vLq/fLq/vLq/fLq/vPr/vPr/vPr/vPr/vLq/vLq/vPr/vLq/vLr/fLq/vPq/vLq/vLr/vLq/fLp/fLq/vPr/vLq/vPr/vLq/vHq/vLr/fLq/vLq/vPr/fLq/vLq/vPr/vPr/fLq/fLq/vPq/vLq/vPq/vPr/vLr/vPq/vPp/fLq/vPq/vPr/vLq/vPq/vLq/fLq/vPq/vLr/vPr/vPr/vLr/vPr/vLr/vLr/vLq/vLq/fLq/vLr/vLq/fLq/fPr/vLq/fHp/vLq/fLq/vLq/vPr/vLr/vLr/fPr/fLq/vPq/fLq/vPr/vLq/vPr/vLq/vLr/vPr/vPr/vLq/vLq/vLq/vPr/vLr/vPr/vPq/fLq/vLq/vLq/vLq/vPr/fLq/vLq/vPr/vLq/vPr/vPr/vPr/vPr/fLq/vLq/vLp/vLq/vLq/vPr/vLq/fLq/vLq/vPr/fLq/vPr/vLq/fLq/fLq/vPr/vPr/vLr/vPr/vLq/fPq/vPr/fLq/vLq/fHp/fPq/vLq/fHq/vPq/vPr/vPr/vPr/fPr/vPr/fPr/fLq/vPr/vLr/vLq/vPr/vLq/vPr/fLq/vPq/fLq/fLq/vPs/fLq/fPq/vLr/fLq/vPr/fLq/vPr/vLq/fLq/vLq/vLq/fHp/vLq/fLq/vLq/fLs/vPs/vPr/vPr/fLq/vPr/vPr/vPr/vLq/vPq/fLq/vPq/fLq/vLq/fLq/vPr/vPr/vPr/vPr/vPr/fPq/fLq/vPr/vPr/vLq/vLq/fHp/vLq/vLq/fLq/fLq/fLq/vPr/vPr/fLq/vPr/vPr/vPr/fLq/fLr/vPr/vPr/fLq/vLr/vPr/fLq/vPq/fLq/vLr/fLq/vPq/vPr/fLq/vPq/vLq/vPr/fLq/vPq/vPq/fLq/vPr/vLq/fHp/vPq/fLq/vPr/vPr/vLq/fLp/vPr/vPr/vPq/fLq/vPr/fLq/fPq/fPq/fLq/vPr/vPr","/fHp/vLq/vPr/fPq/fLq/vPr/fLq/vLq/fLq/vPq/fHq/fLr/vLq/fLq/vPr/vLq/fLq/vTr/vLr/fLq/vPr/vLr/vLq/fLq/vLq/vPr/vLq/vPr/vLr/PHp/vLq/fLq/fPr/vLr/vLq/vPq/fHq/vPr/vPr/vPr/fLq/fLq/vPr/fLp/vLq/vLq/fLq/vLq/vLr/vLq/fHp/fLq/fLq/vPr/fLq/vPr/fLq/vPr/vLq/vPq/vLq/fHq/vPr/vLq/vLr/vLq/fHp/vPr/fLq/fLq/vPr/vLq/fLq/vLq/vLq/vLr/PHp/vPr/fHp/fHq/vPq/vPq/vLq/vPr/vLq/vLq/vPq/fLq/vPr/vPr/fLq/vLr/vPq/vPr/vPr/vLp/fLq/vLq/vPr/fHq/vPr/vLq/fLq/vPr/fLq/vPr/fLq/vLq/fLq/vLq/vLq/vLq/vLp/vPr/vPq/vPp/fLp/vLr/vPr/vPr/fLq/vHp/vPq/vPq/fHp/vLq/vPr/vPr/vLq/vLq/fLq/fLq/fLq/vLr/fLq/vPr/vLq/vPr/fLq/vPr/fLq/vPq/fLq/vPr/vPr/vPr/vLq/fLq/fLq/vPr/vLq/vPr/vPr/vPq/fLq/vHq/vPr/vPr/vHp/vPr/fLq/vLq/vLq/vPr/fLq/fLq/vPr/vLq/fLq/fLq/fLq/vPr/fLp/vLr/vPr/vLq/fLq/vPr/fLq/vPp/vHp/vPq/vLq/fLq/fLq/vPr/vPr/vPq/fLq/vPr/vPr/vPr/fLq/fLq/fLq/fLq/fLq/vPq/fLq/vPr/fLq/vLr/fLq/vLq/vPq/fLq/vPr/vLq/vPr/vPq/vLp/vPq/vPr/vPr/vLq/fLq/vPr/vPq/fLq/vPr/vLq/vPr/vLq/fLq/vPr/fLq/fHp/vPr/fLq/vLr/vPr/vPq/fLq/vPr/fLq/fLq/fLq/vLr/vLq/vPq/fPq/fLq/fLq/vPq/fLq/vPr/vPr/vPr/fLq/vPr/vPr/vLq/fLq/fLq/vPr/vPq","4tjB4tjB4tjB4dfA4tjA4dfA4tjB4djB4dfA4tjB4tjB4tjA4dfA4dfB4tjB4tjA4tjB4tjB4tjB4tjB4tjB4tjB4tfA4tfB4tjB4dfA4da/4de+4de+4tfB4tfB4de/4tjB49jB49jB4dfB4dfA4tjB49fB4te/4tjA4tfA4de+4di/4ti/4te+4de+4da/4tjB49jB4tjB4tjB4dfA4djA4tjA4de/4de/4dfA4dfA4de/4tfA4te/4de+4tfA4tjB4djB4tjB4tjB4Na/4dfA4tjB4djA4de/4tjA4tjB4te+4te/4dfA4da/4te/4dfA4tjB4tjB4dfA4dfA4te/4dfA4tjB4ti/4de/4dfB4te/4da/4da/4te+4te/4tjB4tjB4tjA4tjB4dfA4tjA4de/4tfA4tjB4ta/4da/4dbA4te/4te/4te/4Ne/4tfB4tjB4tjA4tfA4dfB4djB4dfA4dfA4dbA4te/4da/4da/4te/4tfA4tfA4de/4djA4tjB49nC4tjB4tjB4dfB4de/4tjA4te/4dfA4de/4tfA4ti/4de/4dfA49jA4djA4dfA49nC4tjB4dfA4dfA4da/4tfA4tjB4dbA4da/4di/4tfA4tfA4da/49fB4tfB4tjA4dfA4NbA4dfA4de/4Na+4dbA4tfB4tbB4de/4de/4tfA4de/4Na/4dfA4dfA4djA4de/4dfA4da/4tfA4de/4dbA4tfA49fB4da/4te/4tbA4da/4dfA4dfB4de/4te/4tfA4te/4da/4tfA4tfA4tjA4tjA4Na/4Ne/4ta+4da+4NbA4NfA4tjB4tfA4da/4de/4de/4de/4de/4dfA4tjA4di/4Na/4da/4da+4de/4NfA4NfA4djA4tfA4tfA4te/4tfA4da/4dfA4tfA4dfA4de/4tfA4tbA4dfA4tfA4tfA4dfA4dfA4dfA4djA4dfA4de/4tfA4de/4de/4dfA4dfA4dfA4de/4da/4tbA4tfA4dfA4tfA","4da/4dfA4NfA4Na/4de/4Ne/4Na/4dfA4dfA4da/4dfA4tbB4tW/4da/4dW/4tbA4Na+4dbA4dfA4NW+39W+4NW+4da/4Na/4Ne/4dbA4NW/4da/4da/4da/4da/4tW/4NfA4dfA4Na/4da/4dW+4Na+4da/4te/4dbA4ta/4tfA4tfA4te/4da+4da/4NW+4da/4da/4dfA4NfA4Na/4da/4Na/4ta/4tfA4te/4da/4ta/4dfA4NW+4NW/4tfA4dbA4da/4Na/4Na/4da/4Na/4dbA4da+39W+39W+4ta/4ta/4NW+4da/4dbA4tfA4Na/4da/4Ne/4de/4Na/4Na/4dbA4Na/4Na/4Na+4NW+4da/4dbA4dbA4da/4NW+4Na/4da/4da/4da/4da/4dfA4dfA4NW+4da/4tfA4da/4tfA4Na/4Na/4ta+4te/4da/4NW/4NW+4da+4de/4da+4Na/4dfA4NW/4da/4tfA4NW+4da+4te/4da/4da/4Ne/4Na/4da/4da/4dfA4ta+4da/4NfA4da/4dfA4NbA4dfA4te/4da/4de/4ta/4NW+4da/4Na/4da/4Na/4dbA4dfA4tfA4da/4da/4da/4tbB4da/4de/4da/4ta/4dbA4dbA4da/4da/4Na/4dfA4dfA4tfA4dbA4da/4da/4Na+4ta/4tfA4dbA4te/4NW/4NW/4da/4da/4da/4da+4Na/4dbA4dbA4da/4da/4te/4da/4tfA4da/4tfA4da/4da/4Na/4Na/4dfA4da/4dfA4tfA4da/4tfA4tfA4dbA4tfA4tfA4dbA4tfA4Na/4da/4Na/4dW/4NbA4de/4da+4da+4dbA4tbA4da/4te/4tfA4tfA4dbA4ta/4da/4da/4da/4da/4da/4dfA4da/4da/4Na/4Na/4te/4te/4da/4dfA4tfA4de/4dbA4NW/4NW/4da/4Na/4Na/4dbA4de/4da/4da/4Na/4de/4dbA4tfA4da/4de/"];
+          const retouch=async ({data,masks,patches})=>{
+           const img=new Image();img.src='data:image/webp;base64,'+data;await img.decode()
+           const cv=document.createElement('canvas');cv.width=cv.height=192;
+           const ctx=cv.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0)
+           const id=ctx.getImageData(0,0,192,192),pix=id.data,original=pix.slice();
+           const buf=new Float32Array(pix),inds=new Map();
+           for(const [a,b,c,d,patch] of masks){
+             const src=atob(patches[patch]);
+             for(let y=b;y<=d;y++)for(let x=a;x<=c;x++){
+               const i=4*(192*y+x),j=3*(Math.floor(15*(x-a)/(c-a))+16*Math.floor(15*(y-b)/(d-b)));
+               inds.set(i,[0,1,2].map(k=>src.charCodeAt(j+k)));
+             }
+           }
+           // Match each clean background patch to its boundary, then feather the local colour correction.
+           for(const [i,col] of inds)for(let k=0;k<3;k++)buf[i+k]=col[k];
+           const delta=new Float32Array(buf.length);
+           for(let loop=0;loop<600;loop++)for(const [i,col] of inds)for(let k=0;k<3;k++){
+             let s=0;
+             for(const off of [4,-4,768,-768])s+=inds.has(i+off)?delta[i+k+off]:original[i+k+off]-col[k];
+             delta[i+k]=s/4;
+           }
+           for(const [i,col] of inds)for(let k=0;k<3;k++)pix[i+k]=buf[i+k]+delta[i+k]
+           ctx.putImageData(id,0,0)
+           const outputs=[];
+           for(const q of [1,.98,.96,.94,.92,.9,.88,.86]){
+             const enc=cv.toDataURL('image/webp',q).split(',')[1],size=atob(enc).length;
+             if(size>15000)continue;
+             const check=new Image();check.src='data:image/webp;base64,'+enc;await check.decode();
+             const c=document.createElement('canvas');c.width=c.height=192;const t=c.getContext('2d');t.drawImage(check,0,0)
+             const decoded=t.getImageData(0,0,192,192).data;let s=0,n=0,a=0;
+             for(let i=0;i<pix.length;i+=4){if(decoded[i+3]!=original[i+3])a++;if(inds.has(i)||!original[i+3])continue;
+             for(let j=0;j<3;j++){n++;s+=(original[i+j]-decoded[i+j])**2}}
+             outputs.push({q,size,rms:Math.sqrt(s/n),a,enc});
+           }
+           return outputs
+          };
+          const emit=(label,data)=>{for(let off=0;off<data.length;off+=5500)console.log('Frame '+label+' '+data.slice(off,off+5500))};
+          const opts={};
+          for(const slug in masks){
+            const data=readFileSync('src/assets/categories/'+slug+'.webp','base64');
+            const out=await page.evaluate(retouch,{data,masks:masks[slug],patches});
+            console.log('Exports',slug,JSON.stringify(out.map(({q,size,rms,a})=>[q,size,rms.toFixed(3),a])));
+            opts[slug]=out.filter(o=>o.a===0).sort((a,b)=>a.rms-b.rms);
+            if(!opts[slug].length)throw Error('alpha or size');
+          }
+          let chosen;
+          const measure=(dir)=>execFileSync(process.execPath,['scripts/check-bundle-size.mjs','.', '--measure-only'],{cwd:dir,encoding:'utf8'}).match(/Initial JS: (\d+)/)[1]*1;
+          for(let i=0;i<24;i++){
+           const choice=Object.entries(opts).map(([name,list],j)=>{let index=i===0?0:(i<=10?(j===(i-1)%5?(i<=5?1:2):0):((i*(j+2)+j*j+i*i)%4));let x=list[index%list.length];
+           for(const root of ['.','../f1'])writeFileSync(root+'/src/assets/categories/'+name+'.webp',x.enc,'base64');return [name,x.q]});
+           const main=measure('.'),f1=measure('../f1');console.log('Budget',i,main,f1,JSON.stringify(choice));
+           if(main<=220956&&f1<=220763){chosen=choice;break;}
+          }
+          if(!chosen)console.log('No joint budget candidate');
+          for(const name in masks)emit(name,readFileSync('src/assets/categories/'+name+'.webp','base64'));
+          const app=await createServer({envDir:false,define:{'import.meta.env.VITE_DATA_SOURCE':'"mock"','import.meta.env.VITE_SENTRY_DSN':'""'},server:{host:'127.0.0.1',port:0,hmr:false},logLevel:'error'});
+          await app.listen();
+          await page.setViewport({width:390,height:844});
+          await page.goto('http://127.0.0.1:'+app.httpServer.address().port+'/',{waitUntil:'networkidle0'});
+          await page.waitForSelector('.category-tile img',{visible:true});
+          for(const width of [360,390,430,767,768,1023,1024,1280,1440]){
+            await page.setViewport({width,height:width<768?844:980});
+            await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
+            const result=await page.$$eval('.category-tile',async links=>Promise.all(links.map(async l=>{let img=l.querySelector('img');await img.decode();return [l.pathname,img.naturalWidth,img.naturalHeight,l.offsetWidth,l.offsetHeight]})));
+            if(result.length!==6||result.some(([,w,h,x,y])=>w!==192||h!==192||x<44||y<44)) throw Error(JSON.stringify(result));
+            console.log('Verified tiles',width,JSON.stringify(result));
+            if([390,1280].includes(width)){
+              const rect=await page.$eval('.category-tile',l=>{let r=l.getBoundingClientRect();return {x:0,y:Math.floor(r.top+window.scrollY)-10,width:innerWidth,height:Math.ceil(r.height)+20}});
+              emit('row'+width,await page.screenshot({clip:rect,type:'jpeg',quality:95,encoding:'base64'}));
+              if(width===390){await page.evaluate(()=>document.querySelectorAll('.category-tile')[5].scrollIntoView({inline:'end',behavior:'instant'}));emit('end',await page.screenshot({clip:rect,type:'jpeg',quality:95,encoding:'base64'}));await page.evaluate(()=>{document.querySelector('.category-tile').scrollIntoView({inline:'start',behavior:'instant'});scrollTo(0,0)})}
+            }
+          }
+          await browser.close();await app.close();
+          REVIEW
+          node review-tile.mjs "$tools"
