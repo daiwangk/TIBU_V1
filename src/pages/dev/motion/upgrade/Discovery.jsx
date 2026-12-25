@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown, MapPin, SlidersHorizontal, ArrowUpDown } from 'lucide-react';
+import { ArrowRight, ChevronDown, MapPin, SlidersHorizontal, ArrowUpDown, LayoutGrid, List } from 'lucide-react';
 import { formatPrice } from '../../../../lib/format';
 import { taglines } from '../../../category/taglines';
 import { items, makers, categories, labels, defaultFilters, search } from './catalog';
@@ -9,7 +9,7 @@ import Tabs from './Tabs';
 import Feedback from './Feedback';
 
 export default function Discovery({ui}) {
-  const {nav:{page,q,filters,category,tab},patch,go,open,area,saved,shops}=ui;
+  const {nav:{page,q,filters,category,tab,rows},patch,go,open,area,saved,shops}=ui;
   const home=page===0, savedPage=page===5, cat=page===2;
   const list=savedPage ? saved.map(i=>items[i]) : search(items,q,cat ? {...filters,category} : filters);
   const businesses=savedPage ? shops.map(i=>makers[i]) : [...new Set(list.map(p=>makers[p.maker]))];
@@ -21,7 +21,7 @@ export default function Discovery({ui}) {
       <div><h1>Find your local favourites</h1>
         <p>Discover small shops and makers near you.</p>
         <button onClick={()=>go(1)}>Browse products<ArrowRight/></button></div>
-      <button className="u-feature" aria-label={'View '+items[0].name} onClick={()=>go(3)}><Photo item={items[0]} eager/></button>
+      <button className="u-feature" aria-label={'View '+items[7].name} onClick={()=>go(3,{product:7})}><Photo item={items[7]} eager/><span>Crumb &amp; Co. <ArrowRight/></span></button>
     </section>
     <section><div className="u-between"><h2>Shop by category</h2>
       <button className="u-link" onClick={()=>open('Shop by category')}>See all<ArrowRight/></button></div>
@@ -39,8 +39,10 @@ export default function Discovery({ui}) {
       <Listings ui={ui} businesses={makers.slice(0,3)} stores/></section>
   </>;
   return <>
-    {cat && <button className="u-category" onClick={()=>open('Shop by category')}>
-      <img src={art[category]} alt=""/><span><strong>{labels[category]}</strong>{taglines[categories[category]]}</span><ChevronDown/></button>}
+    {cat && <div className="u-cats"><button className="u-category" onClick={()=>open('Shop by category')}>
+      <img src={art[category]} alt=""/><span><strong>{labels[category]}</strong>{taglines[categories[category]]}</span><ChevronDown/></button>
+      <div className="u-wide">{labels.map((label,i)=><button key={i} aria-pressed={category===i} onClick={()=>go(2,{category:i})}>
+        <img src={art[i]} alt=""/>{label}</button>)}</div></div>}
     {!cat && <h1 className={savedPage?'u-wide':''}>{savedPage?'Saved':'Search'}</h1>}
     <div className="u-controls">
       <Tabs ui={ui} names={['Products','Businesses']} counts={[list.length,businesses.length]}/>
@@ -53,7 +55,8 @@ export default function Discovery({ui}) {
     </div>
     <div className="u-between u-summary"><strong aria-live="polite">{savedPage?'Saved '+(tab?'businesses':'products')+' · '+count:
       count+(count===1?' result':' results')}</strong>
-      {!cat && !savedPage && <button onClick={()=>open('Choose area')}><MapPin/>{area}<ChevronDown/></button>}
+      {savedPage && !tab && <button aria-label={rows?'Grid view':'List view'} onClick={()=>patch({rows:!rows})}>{rows?<LayoutGrid/>:<List/>}</button>}
+      {!cat && !savedPage && <button className="u-small" onClick={()=>open('Choose area')}><MapPin/>{area}<ChevronDown/></button>}
       {cat && <button onClick={()=>open('Filters')}>{filters.max ? 'Up to '+formatPrice(Number(filters.max)) : 'Any price'}<ChevronDown/></button>}</div>
     {count ? results : <Feedback page={page} state="Empty" go={go} retry={()=>patch({filters:defaultFilters,q:''})}/>}
   </>;

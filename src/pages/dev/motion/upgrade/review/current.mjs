@@ -104,12 +104,12 @@ export async function current(browser, folder) {
         const photo = await page.screenshot({type:'jpeg',quality:87,encoding:'base64'});
         data.references[key] = 'data:image/jpeg;base64,'+photo;
         await writeFile(join(folder,'Current-'+key+'.jpg'),Buffer.from(photo,'base64'));
-        if (width===390) await sample(page,'current'+i);
+        if (!body.includes(expected[i])) throw Error('Missing sample data in '+key);
       }
     }
     const file = join(folder,'Tibu-Motion-Lab.html');
     const html = await readFile(file,'utf8');
-    await writeFile(file,html.replace('<body>',()=>'<body><script type="application/json" id="tibu-review">'+JSON.stringify(data)+'</script>'));
+    await writeFile(file,html.replace(/<script id="tibu-sheet"[^>]*>[^<]*<\/script>/,'').replace('<body>',()=>'<body><script type="application/json" id="tibu-review">'+JSON.stringify(data)+'</script>'));
   } finally {
     await page.close();
     if (server) await server.close();

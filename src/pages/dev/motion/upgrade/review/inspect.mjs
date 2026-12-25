@@ -2,6 +2,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { strict as assert } from 'node:assert';
+import { journey } from './journey.mjs';
 import { screens } from '../catalog.js';
 import { sample } from './current.mjs';
 
@@ -38,7 +39,7 @@ export async function inspect(browser, folder) {
         const shot=await page.screenshot({type:'jpeg',quality:91,encoding:'base64'});
         if(!night) after[key]='data:image/jpeg;base64,'+shot;
         await writeFile(join(path,key+(night?'-dark':'')+'.jpg'),Buffer.from(shot,'base64'));
-        if(!night||i===0||i===3) await sample(page,(width===390?'next':'wide')+(night?'night':'')+i,width===390?65:42);
+        if(!night||i===0||i===3||width===390) await sample(page,(width===390?'next':'wide')+(night?'night':'')+i,width===390?65:42);
         await page.keyboard.press('Escape');
         if(night) await click('Dark mode');
       }
@@ -84,6 +85,7 @@ export async function inspect(browser, folder) {
     process.stdout.write('Upgrade checked '+width+' × 8 screens × 4 states\n');
   }
   process.stdout.write('Upgrade issues '+JSON.stringify([...issues].slice(0,20))+'\n');
+  await journey(page);
   assert.equal(issues.size,0);
   await page.close();
 }

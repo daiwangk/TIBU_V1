@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { products } from '../examples';
-import { pack } from './media';
+import { pack, sheetUrl } from './media';
 import ImagePlaceholder from '../../../../components/ui/ImagePlaceholder';
 
 export default function Photo({ item, index = item.photo, alt = '', eager = false }) {
   const [failed, set] = useState(null);
   const sheet = !pack.photos && typeof index === 'number';
-  const src = pack.photos?.[index] ?? (sheet ? '/src/pages/dev/motion/upgrade/assets/collection.png'
+  const src = pack.photos?.[index] ?? (sheet ? sheetUrl
     : products.find(p => p.id === index)?.photo);
   if (!src || failed === src) return <ImagePlaceholder alt={alt}/>;
   return <span className="u-photo" data-cell={sheet ? index : undefined}>

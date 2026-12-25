@@ -16,6 +16,9 @@ export default function Account({ui}) {
       <button className="u-secondary" onClick={()=>open('Edit profile')}><Pencil/>Edit</button></div>
       <button className="u-promo" onClick={()=>go(7)}><span><Store/>Seller dashboard<ArrowUpRight/></span>
         <strong>{maker.name}</strong><Photo item={items[0]}/></button>
+      {ui.saved.length>0 && <div className="u-shelf"><h2>Saved</h2><div>{ui.saved.slice(0,3).map(id=>
+          <button key={id} aria-label={items[id].name} onClick={()=>go(3,{product:id})}><Photo item={items[id]}/></button>)}</div>
+          <button className="u-link" onClick={()=>go(5)}>See all<ChevronRight/></button></div>}
     </div>
     <div><h2>Your activity</h2>
       {rows([[MessageCircle,'Messages',null,2],[Bell,'Notifications'],[Heart,'Saved',()=>go(5),ui.saved.length||''],

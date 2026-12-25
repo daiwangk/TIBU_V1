@@ -19,7 +19,9 @@ export default function Marketplace({start, select, state, show, quiet, present,
   const [area, locate] = useState('Set location');
   const [available, toggle] = useState(true);
   const [user, edit] = useState('Ananya Rao');
-  const [modal, open] = useState('');
+  const [modal, setModal] = useState('');
+  const [initialPhoto, setPhoto] = useState(0);
+  function open(label,index=0) {setModal(label);setPhoto(index);}
   const [notice, notify] = useState(null);
   const [compact, compress] = useState(false);
   const [drafts, write] = useState({});
@@ -46,23 +48,23 @@ export default function Marketplace({start, select, state, show, quiet, present,
     if (!dest) return;
     jump.current=null;
     root.scrollTop=dest.scroll;
-    const target=root.querySelector('[data-card="'+product+'"] .u-shot, [data-hero]');
+    const target=root.querySelector(page===3?'[data-hero]':'[data-card="'+dest.id+'"] .u-shot');
     const restore=dest.key && [...root.querySelectorAll('button')].find(el=>
       (el.getAttribute('aria-label')||el.textContent)===dest.key && el.offsetWidth);
     (restore||root.querySelector('main')).focus({preventScroll:true});
     if (target && dest.from && !quiet) move(target,dest.from,300);
-    if (dest.search) root.querySelector('input[type=search]')?.focus({preventScroll:true});
-  },[nav,product,quiet]);
+    if (dest.search) [...root.querySelectorAll('input[type=search]')].find(input=>input.offsetWidth)?.focus({preventScroll:true});
+  },[nav,page,quiet]);
   function go(next, options={}, returning=false) {
     const root=panel.current;
     const button=document.activeElement;
     const prev=returning && stack.current.pop();
     const dest=prev?.nav || {...route(next),...options};
-    const image=page===3 ? root.querySelector('[data-hero]') :
+    const image=page===3 && returning ? root.querySelector('[data-hero]') :
       dest.page===3 && root.querySelector('[data-card="'+dest.product+'"] .u-shot');
     const rect=image && image.getBoundingClientRect();
     if (!returning) stack.current.push({nav,scroll:root.scrollTop,key:button.getAttribute('aria-label')||button.textContent});
-    jump.current={scroll:prev?.scroll||0,key:prev?.key,from:rect && rect.bottom>0 && rect.top<innerHeight ? rect : null,search:options.search};
+    jump.current={id:product,scroll:prev?.scroll||0,key:prev?.key,from:rect && rect.bottom>0 && rect.top<innerHeight ? rect : null,search:options.search};
     if (dest.page===3) track(list=>[dest.product,...list.filter(id=>id!==dest.product)]);
     open(''); notify(null); show('Populated'); select(dest.page); change(dest);
   }
@@ -78,7 +80,7 @@ export default function Marketplace({start, select, state, show, quiet, present,
     update(active ? list.filter(i=>i!==id) : [id,...list]);
     toast(active?'Removed from Saved':'Saved',()=>update(list));
   }
-  const ui={nav,patch,go,back:()=>go(page===7?6:0,{},true),saved,shops,heart,area,locate,
+  const ui={initialPhoto,nav,patch,go,back:()=>go(page===7?6:0,{},true),saved,shops,heart,area,locate,
     available,toggle,user,edit,modal,open,toast,quiet,drafts,write,visited,
     item:items[product], maker:makers[page===3?items[product].maker:shop]};
   const contact=page===3||page===4;
@@ -88,7 +90,7 @@ export default function Marketplace({start, select, state, show, quiet, present,
       if (compact ? y<12 : y>64) compress(!compact);
     }}>
       <Header ui={ui}/>
-      <main className="u-wrap u-content" key={page} tabIndex={-1} aria-label={screens[page]}>
+      <main className="u-wrap u-content" key={[page,product,shop].join('-')} tabIndex={-1} aria-label={screens[page]}>
         {state!=='Populated' ? <Feedback {...{state,page}} retry={()=>show('Populated')} go={go}/> :
           contact ? <Detail ui={ui}/> : page>=6 ? <Account ui={ui}/> : <Discovery ui={ui}/>}
       </main>

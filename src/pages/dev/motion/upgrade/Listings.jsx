@@ -14,16 +14,18 @@ export default function Listings({ui,list,businesses,stores=!!ui.nav.tab}) {
   useLayoutEffect(()=>{
     const root=grid.current;
     const next={};
+    const scroll=root.closest('.u-scroll').scrollTop;
     for (const el of root.children) {
       const key=el.dataset.card;
       const from=cache.current[key];
       el.getAnimations().forEach(a=>a.cancel());
-      next[key]=el.getBoundingClientRect();
-      if (from && !quiet && from.width===next[key].width) move(el,from);
+      const {top,left,width,height}=el.getBoundingClientRect();
+      next[key]={top:top+scroll,left,width,height};
+      if (from && !quiet && from.width===next[key].width) move(el,{...from,top:from.top-scroll});
     }
     cache.current=next;
   },[ids,quiet]);
-  return <div className={stores?'u-stores':'u-grid'} ref={grid}>
+  return <div className={stores?'u-stores':ui.nav.rows?'u-grid u-list':'u-grid'} ref={grid}>
     {stores ? businesses.map(shop=><article key={shop.id} data-card={'b'+shop.id}>
       <button className="u-business" onClick={()=>go(4,{shop:shop.id})}>
         <Photo item={items.find(p=>p.maker===shop.id)}/>

@@ -5,6 +5,7 @@ import { items, labels } from './catalog';
 import Photo from './Photo';
 import Heart from './Heart';
 import Listings from './Listings';
+import Navigation from './Navigation';
 import Tabs from './Tabs';
 
 export default function Detail({ui}) {
@@ -26,7 +27,7 @@ export default function Detail({ui}) {
         <div className="u-story">
           <div className="u-between">{initials}{rating}</div>
           <h1>{maker.name}</h1><div className="u-flex"><MapPin/>{maker.area} · {labels[list[0].category]}</div>
-          <p>{maker.about}</p>{fulfilment}
+          <p>{maker.about}</p>{fulfilment}<Navigation ui={ui} inline/>
         </div>
       </section>
       <Tabs ui={ui} names={['Products','Videos','Reviews']}/>
@@ -36,7 +37,7 @@ export default function Detail({ui}) {
     </> : <>
       <section className="u-product">
         <div className="u-gallery">
-          <button data-hero="" aria-label="View full photo" onClick={()=>open('Photos')}><Photo item={item} index={pictures[index]} eager/><span><Maximize2/></span></button>
+          <button data-hero="" aria-label="View full photo" onClick={()=>open('Photos',index)}><Photo item={item} index={pictures[index]} eager/><span><Maximize2/></span></button>
           {pictures.length>1 && <div className="u-thumbs">{pictures.map((photo,i)=><button key={photo} aria-label={'Photo '+(i+1)}
             aria-pressed={index===i} onClick={()=>set(i)}><Photo item={item} index={photo} eager/></button>)}</div>}
         </div>
@@ -46,7 +47,7 @@ export default function Detail({ui}) {
           <div className="u-price"><b>{formatPrice(item.price)}</b>{item.today && <span className="u-today">Available today</span>}</div>
           <p>{item.copy}</p><strong>{item.size}</strong>
           <button className="u-by" onClick={()=>go(4,{shop:maker.id})}>{initials}<span><strong>{maker.name}</strong><small>{maker.area}</small></span>{rating}<ChevronRight/></button>
-          {fulfilment}
+          {fulfilment}<Navigation ui={ui} inline/>
         </div>
       </section>
       {list.length>1 && <section><div className="u-between"><h2>{maker.name}</h2>

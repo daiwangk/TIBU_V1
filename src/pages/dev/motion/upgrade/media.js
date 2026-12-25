@@ -7,4 +7,5 @@ import gifts from '../../../../assets/categories/gifts.webp?inline';
 
 export const art = [desserts,handmade,crochet,jewellery,fashion,gifts];
 export const pack = JSON.parse(document.getElementById('tibu-review')?.textContent || '{}');
+export const sheetUrl = JSON.parse(document.getElementById('tibu-sheet')?.textContent || 'null') || '/src/pages/dev/motion/upgrade/assets/collection.png';
 export const market = import.meta.env.DEV ? '/home-market.svg#market' : '#market';

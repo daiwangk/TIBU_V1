@@ -9,7 +9,7 @@ export default function Sheet({ui}) {
   const {modal,open,nav,patch,locate,area,user,edit,item,maker,go,toast,drafts,write,visited}=ui;
   const [filter,set]=useState(nav.filters);
   const [name,change]=useState(user);
-  const [photo,choose]=useState(0);
+  const [photo,choose]=useState(ui.initialPhoto);
   const [status,send]=useState('');
   const [login,allow]=useState(false);
   const dialog=useRef(null);

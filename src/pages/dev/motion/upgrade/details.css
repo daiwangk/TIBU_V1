@@ -1,8 +1,18 @@
 .u-content:has(.u-controls){gap:12px}
-.up .u-category{border-radius:22px;text-align:left;justify-content:start;gap:16px;background:var(--paper);padding:12px 16px 12px 12px;color:var(--dim);font-weight:400}
+.up .u-category{width:100%;border-radius:22px;text-align:left;justify-content:start;gap:16px;background:var(--paper);padding:12px 16px 12px 12px;color:var(--dim);font-weight:400}
 .u-category img{width:76px;height:76px;border-radius:16px}
 .u-category strong{display:block;font-size:26px;margin-bottom:4px}
 .u-category svg{margin-left:auto}
+.u-cats{display:flex;align-items:center;gap:18px}
+@container(min-width:1024px){
+ .u-cats{background:var(--paper);padding:10px 16px;border-radius:22px}
+ .u-cats .u-category{flex:1;padding:0;text-align:left}
+ .u-cats .u-category svg{display:none}
+ .u-cats .u-wide{gap:8px}
+ .u-cats .u-wide button{flex-direction:column;gap:4px;border-radius:16px;width:86px;padding:10px 0;font-size:13px}
+ .u-cats .u-wide button[aria-pressed=true]{background:var(--brand);color:var(--on)}
+ .u-cats .u-wide img{width:48px;height:48px;border-radius:13px}
+}
 .u-tabs{display:flex;border-radius:28px;padding:4px;background:var(--hair);position:relative;isolation:isolate}
 .u-tabs:before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/2);border-radius:28px;background:var(--paper);z-index:-1;box-shadow:0 1px 5px #30002212}
 .u-tabs[data-count="3"]:before{width:calc((100% - 8px)/3)}
@@ -47,6 +57,12 @@
 .u-story p{font-size:15px}
 .u-account{display:grid;gap:24px}
 .u-account>div{min-width:0}
+@container(max-width:767px){
+ .u-seller>div:first-child{display:contents!important}
+ .u-seller{gap:14px}
+ .u-seller>div:first-child>.u-rows{grid-row:5}
+ .u-seller>div+div{margin-top:6px}
+}
 .u-account h2,.u-account .u-between:has(h2){margin:20px 0 14px}
 .u-account h2:first-child,.u-account .u-between h2{margin-top:0}
 .u-account .u-between h2{margin:0}
@@ -64,12 +80,13 @@
 .u-rows button+button{border-top:1px solid var(--hair)}
 .u-rows button svg{color:var(--brand)}
 .u-rows button svg:last-child,.u-rows b{margin-left:auto}
-.u-rows button b+svg{margin-left:0}
+.u-rows button b+svg:last-child{margin-left:0}
 .u-rows b{display:grid;place-content:center;width:22px;height:22px;font-size:12px;border-radius:50%;background:var(--brand);color:var(--on)}
 .u-rows .u-photo{width:56px;height:56px;border-radius:12px}
 .u-rows small{margin-top:5px}
 .u-shop{border-radius:22px;background:var(--paper)}
 .u-shop .u-photo{height:132px}
+.u-shop .u-photo img{object-position:50% 29%}
 .u-shop button{position:absolute;right:12px;top:12px;background:var(--paper)}
 .u-shop>div,.u-panel{padding:16px}
 .u-shop strong{display:flex;gap:6px;align-items:center;color:var(--good);margin:10px 0 4px}
