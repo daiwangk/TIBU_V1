@@ -1,3 +1,4 @@
+import { inspect } from '../src/pages/dev/motion/upgrade/review/inspect.mjs';
 import { current } from '../src/pages/dev/motion/upgrade/review/current.mjs';
 /** Exercise the actual downloadable review with the browser from the isolated LH tools. */
 import { strict as assert } from 'node:assert';
@@ -14,6 +15,7 @@ const chrome = await launch({ chromeFlags: ['--headless=new', '--no-sandbox', '-
 try {
   const browser = await connect({ browserURL: 'http://127.0.0.1:' + chrome.port });
   await current(browser, folder);
+  await inspect(browser, folder);
   const page = await browser.newPage();
   const failures = [];
   const verify = (value, label) => { if (!value) failures.push(label); };
@@ -23,7 +25,7 @@ try {
     if (!/^(data:|file:|blob:)/.test(req.url())) failures.push('External request ' + req.url().slice(0, 80));
   });
   await mkdir(folder, { recursive: true });
-  await page.goto(pathToFileURL(resolve(folder, 'Tibu-Motion-Lab.html')).href);
+  await page.goto(pathToFileURL(resolve(folder, 'Tibu-Motion-Lab.html')).href + '#lab');
   page.setDefaultTimeout(3500);
   await page.waitForSelector('.lab-hero');
   const settle = () => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))));

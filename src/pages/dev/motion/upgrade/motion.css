@@ -1,0 +1,21 @@
+@keyframes up-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes up-image{from{opacity:.7}to{opacity:1}}
+@keyframes up-sheet{from{opacity:.4;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes up-heart{0%{transform:scale(.8)}55%{transform:scale(1.14)}100%{transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ .up[data-quiet=false] button{transition:transform var(--fast),opacity var(--fast)}
+ .up[data-quiet=false] button:not(:disabled):active{transform:scale(.98)}
+ .up[data-quiet=false] :is(.u-photo img,.u-content){animation:up-image var(--standard)}
+ .up[data-quiet=false] :is(.u-info,.u-story,.u-toast,.u-tabs span,.u-feedback){animation:up-in var(--standard)}
+ .up[data-quiet=false] .u-heart:active svg{transform:scale(.85)}
+ .up[data-quiet=false] .u-heart[aria-pressed=true]:focus svg{animation:up-heart var(--motion-slow,300ms) var(--ease-ui)}
+ .up[data-quiet=false] dialog[open]{animation:up-sheet var(--standard)}
+ .up[data-quiet=false] .u-tabs:before,.up[data-quiet=false] .u-switch span:after{transition:transform var(--standard)}
+ .up[data-quiet=false] .u-switch:active span{transform:scale(1.04,.94)}
+ .up[data-quiet=false] .u-shot img{transition:transform var(--motion-slow,300ms) var(--ease-ui)}
+ @media(hover:hover){
+   .up[data-quiet=false] .u-card:hover img{transform:scale(1.035)}
+   .up[data-quiet=false] :is(.u-primary,.u-secondary,.u-categories button):hover{transform:translateY(-2px)}
+ }
+}
+.up[data-quiet=true] *,.up[data-quiet=true] *::before,.up[data-quiet=true] *::after{transition:none!important;animation:none!important}

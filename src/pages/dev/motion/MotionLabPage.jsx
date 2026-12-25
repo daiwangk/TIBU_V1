@@ -4,19 +4,21 @@ import { useReducedMotion } from '../../../lib/useReducedMotion';
 import { prefersLess } from './motion';
 import Concepts from './Concepts';
 import Studio from './Studio';
+import Upgrade from './upgrade/Upgrade';
 import Journeys from './Journeys';
 
 export default function MotionLabPage() {
-  const [area, setArea] = useState('Concepts');
+  const [area, setArea] = useState(location.hash === '#lab' ? 'Concepts' : 'Upgrade');
   const [night, setNight] = useState(false);
   const [reduce, setReduce] = useState(false);
   const [bold, setBold] = useState(false);
   const system = useReducedMotion();
   const quiet = prefersLess(system, reduce);
+  if (area === 'Upgrade') return <Upgrade leave={() => setArea('Concepts')}/>;
   return (
     <div className="f0" data-night={night} data-quiet={quiet} data-intensity={bold ? 'expressive' : 'subtle'}>
       <header className="lab-mast">
-        <div className="lab-mark"><Flower2 aria-hidden="true"/> Motion Lab</div>
+        <button className="lab-mark" onClick={() => setArea('Upgrade')} aria-label="Open Tibu 2.0"><Flower2 aria-hidden="true"/> Tibu 2.0</button>
         <nav aria-label="Review area" className="lab-row">
           {['Concepts', 'Interactions', 'Journeys'].map(name =>
             <button key={name} aria-pressed={area === name} onClick={() => setArea(name)}>{name}</button>)}

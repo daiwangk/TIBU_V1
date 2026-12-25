@@ -32,9 +32,10 @@ const css = output.filter(asset => asset.fileName.endsWith('.css')).map(asset =>
 if (chunks.length !== 1 || !css || !chunks[0].code.includes('data:image/jpeg')) throw Error('Missing offline assets');
 if (chunks[0].moduleIds.some(id => /[/\\]services[/\\](mock|supabase)[/\\]/.test(id))) throw Error('Lab pulled an adapter');
 const template = await readFile(resolve(source, 'index.html'), 'utf8');
-const html = template.replace('</head>', () => '<style>' + css + '</style></head>')
+const art = await readFile(resolve(root, 'public/home-market.svg'), 'utf8');
+const html = template.replace('<body>', () => '<body>' + art.replace('<svg ', '<svg width="0" height="0" aria-hidden="true" ')).replace('</head>', () => '<style>' + css + '</style></head>')
   .replace('<script type="module" src="./entry.jsx"></script>', () =>
     '<script type="module">' + chunks[0].code.replaceAll('</script', '<\\/script') + '</script>');
 await mkdir(dir, { recursive: true });
 await writeFile(resolve(dir, 'Tibu-Motion-Lab.html'), html);
-console.log('Local preview:', resolve(dir, 'Tibu-Motion-Lab.html'));
+process.stdout.write('Local preview ' + resolve(dir, 'Tibu-Motion-Lab.html') + '\n');
