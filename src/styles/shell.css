@@ -168,7 +168,7 @@
     top: calc(-52px - 1.25rem);
   }
   .shell-header:has(.shell-toolbar:focus-within) { top: 0; }
-  .shell-header > .header-search { margin-bottom: 0; padding-bottom: 12px; }
+  .shell-header > .header-search { margin-bottom: 0; padding-bottom: 4px; }
 }
 @media (width < 64rem) {
   :root:has(.bottom-nav) { scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
@@ -194,13 +194,15 @@
    is also reserved at the end of every list. */
 .bottom-nav {
   @apply sticky bottom-0 z-40 mx-auto w-full shrink-0;
-  max-width: 466px;
+  background: var(--color-bg);
   padding: 6px 13px calc(8px + env(safe-area-inset-bottom));
   pointer-events: none;
 }
 
 .dock-track {
   @apply relative grid grid-cols-4 rounded-full border border-border bg-surface;
+  margin-inline: auto;
+  max-width: 440px;
   isolation: isolate;
   box-shadow: var(--shadow-editorial-md), 0 0 26px color-mix(in srgb, var(--color-primary) 9%, transparent);
   padding: 6px;
@@ -298,6 +300,15 @@
   .shell-toolbar .header-resume { flex: none; margin-right: auto; margin-left: 0; }
   .shell-header { box-shadow: var(--shadow-soft); }
   .shell-toolbar .location-trigger { max-width: 15%; }
+  form.header-search { position: relative; }
+  .search-history {
+    @apply absolute inset-x-0 mt-2 hidden min-h-12 items-center gap-3 rounded-field border border-border bg-surface px-4 text-sm font-semibold text-ink;
+    box-shadow: var(--shadow-editorial-md);
+    transform-origin: center top;
+  }
+  .header-search:focus-within:has(:placeholder-shown) .search-history { display: flex; }
+  .search-history svg { flex: none; color: var(--color-primary); }
+  .search-history:hover { background: var(--color-lavender); }
   .header-search > div {
     margin-inline: min(1.25vw, 1rem);
   }
@@ -307,6 +318,8 @@
     outline-offset: 2px;
   }
   @media (prefers-reduced-motion: no-preference) {
+    .search-history { animation: open-history var(--motion-fast) var(--ease-ui); }
+    @keyframes open-history { from { opacity: .4; transform: scale(.98) translateY(-4px); } }
     /* Layout changes only once. Animate the new field inside its reserved slot. */
     .header-search:focus-within > div { animation: search-open var(--motion-standard) var(--ease-ui); }
     @keyframes search-open { from { transform: scaleX(.95); } }

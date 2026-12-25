@@ -1,4 +1,4 @@
-import { Bell, Heart, User } from 'lucide-react';
+import { Bell, Clock, Heart, User } from 'lucide-react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import Logo from '../components/brand/Logo';
 import Tagline from '../components/brand/Tagline';
@@ -9,18 +9,16 @@ import { formatBadgeCount } from '../pages/notifications/notificationsModel';
 /** The desktop header also provides the compact Home header on phones. */
 export default function DesktopHeader({ desktop, unread, resume }) {
   const navigate = useNavigate();
-  const { pathname, search: params } = useLocation();
+  const { pathname } = useLocation();
   const onSearch = pathname === '/search';
   const previous = resume?.query ?? '';
+  const previousQuery = new URLSearchParams(previous).get('q');
   const count = unread?.notifications ?? 0;
   const badge = formatBadgeCount(count);
   function submit(event) {
     event.preventDefault();
     const query = event.currentTarget.elements.q.value.trim();
-    const next = new URLSearchParams(onSearch ? params : previous);
-    if (query) next.set('q', query);
-    else next.delete('q');
-    navigate({ pathname: '/search', search: next.toString() });
+    navigate(query ? '/search?q=' + encodeURIComponent(query) : '/search' + previous);
   }
 
   const search = desktop && onSearch ? (
@@ -29,22 +27,31 @@ export default function DesktopHeader({ desktop, unread, resume }) {
       Search
     </button>
   ) : (
-    <form key={pathname} role="search" className="header-search" onSubmit={submit}>
+    <form key={pathname} role="search" className="header-search" onSubmit={submit}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          event.target.blur();
+        }
+      }}>
       <SearchField
         name="q"
         label="Search products and businesses"
         placeholder="Search cakes, crochet, candles…"
         enterKeyHint="search"
         autoComplete="off"
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') event.currentTarget.blur();
-        }}
         onClick={(event) => {
           if (!desktop && !event.currentTarget.value.trim()) {
             navigate('/search' + previous, { state: { focusSearch: true } });
           }
         }}
       />
+      {desktop && previous && (
+        <Link className="search-history control-focus" to={'/search' + previous} state={{ resume: resume.key }}>
+          <Clock size={18} aria-hidden="true" />
+          <span className="truncate">{previousQuery || 'Search'}</span>
+        </Link>
+      )}
     </form>
   );
   return (

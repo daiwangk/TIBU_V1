@@ -29,6 +29,7 @@ const fixtures = {
         if (!product) throw Error('Missing local listing ' + id);
         const shop = businesses.find(b => b.id === product.businessId);
         shop.logoUrl = url;
+        if (index === 0) product.description = 'Strawberry sponge layered with whipped cream and fresh berries.';
         Object.assign(product, { imageUrl: url, images: [{ id, url, position: 0 }], name, price,
           createdAt: new Date(BASE_DATE + (4 - index) * 60000).toISOString() });
       }
@@ -82,6 +83,7 @@ try {
     await page.goto('about:blank');
     await page.goto(pathToFileURL(file).href + '#' + route);
     await page.waitForSelector(selector, { visible: true });
+    if (route === '/') assert.equal(await page.$eval('.category-disc', n => n.offsetWidth), 72);
     await page.evaluate(() => document.fonts.ready);
     await page.waitForNetworkIdle();
   };
@@ -129,7 +131,7 @@ try {
       await page.click('.bottom-nav a:nth-child(2)');
       await page.waitForFunction(() => document.querySelector('.product-link') && Math.abs(scrollY - 300) < 2);
       assert.equal(page.url(), results);
-      process.stdout.write('PASS result Back and dock resume at the same URL and offset\\n');
+      process.stdout.write('PASS result Back and dock resume at the same URL and offset\n');
 
       await page.click('.bottom-nav a:first-child');
       await page.waitForSelector('#home-title');
@@ -141,7 +143,43 @@ try {
       await page.waitForSelector('dialog[open] #sort');
       await page.keyboard.press('Escape');
       await page.waitForFunction(() => document.activeElement.getAttribute('aria-label')?.startsWith('Open filters'));
-      process.stdout.write('PASS reduced motion, search focus and filter focus return\\n');
+      process.stdout.write('PASS reduced motion, search focus and filter focus return\n');
+    }
+    if (name === 'F2') {
+      const client = await page.createCDPSession();
+      for (const width of [360, 390, 430, 767, 768, 1023, 1024, 1280, 1440]) {
+        await page.setViewport({ width, height: 844, isMobile: width < 768, hasTouch: width < 768 });
+        await client.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: 34 } });
+        for (const [path, ready, bar] of [
+          ['/search?q=candle&sort=newest', '.product-link', '.bottom-nav'],
+          ['/p/aura-candles-vanilla-soy-candle', 'footer.detail-contact', 'footer.detail-contact'],
+          ['/b/aura-candles', 'footer.detail-contact', 'footer.detail-contact'],
+        ]) {
+          await open(path, ready);
+          for (const scale of [100,150,200]) {
+            const check = await page.evaluate(async (selector, scale) => {
+              document.documentElement.style.fontSize = scale + '%';
+              await document.fonts.ready;
+              const el = document.querySelector(selector);
+              if (!el) return innerWidth >= 1024 ? 'ok' : 'missing';
+              const targets = [...el.querySelectorAll('a,button')];
+              if (targets.some(t => t.offsetWidth < 44 || t.offsetHeight < 44 || t.scrollWidth > t.clientWidth + 1)) return 'clipped control';
+              if (innerWidth >= 1024) return 'ok';
+              scrollTo(0,document.documentElement.scrollHeight);
+              await new Promise(requestAnimationFrame);
+              const rect = el.getBoundingClientRect();
+              if (Math.abs(innerHeight - rect.bottom) > 1 || rect.left < -1 || rect.right > innerWidth + 1) return 'bar position';
+              if (targets.some(t => t.getBoundingClientRect().bottom > innerHeight - 34 + 1)) return 'inset';
+              const end = document.querySelector(selector === '.bottom-nav' ? '.shell-content' : '.detail-end');
+              if (end && end.getBoundingClientRect().bottom > rect.top + 1) return 'content hidden';
+              return 'ok';
+            }, bar, scale);
+            assert.equal(check, 'ok', path + ' ' + width + 'px ' + scale + '% ' + check);
+          }
+        }
+        process.stdout.write('PASS safe area, text and controls ' + width + 'px\n');
+      }
+      await client.detach();
     }
     assert.deepEqual(errors, []);
   } finally {

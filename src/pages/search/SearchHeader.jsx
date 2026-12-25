@@ -26,7 +26,7 @@ export default function SearchHeader({ value, onValueChange, onEnter, onClear, o
   return (
     <header data-sticky-header className="marketplace-filters route-sticky z-30 flex flex-col border-b border-border px-screen pt-4 pb-2">
       <h1 className="sr-only">Search</h1>
-      <div className="flex flex-col gap-3">
+      <div className="search-toolbar flex flex-col gap-3">
         <div className="flex items-center gap-2">
           <IconButton label="Go back" onClick={onBack} className="-ml-2">
             <ArrowLeft size={20} strokeWidth={1.75} aria-hidden="true" />
@@ -40,7 +40,13 @@ export default function SearchHeader({ value, onValueChange, onEnter, onClear, o
             placeholder="Search products or shops"
             value={value}
             onChange={(e) => onValueChange(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter') onEnter(); }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.nativeEvent.isComposing) onEnter();
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                e.currentTarget.blur();
+              }
+            }}
             onClear={onClear}
             trailing={
               <button
@@ -60,7 +66,7 @@ export default function SearchHeader({ value, onValueChange, onEnter, onClear, o
           />
         </div>
 
-        <div className="-mt-1 flex flex-wrap items-center justify-between gap-2">
+        <div className="search-scope -mt-1 flex flex-wrap items-center justify-between gap-2">
           <LocationChip />
           {readyPicker}
         </div>

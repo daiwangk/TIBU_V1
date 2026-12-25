@@ -17,6 +17,7 @@ jobs:
           node-version-file: .node-version
       - run: npm ci
       - run: |
+          npm run lint
           npm run check:size
           tools="$RUNNER_TEMP/tools"
           mkdir -p "$tools"
