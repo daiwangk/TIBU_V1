@@ -10,6 +10,7 @@ import './motion.css';
 
 export default function Upgrade({ leave }) {
   const [screen, select] = useState(0);
+  const [uploads, changePhotos] = useState(false);
   const [night, theme] = useState(false);
   const [reduce, motion] = useState(false);
   const [mode, choose] = useState('Responsive');
@@ -51,12 +52,15 @@ export default function Upgrade({ leave }) {
       <div className="u-between"><h2>Preview options</h2><button aria-label="Close options" onClick={() => settings.current.close()}><X/></button></div>
       <label>Viewport<select value={mode} onChange={e=>choose(e.target.value)}>{['Responsive','Phone','Tablet','Desktop'].map(s=><option key={s}>{s}</option>)}</select></label>
       <label>Screen state<select value={state} onChange={e=>show(e.target.value)}>{['Populated','Loading','Empty','Error'].map(s=><option key={s}>{s}</option>)}</select></label>
+      {pack.photos?.seller0 && <label><input type="checkbox" checked={uploads}
+        onChange={e=>changePhotos(e.target.checked)}/>Test seller photos</label>}
       <label><input type="checkbox" checked={quiet} disabled={quiet && !reduce} onChange={e=>motion(e.target.checked)}/> Reduce motion</label>
+      {uploads && <p>Home and Search show mixed lighting, framing and image sizes. Open a product to check the entire photo.</p>}
       <p>Sample listings only. Changes reset when you reload or leave Tibu 2.0. Press Escape to exit presentation.</p>
       <button className="u-primary" onClick={() => settings.current.close()}>Done</button>
     </dialog>
     <div className="u-frame">
-      <Marketplace {...{start, select, state, show, quiet, present, hide}}/>
+      <Marketplace {...{uploads, start, select, state, show, quiet, present, hide}}/>
     </div>
     <dialog className="u-comparison" ref={comparison} onClose={()=>side(false)} aria-label="Current and upgraded Tibu">
       {compare && <>

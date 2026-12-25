@@ -9,7 +9,7 @@ export default function Photo({ item, index = item.photo, alt = '', eager = fals
   const src = pack.photos?.[index] ?? (sheet ? sheetUrl
     : products.find(p => p.id === index)?.photo);
   if (!src || failed === src) return <ImagePlaceholder alt={alt}/>;
-  return <span className="u-photo" data-cell={sheet ? index : undefined}>
+  return <span className="u-photo" data-upload={String(index).startsWith('seller')||index==='slice'} data-cell={sheet ? index : undefined}>
     <img key={index} alt={alt} src={src} loading={eager ? 'eager' : 'lazy'} decoding="async"
       onLoad={e=>{
         const img=e.currentTarget;

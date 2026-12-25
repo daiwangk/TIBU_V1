@@ -54,6 +54,34 @@ export async function current(browser, folder) {
     for (const id of ['cakes','candles','crochet','jewellery']) {
       data.photos[id] = 'data:image/jpeg;base64,' + await readFile('src/services/mock/demo-media/' + id + '.jpg','base64');
     }
+    const asset = name => readFile('src/pages/dev/motion/upgrade/assets/'+name+'.png','base64');
+    const extra = await page.evaluate(async(home,seller)=>{
+      const load = async bytes=>{
+        const img=new Image();
+        img.src='data:image/png;base64,'+bytes;
+        await img.decode();
+        return img;
+      };
+      const scene=await load(home), samples=await load(seller);
+      function jpeg(img,x,y,w,h,scale=1,quality=.86){
+        const c=document.createElement('canvas');
+        c.width=Math.round(w*scale);
+        c.height=Math.round(h*scale);
+        c.getContext('2d').drawImage(img,x,y,w,h,0,0,c.width,c.height);
+        return c.toDataURL('image/jpeg',quality);
+      }
+      return {
+        hero:jpeg(scene,0,0,scene.width,scene.height,960/scene.width,.91),
+        seller0:jpeg(samples,160,5,342,616),
+        slice:jpeg(samples,175,391,318,228),
+        seller1:jpeg(samples,632,136,616,418),
+        seller2:jpeg(samples,5,902,615,236),
+        seller3:jpeg(samples,634,635,608,608,.24,.33),
+      };
+    },await asset('home'),await asset('seller'));
+    data.hero=extra.hero;
+    delete extra.hero;
+    Object.assign(data.photos,extra);
     const plugin = {
       name: 'motion-review-fixtures', enforce: 'pre',
       transform(code, file) {
@@ -110,7 +138,7 @@ export async function current(browser, folder) {
     }
     const file = join(folder,'Tibu-Motion-Lab.html');
     const html = await readFile(file,'utf8');
-    await writeFile(file,html.replace(/<script id="tibu-sheet"[^>]*>[^<]*<\/script>/,'').replace('<body>',()=>'<body><script type="application/json" id="tibu-review">'+JSON.stringify(data)+'</script>'));
+    await writeFile(file,html.replace(/<script id="tibu-(?:sheet|hero)"[^>]*>[^<]*<\/script>/g,'').replace('<body>',()=>'<body><script type="application/json" id="tibu-review">'+JSON.stringify(data)+'</script>'));
   } finally {
     await page.close();
     if (server) await server.close();

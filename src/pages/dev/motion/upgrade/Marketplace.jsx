@@ -11,7 +11,7 @@ import Navigation from './Navigation';
 import { move } from './move';
 
 const route = page => ({page, product:0, shop:0, category:0, tab:0, q:'', filters:defaultFilters});
-export default function Marketplace({start, select, state, show, quiet, present, hide}) {
+export default function Marketplace({uploads, start, select, state, show, quiet, present, hide}) {
   const [last, reset] = useState(start);
   const [nav, change] = useState(route(start.page));
   const [saved, save] = useState(initialSaved);
@@ -80,7 +80,7 @@ export default function Marketplace({start, select, state, show, quiet, present,
     update(active ? list.filter(i=>i!==id) : [id,...list]);
     toast(active?'Removed from Saved':'Saved',()=>update(list));
   }
-  const ui={initialPhoto,nav,patch,go,back:()=>go(page===7?6:0,{},true),saved,shops,heart,area,locate,
+  const ui={uploads, initialPhoto,nav,patch,go,back:()=>go(page===7?6:0,{},true),saved,shops,heart,area,locate,
     available,toggle,user,edit,modal,open,toast,quiet,drafts,write,visited,
     item:items[product], maker:makers[page===3?items[product].maker:shop]};
   const contact=page===3||page===4;
@@ -92,13 +92,13 @@ export default function Marketplace({start, select, state, show, quiet, present,
       <Header ui={ui}/>
       <main className="u-wrap u-content" key={[page,product,shop].join('-')} tabIndex={-1} aria-label={screens[page]}>
         {state!=='Populated' ? <Feedback {...{state,page}} retry={()=>show('Populated')} go={go}/> :
-          contact ? <Detail ui={ui}/> : page>=6 ? <Account ui={ui}/> : <Discovery ui={ui}/>}
+          contact ? <Detail key={String(uploads)} ui={ui}/> : page>=6 ? <Account ui={ui}/> : <Discovery ui={ui}/>}
       </main>
     </div>
-    {(!contact || state==='Populated') && <Navigation ui={ui}/>}
     <div className="u-live" role="status">{notice && <div className="u-toast"><Check/>{notice.text}
       {notice.undo && <button onClick={()=>{notice.undo();notify(null);}}>Undo</button>}
       <button aria-label="Dismiss" onClick={()=>notify(null)}><X/></button></div>}</div>
+    {(!contact || state==='Populated') && <Navigation ui={ui}/>}
     {modal && <Sheet key={modal} ui={ui}/>}
     {present && <button className="u-exit" aria-label="Exit presentation" onClick={()=>hide(false)}><Minimize2/></button>}
   </div>;

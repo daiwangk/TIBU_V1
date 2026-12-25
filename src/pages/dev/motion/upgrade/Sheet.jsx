@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { Check, MessageCircle, X } from 'lucide-react';
 import { formatPrice } from '../../../../lib/format';
 import { labels, makers, defaultFilters, items, search } from './catalog';
-import { art } from './media';
+import { art, gallery } from './media';
 import Photo from './Photo';
 
 export default function Sheet({ui}) {
@@ -27,7 +27,7 @@ export default function Sheet({ui}) {
   const preview=['Add a product','Edit business','Ask seller'].includes(modal);
   const ask=modal==='Ask seller';
   const signedOut=ask||modal==='WhatsApp'||modal==='Call';
-  const photos=item.id===0?[item.photo,8]:[item.photo];
+  const photos=gallery(item,ui.uploads);
   const messages={
     'Notifications':'You’re all caught up.',
     'Previously connected':'Shops you contact will appear here.',
@@ -40,8 +40,19 @@ export default function Sheet({ui}) {
   return <dialog ref={dialog} className="u-sheet" aria-labelledby="u-title" onCancel={close}
     onClick={e=>{if(e.target===dialog.current) close();}}>
     <div><header className="u-between"><h2 id="u-title">{modal}</h2><button aria-label="Close" onClick={close}><X/></button></header>
-      {modal==='Choose area' && <div className="u-rows">{[...new Set(makers.map(m=>m.area)),'Set location'].map(a=>
-        <button key={a} aria-pressed={area===a} onClick={()=>{locate(a);close();}}>{a}{area===a && <Check/>}</button>)}</div>}
+      {modal==='Use my location' && <>
+        <p>This offline preview can use a sample location in Bandra West. Your device location stays private.</p>
+        <button className="u-primary" onClick={()=>{locate('Bandra West');close();}}>Use sample location</button>
+        <button onClick={()=>open('Choose area')}>Choose area</button>
+      </>}
+      {modal==='Report' && <form onSubmit={e=>{e.preventDefault();toast('Preview only · No report sent');close();}}>
+        <p>{about}</p>
+        <label>Details<textarea rows="4" value={draft} onChange={e=>write({...drafts,[key]:e.target.value})}/></label>
+        <p>Sample form only. Nothing is submitted.</p>
+        <button className="u-primary" disabled={!draft.trim()}>Preview report</button>
+      </form>}
+      {modal==='Choose area' && <><button className="u-secondary" onClick={()=>open('Use my location')}>Use my location</button><div className="u-rows">{[...new Set(makers.map(m=>m.area)),'Set location'].map(a=>
+        <button key={a} aria-pressed={area===a} onClick={()=>{locate(a);close();}}>{a}{area===a && <Check/>}</button>)}</div></>}
       {modal==='Shop by category' && <div className="u-choices">{labels.map((label,i)=>
         <button key={label} onClick={()=>go(2,{category:i})}><img src={art[i]} alt=""/>{label}</button>)}</div>}
       {modal==='Filters' && <form onSubmit={e=>{e.preventDefault(); patch({filters:filter});close();}}>

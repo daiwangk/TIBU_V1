@@ -2,6 +2,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { strict as assert } from 'node:assert';
+import { refinements } from './refinement.mjs';
 import { journey } from './journey.mjs';
 import { screens } from '../catalog.js';
 import { sample } from './current.mjs';
@@ -62,6 +63,15 @@ export async function inspect(browser, folder) {
         const shot=await page.screenshot({type:'jpeg',quality:91,encoding:'base64'});
         if(!night) after[key]='data:image/jpeg;base64,'+shot;
         await writeFile(join(path,key+(night?'-dark':'')+'.jpg'),Buffer.from(shot,'base64'));
+        if(i===0&&!night){
+          await sample(page,'home'+width,width===390?65:45);
+          const gap=await page.evaluate(()=>{
+            const price=document.querySelector('.u-latest b').getBoundingClientRect();
+            return Math.round(document.querySelector('.u-scroll').getBoundingClientRect().bottom-price.bottom);
+          });
+          process.stdout.write('Review '+width+' first price clearance '+gap+'px\n');
+          if(width===390&&gap<0)issues.add('First price below scroll area by '+(-gap));
+        }
         await page.keyboard.press('Escape');
         if(night) await click('Dark mode');
       }
@@ -138,6 +148,7 @@ export async function inspect(browser, folder) {
   await jump(2);
   await ready();
   await sample(page,'desktop',40);
+  await refinements({page,folder,jump,click,ready,issues});
   process.stdout.write('Upgrade issues '+JSON.stringify([...issues].slice(0,20))+'\n');
   assert.equal(issues.size,0);
   await page.close();

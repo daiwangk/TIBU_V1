@@ -3,7 +3,7 @@ import { formatPrice } from '../../../../lib/format';
 import { taglines } from '../../../category/taglines';
 import { items, makers, categories, labels, defaultFilters, search } from './catalog';
 import { art, market } from './media';
-import Photo from './Photo';
+import { hero } from './media';
 import Listings from './Listings';
 import Tabs from './Tabs';
 import Feedback from './Feedback';
@@ -21,22 +21,25 @@ export default function Discovery({ui}) {
       <div><h1>Find your local favourites</h1>
         <p>Discover small shops and makers near you.</p>
         <button onClick={()=>go(1)}>Browse products<ArrowRight/></button></div>
-      <button className="u-feature" aria-label={'View '+items[7].name} onClick={()=>go(3,{product:7})}><Photo item={items[7]} eager/><span>Crumb &amp; Co. <ArrowRight/></span></button>
+      <button className="u-feature" aria-label="Shop by category" onClick={()=>open('Shop by category')}>
+        <img src={hero} alt="A painted mug, handmade chocolates and a block-printed scarf" width="960" height="960" fetchPriority="high"/>
+      </button>
     </section>
     <section><div className="u-between"><h2>Shop by category</h2>
       <button className="u-link" onClick={()=>open('Shop by category')}>See all<ArrowRight/></button></div>
       <div className="u-categories">{labels.map((name,i)=><button key={name} onClick={()=>go(2,{category:i})}>
         <img src={art[i]} alt=""/>{name}</button>)}</div>
     </section>
-    <section><div className="u-between"><h2>New products</h2>
+    <section className="u-latest"><div className="u-between"><h2>New products</h2>
       <button className="u-link" onClick={()=>go(1)}>See all<ArrowRight/></button></div>
       <Listings ui={ui} list={items.slice(0,4)}/></section>
     <section className="u-near"><svg viewBox="16 15 278 211" aria-hidden="true"><use href={market} width="320" height="240"/></svg>
-      <div><h2>Near you?</h2><button className="u-link" onClick={()=>open('Choose area')}><MapPin/>{area==='Set location'?'Choose area':area}<ArrowRight/></button></div>
+      <div><h2>Near you?</h2><button className="u-link" onClick={()=>open('Use my location')}>Use my location</button><button className="u-link" onClick={()=>open('Choose area')}><MapPin/>{area==='Set location'?'Choose area':area}<ArrowRight/></button></div>
       <button className="u-secondary" onClick={()=>go(1,{filters:{...defaultFilters,today:true}})}>Available today</button>
     </section>
     <section><div className="u-between"><h2>New businesses</h2><button className="u-link" onClick={()=>go(1,{tab:1})}>See all<ArrowRight/></button></div>
       <Listings ui={ui} businesses={makers.slice(0,3)} stores/></section>
+    {area!=='Set location' && <section><h2>Near you</h2><Listings ui={ui} list={items.filter(p=>makers[p.maker].area===area)}/></section>}
   </>;
   return <>
     {cat && <div className="u-cats"><button className="u-category" onClick={()=>open('Shop by category')}>

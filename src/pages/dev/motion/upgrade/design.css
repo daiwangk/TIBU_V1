@@ -44,8 +44,10 @@
 [data-size=Phone] .u-frame{max-width:390px}
 [data-size=Tablet] .u-frame{max-width:768px}
 [data-size=Desktop] .u-frame{min-width:1280px}
-.u-app{height:100%;--pad:16px;--gap:14px;--cols:2;--stores:1;--bottom:30px;position:relative}
-.u-scroll{height:calc(100% - 82px - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;scroll-padding:100px 0 var(--bottom);scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
+.u-app{height:100%;display:flex;flex-direction:column;--safe:env(safe-area-inset-bottom,0px);
+  padding:var(--safe-top,env(safe-area-inset-top,0px)) var(--safe-right,env(safe-area-inset-right,0px)) var(--safe) var(--safe-left,env(safe-area-inset-left,0px));
+  --pad:16px;--gap:14px;--cols:2;--stores:1;--bottom:30px;position:relative}
+.u-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding:100px 0 var(--bottom);scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
 .u-wrap{width:100%;max-width:1280px;margin:auto;padding-inline:var(--pad)}
 .u-content{padding-block:14px var(--bottom);display:flex;flex-direction:column;gap:18px}
 .u-head{background:var(--page);position:sticky;top:0;z-index:5;padding-block:6px}
@@ -63,7 +65,7 @@
 .up .u-find input:focus-visible{outline:none;box-shadow:none}
 [data-compact=true] .u-head{box-shadow:0 1px var(--hair)}
 .u-dock,.u-contact,.u-horizontal{display:flex;align-items:center;justify-content:center;gap:4px}
-.u-dock,.u-contact{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(calc(100% - 26px),440px);
+.u-dock,.u-contact{align-self:center;flex:none;margin-block:6px;flex-wrap:wrap;width:min(calc(100% - 26px),440px);
  padding:6px;background:var(--paper);border-radius:38px;border:1px solid var(--hair);box-shadow:0 6px 28px #39082420,0 2px 5px #3908240a;z-index:6}
 .u-dock button{flex:1;flex-direction:column;gap:3px;min-height:54px;font-size:12px;color:var(--dim)}
 .u-dock button[aria-current],.u-horizontal button[aria-current]{background:var(--tint);color:var(--brand)}
@@ -71,9 +73,9 @@
 .u-contact .u-primary{padding:0 10px}
 .u-horizontal button{padding:0 13px}
 .u-wide,.up .u-wide{display:none}
-.u-app .u-exit{position:absolute;right:6px;bottom:4px;opacity:0;z-index:8;background:var(--paper);box-shadow:var(--shadow)}
-.u-app .u-exit:is(:focus,:hover){opacity:1}
-@media(pointer:coarse){.u-app .u-exit{opacity:1;bottom:90px}}
+.u-app .u-exit{position:absolute;opacity:0;pointer-events:none}
+.u-app .u-exit:focus-visible{position:static;opacity:1;pointer-events:auto}
+@media(pointer:coarse){.u-app .u-exit{position:static;opacity:1;pointer-events:auto}}
 .u-photo{display:block;position:relative;overflow:hidden;width:100%;height:100%;background:var(--tint)}
 .u-photo img{height:100%;width:100%;object-fit:cover}
 .u-photo[data-cell] img{max-width:none;height:auto;width:306%;position:absolute;left:-1%;top:-1%}
@@ -87,16 +89,18 @@
 .u-hero p{color:#fff4f9;font-size:14px;margin:9px 0 14px;max-width:16em;line-height:1.3}
 .u-hero button{background:var(--color-home-accent);color:var(--color-ink);padding:0 14px;gap:6px;font-size:13px}
 .u-hero button.u-feature{padding:0;position:absolute;right:0;top:0;bottom:0;width:41%;border-radius:50% 0 0 50%;overflow:hidden;z-index:-1}
-.u-feature img{object-position:47% 45%}
-.u-feature>span+span{display:none}
+.u-feature img{object-position:50% 43%;width:100%;height:100%;object-fit:cover}
+.u-photo[data-upload=true] img,.u-closeup .u-photo img,.u-gallery .u-photo:not([data-cell]) img{object-fit:contain}
+.u-photo[data-upload=true]{background:var(--paper)}
+.u-shot:has([data-upload=true]) .u-today{top:8px;bottom:auto;font-size:10px;max-width:calc(100% - 58px)}
+.up button.u-report{align-self:start;text-decoration:underline}
+.u-near{flex-wrap:wrap}
 .u-head .u-brand .u-tag{margin:-4px 0 0;font-size:15px}
 @container(max-width:1199px){.u-head .u-brand .u-tag{display:none}}
 .u-app .u-head:has(.u-tag){top:-74px}
 .u-app .u-head:has(.u-tag):focus-within{top:0}
 .u-app .u-head:has(.u-tag):has(.u-find:focus){top:-74px}
-.u-dock,.u-contact{bottom:calc(7px + env(safe-area-inset-bottom))}
 .u-app .u-contact.u-inline{display:none}
-.u-app .u-live{bottom:calc(94px + env(safe-area-inset-bottom))}
 .u-list.u-grid{grid-template-columns:1fr;gap:12px}
 .u-list.u-grid article{display:flex;align-items:center;border-radius:18px;background:var(--paper);padding:10px}
 .u-list.u-grid button.u-card{display:flex;gap:16px;justify-content:start;flex:1}
@@ -169,12 +173,9 @@
 }
 @container (min-width:1024px){
  .u-app{--pad:32px;--gap:24px;--cols:4;--bottom:54px}
- .u-scroll{height:100%}
- .u-app .u-live{bottom:30px}
  .u-app .u-contact:not(.u-inline){display:none}
  .u-app .u-contact.u-inline{position:static;display:flex;transform:none;margin-top:28px;width:100%;padding:7px;box-shadow:var(--shadow)}
  .u-app .u-head:has(.u-tag),.u-app .u-head:has(.u-tag):has(.u-find:focus){top:0}
- .u-feature>span+span{display:flex;gap:8px;align-items:center;position:absolute;bottom:18px;right:20px;background:var(--paper);color:var(--brand);padding:8px 14px;border-radius:22px;font-size:14px}
  .u-hero button.u-feature{border-radius:33% 0 0 33% / 75% 0 0 75%}
  .u-list.u-grid{grid-template-columns:repeat(2,1fr)}
  .u-shelf{display:block}
@@ -198,3 +199,34 @@
  .u-meta strong{font-size:18px}
 }
 @container (min-width:1280px){.u-app{--stores:3}}
+
+/* Retain the full photo square and a readable first price in the phone viewport. */
+@container(max-width:539px){
+ .u-app[data-page="0"] .u-head{padding-block:1px 4px;top:-65px}
+ .u-app[data-page="0"] .u-head:focus-within{top:0}
+ .u-head .u-tag{margin:-2px 0 6px}
+ .u-app[data-page="0"] .u-content{padding-top:8px;gap:10px}
+ .u-app[data-page="0"] .u-between:has(h2){margin-bottom:4px}
+ .u-hero>div{padding:14px 0 14px 16px}
+ .u-hero h1{font-size:clamp(24px,6.25cqw,28px)}
+ .u-hero p{margin:6px 0 9px}
+ .u-hero button:not(.u-feature){padding-inline:12px}
+ .u-categories button{gap:4px}
+ .u-categories img{width:clamp(62px,16cqw,72px)}
+ .u-latest .u-meta{margin:7px 2px 0;gap:3px}
+ .u-latest .u-meta b{grid-row:2}
+ .u-latest .u-meta small{grid-row:3}
+}
+@container(max-width:374px){
+ .u-hero button:not(.u-feature){padding-inline:9px;gap:4px}
+ .u-hero button:not(.u-feature) svg{width:16px}
+}
+@media(max-height:500px){
+ .u-app .u-head{position:static}
+ .u-dock button{flex-direction:row;min-height:44px;flex-wrap:wrap}
+}
+.u-dock button,.u-contact button{max-width:100%;overflow-wrap:anywhere}
+.u-contact button{flex-wrap:wrap}
+.u-dock button{flex:1 1 58px}
+.u-scroll:focus-within{scroll-padding-block:124px 24px}
+.u-content :is(h1,h2,strong,small){overflow-wrap:anywhere}

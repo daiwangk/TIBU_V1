@@ -102,8 +102,9 @@
 .u-stats>div{padding:14px 8px;text-align:center;display:grid;gap:6px;border-radius:18px;background:var(--paper)}
 .u-stats b{color:var(--brand);font-size:28px}
 .u-stats strong{font-size:13px}
-.u-live{position:absolute;bottom:var(--bottom);left:50%;transform:translateX(-50%);z-index:7;max-width:95%}
-.u-toast{display:flex;gap:10px;align-items:center;padding:4px 6px 4px 16px;border-radius:18px;background:var(--ink);color:var(--page);white-space:nowrap;box-shadow:var(--shadow)}
+.u-live{align-self:center;max-width:95%;flex:none}
+.u-live:not(:empty){margin-block:4px}
+.u-toast{display:flex;gap:10px;align-items:center;padding:4px 6px 4px 16px;border-radius:18px;background:var(--ink);color:var(--page);flex-wrap:wrap;box-shadow:var(--shadow)}
 .u-toast button{color:inherit}
 .up dialog{position:fixed;margin:auto;width:min(460px,96vw);max-height:92dvh;overflow:auto;padding:20px;border:0;border-radius:24px;background:var(--paper);color:var(--ink);box-shadow:var(--shadow)}
 .up dialog::backdrop{background:#210c20a8}

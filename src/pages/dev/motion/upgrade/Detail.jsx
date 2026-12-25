@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowLeft, ChevronRight, MapPin, Share2, Star, Store, Truck, Maximize2 } from 'lucide-react';
 import { formatPrice } from '../../../../lib/format';
 import { items, labels } from './catalog';
+import { gallery } from './media';
 import Photo from './Photo';
 import Heart from './Heart';
 import Listings from './Listings';
@@ -13,7 +14,7 @@ export default function Detail({ui}) {
   const [index,set]=useState(0);
   const business=page===4;
   const list=items.filter(p=>p.maker===maker.id);
-  const pictures=item.id===0 ? [item.photo,8] : [item.photo];
+  const pictures=gallery(item,ui.uploads);
   const rating=<span className="u-rating"><Star/>{maker.rating} <small>({maker.reviews})</small></span>;
   const fulfilment=<div className="u-delivery"><span><Truck/> Delivery</span><span><Store/> Pick-up</span></div>;
   const initials=<span className="u-avatar">{maker.name.split(' ').slice(0,2).map(w=>w[0]).join('')}</span>;
@@ -23,7 +24,7 @@ export default function Detail({ui}) {
     </div>
     {business ? <>
       <section className="u-storehead">
-        <div className="u-cover">{list.slice(0,3).map(p=><button key={p.id} aria-label={p.name} onClick={()=>go(3,{product:p.id})}><Photo item={p} eager/></button>)}</div>
+        <div className="u-cover">{list.slice(0,3).map(p=><button key={p.id} aria-label={p.name} onClick={()=>go(3,{product:p.id})}><Photo item={p} index={gallery(p,ui.uploads)[0]} eager/></button>)}</div>
         <div className="u-story">
           <div className="u-between">{initials}{rating}</div>
           <h1>{maker.name}</h1><div className="u-flex"><MapPin/>{maker.area} · {labels[list[0].category]}</div>
@@ -54,5 +55,6 @@ export default function Detail({ui}) {
         <button className="u-link" onClick={()=>go(4,{shop:maker.id})}>See all<ChevronRight/></button></div>
         <Listings ui={ui} list={list.filter(p=>p.id!==item.id)}/></section>}
     </>}
+    <button className="u-link u-report" onClick={()=>open('Report')}>Report</button>
   </>;
 }

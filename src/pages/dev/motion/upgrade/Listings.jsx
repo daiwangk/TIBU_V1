@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { ChevronRight, Star } from 'lucide-react';
 import { formatPrice } from '../../../../lib/format';
 import { makers, items } from './catalog';
+import { gallery } from './media';
 import { move } from './move';
 import Photo from './Photo';
 import Heart from './Heart';
@@ -33,7 +34,7 @@ export default function Listings({ui,list,businesses,stores=!!ui.nav.tab}) {
         <ChevronRight/></button><Heart ui={ui} entry={shop} shop/>
       </article>) : list.map((p,i)=><article key={p.id} data-card={p.id}>
         <button className="u-card" aria-label={p.name+', '+formatPrice(p.price)+', '+makers[p.maker].name+(p.today?', Available today':'')} onClick={()=>go(3,{product:p.id})}>
-          <span className="u-shot"><Photo item={p} eager={i<4}/>{p.today && <span className="u-today">Available today</span>}</span>
+          <span className="u-shot"><Photo item={p} index={gallery(p,ui.uploads)[0]} eager={i<4}/>{p.today && <span className="u-today">Available today</span>}</span>
           <span className="u-meta"><strong>{p.name}</strong>
             <small>{makers[p.maker].name}</small><b>{formatPrice(p.price)}</b></span>
         </button>

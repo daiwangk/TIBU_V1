@@ -34,7 +34,8 @@ if (chunks[0].moduleIds.some(id => /[/\\]services[/\\](mock|supabase)[/\\]/.test
 const template = await readFile(resolve(source, 'index.html'), 'utf8');
 const art = await readFile(resolve(root, 'public/home-market.svg'), 'utf8');
 const sheet = await readFile(resolve(source, 'upgrade/assets/collection.png'), 'base64');
-const fallback = '<script id="tibu-sheet" type="application/json">"data:image/png;base64,' + sheet + '"</script>';
+const home = await readFile(resolve(source, 'upgrade/assets/home.png'),'base64');
+const fallback = '<script id="tibu-hero" type="application/json">"data:image/png;base64,' + home + '"</script>' + '<script id="tibu-sheet" type="application/json">"data:image/png;base64,' + sheet + '"</script>';
 const html = template.replace('<body>', () => '<body>' + fallback + art.replace('<svg ', '<svg width="0" height="0" aria-hidden="true" ')).replace('</head>', () => '<style>' + css + '</style></head>')
   .replace('<script type="module" src="./entry.jsx"></script>', () =>
     '<script type="module">' + chunks[0].code.replaceAll('</script', '<\\/script') + '</script>');
