@@ -17,11 +17,18 @@ jobs:
           node-version-file: .node-version
       - run: npm ci
       - run: |
-          node --input-type=module <<'JS'
-          import fs from 'node:fs';
-          const script=fs.readFileSync('scripts/check-bundle-size.mjs','utf8');
-          fs.writeFileSync('scripts/inspect.mjs',script.replace('const delta =',`
-          for(const chunk of output)if(initialFiles.has(chunk.fileName))console.log('Eager',chunk.fileName,gzipSync(chunk.code).length, Object.keys(chunk.modules).filter(p=>p.includes('/src/')&&!p.includes('node_modules')).map(s=>s.split('/src/').at(-1)).join(' '));
-          const delta =`));
-          JS
-          node scripts/inspect.mjs . --measure-only | grep -E 'Eager |Initial JS'
+          cp vite.config.js "$RUNNER_TEMP/base.js"
+          for i in 1 2 3 4 5; do
+            cp "$RUNNER_TEMP/base.js" vite.config.js
+            echo "Budget $i"
+            node --input-type=module - "$i" <<'CHECK'
+          import fs from 'node:fs'
+          const n=+process.argv[2];
+          const services='services/(?:index|errors|supabase/(?:auth|me|details|mappers|selects|catalog|contact|saved|activity|push|notifications|reviews|index))';
+          const shared='lib/(?:storage|errors|geo|siteUrl|format)|stores/(?:auth|loginGate)|queries/keys';
+          const mods=[services,services+'|'+shared,shared,services+'|'+shared+'|components/(?:ui/(?:Dialog|Sheet|Button|Spinner|IconButton)|decor/Blob)',services+'|'+shared][n-1];
+          const config=fs.readFileSync('vite.config.js','utf8').replace('groups: [{', 'groups: [{name:"services",test: /src\\/(?:'+mods.replaceAll('/','\\/')+')\\.jsx?$/,includeDependenciesRecursively:false,priority:20}, {'+(n===5?'name:"react-query", test:/node_modules\\/@tanstack\\/(query-core|react-query)\\//, includeDependenciesRecursively:false,priority:5},{':''));
+          fs.writeFileSync('vite.config.js',config);
+          CHECK
+            node scripts/check-bundle-size.mjs . --measure-only | grep -E 'Initial JS|Other JS'
+          done
