@@ -21,6 +21,14 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-25 — Production verification after security PR #114
+
+- Verified main at 36b256b and the approved head 2da7aa7 with green checks before merging #114. GitHub recorded merge commit 9a2dff74635967a9a9b0d02e65d7bfb8bbe18ff9. [Cloudflare Pages](https://github.com/daiwangk/TIBU_V1/runs/160158552968) reported deployment success for this exact commit. The deployment-specific URL requires Cloudflare Access.
+- [Merged CI](https://github.com/daiwangk/TIBU_V1/actions/runs/51805561355/job/160158429194) passed 641 tests with one existing skip. Production audit found zero vulnerabilities. Initial JS remained 220,956 B gzip, other JS 189,667 B and CSS 21,365 B.
+- [Read-only Chromium verification](https://github.com/daiwangk/TIBU_V1/actions/runs/51806006256/job/160159860588) at 390×844 passed on thetibu.in and tibu-app.pages.dev. Both loaded index-BE7d80P_.js, with successful catalog and grievance reads from srsffetceelvlciscfat. Home, categories, empty Search, unavailable Product, public grievance guidance and guest redirects with return URLs for settings, complaints and Saved passed. The first run blocked analytics POSTs and produced browser errors. Locally answering those beacons without transmitting them left zero failed requests, unexpected calls or console errors.
+- Neither host returned a live product. A browser-only substitute for one product read verified the deployed Product UI, WhatsApp and Call login gates, and guest Report form on both hosts. No production account, contact, report or deletion operations were performed. Authenticated deletion and report submission remain covered by isolated tests on the [security head](https://github.com/daiwangk/TIBU_V1/actions/runs/51782055861/job/160083640739). Recheck a live listing when one is available.
+- No regression observed in the exercised flows. Preserved #113 at fb93c9f as the frozen reference. No hosting settings or feature flags changed.
+
 ### 2026-12-25 — Vite development-server security remediation
 
 - [Draft PR #114](https://github.com/daiwangk/TIBU_V1/pull/114) starts from main at 36b256b. Pinned Vite 8.1.7 for GHSA-p4f5-76q4-ffq7. npm resolved Rolldown 1.1.8, its corresponding platform bindings and the WASM binding's required runtime. Excluded unrelated lockfile metadata changes.
