@@ -1,3 +1,4 @@
+import './gallery.css';
 import { useId, useState } from 'react';
 import {
   ShoppingBag, Info, Heart,
