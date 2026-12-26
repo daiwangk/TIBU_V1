@@ -44,3 +44,28 @@ jobs:
           path: ${{ runner.temp }}/review
           name: Tibu-F3-review
           retention-days: 14
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b0058560dbaf133a8824532d4e6d9aeb7fd47cee
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: head
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: head/.node-version
+      - name: Matched production-source comparison with the repository photo fixtures
+        run: |
+          (cd base && npm ci)
+          (cd head && npm ci)
+          mkdir -p "$RUNNER_TEMP/lh"
+          echo '{"private":true,"overrides":{"@sentry/node":"11.28.0"}}' > "$RUNNER_TEMP/lh/package.json"
+          npm install --prefix "$RUNNER_TEMP/lh" --ignore-scripts --no-audit --no-fund lighthouse@13.6.0
+          node head/review/f3/photos.mjs
+          node head/scripts/photo-review.mjs "$RUNNER_TEMP/lh" base head

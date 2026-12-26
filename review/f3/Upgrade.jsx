@@ -11,6 +11,7 @@ import './client.css';
 import Welcome from './Welcome';
 
 export default function Upgrade({ leave }) {
+  const [references,update]=useState({});
   const [intro,begin]=useState(false);
   const [screen, select] = useState(0);
   const [uploads, changePhotos] = useState(false);
@@ -76,12 +77,16 @@ export default function Upgrade({ leave }) {
             onClick={()=>resize(w)}>{w===390 ? <Smartphone/> : <Monitor/>}{w}</button>)}
             <button aria-label="Close comparison" onClick={()=>comparison.current.close()}><X/></button></div>
         </header>
+        <div className="f3-upload"><label>Client reference · local only <input key={shot} type="file" accept="image/png,image/jpeg,image/webp"
+          onChange={e=>{const file=e.target.files[0];if(!file)return;
+            const reader=new FileReader();reader.onload=()=>update(old=>({...old,[shot]:reader.result}));reader.readAsDataURL(file);
+          }}/></label>{references[shot]&&<button onClick={()=>update(old=>({...old,[shot]:null}))}>Restore current</button>}</div>
         {pack.after ? <div className="u-pair" data-width={width}>
-          {['Current','Tibu 2.0'].map((label,i)=><figure key={label}>
-            <figcaption>{label}</figcaption><img alt={label + ' ' + screens[preview]} src={(i ? pack.after : pack.references)[shot]}/>
+          {[references[shot]?'Client reference':'Current','Tibu 2.0'].map((label,i)=><figure key={label}>
+            <figcaption>{label}</figcaption><img alt={label + ' ' + screens[preview]} src={i ? pack.after[shot] : references[shot] || pack.references[shot]}/>
           </figure>)}
         </div> : <p>Use the complete review ZIP for matched captures.</p>}
-        <p>Light mode · Matched sample listings · Starting views</p>
+        <p>{references[shot]?'Local reference · Cleared on reload':'Light mode · Matched sample listings · Starting views'}</p>
         <div className="u-between"><button aria-label="Previous comparison" onClick={()=>setPreview((preview+7)%8)}><ArrowLeft/></button>
           <button className="u-primary" onClick={()=>{comparison.current.close();open(preview);}}><Play/> Explore {screens[preview]}</button>
           <button aria-label="Next comparison" onClick={()=>setPreview((preview+1)%8)}><ArrowRight/></button></div>

@@ -16,6 +16,7 @@ const extra=`
     await page.waitForSelector('.f3-clips');
     await ready();
     await page.screenshot({path:join(path,'Videos-'+width+'.jpg'),quality:86});
+    if(width===390) await sample(page,'videos');
     await page.click('.f3-clips button');
     assert(await page.$('.f3-clips button[aria-pressed=true]'));
     await jump(0);

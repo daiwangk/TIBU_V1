@@ -14,7 +14,7 @@ export default function Discovery({ui}) {
   const home=page===0, savedPage=page===5, cat=page===2;
   const {radius=0,kind=""}=ui.nav;
   const list=savedPage ? saved.map(i=>items[i]) : search(items,q,cat ? {...filters,category} : filters)
-    .filter(p=>(!radius||1+p.id%8<=radius)&&(!kind||p.name.includes(kind)));
+    .filter(p=>(!radius||1+p.maker%8<=radius)&&(!kind||p.name.endsWith(kind)));
   const businesses=savedPage ? shops.map(i=>makers[i]) : [...new Set(list.map(p=>makers[p.maker]))];
   const count=tab ? businesses.length : list.length;
   const results=<Listings {...{ui,list,businesses}}/>;
@@ -58,7 +58,7 @@ export default function Discovery({ui}) {
       <div className="f3-types">{['',...new Set(items.filter(p=>p.category===category).map(p=>p.name.split(' ').at(-1)))].map(k=>
         <button key={k} aria-pressed={kind===k} onClick={()=>patch({kind:k})}>{k||'All'}</button>)}</div>
     </div>}
-    {!savedPage && <div className="f3-radius"><MapPin/><button onClick={()=>open('Choose area')}>{area}<ChevronDown/></button>
+    {!savedPage && <div className="f3-radius"><MapPin/>{cat?<strong>Distance</strong>:<button onClick={()=>open('Choose area')}>{area}<ChevronDown/></button>}
       <select aria-label="Sample distance" value={radius} onChange={e=>patch({radius:Number(e.target.value)})}>
         <option value="0">Any distance</option>{[2,5,10].map(n=><option key={n} value={n}>Within {n} km</option>)}</select></div>}
     {!cat && <h1 className={savedPage?'u-wide':''}>{savedPage?'Saved':'Search'}</h1>}
@@ -74,7 +74,6 @@ export default function Discovery({ui}) {
     <div className="u-between u-summary"><strong aria-live="polite">{savedPage?'Saved '+(tab?'businesses':'products')+' · '+count:
       count+(count===1?' result':' results')}</strong>
       {savedPage && !tab && <button aria-label={rows?'Grid view':'List view'} onClick={()=>patch({rows:!rows})}>{rows?<LayoutGrid/>:<List/>}</button>}
-      {!cat && !savedPage && <button className="u-small" onClick={()=>open('Choose area')}><MapPin/>{area}<ChevronDown/></button>}
       {cat && <button onClick={()=>open('Filters')}>{filters.max ? 'Up to '+formatPrice(Number(filters.max)) : 'Any price'}<ChevronDown/></button>}</div>
     {count ? results : <Feedback page={page} state="Empty" go={go} retry={()=>patch({filters:defaultFilters,q:'',kind:'',radius:0})}/>}
   </>;

@@ -61,3 +61,30 @@
 .up[data-quiet=true] .f3-clips img,.up[data-quiet=true] .f3-dots span{animation:none;transition:none}
 @media(min-width:768px){.f3-slide{grid-template-columns:1fr 1fr;max-width:100%;gap:6vw}.f3-slide>.u-photo{width:min(42vw,490px)}}
 @container(min-width:1024px){.f3-sticky{top:80px}.f3-banner>.u-photo{min-height:150px}.up .u-categories button{padding:8px;gap:10px;font-size:15px}.up .u-meta strong{font-size:17px}.up .u-cover{min-height:310px}}
+
+.up .f3-mark img{width:min(52vw,220px)}
+.up[data-night=false] .f3-mark img{mix-blend-mode:multiply}
+.up .f3-category .u-category{padding:0;background:transparent;gap:10px;min-height:44px}
+.up .f3-category .u-category img{width:44px;height:44px;object-fit:contain}
+.up .u-category strong{font:500 24px var(--editorial);color:var(--brand);margin:0}
+.up .u-app:is([data-page="1"],[data-page="2"]) main{gap:12px}
+.up .f3-category{gap:10px}
+.up .f3-category .u-categories button{padding:4px;gap:3px}
+.up .f3-category .u-categories img{width:46px}
+.up .f3-banner h1{padding:14px}
+.up .f3-banner .u-photo{min-height:82px}
+.up .f3-types button{font-size:14px}
+.up .u-app[data-page="1"] h1{font:500 27px var(--editorial);color:var(--brand);order:-1}
+.up .u-app[data-page="2"] .u-summary{display:none}
+.up .u-app[data-page="2"] .u-filters button:has(.lucide-sliders-horizontal){display:none}
+.up .u-app[data-page="2"] .u-filters{justify-content:space-between}
+.up .u-app[data-page="2"] .u-filters>*{flex:1}
+.up .f3-upload{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:4px 0}
+.up .f3-upload input{max-width:100%;font-size:14px;padding-block:10px}
+.up .f3-upload button{padding:0 10px}
+.up .u-pair figure{flex:1;display:grid;justify-items:center}
+.up .u-pair img{max-height:calc(98dvh - 244px)}
+.up .u-hero .u-feature img{object-position:50% 34%}
+.f3-clips video{width:100%;aspect-ratio:3/4;object-fit:contain;background:#221720;border-radius:16px}
+@container(min-width:768px){.up .f3-banner .u-photo{min-height:155px}.up .f3-types button{padding-inline:24px}}
+@container(max-width:540px){.up .u-app[data-page="1"] h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}}

@@ -21,6 +21,13 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-26 — F3.0 isolated visual review, draft #118
+
+- Authorized for review only. Branch design/f3-client-review starts at b0058560. The branch workflow copies #113 at fb93c9f into a disposable checkout after production checks. The review uses the existing logo.png for the intro, #116 art, Nunito and a system serif. No new package or production source changes. No persistence, deployment, or F3A–D implementation.
+- [First review](https://github.com/daiwangk/TIBU_V1/actions/runs/51920250997/job/160525574046) passed the offline motion, journey and layout tests including 576 screen/state/theme/width combinations, 132 clearance cases and seller photo stress. Initial JS remained 218,442 gzip bytes. Inspected the rendered phone and desktop views. Follow-up fixes address category icon distortion, redundant controls and first-row clearance. Check the latest run for final numbers.
+- Extract the Tibu-F3-review artifact. Open Tibu-Motion-Lab.html, select First visit, or choose a page. Compare shows matched current and review captures. The client reference picker and optional local video remain in the browser. Preview settings control themes, motion, seller photos and data states. See review/f3/MOTION.md for all decisions.
+- Client reference pixel comparison is pending. The six saved WebPs were unreadable in this session. Photography, distance and shop content are review samples. Videos are silent photo studies unless a local clip is selected. Confirm final logo master and production photography. Physical iOS/Android, screen readers, actual keyboards and signed-in data remain outstanding. Hold for visual approval.
+
 ### 2026-12-26 — F2 integrated and production smoke verified
 
 - User authorized PR #117 at exact head `6065aedef56e4006efc6259a4bcfd2bcc3976d83` and its automatic production deployment, including #116 already merged separately at `bb9f1bd7673000e337eb7810280f32f6517e77e9` (then current main). Verified clean mergeability, green applicable CI, shell, paint comparison and performance jobs. Marked ready and merged as [f1d5ec90](https://github.com/daiwangk/TIBU_V1/commit/f1d5ec90c185e0cc4de06bce8d5cf90796412c93). Approved head and merge tree hashes are identical (`488e11a42817c8e1cfc368fbdf92b0dd13f8f1de`). #113 remains frozen, unmerged, at `fb93c9f31cbec2f409fe13ac0f3f460eddc66694`. No contract, migration, flag, dependency or hosting configuration changes.
