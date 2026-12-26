@@ -1,6 +1,8 @@
 import { useLayoutEffect, useState } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
 
+const cancelOn = ['pointerdown', 'wheel', 'keydown'];
+
 /** History entries can share a URL but still have different scroll positions. */
 export default function useShellHistory(session) {
   const { key, pathname, search, hash, state } = useLocation();
@@ -24,11 +26,11 @@ export default function useShellHistory(session) {
     const prior = positions.get(kind === 'POP' ? key : state?.resume);
     let y = window.scrollY;
     let observer;
-    function stop() {
+    function stop(event) {
+      if (event?.target.closest?.('.bottom-nav')) return;
       observer?.disconnect();
-      window.removeEventListener('pointerdown', stop);
-      window.removeEventListener('wheel', stop);
-      window.removeEventListener('keydown', stop);
+      for (const event of cancelOn) window.removeEventListener(event, stop);
+      observer = undefined;
     }
     function restore() {
       window.scrollTo({ top: prior, behavior: 'instant' });
@@ -39,9 +41,7 @@ export default function useShellHistory(session) {
       // Retry only while a lazy outlet or list is too short. User input wins.
       observer = new ResizeObserver(restore);
       observer.observe(document.getElementById('main-content'));
-      window.addEventListener('pointerdown', stop);
-      window.addEventListener('wheel', stop, { passive: true });
-      window.addEventListener('keydown', stop);
+      for (const event of cancelOn) window.addEventListener(event, stop, { passive: true });
       restore();
     } else if (!hash && (kind === 'PUSH' || (current && kind === 'REPLACE'))) {
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -50,10 +50,12 @@ export default function useShellHistory(session) {
     function remember() { y = window.scrollY; }
     window.addEventListener('scroll', remember, { passive: true });
     return () => {
+      // A reversal can leave the lazy outlet before its restored height is ready.
+      const saved = observer ? prior : y;
       stop();
       window.removeEventListener('scroll', remember);
       positions.delete(key);
-      positions.set(key, y);
+      positions.set(key, saved);
       if (positions.size > 20) positions.delete(positions.keys().next().value);
     };
   }, [key, kind, state, hash, current, positions, session]);

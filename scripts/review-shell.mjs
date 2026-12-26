@@ -145,6 +145,29 @@ try {
       assert.equal(page.url(), results);
       process.stdout.write('PASS result Back and dock resume at the same URL and offset\n');
 
+      // Reverse the selection during its transition; never wait for lazy route content.
+      for (const tab of [1, 2, 1, 2, 1, 2]) {
+        const link = '.dock-track a:nth-child(' + tab + ')';
+        await page.$eval(link, node => node.click());
+        await page.waitForSelector(link + '[aria-current="page"]');
+      }
+      await page.waitForFunction(() => document.querySelector('.marketplace-search .product-link')
+        && Math.abs(scrollY - 300) < 2 && document.querySelectorAll('.dock-track [aria-current]').length === 1);
+      assert.equal(page.url(), results);
+      await page.evaluate(() => history.back());
+      await page.waitForFunction(() => document.querySelector('#home-title') && scrollY === 0);
+      await page.evaluate(() => history.forward());
+      await page.waitForFunction(() => document.querySelector('.marketplace-search .product-link') && Math.abs(scrollY - 300) < 2);
+      assert.equal(page.url(), results);
+      await page.focus('.dock-track a:first-child');
+      await page.keyboard.press('Enter');
+      await page.waitForSelector('#home-title');
+      await page.focus('.dock-track a:nth-child(2)');
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => document.querySelector('.marketplace-search .product-link') && Math.abs(scrollY - 300) < 2);
+      assert.equal(page.url(), results);
+      process.stdout.write('PASS rapid dock reversals, history Back/Forward and keyboard restore filtered results\n');
+
       await page.click('.bottom-nav a:first-child');
       await page.waitForSelector('#home-title');
       await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);

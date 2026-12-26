@@ -165,7 +165,7 @@ jobs:
   shell-paint-comparison:
     if: github.event.pull_request.head.ref == 'frontend/f2-navigation-shell'
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
         with:
@@ -221,6 +221,32 @@ jobs:
             const config = join(headDirectory,'vite.config.js');
             await writeFile(config,(await readFile(config,'utf8')).replace('test: /[\\\\/]src[\\\\/]components','test: /[\\\\/]src[\\\\/]styles[\\\\/]navigation\\.css$|[\\\\/]src[\\\\/]components'));
             await inspect('split',headDirectory);
+            // Move compiled navigation CSS into the existing HTML style instead of
+            // creating an additional blocking request. Test-only variant.
+            const dir = join(scratch, 'split');
+            const doc = join(dir,'index.html');
+            const html = await readFile(doc,'utf8');
+            const link = html.match(/<link[^>]+href="\/(assets\/shell-ui-[^"]+\.css)"[^>]*>/);
+            if (!link) throw Error('missing split stylesheet');
+            const inline = await readFile(join(dir,link[1]),'utf8');
+            const copy = join(scratch,'inline');
+            const {cp} = await import('node:fs/promises');
+            await cp(dir,copy,{recursive:true});
+            await writeFile(join(copy,'index.html'),html.replace(link[0],'<style>'+inline+'</style>'));
+            const inlineServer=staticServer(copy);
+            await listen(inlineServer); runs.push(['inline',inlineServer]);
+            // Isolate the effect of the entry animation using the unchanged original
+            // bundle and identical CSS, plus a diagnostic override.
+            const next = join(scratch,'noMotion');
+            await cp(join(scratch,'original'),next,{recursive:true});
+            const noMotionHtml = await readFile(join(next,'index.html'),'utf8');
+            await writeFile(join(next,'index.html'),noMotionHtml.replace('</head>','<style>.shell-content>*,.shell-content>main>* {animation:none!important}</style></head>'));
+            const noMotion=staticServer(next);await listen(noMotion);runs.push(['noMotion',noMotion]);
+            // Restore the original source before the production budget measurement.
+            await writeFile(shellPath,css);
+            await writeFile(app,(await readFile(app,'utf8')).replace("\nimport '../styles/navigation.css';",""));
+            await rm(join(headDirectory,'src/styles/navigation.css'));
+            await writeFile(config,(await readFile(config,'utf8')).replace('test: /[\\\\/]src[\\\\/]styles[\\\\/]navigation\\.css$|[\\\\/]src[\\\\/]components','test: /[\\\\/]src[\\\\/]components'));
             chrome = await launch({chromeFlags:['--headless=new','--no-sandbox','--disable-background-networking','--disable-dev-shm-usage','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1']});
             const browser=await connect({browserURL:'http://127.0.0.1:'+chrome.port});
             const page=await browser.newPage();
@@ -235,7 +261,7 @@ jobs:
             }
             await page.close();browser.disconnect();
             for (const route of ['/','/category/handmade']) {
-              for (let n=0;n<4;n++) {
+              for (let n=0;n<3;n++) {
                 for (const [label,server] of n%2?[...runs].reverse():runs) {
                   const {data,fcp,observedLcp,lcpNode,requests}=await navigate(server,chrome,route);
                   console.log('SAMPLE',route,n,label,Math.round(data[0]),Math.round(fcp),observedLcp,lcpNode,requests.filter(a=>a.file.endsWith('.css')).map(a=>a.bytes).join(','));
