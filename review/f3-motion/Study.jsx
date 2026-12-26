@@ -1,3 +1,4 @@
+import {takePhoto,transfer,stopTransfer,usePress,useCompact} from './mobile';
 import {useLayoutEffect,useRef,useState} from 'react';
 import {Heart,Search,Check} from 'lucide-react';
 import {products} from '../examples';
@@ -11,6 +12,8 @@ import {flight,reveal,receipt,buzz,quiet} from './motion33';
 import {move} from './move';
 
 export default function Study({n}){
+  const press=usePress(),compact=useCompact();
+  useLayoutEffect(()=>stopTransfer,[]);
   const [on,set]=useState(false),[index,select]=useState(0),[error,fail]=useState(false);
   const [status,announce]=useState('');
   const ref=useRef(null),dock=useRef(null),before=useRef(null);
@@ -18,12 +21,12 @@ export default function Study({n}){
   const image=<img key={index} className="s-image" alt={p.name} src={p.photo} onLoad={e=>reveal(e.currentTarget)}/>;
   const next=()=>select(i=>i+1);
   useLayoutEffect(()=>{
-    if(before.current&&ref.current&&!quiet(ref.current))move(ref.current,before.current,300);
+    if(before.current&&ref.current&&!quiet(ref.current))(n===27?transfer:move)(ref.current,before.current,300);
     before.current=null;
-  },[on]);
+  },[on,n]);
   if(n===1)return <button className="s-toggle" role="switch" aria-checked={on} onClick={()=>{set(!on);buzz();}}>Available today<span><i/></span></button>;
   if([6,11,36].includes(n))return <Action study={n}/>;
-  if(n===9)return <button className="s-press" onClick={next}>{image}<strong>{p.name}</strong></button>;
+  if(n===9)return <button {...press} className="s-press" onClick={next}><span className="mobile-frame">{image}</span><strong>{p.name}</strong></button>;
   if(n===10||n===28)return <div className="s-stack">
     <div className="s-photo">{image}
       <button className="s-heart" aria-label="Save product" aria-pressed={on} onClick={async e=>{
@@ -40,9 +43,10 @@ export default function Study({n}){
   </div>;
   if(n===26)return <div className="f3-mark"><Mark/></div>;
   if(n===27)return <button className="s-shared" aria-expanded={on} onClick={()=>{
-    before.current=ref.current.getBoundingClientRect();set(!on);
-  }}><span ref={ref}>{image}</span>{on?'Back to results':'View '+p.name}</button>;
-  if([29,37].includes(n))return <div className="s-viewer">
+    before.current=takePhoto(ref.current);set(!on);
+  }}><span className="mobile-frame" ref={ref}>{image}</span>{on?'Back to results':'View '+p.name}</button>;
+  if(n===29)return <div className="s-viewer mobile-tones"><button className="s-photo" onClick={next}><span className="mobile-frame">{image}</span><strong>Next photograph</strong></button></div>;
+  if(n===37)return <div className="s-viewer">
     <button className="s-photo" onClick={next}>{image}<strong>Next photograph</strong></button></div>;
   if(n===30)return <div className="s-row s-cats">{art.slice(0,3).map((url,i)=>
     <button key={url} aria-pressed={index===i} onClick={()=>{select(i);buzz();}}>
@@ -65,8 +69,8 @@ export default function Study({n}){
     }}>{navigator.vibrate?'Test light tap':'Vibration unavailable'}</button>
     <small role="status">{status||'Optional, off by default. Use the preview options for marketplace haptics.'}</small>
   </div>;
-  return <div className="s-scroller" tabIndex={0} role="region" aria-label="Scroll this listing" onScroll={e=>set(e.currentTarget.scrollTop>35)}>
-    {n===35&&<label data-small={on}><Search/><input aria-label="Search" placeholder="Search nearby" onChange={e=>announce(e.target.value)}/></label>}
+  return <div className="s-scroller" tabIndex={0} role="region" aria-label="Scroll this listing" onScroll={e=>n===35?compact(e.currentTarget,on,set):set(e.currentTarget.scrollTop>35)}>
+    {n===35&&<div className="mobile-search" data-small={on}><strong>Search nearby</strong><label><Search/><input aria-label="Search" placeholder="Search nearby" onChange={e=>announce(e.target.value)}/></label></div>}
     {products.filter(i=>n===32||i.name.toLowerCase().includes(status.toLowerCase())).map(i=><div key={i.id}>
       <img className="s-image" alt="" src={i.photo}/>{i.name}</div>)}
     {n===32&&<button className="s-action" data-small={on} onClick={()=>announce('Contact preview')}>

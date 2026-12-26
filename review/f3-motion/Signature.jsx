@@ -52,7 +52,7 @@ export default function Signature({back,explore}){
   return <main className="s-studio" data-slow={slow} data-quiet={quiet}>
     <header><button onClick={back}><ArrowLeft/>Motion Lab</button><button className="s-action" onClick={explore}>Explore marketplace</button></header>
     <div className="s-content">
-      <small>TIBU / F3.3 &nbsp; · &nbsp; MOTION COLLECTION</small>
+      <small>TIBU / F3.4 &nbsp; · &nbsp; MOTION COLLECTION</small>
       <h1>{name}</h1>
       <div className="s-row">
         <select aria-label="Choose interaction" value={index} onChange={e=>choose(+e.target.value)}>
@@ -66,7 +66,7 @@ export default function Signature({back,explore}){
       <p>{system?'System reduced motion is active. ':''}{hint}</p>
       <div className="s-panes" key={n+'-'+key+'-'+mode}>
         {Old&&<section><h2>Before · F3.2</h2><div className="f0" data-quiet={quiet} data-intensity="subtle"><Old quiet={quiet}/></div></section>}
-        <section><h2>{Old?'After':'Study '+n} · F3.3</h2><Study n={n}/></section>
+        <section><h2>{Old?'After':'Study '+n} · F3.4</h2><Study n={n}/></section>
       </div>
       <div className="s-row"><button onClick={()=>choose((index+17)%18)}>Previous</button>
         <small>{index+1} / 18</small><button onClick={()=>choose((index+1)%18)}>Next</button></div>

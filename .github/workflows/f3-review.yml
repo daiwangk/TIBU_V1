@@ -1,4 +1,4 @@
-name: F3.3 signature review
+name: F3.4 mobile review
 on:
   push:
     branches: [design/f3-3-signature-motion]
@@ -7,7 +7,7 @@ permissions:
 jobs:
   preview:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 26
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,6 +32,12 @@ jobs:
           path: previous
           persist-credentials: false
           sparse-checkout: review/f3
+      - uses: actions/checkout@v4
+        with:
+          ref: 0c27887ec4130004d1b6615a621b8f5c6c78a4bc
+          path: original
+          persist-credentials: false
+          sparse-checkout: review/f3-motion
       - name: Assemble temporary review and verify the offline file
         run: |
           set -eu
@@ -44,6 +50,8 @@ jobs:
           node previous/review/f3/prepare.mjs
           node scripts/build-motion-review.mjs "$RUNNER_TEMP/before"
           cp -r src/pages/dev/motion "$RUNNER_TEMP/before-source"
+          cp original/review/f3-motion/*.{jsx,css,js} src/pages/dev/motion/upgrade/
+          node scripts/build-motion-review.mjs "$RUNNER_TEMP/original"
           cp -r frozen/src/pages/dev/motion/. src/pages/dev/motion/
           cp review/f3/*.{jsx,css} src/pages/dev/motion/upgrade/
           cp review/f3-motion/*.{jsx,css,js} src/pages/dev/motion/upgrade/
@@ -51,6 +59,7 @@ jobs:
           node scripts/build-motion-review.mjs "$RUNNER_TEMP/review"
           cp review/f3-motion/MOTION.md "$RUNNER_TEMP/review/"
           node review/f3-motion/verify.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/review"
+          node review/f3-motion/mobile.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/review" "$RUNNER_TEMP/original"
           cp -r src/pages/dev/motion "$RUNNER_TEMP/after-source"
           cp -r "$RUNNER_TEMP/before-source/." src/pages/dev/motion/
           node scripts/verify-motion-lab.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/before" > "$RUNNER_TEMP/baseline.log"
@@ -61,7 +70,7 @@ jobs:
         if: always()
         with:
           path: ${{ runner.temp }}/review
-          name: Tibu-F3-3-signature
+          name: Tibu-F3-4-mobile
           retention-days: 14
   photos:
     runs-on: ubuntu-latest

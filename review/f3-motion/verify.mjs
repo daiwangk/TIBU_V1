@@ -8,8 +8,8 @@ const requireTool=createRequire(createRequire(resolve(tools,'package.json')).res
 const {launch}=await import(pathToFileURL(requireTool.resolve('chrome-launcher')));
 const {connect}=await import(pathToFileURL(requireTool.resolve('puppeteer-core')));
 const html=await readFile(join(folder,'Tibu-Motion-Lab.html'),'utf8');
-const file=join(folder,'Tibu-F3.3.html');
-await writeFile(file,html.replace(/<title>.*?<\/title>/,'<title>TIBU F3.3</title>'));
+const file=join(folder,'Tibu-F3.4.html');
+await writeFile(file,html.replace(/<title>.*?<\/title>/,'<title>TIBU F3.4</title>'));
 const chrome=await launch({chromeFlags:['--headless=new','--no-sandbox','--disable-background-networking']});
 try{
   const browser=await connect({browserURL:'http://127.0.0.1:'+chrome.port});

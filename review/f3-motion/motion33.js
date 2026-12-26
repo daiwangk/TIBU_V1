@@ -45,9 +45,9 @@ export function accent(img){
 export function reveal(img){
   const tint=accent(img);
   const frame=img.closest('.u-photo,.s-photo');
-  if(tint&&frame)frame.style.setProperty('--sample',tint);
+  if(frame)frame.style.setProperty('--sample',tint||'var(--tint,#eee8e4)');
   const viewer=img.closest('.s-viewer,.u-gallery');
-  if(tint&&viewer)viewer.style.setProperty('--sample',tint);
+  if(viewer)viewer.style.setProperty('--sample',tint||'var(--tint,#eee8e4)');
   animate(img,[{opacity:.45},{opacity:1}]);
 }
 export async function receipt(){

@@ -10,17 +10,17 @@ const audit=createRequire(createRequire(resolve(tools,'package.json')).resolve('
 const {launch}=await import(pathToFileURL(audit.resolve('chrome-launcher')));
 const {connect}=await import(pathToFileURL(audit.resolve('puppeteer-core')));
 const complete=await readFile(join(folder,'Tibu-Motion-Lab.html'),'utf8');
-await writeFile(join(folder,'Tibu-F3.3.html'),complete.replace(/<title>.*?<\/title>/,'<title>TIBU F3.3</title>'));
+await writeFile(join(folder,'Tibu-F3.4.html'),complete.replace(/<title>.*?<\/title>/,'<title>TIBU F3.4</title>'));
 const before=join(folder,'F3.2');
 await cp(join(previous,'Tibu 2.0'),before,{recursive:true});
 const files=(await readdir(before)).filter(n=>n.endsWith('.jpg')).sort();
 for(const file of files)await stat(join(folder,'Tibu 2.0',file));
 await writeFile(join(folder,'Compare.html'),`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TIBU · F3.2 and F3.3</title><style>body{margin:0 auto;padding:20px;background:#fbf6ef;color:#5a2348;font:600 16px system-ui;text-align:center}
+<title>TIBU · F3.2 and F3.4</title><style>body{margin:0 auto;padding:20px;background:#fbf6ef;color:#5a2348;font:600 16px system-ui;text-align:center}
 select{padding:12px;border:1px solid #5a2348;background:white;color:inherit;border-radius:12px;font:inherit}
 main{display:flex;gap:18px;justify-content:center;margin-top:16px}section{min-width:0}img{display:block;margin:12px auto;width:100%;max-height:79vh;object-fit:contain;object-position:top;border-radius:12px}</style>
 <label>TIBU · <select aria-label="Matched captures">${files.map(n=>'<option>'+n+'</option>').join('')}</select></label>
-<main><section>F3.2<img alt="Approved version"></section><section>F3.3<img alt="Polished version"></section></main>
+<main><section>F3.2<img alt="Approved version"></section><section>F3.4<img alt="Polished version"></section></main>
 <script>const s=document.querySelector('select');s.value='Storefront-390.jpg';s.onchange=()=>document.querySelectorAll('img').forEach((img,i)=>img.src=(i?'Tibu 2.0/':'F3.2/')+s.value);s.onchange()</script></html>`);
 const chrome=await launch({chromeFlags:['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-background-networking']});
 try {
@@ -123,7 +123,7 @@ try {
   await tap('.u-dock button:first-child');
   await cdp.send('Page.stopScreencast');
   assert(frames.length>12);
-  const movie=join(folder,'Tibu-F3.3.webm');
+  const movie=join(folder,'Tibu-F3.4.webm');
   const output=await page.evaluate(async shots=>{
     const canvas=document.createElement('canvas');
     canvas.width=390;canvas.height=844;

@@ -90,7 +90,7 @@
   [data-quiet=false] .s-done:after,[data-quiet=false] .u-toast[data-confirm=true] .s-receipt:after{animation:s-ring var(--s-long) ease-out}
   [data-quiet=false] :is(.s-done,.s-action progress,.s-chip,.u-toast[data-confirm=true]){animation:s-text var(--s-time) var(--ease-ui)}
   [data-quiet=false] .u-app[data-compact=true]>.u-contact{transform:translateY(-2px)}
-  [data-quiet=false] .u-app[data-compact=true] .u-head .u-find:not(:focus-within){transform:scale(.975)}
+
   [data-slow=true] .f0 *{animation-duration:600ms!important;transition-duration:400ms!important}
 }
 .s-studio[data-quiet=true] *,.s-studio[data-quiet=true] *:after{transition:none!important;animation:none!important}
@@ -109,3 +109,40 @@
 
 .s-canvas>.u-closeup{display:block;min-height:0;height:auto;margin:0;padding:0}
 .s-canvas>.u-closeup img{width:100%;height:100%;object-fit:contain}
+
+/* Intrinsic photo dimensions never size these controls. The local frame
+   sets the width and clips only its own rounded image corners. */
+.s-studio{padding-inline:var(--safe-left,env(safe-area-inset-left,0px)) var(--safe-right,env(safe-area-inset-right,0px));padding-top:var(--safe-top,env(safe-area-inset-top,0px))}
+.s-studio header button,.s-panes h2{overflow-wrap:anywhere}
+.s-studio :is(.s-press,.s-shared,.mobile-tones button){display:grid;grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%;overflow-wrap:anywhere}
+.s-studio .mobile-frame{position:relative;display:block;max-width:100%;min-width:0;overflow:hidden;border-radius:17px;height:clamp(160px,27vh,264px)}
+.s-studio .s-shared .mobile-frame{height:auto;aspect-ratio:1;justify-self:start}
+.s-studio .mobile-frame .s-image,.mobile-transfer img{display:block;position:absolute;inset:0;width:100%;height:100%;max-height:none;max-width:100%;object-fit:cover}
+.mobile-transfer{pointer-events:none;position:fixed;left:0;top:0;overflow:hidden;transform-origin:0 0;z-index:40}
+.mobile-transfer .u-photo{background:transparent}
+.mobile-tones,.up .u-gallery{min-width:0;max-width:100%}
+.s-studio .mobile-tones .s-photo .s-image,.up .u-gallery [data-hero] .u-photo:not([data-cell]) img{object-fit:contain;background:transparent}
+.s-studio .mobile-tones,.up .u-gallery [data-hero] .u-photo,.up .s-viewer .u-closeup .u-photo{background:#eee8e4;background:color-mix(in srgb,var(--sample,#dedad6) 14%,var(--paper,#faf8f6))}
+.up .u-grid .u-card{max-width:100%;min-width:0;overflow-wrap:anywhere}
+.up[data-quiet=false] .u-grid button.u-card:hover .u-shot img{transform:none}
+.up[data-quiet=false] .u-grid button.u-card:active,.s-studio[data-quiet=false] .s-press:active{transform:none}
+@media(prefers-reduced-motion:no-preference){
+  .up[data-quiet=false] .u-grid button.u-card,.s-studio[data-quiet=false] button.s-press{transition:transform var(--s-time) var(--ease-ui)}
+  .up[data-quiet=false] .u-grid button.u-card[data-down=true],.s-studio[data-quiet=false] button.s-press[data-down=true]{transform:scale(.984);transition-duration:var(--s-fast)}
+}
+.mobile-search{position:sticky;top:0;z-index:1;background:#fff5f4;padding:8px;--travel:1.6em}
+.mobile-search strong{display:block;line-height:1.6}
+.s-studio .mobile-search label{position:static;background:white;padding:0 10px;border-radius:14px}
+.mobile-search input{flex:1}
+.mobile-search[data-small=true]{transform:translateY(calc(-1 * var(--travel)))}
+.mobile-search[data-small=true] strong{opacity:0}
+@container(max-width:1023px){
+  .up .u-app[data-page="0"] .u-head:has(.u-tag){top:0}
+  .up .u-app[data-page="0"][data-compact=true] .u-head:not(:focus-within){transform:translateY(calc(60px - 100%))}
+  .up .u-app[data-page="0"][data-compact=true] .u-head:not(:focus-within) .u-small>:not(.u-find){opacity:0;pointer-events:none}
+  .up .u-app[data-page="1"][data-compact=true] .u-head{transform:translateY(-4px)}
+}
+@media(prefers-reduced-motion:no-preference){
+  [data-quiet=false] :is(.mobile-search,.u-app[data-page="0"] .u-head,.u-app[data-page="1"] .u-head){transition:transform var(--s-time) var(--ease-ui)}
+  [data-quiet=false] :is(.mobile-search strong,.u-head .u-small>.u-between,.u-head .u-small>.u-tag){transition:opacity var(--s-fast) var(--ease-ui)}
+}

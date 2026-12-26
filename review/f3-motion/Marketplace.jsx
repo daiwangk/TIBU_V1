@@ -1,3 +1,4 @@
+import {takePhoto,transfer,stopTransfer,useCompact} from './mobile';
 import { useLayoutEffect, useRef, useState } from 'react';
 import Notice from './Notice';
 import { Minimize2 } from 'lucide-react';
@@ -27,6 +28,8 @@ export default function Marketplace({clip,uploads, start, select, state, show, q
   const anchor=useRef(null);
   function open(label,index=0) {if(label)anchor.current=document.activeElement?.getBoundingClientRect();setModal(label);setPhoto(index);}
   const [notice, notify] = useState([]);
+  const scrollHeader=useCompact();
+  useLayoutEffect(()=>stopTransfer,[]);
   const [compact, compress] = useState(false);
   const [drafts, write] = useState({});
   const [visited, track] = useState([]);
@@ -60,12 +63,13 @@ export default function Marketplace({clip,uploads, start, select, state, show, q
     if (!dest) return;
     jump.current=null;
     root.scrollTop=dest.scroll;
+    compress(Boolean(dest.compact));
     if(dest.rails)root.querySelectorAll(rails).forEach((el,i)=>{el.scrollLeft=dest.rails[i]||0;});
     const target=root.querySelector(page===3?'[data-hero]':'[data-card="'+dest.id+'"] .u-shot');
     const restore=dest.key && [...root.querySelectorAll('button')].find(el=>
       (el.getAttribute('aria-label')||el.textContent)===dest.key && el.offsetWidth);
     (restore||root.querySelector('main')).focus({preventScroll:true});
-    if (target && dest.from && !quiet) move(target,dest.from,300);
+    if (target && dest.from && !quiet) transfer(target,dest.from);
     if(!quiet && dest.search){
       const field=[...root.querySelectorAll('.u-find input')].find(el=>el.offsetWidth);
       field?.parentElement.animate([{transform:'scaleX(.87)',opacity:.65},{transform:'none',opacity:1}],timing);
@@ -83,7 +87,7 @@ export default function Marketplace({clip,uploads, start, select, state, show, q
     return ()=>window.removeEventListener('popstate',onBack);
   },[]);
   function go(next, options={}, returning=false) {
-    if(!returning && document.title==='TIBU F3.3'){
+    if(!returning && document.title==='TIBU F3.4'){
       try{history.pushState({motion33:true},'');}catch{/* Local files retain the in-app Back action. */}
     }
     document.querySelector('.s-flight')?.remove();
@@ -94,9 +98,9 @@ export default function Marketplace({clip,uploads, start, select, state, show, q
     const dest=prev?.nav || {...route(next),...options};
     const image=page===3 && returning ? root.querySelector('[data-hero]') :
       dest.page===3 && root.querySelector('[data-card="'+dest.product+'"] .u-shot');
-    const rect=image && image.getBoundingClientRect();
-    if (!returning) stack.current.push({nav,scroll:root.scrollTop,rails:[...root.querySelectorAll(rails)].map(el=>el.scrollLeft),key:button.getAttribute('aria-label')||button.textContent});
-    jump.current={id:product,rails:prev?.rails,scroll:prev?.scroll||0,key:prev?.key,from:rect && rect.bottom>0 && rect.top<innerHeight ? rect : null,search:options.search};
+    const rect=takePhoto(image||null);
+    if (!returning) stack.current.push({nav,compact,scroll:root.scrollTop,rails:[...root.querySelectorAll(rails)].map(el=>el.scrollLeft),key:button.getAttribute('aria-label')||button.textContent});
+    jump.current={compact:prev?.compact,id:product,rails:prev?.rails,scroll:prev?.scroll||0,key:prev?.key,from:rect && rect.bottom>0 && rect.top<innerHeight ? rect : null,search:options.search};
     if (dest.page===3) track(list=>[dest.product,...list.filter(id=>id!==dest.product)]);
     open(''); notify([]); show('Populated'); select(dest.page); change(dest);
   }
@@ -133,6 +137,7 @@ export default function Marketplace({clip,uploads, start, select, state, show, q
   const exit=present && <button className="u-exit" aria-label="Exit presentation" onClick={()=>hide(false)}><Minimize2/></button>;
   return <div className="u-app" data-page={page} data-compact={compact}>
     <div className="u-scroll" ref={panel} onScroll={e=>{
+      if(page===0||page===1)return scrollHeader(e.currentTarget,compact,compress);
       const y=e.currentTarget.scrollTop;
       if (compact ? y<12 : y>64) compress(!compact);
     }}>
