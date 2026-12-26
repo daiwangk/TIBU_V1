@@ -5,7 +5,7 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 ## Now
 - Week: 5 (26–30 Oct 2026) · Target: Notifications UI, push, reviews, production on the client's domain. Week 4 is closed (all build tasks merged and hand-verified on `tibu-dev`; only the M2 demo + invoice remains, owner A).
 - Data source on preview: `supabase` · Production URL: `https://thetibu.in`
-- Last verified application release on main: `f1d5ec90` (PR #117, 26 Dec 2026; CI green, Cloudflare success and both public domains smoke-verified; see latest Log). Initial JS ceiling: 218,442 gzip bytes.
+- Last verified application release on main: `c795b0bb` (#119, 27 Dec 2026). Initial JS limit 217,544 gzip B and 217,762 B combined. See release log for unavailable live checks.
 - Database: linked CLI project is `tibu-dev` (ref `lxsnktdqjwgiymlakwem`); `npx supabase migration list` on 18 Oct 2026 shows migrations 0001–0010 applied on the remote, including 0008, 0009 and 0010. R1 SQL checks (5 rows · 18 tables · 0 rows without RLS) passed on 19 Oct 2026 and `docs/kit/rpc-signatures.txt` is current (see Log).
 - Merged this week: A3.1 auth and profile services, auth store, route guards (#21) · B3.1 auth pages (#26, includes the contract commit `023e5d6` — `resendConfirmation`, CONTRACT v1.2.2, D39) · B3.2 login sheet (#27) · B3.3 contact buttons live (#28) · B3.4 profile and edit profile (#29) · B3.5 saved / recently viewed / previously connected (#30) · gitlink removal (#31) · gitlink guard in `npm run check` (#32) · saved-products fix (#33: `products` has `category_id`, not `category_slug`) · edit-profile phone-error fix (#34) · Week 3 close in PROGRESS (#35) · A3.5 profile home area → default search location (#36) · client design references (#37)
 - Week 4: A4.1 seller services + R3 (#44) · A4.2 image pipeline (#45) · A4.3 admin services (#46); subsequent PRs added seller and admin UI and query hooks.
@@ -21,6 +21,11 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-27 — F3A–F3D production integration and read-only verification
+
+- #119 head eec7a437 merged by squash into b0058560 as c795b0bb360c85b06cc5daa9cc8f4909ad0587b8. Identical Git tree f414a160. All 13 applicable PR checks passed. [Cloudflare](https://github.com/daiwangk/TIBU_V1/runs/160763463237) reported success on the merge and [main CI](https://github.com/daiwangk/TIBU_V1/actions/runs/51995504770) passed. Accepted synthetic performance residuals remain documented on #119.
+- [Read-only guest Chromium](https://github.com/daiwangk/TIBU_V1/actions/runs/51995760775) on thetibu.in and tibu-app.pages.dev saw index-KL9bRmEY.js, four identical public assets, the new hero, all six illustration hashes, mobile dock, category selection, search filters and URL, rapid navigation, history, Home 210px → 210px, desktop toolbar, grievance guidance and guest redirects for Saved, account settings and complaints. Actual reads targeted srsffetceelvlciscfat. Zero fixtures injected, no review controls or fixture requests observed, no unexpected failures or console errors. Analytics suppressed, writes blocked.
+- The immutable Pages alias requires Access. Deployment identity is from the commit check, public assets compared between domains. Neither live catalog supplied a product or business. Unavailable states passed. Populated live contact, reporting, video and nonzero Search scroll remain open. No records created. F3E is review only. #113, #118 and #120 remain frozen.
 ### 2026-12-26 — F3A–F3D bounded loading and blocking review · draft #119
 
 - **Scope.** Compare main `b0058560`, optimized F3 `99cc459e` and the candidate. The prior report's original F3 `e4babf05` is historical. No changes to imagery, typography, motion, routes, services, flags, dependencies or hosting. Keep #113 and #118 frozen, F4–F6 paused. No merge or deploy.
