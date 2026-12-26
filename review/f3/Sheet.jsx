@@ -84,7 +84,8 @@ export default function Sheet({ui}) {
       {signedOut && !login ? <>
         <p>{about}</p><p>Contacting a seller requires login. This preview uses a sample account.</p>
         <button className="u-primary" onClick={()=>allow(true)}>Continue in preview</button></> :
-        preview ? <form onSubmit={e=>{e.preventDefault();if(ask)send('waiting');else{close();toast('Draft saved');}}}>
+        preview ? <form onSubmit={e=>{e.preventDefault();if(ask&&ui.present){close();write({...drafts,[key]:''});toast('Enquiry complete · Offline preview');}
+          else if(ask)send('waiting');else{close();toast('Draft saved');}}}>
           <label>{ask?about:modal==='Edit business'?'Business description':'Product name'}
             <textarea rows="4" placeholder={ask?'Ask about availability or pick-up…':''} value={draft} disabled={status==='waiting'}
               onChange={e=>write({...drafts,[key]:e.target.value})}/></label>
@@ -92,7 +93,6 @@ export default function Sheet({ui}) {
           {status==='error' && <p role="alert">Connection lost. Your message is still here.</p>}
           <button className="u-primary" type="submit" aria-busy={status==='waiting'} disabled={!draft.trim()||status==='waiting'}>
             {ask ? status==='error'?'Try again':status==='waiting'?'Sending…':'Send enquiry':'Save draft'}</button>
-          {status==='waiting' && ui.present && <button type="button" onClick={()=>{close();write({...drafts,[key]:''});toast('Message sent · Preview');}}>Finish offline enquiry</button>}
           {status==='waiting' && !ui.present && <div className="u-between">
             <button type="button" onClick={()=>send('error')}>Simulate failure</button>
             <button type="button" onClick={()=>{close();write({...drafts,[key]:''});toast('Message sent · Preview');}}>Simulate success</button></div>}

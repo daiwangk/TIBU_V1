@@ -32,13 +32,18 @@ const extra=`
       await writeFile(join(path,'Reference-'+num+'-'+width+'.jpg'),Buffer.from(bytes,'base64'));
       if(width===390){after['ref'+num]='data:image/jpeg;base64,'+bytes;await sample(page,'ref'+num);}
     };
-    if(width===1440)await sample(page,'wideShop',48);
+    await ready();
     await capture(8,'.f3-sticky');
     await page.click('[role=tab]:nth-of-type(2)');
     await page.waitForSelector('.f3-clips');
     await ready();
     await capture(7,'.f31-stats');
-    await capture(9,'.f3-sticky',48);
+    await capture(9,'.f3-sticky',24);
+    if(width===390){
+      const gap=await page.evaluate(()=>document.querySelector('.f3-sticky').getBoundingClientRect().top-document.querySelector('.u-head').getBoundingClientRect().bottom);
+      process.stdout.write('Pinned shop tab gap '+gap+'px at 390\\n');
+      assert(Math.abs(gap)<=6);
+    }
     await page.screenshot({path:join(path,'Videos-'+width+'.jpg'),quality:86});
     if(width===390) await sample(page,'videos');
     await page.click('.f3-clips button');
@@ -58,5 +63,5 @@ const extra=`
   after.ref6=after['Storefront-390'];
 `;
 await writeFile(file,tests.replace('  const marker=',extra+'  const marker=')
-  .replace('if(i===0&&!night){','if(i>0&&i<5&&!night&&width===390)await sample(page,"screen"+i); if(i===0&&!night){')
+  .replace('if(i===0&&!night){','if(i>0&&i<8&&!night&&width===390)await sample(page,"screen"+i); if(i===0&&!night){')
   .replaceAll('document.getAnimations().map','document.getAnimations().filter(a=>a.effect.getTiming().iterations!==Infinity).map'));

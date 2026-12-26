@@ -28,7 +28,46 @@ try {
   await page.setViewport({width:390,height:844});
   await page.goto(pathToFileURL(join(folder,'Compare.html')).href);
   await page.evaluate(()=>Promise.all([...document.images].map(img=>img.decode())));
+  // Build compact review sheets from the actual delivered captures.
+  for(const width of [390,1440]){
+    for(const dark of [false,true]){
+      const jpg=await page.evaluate(async (w,night)=>{
+        const grid=document.createElement('canvas');
+        const x=w===390?180:420,y=w===390?390:280,cols=w===390?4:2;
+        grid.width=x*cols;grid.height=y*8/cols;
+        const ctx=grid.getContext('2d');
+        for(const [i,name] of ['Home','Search','Category','Product','Storefront','Saved','Profile','Seller'].entries()){
+          const img=new Image();
+          img.src='Tibu 2.0/'+name+'-'+w+(night?'-dark':'')+'.jpg';
+          await img.decode();
+          ctx.drawImage(img,(i%cols)*x,Math.floor(i/cols)*y,x,y);
+        }
+        return grid.toDataURL('image/jpeg',.74).split(',')[1];
+      },width,dark);
+      for(let i=0;i<jpg.length;i+=6000)process.stdout.write('Frame grid'+width+dark+' '+jpg.slice(i,i+6000)+'\n');
+    }
+  }
   await page.goto(pathToFileURL(join(folder,'Tibu-Motion-Lab.html')).href);
+  const jump=i=>page.select('[aria-label="Choose screen"]',String(i));
+  await jump(5);
+  const saved=()=>page.$eval('.u-grid article',els=>els.map(el=>el.dataset.card));
+  const original=await saved();
+  await page.$eval('.u-grid article',el=>{
+    for(const [type,x] of [['touchstart',170],['touchend',50]]){
+      const touch=new Touch({identifier:1,target:el,clientX:x,clientY:120});
+      el.dispatchEvent(new TouchEvent(type,{bubbles:true,touches:type==='touchstart'?[touch]:[],changedTouches:[touch]}));
+    }
+  });
+  assert.deepEqual(await saved(),original.slice(1));
+  await page.click('.u-toast button');
+  assert.deepEqual(await saved(),original);
+  await jump(1);
+  await page.click('.u-grid article:first-child .u-heart');
+  await page.click('.u-grid article:nth-child(2) .u-heart');
+  assert.equal((await page.$('.u-toast')).length,2);
+  await page.click('.u-toast button');
+  await page.click('.u-toast button');
+  await jump(0);
   await page.click('[aria-label="Compare"]');
   await page.click('.f31-compare summary');
   for(let i=1;i<=10;i++){

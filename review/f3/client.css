@@ -277,3 +277,19 @@
 .up[data-quiet=false] .u-sheet [role=alert]{animation:up-image var(--fast)}
 .up .u-sheet button[aria-busy=true]{transform:scaleX(.97);opacity:1}
 .up .u-sheet [type=submit]{transition:transform var(--standard),opacity var(--fast)}
+
+.up .f3-category .tile32{display:grid;place-items:center;border-radius:16px;width:clamp(56px,16cqw,76px);aspect-ratio:1}
+.up .f3-category button[aria-pressed=true] .tile32{background:#5a2348;box-shadow:0 2px 6px #5a234840}
+.up .f3-category button[aria-pressed=true] .tile32 img{width:72%;padding:0;border-radius:50%;box-shadow:none}
+.up .f3-clips .u-photo[data-upload=true] img{object-fit:cover}
+.up .u-app[data-page="4"] .u-local{padding-block:4px}
+@container(max-width:1023px){
+.up .u-app[data-page="4"] .u-head{top:-6px}
+.up .u-app[data-page="4"] .f3-sticky{top:58px}
+}
+@media(max-height:500px){.up .u-app[data-page="4"] .f3-sticky{top:0}}
+.up .u-app[data-page="4"] .f3-sticky button{font-weight:700}
+.up .f31-promo h2{color:var(--brand)}
+.up .f31-shops .u-between{min-height:44px}
+.up .f31-shops h2{line-height:1.35}
+.up .u-live:empty{display:none}

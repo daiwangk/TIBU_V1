@@ -56,7 +56,7 @@ export default function Discovery({ui}) {
           const el=e.currentTarget,rail=el.parentElement;
           rail.scrollTo({left:rail.scrollLeft+el.getBoundingClientRect().left-rail.getBoundingClientRect().left-(rail.clientWidth-el.offsetWidth)/2,behavior:ui.quiet?'instant':'smooth'});
           patch({category:i,q:'',kind:''});
-        }}><img src={art[i]} alt=""/>{label}</button>)}</div>
+        }}><span className="tile32"><img src={art[i]} alt=""/></span>{label}</button>)}</div>
       <div className="f3-banner"><div><h1>{category===0?<>Sweet <em>Discoveries</em></>:labels[category]}</h1><p>{taglines[categories[category]]}</p></div>
         <div>{items.filter(p=>p.category===category).slice(0,3).map(p=><Photo key={p.id} item={p} eager/>)}</div></div>
       <div className="f3-types">{['',...new Set(items.filter(p=>p.category===category).map(p=>p.name.split(' ').at(-1)))].map(k=>
