@@ -9,6 +9,8 @@ const [, , tools, folder, previous]=process.argv;
 const audit=createRequire(createRequire(resolve(tools,'package.json')).resolve('lighthouse'));
 const {launch}=await import(pathToFileURL(audit.resolve('chrome-launcher')));
 const {connect}=await import(pathToFileURL(audit.resolve('puppeteer-core')));
+const complete=await readFile(join(folder,'Tibu-Motion-Lab.html'),'utf8');
+await writeFile(join(folder,'Tibu-F3.3.html'),complete.replace(/<title>.*?<\/title>/,'<title>TIBU F3.3</title>'));
 const before=join(folder,'F3.2');
 await cp(join(previous,'Tibu 2.0'),before,{recursive:true});
 const files=(await readdir(before)).filter(n=>n.endsWith('.jpg')).sort();

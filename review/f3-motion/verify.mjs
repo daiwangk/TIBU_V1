@@ -22,7 +22,7 @@ try{
   page.on('console',m=>{if(m.type()==='error')process.stdout.write('Console '+m.text().slice(0,200)+'\n');});
   const choose=async i=>{await page.select('.s-studio select',String(i));await page.evaluate(()=>document.querySelector('.s-studio').scrollTop=0);};
   const photo=async name=>{
-    await page.evaluate(()=>document.fonts.ready);
+    await page.evaluate(async()=>{await document.fonts.ready;await Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{})));});
     const img=await page.screenshot({path:join(folder,name+'.jpg'),type:'jpeg',quality:84});
     if(['Study10-390','Study26-390','Study1-1440'].includes(name)){
       const b=img.toString('base64');
@@ -35,7 +35,7 @@ try{
     await page.waitForSelector('.s-studio select');
     for(const [i,id] of [1,6,9,10,11,26,27,28,29,30,31,32,33,34,35,36,37,38].entries()){
       await choose(i);
-      assert.equal(await page.$$eval('.s-panes section',els=>els.length),i<6?2:1);
+      assert.equal(await page.$$eval('.s-panes > section',els=>els.length),i<6?2:1,'comparison panes '+id);
       const overflow=await page.$eval('.s-studio',el=>el.scrollWidth-el.clientWidth);
       assert(overflow<2,'horizontal overflow '+width+' study '+id+' by '+overflow);
       if([390,1440].includes(width)&&i<6)await photo('Study'+id+'-'+width);
@@ -90,7 +90,7 @@ try{
   await tap('.u-toast button');
   await tap('.u-grid .u-card');
   await page.waitForSelector('[data-hero]');
-  await page.goBack({timeout:4000});
+  await page.evaluate(()=>history.back());
   await page.waitForSelector('.u-grid .u-card');
   assert.deepEqual(errors,[]);
   process.stdout.write('PASS mobile touch, progress retry, liquid reversal, pinch, keyboard zoom, reduced motion, Undo and browser Back\n');

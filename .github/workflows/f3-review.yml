@@ -43,7 +43,7 @@ jobs:
           cp previous/review/f3/*.{jsx,css} src/pages/dev/motion/upgrade/
           node previous/review/f3/prepare.mjs
           node scripts/build-motion-review.mjs "$RUNNER_TEMP/before"
-          node scripts/verify-motion-lab.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/before" > "$RUNNER_TEMP/baseline.log"
+          cp -r src/pages/dev/motion "$RUNNER_TEMP/before-source"
           cp -r frozen/src/pages/dev/motion/. src/pages/dev/motion/
           cp review/f3/*.{jsx,css} src/pages/dev/motion/upgrade/
           cp review/f3-motion/*.{jsx,css,js} src/pages/dev/motion/upgrade/
@@ -51,6 +51,10 @@ jobs:
           node scripts/build-motion-review.mjs "$RUNNER_TEMP/review"
           cp review/f3-motion/MOTION.md "$RUNNER_TEMP/review/"
           node review/f3-motion/verify.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/review"
+          cp -r src/pages/dev/motion "$RUNNER_TEMP/after-source"
+          cp -r "$RUNNER_TEMP/before-source/." src/pages/dev/motion/
+          node scripts/verify-motion-lab.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/before" > "$RUNNER_TEMP/baseline.log"
+          cp -r "$RUNNER_TEMP/after-source/." src/pages/dev/motion/
           node scripts/verify-motion-lab.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/review"
           node review/f3-motion/capture.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/review" "$RUNNER_TEMP/before"
       - uses: actions/upload-artifact@v4
