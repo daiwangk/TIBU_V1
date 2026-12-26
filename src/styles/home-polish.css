@@ -1,20 +1,7 @@
 @import "./editorial-cards.css";
 
-.app-shell:has(.home-page) { background: var(--color-editorial-cream); }
+.app-shell:has(.home-page) { background: var(--color-bg); }
 .app-shell:has(.home-page) .location-pill { background: var(--color-editorial-blush); }
-
-.home-new-products {
-  background: radial-gradient(ellipse 90% 65% at 55% 50%, var(--color-editorial-blush), transparent);
-}
-.home-new-products .section-header .section-heading::after {
-  content: '';
-  display: block;
-  width: calc(var(--spacing) * 6);
-  height: 3px;
-  margin-block-start: var(--spacing);
-  border-radius: var(--radius-editorial-pill);
-  background: var(--color-editorial-coral);
-}
 
 .category-tile:focus-visible { outline: 2px solid var(--color-editorial-plum); outline-offset: -2px; }
 @media (hover: hover) and (pointer: fine) {

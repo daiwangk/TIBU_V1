@@ -63,7 +63,7 @@ export default function ImageGallery({ images, name = 'Product', className = '',
           className="gallery-track flex h-full snap-x snap-mandatory overflow-x-auto rounded-card no-scrollbar focus-visible:ring-2 focus-visible:ring-primary"
         >
           {images.map((image, i) => (
-            <div key={`${image.id ?? image.url}-${i}`} className="relative aspect-square w-full shrink-0 snap-start">
+            <div key={`${image.id ?? image.url}-${i}`} data-current={i === current} className="relative aspect-square w-full shrink-0 snap-start">
               <ImagePlaceholder
                 src={image.url}
                 alt={image.alt || `${name} — image ${i + 1}`}

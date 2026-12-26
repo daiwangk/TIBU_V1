@@ -20,7 +20,7 @@ export default function VideosTab({ videos }) {
   }
 
   return (
-    <div className="grid grid-cols-2 gap-3 pt-4 pb-8">
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 pt-4 pb-8">
       {videos.map((v) => (
         <ReelEmbed key={v.id} video={v} />
       ))}

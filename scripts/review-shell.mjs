@@ -29,6 +29,7 @@ const fixtures = {
         if (!product) throw Error('Missing local listing ' + id);
         const shop = businesses.find(b => b.id === product.businessId);
         shop.logoUrl = url;
+        shop.bannerUrl = url;
         if (index === 0) product.description = 'Strawberry sponge layered with whipped cream and fresh berries.';
         Object.assign(product, { imageUrl: url, images: [{ id, url, position: 0 }], name, price,
           createdAt: new Date(BASE_DATE + (4 - index) * 60000).toISOString() });
@@ -114,6 +115,12 @@ try {
       await page.waitForSelector('footer.detail-contact', { visible: true });
       await page.waitForNetworkIdle();
       await shot('detail-' + width);
+      if (variant === 'marketplace') {
+        await open('/category/desserts', '.category-banner h1');
+        await shot('category-' + width);
+        await open('/b/berry-bakes', '.business-info');
+        await shot('shop-' + width);
+      }
     }
     if (name === 'F2') {
       await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });

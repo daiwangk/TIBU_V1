@@ -1,4 +1,4 @@
-import { PackageOpen } from 'lucide-react';
+import { Store } from 'lucide-react';
 import ProductCard from '../../components/ProductCard';
 import SaveButton from '../../components/SaveButton';
 import { useProductSearch } from '../../queries/catalog';
@@ -21,7 +21,7 @@ export default function NewProductsSection() {
       skeleton={<ProductRowSkeleton />}
       errorMessage="We couldn't load new products."
       empty={{
-        icon: <PackageOpen size={28} strokeWidth={1.75} aria-hidden="true" />,
+        icon: <Store size={28} strokeWidth={1.75} aria-hidden="true" />,
         title: 'No new products yet',
       }}
       renderItem={(p) => (

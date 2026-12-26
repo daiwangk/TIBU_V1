@@ -1,3 +1,5 @@
+import DistanceScope from '../../components/DistanceScope';
+import { distanceScope } from '../../lib/distanceScope';
 import { useState, useEffect, useMemo, useId } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import useAppBack from '../../lib/useAppBack';
@@ -31,8 +33,9 @@ export default function SearchPage() {
   const price = searchParams.get('price') || '';
   const { price: searchPrice = '', minPrice, maxPrice } = parsePriceRange(tab === 'products' ? price : '');
   const readyBy = marketplaceQuotes && tab === 'products' ? validReadyBy(searchParams.get('readyBy') ?? '') : '';
-  const cityWide = searchParams.get('scope') === 'city';
-  useSearchLocationScope(origin, cityWide, setSearchParams);
+  const scope = distanceScope(searchParams.get('scope'), origin);
+  const cityWide = scope.radiusKm === null;
+  useSearchLocationScope(origin, searchParams.has('scope'), setSearchParams);
   const [localQ, setLocalQ] = useState(q);
   const [prevQ, setPrevQ] = useState(q);
   const [pushedQ, setPushedQ] = useState(q);
@@ -44,7 +47,6 @@ export default function SearchPage() {
       setLocalQ(q);
     }
   }
-
   useEffect(() => {
     const handler = setTimeout(() => {
       const typed = localQ.trim();
@@ -58,7 +60,6 @@ export default function SearchPage() {
     }, 300);
     return () => clearTimeout(handler);
   }, [localQ, q, searchParams, setSearchParams]);
-
   const validSort = useMemo(() => {
     if (!sortParam) return undefined;
     if (sortParam === 'distance' && !origin) return undefined;
@@ -67,36 +68,31 @@ export default function SearchPage() {
       : ['distance', 'newest', 'price_asc', 'price_desc'];
     return allowed.includes(sortParam) ? sortParam : undefined;
   }, [sortParam, origin, tab]);
-
   const productSort = tab === 'products' ? validSort : undefined;
   const businessSort = tab === 'businesses' ? validSort : undefined;
-
   const browsingTab = requestedTab === 'products' || requestedTab === 'businesses';
-  const isSearching = !!(q || category || availableToday || validSort || searchPrice || readyBy || cityWide || browsingTab);
+  const isSearching = !!(q || category || availableToday || validSort || searchPrice || readyBy || scope.radiusKm !== undefined || browsingTab);
   const productSearch = useInfiniteProductSearch({
     q: q || undefined,
     category: category || undefined,
     availableToday,
-    ...(cityWide ? { radiusKm: null } : {}),
+    ...scope,
     ...(readyBy ? { readyBy } : {}),
     ...(productSort ? { sort: productSort } : {}),
     ...(minPrice !== undefined ? { minPrice } : {}),
     ...(maxPrice !== undefined ? { maxPrice } : {}),
     limit: 20
   }, { enabled: isSearching });
-
   const businessSearch = useInfiniteBusinessSearch({
     q: q || undefined,
     category: category || undefined,
     availableToday,
-    ...(cityWide ? { radiusKm: null } : {}),
+    ...scope,
     ...(businessSort ? { sort: businessSort } : {}),
     limit: 20
   }, { enabled: isSearching });
-
   const query = tab === 'products' ? productSearch : businessSearch;
   const autoFocus = useSearchReturn(isSearching);
-
   function saveRecent(text) {
     const term = text.trim();
     if (term.length < 2) return;
@@ -105,27 +101,22 @@ export default function SearchPage() {
     filtered.unshift(term);
     writeJSON(STORAGE_KEY, filtered.slice(0, 8));
   }
-
   function handleTabChange(newTab) {
     if (newTab === tab) return;
     const next = new URLSearchParams(searchParams);
     next.set('tab', newTab);
-
     const currentSort = next.get('sort');
     if (newTab === 'businesses' && (currentSort === 'price_asc' || currentSort === 'price_desc')) {
       next.delete('sort');
     } else if (newTab === 'products' && currentSort === 'rating') {
       next.delete('sort');
     }
-
     if (newTab === 'businesses') {
       next.delete('price');
       next.delete('readyBy');
     }
-
     setSearchParams(next, { replace: true });
   }
-
   function handleFilterChange(filters) {
     const next = new URLSearchParams(searchParams);
     if (filters.category) next.set('cat', filters.category); else next.delete('cat');
@@ -135,7 +126,6 @@ export default function SearchPage() {
     if (marketplaceQuotes && filters.readyBy && tab === 'products') next.set('readyBy', filters.readyBy); else next.delete('readyBy');
     setSearchParams(next, { replace: true });
   }
-
   function handleResetFilters() {
     const next = new URLSearchParams(searchParams);
     next.delete('cat');
@@ -146,19 +136,16 @@ export default function SearchPage() {
     next.delete('readyBy');
     setSearchParams(next, { replace: true });
   }
-
   function updateParam(param, value) {
     const next = new URLSearchParams(searchParams);
     if (value) next.set(param, value); else next.delete(param);
     setSearchParams(next, { replace: true });
   }
-
   function handleClearQuery() {
     setLocalQ('');
     setPushedQ('');
     updateParam('q');
   }
-
   function handleSearchInputSelect(selectedQ) {
     setLocalQ(selectedQ);
     setPushedQ(selectedQ);
@@ -166,23 +153,19 @@ export default function SearchPage() {
     if (selectedQ) next.set('q', selectedQ); else next.delete('q');
     setSearchParams(next, { replace: true });
   }
-
   let filterCount = 0;
   if (category) filterCount++;
   if (availableToday) filterCount++;
   if (validSort) filterCount++;
   if (searchPrice) filterCount++;
-  if (cityWide) filterCount++;
+  if (scope.radiusKm !== undefined) filterCount++;
   if (readyBy) filterCount++;
-
   const items = useMemo(() => query.data?.pages.flat() || [], [query.data]);
-
   function getCountLabel(query) {
     if (query.isPending || query.isError) return '';
     const arr = query.data?.pages.flat() || [];
     return query.hasNextPage ? ` (${arr.length}+)` : ` (${arr.length})`;
   }
-
   return (
     <main className="marketplace-search flex flex-col min-h-screen pb-4">
       <style href="tibu-search-marketplace" precedence="default">{marketplaceStyles}</style>
@@ -215,7 +198,7 @@ export default function SearchPage() {
           ],
         } : undefined}
       />
-
+      <DistanceScope />
       <div className="flex-1 flex flex-col" {...(isSearching ? {
         role: 'tabpanel', id: `${tabsId}-panel-${tab}`, 'aria-labelledby': `${tabsId}-tab-${tab}`, tabIndex: 0,
       } : {})}>
@@ -235,7 +218,6 @@ export default function SearchPage() {
           />
         )}
       </div>
-
       <SearchFiltersSheet
         open={filtersOpen}
         onClose={() => setFiltersOpen(false)}

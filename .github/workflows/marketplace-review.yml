@@ -37,7 +37,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/lh"
           echo '{"private":true,"overrides":{"@sentry/node":"11.28.0"}}' > "$RUNNER_TEMP/lh/package.json"
           npm install --prefix "$RUNNER_TEMP/lh" --ignore-scripts --no-audit --no-fund lighthouse@13.6.0
-      - run: REVIEW_FRAMES=1 node scripts/review-shell.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/review"
+      - run: REVIEW_FRAMES=1 node scripts/review-shell.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/review" marketplace
       - uses: actions/upload-artifact@v4
         if: always()
         with:

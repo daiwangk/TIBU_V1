@@ -77,13 +77,7 @@
 .card-media-inner { position: absolute; inset: 0; aspect-ratio: auto; }
 
 .catalog-card { position: relative; }
-.catalog-price {
-  width: fit-content;
-  padding: calc(var(--spacing) * .75) calc(var(--spacing) * 2);
-  border-radius: var(--radius-editorial-pill);
-  background: var(--color-editorial-coral);
-  color: var(--color-ink);
-}
+.catalog-price { width:fit-content; color:var(--color-primary); }
 .catalog-save { position: absolute; inset: calc(var(--spacing) * 2) calc(var(--spacing) * 2) auto auto; }
 
 .catalog-card :is(.product-link,.business-link) { border-radius: var(--radius-field); box-shadow: var(--shadow-collection); }
@@ -109,3 +103,25 @@
   .home-page .category-disc { box-shadow:none; flex:none; }
   .home-page .business-logo,.home-page .business-logo-skeleton { aspect-ratio:1.8; }
 }
+
+.home-page .home-categories, .home-page.home-page > .home-new-products { margin-block-start: .25rem; }
+.home-page.home-page > .home-new-products { padding-block-start: 0; }
+.home-page .home-section { gap:0; }
+.home-page .home-row .product-card-copy { padding: .5rem .625rem; }
+.home-page .home-intro { padding-block-start:0; }
+.home-page .home-categories .category-tile,.home-page .home-categories .category-tile-skeleton { padding-block:0; gap: .25rem; }
+.app-shell:has(.home-page) .shell-header > .header-search { margin-block: .25rem; }
+.app-shell .search-input { border-radius:var(--radius-field); }
+@media(width < 48rem){
+  .home-page .hero-copy { padding:.875rem; gap:.375rem; }
+  .home-page .hero-description { font-size:.875rem; }
+  .home-page .hero-action { font-size:.8125rem; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .save-button[aria-pressed="true"]:focus svg { animation:heart-fill var(--motion-standard) var(--ease-ui); }
+  .save-button[aria-pressed="false"]:focus svg { animation:heart-release var(--motion-standard) var(--ease-ui); }
+  .catalog-card img { animation:listing-in var(--motion-fast) var(--ease-ui); }
+}
+@keyframes heart-fill { 0% {transform:scale(.85,1.1)} 48% {transform:scale(1.16,.9)} 78% {transform:scale(.98,1.08)} }
+@keyframes heart-release { from {transform:scale(1.06)} 52% {transform:scale(.84,.96)} }
+@keyframes listing-in { from {opacity:.78} }

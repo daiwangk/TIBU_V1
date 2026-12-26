@@ -60,7 +60,7 @@ export default function SearchResults({ tab, query, items, q, filterCount, onRes
         if (event.target instanceof Element && event.target.closest('a')) onOpenResult();
       }}
     >
-      <p className="results-count">{items.length} {items.length === 1 ? 'result' : 'results'}{query.hasNextPage ? ' shown' : ''}</p>
+      <p className="results-count"><span key={items.length}>{items.length}</span> {items.length === 1 ? 'result' : 'results'}{query.hasNextPage ? ' shown' : ''}</p>
       {tab === 'products' ? (
         <div className="discovery-products">
           {items.map((item) => (
