@@ -45,8 +45,10 @@ try {
     const { connect } = await import('./measure-lighthouse.mjs');
     const browser = await connect({browserURL:'http://127.0.0.1:'+chrome.port});
     const page = await browser.newPage();
+    page.on('pageerror', err=>process.stdout.write('Page error '+err.message+'\n'));
+    page.on('request',req=>process.stdout.write('Requested '+req.url().slice(0,95)+'\n'));
     await page.goto('http://127.0.0.1:'+servers.get('optimized').address().port);
-    await page.waitForSelector('.hero-market img');
+    await page.waitForSelector('.home-row .product-link',{timeout:7000});
     process.stdout.write('Codec '+JSON.stringify(await page.evaluate(async()=>{
       const img=document.querySelector('.hero-market img');
       const results=[];

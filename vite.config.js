@@ -102,6 +102,18 @@ export default defineConfig({
             priority: 100,
             includeDependenciesRecursively: false,
           }, {
+            // The bootstrap and dynamically selected service both use Vite's
+            // preload helper. Neither may depend on the other's initialization.
+            name: 'module-loader',
+            test: /(?:preload-helper|modulepreload-polyfill|rolldown-runtime)/,
+            priority: 110,
+            includeDependenciesRecursively: false,
+          }, {
+            name: 'react-runtime',
+            test: /node_modules[\\/](?:react|react-dom|scheduler|zustand)[\\/]/,
+            priority: 100,
+            includeDependenciesRecursively: false,
+          }, {
             // Only fold static dependencies of the entry. Dynamic routes stay split.
             name: 'entry-static',
             test: /[\\/]src[\\/]main\.jsx$/,

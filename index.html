@@ -16,6 +16,23 @@
     </template>
     <script>if(location.pathname==='/')document.head.append(document.currentScript.previousElementSibling.content)</script>
     <style data-home-geometry>
+.home-start-header {
+  height: 8rem;
+  padding: 1rem var(--spacing-screen) 0;
+}
+.home-start-header::after {
+  content: "";
+  display:block;
+  margin-top: 1.75rem;
+  height: 3rem;
+  background: var(--color-surface);
+  border-radius: var(--radius-field);
+  box-shadow: var(--shadow-editorial-sm);
+}
+@media (width >= 64rem) {
+  .home-start-header { height: var(--spacing-desktop-header); }
+  .home-start-header::after { display:none; }
+}
 /* Reserve the Home layout before its route stylesheet arrives. */
 .home-section { display: flex; min-width: 0; flex-direction: column; gap: 0; }
 .home-section .section-heading { font-size: var(--text-section-title); }
@@ -326,6 +343,29 @@ html [data-sonner-toaster][data-y-position="top"] {
   </head>
   <body>
     <div id="root"></div>
+    <!-- This fragment is inert on deep links. Home can display its real editorial
+         content and follow the native browse link while the app downloads. -->
+    <template id="home-start">
+      <div class="app-shell">
+        <div class="shell-body">
+          <div class="home-start-header" aria-hidden="true"><span class="wordmark-name">TIBU</span></div>
+          <main class="home-page">
+            <section class="home-hero">
+              <div class="hero-copy">
+                <h1>Find your local favourites</h1>
+                <p class="hero-description">Discover small shops and makers near you.</p>
+                <a class="hero-action self-start" id="first-browse" href="/search?tab=products">Browse products</a>
+              </div>
+              <picture class="hero-market">
+                <source media="(width >= 768px)" srcset="/src/assets/market-768.webp" />
+                <img src="/src/assets/market-320.webp" width="320" height="320" alt="" fetchpriority="high" />
+              </picture>
+            </section>
+          </main>
+        </div>
+      </div>
+    </template>
+    <script>if(location.pathname==='/')document.getElementById('root').append(document.getElementById('home-start').content)</script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
