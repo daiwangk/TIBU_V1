@@ -1,0 +1,26 @@
+import { readFile, writeFile } from 'node:fs/promises';
+const file='src/pages/dev/motion/upgrade/review/inspect.mjs';
+const tests=await readFile(file,'utf8');
+const extra=`
+  for(const width of [390,1440]){
+    await page.setViewport({width,height:width===390?844:960});
+    await jump('intro');
+    for(let i=0;i<4;i++){
+      await ready();
+      await page.screenshot({path:join(path,'Welcome-'+i+'-'+width+'.jpg'),quality:86});
+      if(width===390)await sample(page,'intro'+i);
+      await page.click(i===0?'.f3-mark':'.f3-slide .u-primary');
+    }
+    await jump(4);
+    await page.click('[role=tab]:nth-of-type(2)');
+    await page.waitForSelector('.f3-clips');
+    await ready();
+    await page.screenshot({path:join(path,'Videos-'+width+'.jpg'),quality:86});
+    await page.click('.f3-clips button');
+    assert(await page.$('.f3-clips button[aria-pressed=true]'));
+    await jump(0);
+  }
+`;
+await writeFile(file,tests.replace('  const marker=',extra+'  const marker=')
+  .replace('if(i===0&&!night){','if(i>0&&i<5&&!night&&width===390)await sample(page,"screen"+i); if(i===0&&!night){')
+  .replaceAll('document.getAnimations().map','document.getAnimations().filter(a=>a.effect.getTiming().iterations!==Infinity).map'));
