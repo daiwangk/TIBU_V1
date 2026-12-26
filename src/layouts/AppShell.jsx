@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import Spinner from '../components/ui/Spinner';
 import { useUnreadCounts } from '../queries/notifications';
 import { useAuthStore } from '../stores/auth.js';
+import useShellHistory from './useShellHistory';
 import BottomNav from './BottomNav';
 import DesktopHeader from './DesktopHeader';
 import { isBottomNavHidden } from './navVisibility';
@@ -19,6 +20,32 @@ function watchDesktop(change) {
   return () => desktopQuery.removeEventListener('change', change);
 }
 
+// Some phone keyboards resize the visual viewport only. No scroll polling.
+function watchKeyboard() {
+  const viewport = window.visualViewport;
+  if (!viewport) return;
+  const root = document.documentElement;
+  function resize() {
+    const field = document.activeElement;
+    const typing = field?.matches('input, textarea, [contenteditable="true"]');
+    const open = !!typing && viewport.scale === 1 && innerHeight - viewport.height > 96;
+    root.toggleAttribute('data-keyboard', open);
+    if (open && !field.closest('dialog')) {
+      const box = field.getBoundingClientRect();
+      if (box.bottom > viewport.offsetTop + viewport.height || box.top < viewport.offsetTop) {
+        field.scrollIntoView({ block: 'center', behavior: 'instant' });
+      }
+    }
+  }
+  viewport.addEventListener('resize', resize);
+  document.addEventListener('focusin', resize);
+  return () => {
+    viewport.removeEventListener('resize', resize);
+    document.removeEventListener('focusin', resize);
+    root.removeAttribute('data-keyboard');
+  };
+}
+
 // Chromium can leave keyboard focus behind a sticky row when it considers the
 // target inside the viewport. Clear the actual visible header stack.
 function clearStickyHeaders(target) {
@@ -28,8 +55,14 @@ function clearStickyHeaders(target) {
     const { top, bottom: edge } = header.getBoundingClientRect();
     if (top <= bottom + 1) bottom = Math.max(bottom, edge);
   }
-  const top = target.getBoundingClientRect().top;
-  if (top < bottom) window.scrollBy(0, top - bottom - 8);
+  const notice = document.querySelector('[data-sonner-toast][data-front="true"]');
+  if (notice) bottom = Math.max(bottom, notice.getBoundingClientRect().bottom);
+  const rect = target.getBoundingClientRect();
+  const bar = document.querySelector('.bottom-nav, .detail-contact');
+  const end = bar && getComputedStyle(bar).position === 'sticky'
+    ? bar.getBoundingClientRect().top : innerHeight;
+  if (rect.top < bottom) window.scrollBy(0, rect.top - bottom - 8);
+  else if (rect.bottom > end && rect.height < end - bottom) window.scrollBy(0, rect.bottom - end + 8);
 }
 
 function RouteContent() {
@@ -59,17 +92,20 @@ function RouteContent() {
 
 export default function AppShell() {
   const { pathname } = useLocation();
+  const action = useNavigationType();
   const desktop = useSyncExternalStore(watchDesktop, isDesktop);
   const sessionVersion = useAuthStore((state) => state.sessionVersion);
   const { data: unread } = useUnreadCounts();
+  const search = useShellHistory(sessionVersion);
+  useEffect(watchKeyboard, []);
   useShellTitle(pathname);
 
   return (
     <div className="app-shell">
       {DiscoveryUpdates && <Suspense fallback={null}><DiscoveryUpdates /></Suspense>}
       <a href="#main-content" className="skip-link">Skip to content</a>
-      {(desktop || pathname === '/') && <DesktopHeader key={sessionVersion} desktop={desktop} unread={unread} />}
-      <div className="shell-body">
+      {(desktop || pathname === '/') && <DesktopHeader key={sessionVersion} resume={search} desktop={desktop} unread={unread} />}
+      <div className="shell-body" data-return={action === 'POP' ? '' : undefined}>
         <div
           id="main-content"
           tabIndex={-1}
@@ -85,7 +121,7 @@ export default function AppShell() {
             <RouteContent />
           </Suspense>
         </div>
-        {!desktop && !isBottomNavHidden(pathname) && <BottomNav key={sessionVersion} hasEnquiryUnread={Boolean(unread?.enquiries)} />}
+        {!desktop && !isBottomNavHidden(pathname) && <BottomNav key={sessionVersion} search={search} hasEnquiryUnread={Boolean(unread?.enquiries)} />}
       </div>
     </div>
   );

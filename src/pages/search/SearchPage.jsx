@@ -9,7 +9,7 @@ import ReadyByPicker from './ReadyByPicker.jsx';
 import SearchRefinements from './SearchRefinements';
 import useSearchReturn from './useSearchReturn';
 import useSearchLocationScope from './useSearchLocationScope.js';
-import marketplaceStyles from '../../styles/marketplace.css?inline';
+import marketplaceStyles from '../../styles/search-shell.css?inline';
 import SearchResults from './SearchResults';
 import SearchFiltersSheet from './SearchFiltersSheet';
 import RecentSearches from './RecentSearches';
@@ -95,7 +95,7 @@ export default function SearchPage() {
   }, { enabled: isSearching });
 
   const query = tab === 'products' ? productSearch : businessSearch;
-  const { remember, returning } = useSearchReturn(query.isSuccess);
+  const autoFocus = useSearchReturn(isSearching);
 
   function saveRecent(text) {
     const term = text.trim();
@@ -194,7 +194,7 @@ export default function SearchPage() {
           if (localQ.trim() !== q) handleSearchInputSelect(localQ.trim());
         }}
         onClear={handleClearQuery}
-        autoFocus={!returning && !isSearching}
+        autoFocus={autoFocus}
         readyPicker={marketplaceQuotes && tab === 'products' && <ReadyByPicker date={readyBy} onChange={(date) => updateParam('readyBy', date)} />}
         refinements={filterCount > 0 && (
           <SearchRefinements
@@ -231,7 +231,7 @@ export default function SearchPage() {
             onResetFilters={handleResetFilters}
             onBrowseAllAreas={origin && !cityWide ? () => updateParam('scope', 'city') : undefined}
             onClearQuery={handleClearQuery}
-            onOpenResult={() => { remember(); saveRecent(q); }}
+            onOpenResult={() => saveRecent(q)}
           />
         )}
       </div>

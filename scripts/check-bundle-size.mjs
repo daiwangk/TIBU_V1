@@ -8,7 +8,7 @@ import { build } from 'vite';
 // Ratchet this down when a PR reduces the production initial JS.
 const checkout = resolve(process.argv[2] ?? '.');
 const measureOnly = process.argv[3] === '--measure-only';
-const maxInitialBytes = 220_748;
+const maxInitialBytes = 218_442;
 
 // Exercise the production adapter with deterministic placeholders. This build
 // writes to a temporary directory and is never served or deployed.

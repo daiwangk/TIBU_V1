@@ -1,0 +1,29 @@
+@import "./marketplace.css";
+
+/* The wide toolbar already supplies the location picker. */
+@media (width >= 64rem) {
+  .search-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 32%);
+    align-items: center;
+    column-gap: 2rem;
+  }
+  .search-toolbar > :first-child { min-width: 0; }
+  .search-toolbar > :first-child:not(:has(~ .marketplace-tabs)) { grid-column: 1 / -1; }
+  .search-toolbar .marketplace-tabs { grid-area: 1 / 2; }
+  .search-toolbar .search-scope > .location-trigger,
+  .search-toolbar .search-scope:not(:has(> button:not(.location-trigger))) { display: none; }
+  .search-toolbar > :is(ul, .search-scope) { grid-column: 1 / -1; }
+  .marketplace-search .marketplace-filters { padding-block: 1rem; }
+}
+@media (width < 64rem) {
+  .marketplace-search .search-toolbar { gap: .5rem; }
+  .marketplace-search .search-scope { margin: 0; }
+  .marketplace-search .search-toolbar ul {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-padding-inline: .25rem;
+    padding: .25rem;
+  }
+  .search-toolbar li { flex-shrink: 0; }
+}

@@ -6,7 +6,7 @@
   .product-info { @apply min-w-0 space-y-4 px-screen pt-4; }
   .detail-end { @apply pb-4; }
   .detail-contact {
-    @apply sticky bottom-0 z-20 mt-auto flex flex-col gap-2 border-t border-border bg-surface/95 px-screen pt-3 backdrop-blur-sm;
+    @apply sticky bottom-0 z-20 mt-auto flex flex-col gap-2 px-screen pt-3;
     padding-bottom: calc(--spacing(3) + env(safe-area-inset-bottom, 0px));
   }
   .business-header { @apply border-b border-border bg-surface pb-4; }
@@ -100,6 +100,40 @@
 .business-tabs [role="tablist"]:has([role="tab"]:nth-child(3)[aria-selected="true"])::after { transform: translateX(200%); }
 
 @media (width < 64rem) {
+  /* One track in both loading and loaded states. Keep device padding outside the surface. */
+  .detail-contact.marketplace-contact {
+    --foot: calc(8px + env(safe-area-inset-bottom, 0px));
+    width: min(100% - 26px, 440px);
+    align-self: center;
+    isolation: isolate;
+    flex-flow: row wrap;
+    gap: 5px;
+    padding: 7px 7px calc(7px + var(--foot));
+    box-shadow: none;
+  }
+  .detail-contact::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 var(--foot);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 32px;
+    box-shadow: var(--shadow-editorial-md);
+  }
+  .detail-contact > div:not(.contact-heading) { display: contents; }
+  .detail-contact .ui-action, .detail-contact .ui-skeleton {
+    flex: 1 0 auto;
+    width: auto;
+    min-height: max(48px, 3rem);
+    padding-inline: 9px;
+    gap: 4px;
+  }
+  .detail-contact .ui-action { line-height: 1.2; }
+  .detail-contact .ui-action svg.lucide-message-circle { display: none; }
+  .detail-contact .ui-action[data-tone="secondary"] { border-color: var(--color-discovery-border); }
+  .detail-contact .ui-action[data-tone="secondary"]:active { background: var(--color-lavender); }
+  .detail-contact .ui-skeleton { flex-basis: 25%; }
   .product-detail .detail-media { padding-inline: .75rem; }
   .business-detail .business-header { padding-top: .75rem; }
   .business-detail .business-banner { width: auto; margin-inline: var(--spacing-screen); }

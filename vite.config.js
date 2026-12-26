@@ -75,15 +75,27 @@ export default defineConfig({
       output: {
         codeSplitting: {
           groups: [{
-            // These shared controls already load with the shell. Keep their
-            // small modules together even when lazy routes also import them.
-            name: 'shell-ui',
-            test: /[\\/]src[\\/]components[\\/](?:ui[\\/](?:Dialog|Sheet|IconButton|Button|Spinner)|decor[\\/]Blob)\.jsx$|[\\/]lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/](?:loader-circle|x)\.mjs$/,
+            // The query provider, hooks and cache are shared by every screen.
+            name: 'react-query',
+            test: /node_modules[\\/]@tanstack[\\/](?:query-core|react-query)[\\/]/,
             includeDependenciesRecursively: false,
           }, {
-            // Both helpers are used at startup by the app's query provider.
-            name: 'client-errors',
-            test: /[\\/]src[\\/](?:lib|services)[\\/]errors\.js$/,
+            // Keep only modules already on the shell's static import graph here.
+            // In particular, leave seller, admin and auth forms route-lazy.
+            name: 'services',
+            test: id => /\/src\/(?:services\/(?:index|supabase\/(?:auth|me|details|mappers|selects|catalog|contact|saved|activity|push|notifications|reviews|index))|lib\/(?:storage|siteUrl|format)|stores\/(?:auth|loginGate)|queries\/keys)\.js$/.test(id.replaceAll('\\', '/')),
+            includeDependenciesRecursively: false,
+          }, {
+            // These shared controls already load with the shell. Keep their
+            // small modules and already-used navigation icons together even when lazy routes import them.
+            name: 'shell-ui',
+            test: /[\\/]src[\\/]components[\\/](?:ui[\\/](?:Dialog|Sheet|IconButton|Button|Spinner)|decor[\\/]Blob)\.jsx$|[\\/]lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/](?:loader-circle|x|clock|heart|map-pin|chevron-down|chevron-right|sparkles|eye-off|star)\.mjs$/,
+            includeDependenciesRecursively: false,
+          }, {
+            // The async mock adapter needs both geo and errors. Keep them
+            // independent of the services entry that awaits that adapter.
+            name: 'client-helpers',
+            test: /[\\/]src[\\/](?:lib[\\/](?:geo|errors)|services[\\/]errors)\.js$/,
             includeDependenciesRecursively: false,
           }],
         },

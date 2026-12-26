@@ -126,3 +126,134 @@ jobs:
           path: ${{ runner.temp }}/components
           if-no-files-found: error
           retention-days: 14
+
+  shell-review:
+    if: github.event.pull_request.head.ref == 'frontend/f2-navigation-shell'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: head
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: head/.node-version
+      - name: Build paired offline shells and verify fixture navigation
+        run: |
+          tools="$RUNNER_TEMP/review-tools"
+          mkdir -p "$tools"
+          printf '%s\n' '{"private":true,"overrides":{"@sentry/node":"11.28.0"}}' > "$tools/package.json"
+          npm install --prefix "$tools" --ignore-scripts --no-fund --no-audit lighthouse@13.6.0
+          cp head/scripts/review-shell.mjs base/scripts/
+          for checkout in base head; do
+            (cd "$checkout" && npm ci && node scripts/review-shell.mjs "$tools" "$RUNNER_TEMP/shell-preview" "$checkout")
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tibu-f2-shell
+          path: ${{ runner.temp }}/shell-preview
+          if-no-files-found: error
+          retention-days: 14
+
+  shell-paint-comparison:
+    if: github.event.pull_request.head.ref == 'frontend/f2-navigation-shell'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: head
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 37461726d1a41de087eef8da5cf84c5af212f94f
+          path: original
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: head/.node-version
+      - name: Repeat matched base, original F2 and current head paint measurements
+        run: |
+          tools="$RUNNER_TEMP/review-tools"
+          mkdir -p "$tools"
+          printf '%s\n' '{"private":true,"overrides":{"@sentry/node":"11.28.0"}}' > "$tools/package.json"
+          npm install --prefix "$tools" --ignore-scripts --no-fund --no-audit lighthouse@13.6.0
+          (cd base && npm ci)
+          (cd original && npm ci)
+          (cd head && npm ci)
+          sed '/^const scratch = await mkdtemp/,$d' head/scripts/measure-lighthouse.mjs > head/scripts/probe.mjs
+          cat >> head/scripts/probe.mjs <<'ENDPROBE'
+          const scratch = await mkdtemp(join(tmpdir(), 'shell-'));
+          const runs = [];
+          let chrome;
+          try {
+            for (const [label, checkout] of [['base', baseDirectory], ['original', beforeDirectory], ['final', headDirectory]]) {
+              const dir = join(scratch,label);
+              await buildFixture(checkout,dir);
+              const server=staticServer(dir);
+              await listen(server);
+              runs.push([label,server]);
+            }
+            chrome=await launch({chromeFlags:['--headless=new','--no-sandbox','--disable-background-networking','--disable-dev-shm-usage','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1']});
+            for (const route of ['/','/category/handmade']) {
+              for (let n=0;n<3;n++) {
+                for (const [label,server] of n%2?[...runs].reverse():runs) {
+                  const {data,fcp,observedLcp,lcpNode,requests,lcpPhases}=await navigate(server,chrome,route);
+                  console.log('SAMPLE',route,n,label,Math.round(data[0]),Math.round(fcp),observedLcp,lcpNode,requests.filter(a=>a.file.endsWith('.css')).map(a=>a.bytes).join(','));
+                  if(n===0 && route!=='/') console.log('PHASES',label,JSON.stringify(lcpPhases),JSON.stringify(requests.filter(a=>a.file.includes('CategoryPage')||a.file.endsWith('.css'))));
+                }
+              }
+            }
+          } finally {
+            await chrome?.kill();
+            for(const [,s] of runs)s.close();
+            await rm(scratch,{recursive:true,force:true});
+          }
+          ENDPROBE
+          node head/scripts/probe.mjs "$tools" base head original
+          node head/scripts/check-bundle-size.mjs head --measure-only
+
+  shell-bundle-variants:
+    if: github.event.pull_request.head.ref == 'frontend/f2-navigation-shell'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: head
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 37461726d1a41de087eef8da5cf84c5af212f94f
+          path: original
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: head/.node-version
+      - name: Compare the verified grouping with the preceding F2 startup graph
+        run: |
+          (cd head && npm ci)
+          cp head/vite.config.js "$RUNNER_TEMP/tibu-final-vite.config.js"
+          trap 'cp "$RUNNER_TEMP/tibu-final-vite.config.js" head/vite.config.js' EXIT
+          node head/scripts/check-bundle-size.mjs head
+          cp original/vite.config.js head/vite.config.js
+          node head/scripts/check-bundle-size.mjs head --measure-only

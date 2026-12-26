@@ -141,7 +141,8 @@
 
 .app-dialog-panel {
   @apply flex w-full max-w-dialog flex-col rounded-t-card-lg bg-surface outline-none md:rounded-card-lg;
-  max-height: calc(100% - var(--spacing-screen));
+  max-height: calc(100% - max(var(--spacing-screen), env(safe-area-inset-top)));
+  max-width: min(var(--container-dialog), 100% - env(safe-area-inset-left) - env(safe-area-inset-right));
   padding-bottom: env(safe-area-inset-bottom);
   box-shadow: var(--shadow-editorial-lg);
   color: var(--color-body);
@@ -165,20 +166,25 @@
 @supports (transition-behavior: allow-discrete) and (overlay: auto) {
   @media (prefers-reduced-motion: no-preference) {
     .app-dialog {
-      --dialog-entry: translateY(var(--spacing-screen));
+      --dialog-entry: translate(var(--drift, 0), var(--spacing-screen));
       opacity: 0;
       transition: opacity var(--motion-standard) var(--ease-ui),
         display var(--motion-standard) allow-discrete,
         overlay var(--motion-standard) allow-discrete;
     }
 
+    .app-dialog[data-origin="left"] { --pivot: left; --drift: -4px; }
+    .app-dialog[data-origin="right"] { --pivot: right; --drift: 4px; }
+    .app-dialog[data-edge="top"] { --edge: top; }
+    .app-dialog[data-edge="bottom"] { --edge: bottom; }
     @media (width >= theme(--breakpoint-md)) {
       .app-dialog {
-        --dialog-entry: scale(0.98);
+        --dialog-entry: scale(.965);
       }
     }
 
     .app-dialog-panel {
+      transform-origin: var(--pivot, center) var(--edge, center);
       transform: var(--dialog-entry);
       transition: transform var(--motion-standard) var(--ease-ui);
     }
