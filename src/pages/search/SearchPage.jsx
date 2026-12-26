@@ -9,7 +9,7 @@ import ReadyByPicker from './ReadyByPicker.jsx';
 import SearchRefinements from './SearchRefinements';
 import useSearchReturn from './useSearchReturn';
 import useSearchLocationScope from './useSearchLocationScope.js';
-import marketplaceStyles from '../../styles/marketplace.css?inline';
+import marketplaceStyles from '../../styles/search-shell.css?inline';
 import SearchResults from './SearchResults';
 import SearchFiltersSheet from './SearchFiltersSheet';
 import RecentSearches from './RecentSearches';

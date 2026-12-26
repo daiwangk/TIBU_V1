@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bell, Clock, Heart, User } from 'lucide-react';
+import { Bell, Heart, Search, User } from 'lucide-react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import Logo from '../components/brand/Logo';
 import Tagline from '../components/brand/Tagline';
@@ -61,7 +61,7 @@ export default function DesktopHeader({ desktop, unread, resume }) {
       />
       {desktop && previous && (
         <Link hidden={dismissed} className="search-history control-focus" to={'/search' + previous} state={{ resume: resume.key }}>
-          <Clock size={18} aria-hidden="true" />
+          <Search size={18} aria-hidden="true" />
           <span className="truncate">{previousQuery || 'Search'}</span>
         </Link>
       )}
