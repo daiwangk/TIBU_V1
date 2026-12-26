@@ -1,8 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { lazy, Suspense, useLayoutEffect, useEffect, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 import { useReducedMotion } from '../lib/useReducedMotion';
 import IconButton from './ui/IconButton';
 import ImagePlaceholder from './ui/ImagePlaceholder';
+
+import Dialog from './ui/Dialog';
+import { connectPhoto, setSurround } from '../lib/photoTransition';
+
+const ProductPhotoViewer = lazy(() => import('./ProductPhotoViewer'));
 
 /** Full-width scroll-snap slides with keyboard navigation and labelled thumbnails. */
 export default function ImageGallery({ images, name = 'Product', className = '', imageFallback }) {
@@ -12,6 +17,9 @@ export default function ImageGallery({ images, name = 'Product', className = '',
   const count = images?.length ?? 0;
   const current = Math.min(index, count - 1);
   const multiple = count > 1;
+  const [viewer, show] = useState(null);
+  const first = images?.[0]?.url;
+  useLayoutEffect(() => connectPhoto(scroller.current), [first]);
 
   useEffect(() => {
     const viewport = scroller.current;
@@ -65,6 +73,7 @@ export default function ImageGallery({ images, name = 'Product', className = '',
           {images.map((image, i) => (
             <div key={`${image.id ?? image.url}-${i}`} data-current={i === current} className="relative aspect-square w-full shrink-0 snap-start">
               <ImagePlaceholder
+                onLoad={e => setSurround(e.currentTarget)}
                 src={image.url}
                 alt={image.alt || `${name} — image ${i + 1}`}
                 width={1200}
@@ -76,6 +85,17 @@ export default function ImageGallery({ images, name = 'Product', className = '',
             </div>
           ))}
         </div>
+        <IconButton label="Enlarge photo" className="absolute right-2 top-2 rounded-full bg-surface/95 shadow-sm"
+          onClick={() => show(images[current])}>
+          <Maximize2 size={18} aria-hidden="true" />
+        </IconButton>
+        {viewer && (
+          <Dialog title="Product photo" open onClose={() => show(null)}>
+            <Suspense fallback={<p role="status" className="p-4">Loading photo…</p>}>
+              <ProductPhotoViewer src={viewer.url} alt={viewer.alt || name} />
+            </Suspense>
+          </Dialog>
+        )}
         {multiple && (
           <>
             <IconButton label="Previous image" className={`${arrow} left-2`} onClick={() => goTo(current - 1)} disabled={current === 0}>

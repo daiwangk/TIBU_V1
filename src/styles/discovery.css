@@ -94,3 +94,14 @@
   .save-button:focus[aria-pressed=true] .save-mark { animation:save-settle var(--motion-slow) var(--ease-ui); }
 }
 @keyframes save-settle { from { transform:scale(.9); } 70% { transform:scale(1.06); } to { transform:none; } }
+
+.photo-transfer {
+  position:fixed;
+  inset:0 auto auto 0;
+  max-width:none;
+  pointer-events:none;
+  transform-origin:0 0;
+  z-index:19;
+  border-radius:6%;
+  background:var(--color-editorial-cream);
+}

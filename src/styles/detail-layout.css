@@ -184,3 +184,14 @@
   [data-compact] .detail-contact.marketplace-contact::before,
   [data-compact] .detail-contact.marketplace-contact .ui-action { translate:0 -2px; }
 }
+
+.zoom-stage {
+  height:min(52dvh, 27rem);
+  touch-action:none;
+  overflow:hidden;
+  border-radius:var(--radius-card);
+}
+.product-detail .gallery-track > div > span,.zoom-stage {
+  background:var(--color-editorial-cream);
+  background:color-mix(in srgb, var(--photo-tone,var(--color-editorial-cream)) 14%, var(--color-editorial-cream));
+}
