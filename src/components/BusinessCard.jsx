@@ -35,11 +35,12 @@ export default function BusinessCard({ business, action, className = '', eager =
       >
         {/* Logo */}
         <div className="business-logo">
-          <ImagePlaceholder className="card-media-inner" src={logoUrl} alt={`${name} logo`} eager={eager} bg="mint" fallback={<CategoryImageArt categorySlug={business.categorySlug} />} />
+          <ImagePlaceholder className="card-media-inner" src={business.bannerUrl || logoUrl} alt="" eager={eager} bg="mint" fallback={<CategoryImageArt categorySlug={business.categorySlug} />} />
         </div>
 
         {/* Info */}
         <div className="business-card-copy">
+          {business.bannerUrl && logoUrl && <img className="maker-seal" loading="lazy" width="36" height="36" alt="" src={logoUrl} onError={e => { e.currentTarget.hidden = true; }} />}
           <p className="business-name">{name}</p>
           <p className="business-category">{categoryName}</p>
           <div className="business-card-place">

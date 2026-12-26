@@ -5,31 +5,42 @@ on:
 permissions:
   contents: read
 jobs:
-  artwork:
+  verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 23
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: fb93c9f31cbec2f409fe13ac0f3f460eddc66694
           persist-credentials: false
-          sparse-checkout: src/pages/dev/motion/upgrade/assets
-      - name: Encode approved still life in Chromium
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - if: always()
+        run: npm run check:size
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 23
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: Prepare existing isolated audit tooling
         run: |
-          cat > prepare.html <<'HTML'
-          <body><img src="src/pages/dev/motion/upgrade/assets/home.png" onload="encode(this)">
-          <script>
-          function encode(img){
-            document.body.replaceChildren();
-            for(const width of [320,768]){
-              const c=document.createElement('canvas');
-              c.width=c.height=width;
-              const ctx=c.getContext('2d');
-              ctx.imageSmoothingQuality='high';
-              ctx.drawImage(img,0,0,width,width);
-              const s=c.toDataURL('image/webp',.79).split(',')[1];
-              for(let i=0;i<s.length;i+=4000)document.body.append('\nAsset '+width+' '+s.slice(i,i+4000)+'\n');
-            }
-          }
-          </script></body>
-          HTML
-          google-chrome --headless --no-sandbox --allow-file-access-from-files --dump-dom "file://$PWD/prepare.html" | grep '^Asset '
+          mkdir -p "$RUNNER_TEMP/lh"
+          echo '{"private":true,"overrides":{"@sentry/node":"11.28.0"}}' > "$RUNNER_TEMP/lh/package.json"
+          npm install --prefix "$RUNNER_TEMP/lh" --ignore-scripts --no-audit --no-fund lighthouse@13.6.0
+      - run: REVIEW_FRAMES=1 node scripts/review-shell.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/review"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          path: ${{ runner.temp }}/review
+          name: Tibu-marketplace
+          retention-days: 14

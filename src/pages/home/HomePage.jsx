@@ -32,10 +32,10 @@ export default function HomePage() {
           <CategoryShortcuts />
         </section>
       </div>
-      <LocationPrompt />
       <NewProductsSection />
-      <NewBusinessesSection />
+      <LocationPrompt />
       <NearYouSection />
+      <NewBusinessesSection />
       <AvailableTodaySection query={today} viewAllTo={todayUrl} />
       <footer className="home-section">
         <Link className="control-focus inline-flex min-h-11 items-center text-sm text-primary underline" to="/grievance-redressal">
