@@ -1,0 +1,15 @@
+import { useEffect } from 'react';
+import { X } from 'lucide-react';
+
+export default function Notice({entry,notify}) {
+  const {id,text,undo}=entry;
+  useEffect(()=>{
+    if(undo)return;
+    const timer=setTimeout(()=>notify(queue=>queue.filter(n=>n.id!==id)),4000);
+    return ()=>clearTimeout(timer);
+  },[id,notify,undo]);
+  const close=()=>notify(queue=>queue.filter(n=>n.id!==id));
+  return <div className="u-toast"><span aria-hidden="true" className="tick32"/>{text}
+    {undo && <button onClick={()=>{undo();close();}}>Undo</button>}
+    <button aria-label="Dismiss" onClick={close}><X/></button></div>;
+}

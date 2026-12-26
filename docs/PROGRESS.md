@@ -21,6 +21,25 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-26 — F3.2 final review pass (#118)
+- Review only. Refined seller identity, tabs, business rails, category controls and everyday motion in review/f3. File selection lives in Preview options. Onboarding remains unchanged.
+- The review workflow builds the pinned F3.1 comparison from 142d3934 and the F3.2 preview in scratch space after production checks. Compare.html pairs screenshots. See MOTION.md and PR #118 for checks and the final artifact.
+- Real phones, AT and private client originals still require manual review. No production changes. Await visual approval before F3A.
+
+### 2026-12-26 — F3.1 client review on #118
+- Visual pass on 76f37ef: reviewed the ten mobile states, Home and desktop category. Moved category sorting and availability into Filters, grouped both business rails after sample location selection and added local onboarding photo windows. See review/f3/MOTION.md for the offline walkthrough.
+
+- Visually inspected references 01–10 in chat. Kept the originals private. In Compare, expand Compare all 10 client screens and select numbered local files. First visit opens the optional introduction. Use Present for full screen. Images, preview data, interactions and review scripts stay outside production. See review/f3/MOTION.md for the adoption matrix.
+- Reworked onboarding, category discovery, distance controls, seller summary, shop tabs, video grid and nearby sections. Try saving a card, swiping left in Saved and Undo, switching tabs, opening a product and returning, and simulating an enquiry. No hosted operations or real contact actions. Check latest review CI for keyboard and layout results. Final photo originals, seller clips, physical devices and live assistive technology remain outstanding.
+- Preserve #113. No merge or rollout. Hold F3A–F3D for visual approval.
+
+### 2026-12-26 — F3.0 isolated visual review, draft #118
+
+- Authorized for review only. Branch design/f3-client-review starts at b0058560. The branch workflow copies #113 at fb93c9f into a disposable checkout after production checks. The review uses the existing logo.png for the intro, #116 art, Nunito and a system serif. No new package or production source changes. No persistence, deployment, or F3A–D implementation.
+- [First review](https://github.com/daiwangk/TIBU_V1/actions/runs/51920250997/job/160525574046) passed the offline motion, journey and layout tests including 576 screen/state/theme/width combinations, 132 clearance cases and seller photo stress. Initial JS remained 218,442 gzip bytes. Inspected the rendered phone and desktop views. Follow-up fixes address category icon distortion, redundant controls and first-row clearance. [Follow-up](https://github.com/daiwangk/TIBU_V1/actions/runs/51920669281/job/160526894619) passed with no reported layout issues, minimum sampled token contrast 6.02 light and 7.18 dark, first price clearance 22px at 390px and 17px with emulated touch. The final review adds gallery touch and keyboard input and limits photo story motion to one pass.
+- Extract the Tibu-F3-review artifact. Open Tibu-Motion-Lab.html, select First visit, or choose a page. Compare shows matched current and review captures. The client reference picker and optional local video remain in the browser. Preview settings control themes, motion, seller photos and data states. See review/f3/MOTION.md for all decisions.
+- Client reference pixel comparison is pending. The six saved WebPs were unreadable in this session. Photography, distance and shop content are review samples. Videos are silent photo studies unless a local clip is selected. Confirm final logo master and production photography. Physical iOS/Android, screen readers, actual keyboards and signed-in data remain outstanding. Hold for visual approval.
+
 ### 2026-12-26 — F2 integrated and production smoke verified
 
 - User authorized PR #117 at exact head `6065aedef56e4006efc6259a4bcfd2bcc3976d83` and its automatic production deployment, including #116 already merged separately at `bb9f1bd7673000e337eb7810280f32f6517e77e9` (then current main). Verified clean mergeability, green applicable CI, shell, paint comparison and performance jobs. Marked ready and merged as [f1d5ec90](https://github.com/daiwangk/TIBU_V1/commit/f1d5ec90c185e0cc4de06bce8d5cf90796412c93). Approved head and merge tree hashes are identical (`488e11a42817c8e1cfc368fbdf92b0dd13f8f1de`). #113 remains frozen, unmerged, at `fb93c9f31cbec2f409fe13ac0f3f460eddc66694`. No contract, migration, flag, dependency or hosting configuration changes.
