@@ -146,3 +146,10 @@
   [data-quiet=false] :is(.mobile-search,.u-app[data-page="0"] .u-head,.u-app[data-page="1"] .u-head){transition:transform var(--s-time) var(--ease-ui)}
   [data-quiet=false] :is(.mobile-search strong,.u-head .u-small>.u-between,.u-head .u-small>.u-tag){transition:opacity var(--s-fast) var(--ease-ui)}
 }
+
+@container(max-width:1023px){
+  .up .u-app:is([data-page="0"],[data-page="1"]) .u-head{position:sticky}
+  .up .u-app[data-page="0"] .u-small>.u-between{flex-wrap:wrap;gap:0}
+  .up .u-app[data-page="0"] .u-small>.u-between .u-flex{min-width:0;max-width:100%}
+  .up .u-head button.u-find{overflow-wrap:anywhere}
+}

@@ -1,3 +1,4 @@
+import geometry from './geometry.mjs';
 import {readFile,writeFile} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -94,6 +95,7 @@ try{
     assert(frames.length>15);
     process.stdout.write('Recorded '+version+' frames '+frames.length+'\n');
   }
+  await geometry(page,url,center,touch);
   assert.deepEqual(errors,[]);
   browser.disconnect();
 }finally{await chrome.kill();}
