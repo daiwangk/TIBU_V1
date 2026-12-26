@@ -92,6 +92,16 @@ export default defineConfig({
             test: /[\\/]src[\\/]components[\\/](?:ui[\\/](?:Dialog|Sheet|IconButton|Button|Spinner)|decor[\\/]Blob)\.jsx$|[\\/]lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/](?:loader-circle|x|clock|heart|map-pin|chevron-down|chevron-right|sparkles|eye-off|star)\.mjs$/,
             includeDependenciesRecursively: false,
           }, {
+            // These cards and query modules are already in the initial graph.
+            // Share the same resources across lazy screens without a request per leaf.
+            name: 'catalog-ui',
+            test: id => /\/src\/components\/(?:BusinessCard|ProductCard|Price|Rating|CategoryArt|CategoryShortcuts|SaveButton|ui\/(?:EmptyState|ErrorState|ImagePlaceholder|Badge))\.jsx$/.test(id.replaceAll('\\', '/')),
+            includeDependenciesRecursively: false,
+          }, {
+            name: 'catalog-state',
+            test: id => /\/src\/(?:queries\/(?:catalog|me|saved)|stores\/location|lib\/savedHelpers)\.js$/.test(id.replaceAll('\\', '/')),
+            includeDependenciesRecursively: false,
+          }, {
             // The async mock adapter needs both geo and errors. Keep them
             // independent of the services entry that awaits that adapter.
             name: 'client-helpers',

@@ -118,6 +118,19 @@
   .home-page .location-prompt-actions { gap: calc(var(--spacing) * 3); }
 }
 
+.home-row :is(.product-row-skeleton, .business-row-skeleton) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-editorial-card);
+  background: var(--color-surface);
+}
+.home-row :is(.product-media-skeleton, .business-logo-skeleton) {
+  display: block;
+  width: 100%;
+  flex-shrink: 0;
+  background: var(--color-border);
+}
 /* Shared catalog geometry and feedback belong in the same first paint. */
 .catalog-card :is(.product-link,.business-link) { border-radius: var(--radius-field); box-shadow: var(--shadow-collection); }
 .catalog-card .product-title { font-size: .9375rem; font-weight: 800; line-height: 1.22; }

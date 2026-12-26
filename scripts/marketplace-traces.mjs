@@ -11,7 +11,7 @@ const diagnostic = scenario === 'probe';
 const heavy = ['photos', 'gallery'].includes(scenario);
 const method = ['photos', 'standard'].includes(scenario) ? 'simulate' : 'devtools';
 const targets = { home: 'Home', collection: 'Category', gallery: 'Product', probe: 'Home' };
-const entries = diagnostic ? [['original', original]] : [['main', base], ['original', original], ['optimized', head]];
+const entries = diagnostic ? [['optimized', head]] : [['main', base], ['original', original], ['optimized', head]];
 const samples = [];
 const save = (name, value) => writeFile(resolve(folder, name), JSON.stringify(value));
 async function capture(prefix, artifacts, lhr) {

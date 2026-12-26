@@ -70,7 +70,7 @@ export default function ImageGallery({ images, name = 'Product', className = '',
                 width={1200}
                 height={1200}
                 eager={i === 0}
-                fetchPriority={i === 0 ? 'high' : undefined}
+                fetchPriority={i === 0 ? 'high' : 'low'}
                 fallback={imageFallback}
               />
             </div>
@@ -98,7 +98,7 @@ export default function ImageGallery({ images, name = 'Product', className = '',
               onClick={() => goTo(i)}
               className="relative size-11 shrink-0 overflow-hidden ring-1 ring-border aria-[current=true]:ring-2 aria-[current=true]:ring-primary"
             >
-              <ImagePlaceholder src={image.url} alt="" width={56} height={56} iconSize={16} />
+              <ImagePlaceholder src={image.url} alt="" fetchPriority="low" width={56} height={56} iconSize={16} />
             </IconButton>
           ))}
         </div>

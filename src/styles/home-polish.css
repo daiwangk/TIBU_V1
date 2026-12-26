@@ -32,19 +32,6 @@
 .home-empty .section-heading { font-size: var(--text-meta); }
 .home-empty > a { grid-column: 2; justify-self: start; }
 
-.home-row :is(.product-row-skeleton, .business-row-skeleton) {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border-radius: var(--radius-editorial-card);
-  background: var(--color-surface);
-}
-.home-row :is(.product-media-skeleton, .business-logo-skeleton) {
-  display: block;
-  width: 100%;
-  flex-shrink: 0;
-  background: var(--color-border);
-}
 .home-row :is(.product-card-copy, .business-card-copy, .business-row-skeleton > div) { padding: calc(var(--spacing) * 3); }
 
 @media (width >= 48rem) {

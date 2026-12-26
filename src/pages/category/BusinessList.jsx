@@ -6,14 +6,13 @@ import EmptyState from '../../components/ui/EmptyState';
 import ErrorState from '../../components/ui/ErrorState';
 import SearchResultsSkeleton from '../search/SearchResultsSkeleton';
 import Button from '../../components/ui/Button';
-import { useInfiniteBusinessSearch } from '../../queries/catalog';
 
 /**
  * Infinite business list for the category page.
  *
- * @param {{ params: import('../../services/contract').SearchParams }} props
+ * @param {{ query: ReturnType<typeof import('../../queries/catalog').useInfiniteBusinessSearch> }} props
  */
-export default function BusinessList({ params }) {
+export default function BusinessList({ query }) {
   const {
     data,
     isPending,
@@ -22,7 +21,7 @@ export default function BusinessList({ params }) {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useInfiniteBusinessSearch(params);
+  } = query;
 
   if (isPending) return <SearchResultsSkeleton tab="businesses" />;
 

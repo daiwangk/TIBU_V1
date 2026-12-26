@@ -6,14 +6,13 @@ import EmptyState from '../../components/ui/EmptyState';
 import ErrorState from '../../components/ui/ErrorState';
 import SearchResultsSkeleton from '../search/SearchResultsSkeleton';
 import Button from '../../components/ui/Button';
-import { useInfiniteProductSearch } from '../../queries/catalog';
 
 /**
  * Infinite product grid for the category page.
  *
- * @param {{ params: import('../../services/contract').SearchParams }} props
+ * @param {{ query: ReturnType<typeof import('../../queries/catalog').useInfiniteProductSearch> }} props
  */
-export default function ProductGrid({ params }) {
+export default function ProductGrid({ query }) {
   const {
     data,
     isPending,
@@ -22,7 +21,7 @@ export default function ProductGrid({ params }) {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useInfiniteProductSearch(params);
+  } = query;
 
   if (isPending) return <SearchResultsSkeleton tab="products" />;
 
