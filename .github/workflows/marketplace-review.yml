@@ -99,7 +99,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [home]
+        scenario: [standard, photos, home, collection, product, gallery]
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
