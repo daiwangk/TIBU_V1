@@ -211,6 +211,10 @@ try {
         await page.setViewport({ width, height: 844, isMobile: width < 768, hasTouch: width < 768 });
         await client.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: 34 } });
         for (const [path, ready, bar] of [
+          ...(variant === 'marketplace' ? [
+            ['/', '.home-row .product-link', '.bottom-nav'],
+            ['/category/desserts', '.category-banner h1', '.bottom-nav'],
+          ] : []),
           ['/search?q=candle&sort=newest', '.product-link', '.bottom-nav'],
           ['/p/aura-candles-vanilla-soy-candle', 'footer.detail-contact', 'footer.detail-contact'],
           ['/b/aura-candles', 'footer.detail-contact', 'footer.detail-contact'],
@@ -220,6 +224,11 @@ try {
             const check = await page.evaluate(async (selector, scale) => {
               document.documentElement.style.fontSize = scale + '%';
               await document.fonts.ready;
+              if (document.documentElement.scrollWidth > innerWidth + 1) {
+                const outside = [...document.querySelectorAll('main *')].find(node =>
+                  node.getBoundingClientRect().right > innerWidth + 1 && !node.closest('.discovery-scroll,.collection-rail,.gallery-track'));
+                return 'viewport overflow ' + outside?.className;
+              }
               const el = document.querySelector(selector);
               if (!el) return innerWidth >= 1024 ? 'ok' : 'missing';
               const targets = [...el.querySelectorAll('a,button')];

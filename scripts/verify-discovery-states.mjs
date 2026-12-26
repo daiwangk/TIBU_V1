@@ -53,7 +53,7 @@ export const discoveryFixture = {
       sendPasswordReset: 'undefined',
       updatePassword: 'undefined',
       updateMe: 'Object.assign(fixture.profile, args[0])',
-      setSaved: 'removeFixtureSave(fixture, args[0])',
+      setSaved: 'updateFixtureSave(fixture, args[0])',
     };
     for (const [name, fallback] of Object.entries(fallbacks)) {
       source = source.replace(new RegExp(`export const ${name} = (?:unavailable|emptyActivity);`),
@@ -96,9 +96,10 @@ export const discoveryFixture = {
           : business;
       }
 
-      function removeFixtureSave(fixture, { kind, id }) {
+      function updateFixtureSave(fixture, { kind, id, saved }) {
         const field = kind === 'business' ? 'savedBusinessIds' : 'savedProducts';
-        fixture[field] = fixture[field].filter((savedId) => savedId !== id);
+        fixture[field] = (fixture[field] ?? []).filter((savedId) => savedId !== id);
+        if (saved) fixture[field].push(id);
       }
 
       function recordDecision(fixture, input) {
@@ -342,6 +343,41 @@ async function verifyDescriptionReflow(page, origin) {
   }
 }
 
+async function verifyResultSave(page, origin) {
+  const { identifier } = await page.evaluateOnNewDocument(() => {
+    window.discoveryFixture = {
+      methods: [], role: 'customer', savedProducts: [], savedBusinessIds: [],
+      session: { userId: 'discovery-viewer', email: 'discovery@example.invalid' },
+    };
+  });
+  try {
+    await page.goto(origin + '/search?q=candle');
+    const heart = '.discovery-products article:first-child .save-button';
+    await page.waitForSelector(heart, { visible: true });
+    await page.focus(heart);
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => window.discoveryFixture.savedProducts.length === 1 &&
+      document.querySelector('[data-sonner-toast]'));
+    const id = await page.evaluate(() => window.discoveryFixture.savedProducts[0]);
+    const swipe = deltaY => page.$eval('.discovery-products article', (article, dy) => {
+      for (const [type,x,y] of [['touchstart',164,300],['touchend',65,300+dy]]) {
+        const point = new Touch({ identifier:1, target:article, clientX:x, clientY:y });
+        article.dispatchEvent(new TouchEvent(type, { bubbles:true, touches:type === 'touchstart' ? [point] : [], changedTouches:[point] }));
+      }
+    }, deltaY);
+    await swipe(110);
+    assert.equal(await page.$eval(heart, button => button.getAttribute('aria-pressed')), 'true');
+    await swipe(2);
+    await page.waitForFunction(() => window.discoveryFixture.savedProducts.length === 0 &&
+      [...document.querySelectorAll('[data-sonner-toast] button')].some(b => b.textContent === 'Undo'));
+    await page.evaluate(() => [...document.querySelectorAll('[data-sonner-toast] button')].find(b => b.textContent === 'Undo').click());
+    await page.waitForFunction(key => window.discoveryFixture.savedProducts.includes(key), {}, id);
+    await page.waitForSelector(heart + '[aria-pressed="true"]');
+  } finally {
+    await page.removeScriptToEvaluateOnNewDocument(identifier);
+  }
+}
+
 export default async function verifyDiscoveryStates(context, origin) {
   const page = await context.newPage();
   try {
@@ -352,6 +388,8 @@ export default async function verifyDiscoveryStates(context, origin) {
     await verifyCategoryLoading(page, origin);
     await verifyDetailStyleRetention(page, origin);
     console.log('Product and Business retained their stylesheet and contact bar height through loading.');
+    await verifyResultSave(page, origin);
+    process.stdout.write('Keyboard save, diagonal guard, swipe and Undo passed.\n');
     await verifyDescriptionReflow(page, origin);
     console.log('Business description expansion passed desktop-to-mobile resize.');
   } finally {

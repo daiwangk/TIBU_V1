@@ -440,9 +440,10 @@ try {
       after.push(current.data);
       environment = current;
     }
-    for (let run = 1; !heavy && name === 'Home' && run <= 3; run++) {
+    for (let run = 1; !heavy && ['Home', 'Category'].includes(name) && run <= 3; run++) {
       const samples = {};
-      const order = [['main', baseServer], ['PR', headServer], ['lazyIcons', lazyIconServer]];
+      const order = [['main', baseServer], ['PR', headServer]];
+      if (name === 'Home') order.push(['lazyIcons', lazyIconServer]);
       if (run % 2 === 0) order.reverse();
       for (const [label, server] of order) samples[label] = await navigate(server, chrome, route, 'devtools');
       const { main: networkBefore, PR: networkAfter } = samples;
@@ -452,6 +453,8 @@ try {
         mainLcpNode: networkBefore.lcpNode, prLcpNode: networkAfter.lcpNode,
         mainPhases: networkBefore.lcpPhases, prPhases: networkAfter.lcpPhases,
         ...(run === 1 ? { mainRequests: networkBefore.requests, prRequests: networkAfter.requests } : {}) }));
+      if (run === 1) console.log(JSON.stringify({ shiftsFor: name, shifts: networkAfter.shifts }));
+      if (name !== 'Home') continue;
       const iconRequests = ({ requests }) => requests.filter(({ file }) =>
         /\/(?:desserts|handmade|crochet|jewellery|fashion|gifts)-[^/]+\.webp$/.test(file));
       console.log(JSON.stringify({ route: name, mode: 'category-icon-experiment', run,

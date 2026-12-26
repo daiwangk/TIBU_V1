@@ -21,6 +21,14 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-26 — F3A–F3D marketplace review · PR #119
+
+- **Authority.** User approved frozen F3.2 at `c8755e2d`. Started on main `b0058560`. Both design drafts remain unmerged. See [D42](DECISIONS.md) and the [26-study ledger and rollback](F3_MARKETPLACE.md).
+- **Built.** Photographic Home, catalog cards, Search and Category radius presets, gallery presentation, shop branding, count strip and inventory search. Retained F1 controls, F2 history and contact dock. No new dependency, backend, flag, deployment or migration. Offline reference comparison is built separately from the application.
+- **Evidence.** At `40d230b` repository checks passed (644 tests, one skip) and initial production JS was 218,271 B gzip against 218,442. [Offline review](https://github.com/daiwangk/TIBU_V1/actions/runs/51932410034) passed dock continuity, reduced motion, keyboard and inset checks. The standard job passed 54 route-width cases, 46 state/retry cases and the existing account, overlay and seller checks.
+- **Performance investigation.** The new photograph replaces text as the Home LCP candidate. Its Home-only preload moved discovery from after React to document parsing. Browser-throttled Home medians at `40d230b` were 5,870 → 5,859 ms despite simulated 753 → 3,531 ms. Category now paints catalog imagery and loads the other five approved illustrations. The follow-up removes the extra 900-weight price font request on shops and a separate receipt stylesheet. See PR #119 for final matched results, transfer and visual evidence.
+- **Open.** Review required. No hosted mutations or live seller/contact exercise. Physical keyboard, safe area, touch and assistive technology on real devices remain outstanding. F4–F6 stay on hold.
+
 ### 2026-12-26 — F2 integrated and production smoke verified
 
 - User authorized PR #117 at exact head `6065aedef56e4006efc6259a4bcfd2bcc3976d83` and its automatic production deployment, including #116 already merged separately at `bb9f1bd7673000e337eb7810280f32f6517e77e9` (then current main). Verified clean mergeability, green applicable CI, shell, paint comparison and performance jobs. Marked ready and merged as [f1d5ec90](https://github.com/daiwangk/TIBU_V1/commit/f1d5ec90c185e0cc4de06bce8d5cf90796412c93). Approved head and merge tree hashes are identical (`488e11a42817c8e1cfc368fbdf92b0dd13f8f1de`). #113 remains frozen, unmerged, at `fb93c9f31cbec2f409fe13ac0f3f460eddc66694`. No contract, migration, flag, dependency or hosting configuration changes.

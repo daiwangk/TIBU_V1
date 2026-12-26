@@ -1,7 +1,6 @@
 import { toast } from 'sonner';
 import { useAuthStore } from '../stores/auth';
 import SaveButton from './SaveButton';
-import './result-save.css';
 
 /** Offer an explicit reversal after the write succeeds, scoped to this session. */
 export default function ResultSave({ kind, id, overlay }) {

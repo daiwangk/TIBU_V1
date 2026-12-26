@@ -126,3 +126,14 @@ main .category-banner { display:grid; grid-template-columns:46% 54%; padding:0; 
 }
 @keyframes count-rise { from { opacity:.45; transform:translateY(.35em); } }
 @keyframes search-settle { from { opacity:.8; transform:scaleX(.97); } }
+
+.result-check { display:block; width:16px; height:9px; transform:rotate(-45deg); }
+.result-check::before,.result-check::after { content:""; display:block; background:currentColor; }
+.result-check::before { width:2px; height:7px; transform-origin:top; }
+.result-check::after { width:16px; height:2px; transform-origin:left; }
+@media(prefers-reduced-motion:no-preference) {
+  .result-check::before { animation:tick-short var(--motion-fast) var(--ease-ui); }
+  .result-check::after { animation:tick-long var(--motion-standard) var(--ease-ui); }
+}
+@keyframes tick-short { from {transform:scaleY(0)} }
+@keyframes tick-long { 0%,40% {transform:scaleX(0)} }

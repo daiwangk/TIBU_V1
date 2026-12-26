@@ -83,7 +83,7 @@
 .catalog-card :is(.product-link,.business-link) { border-radius: var(--radius-field); box-shadow: var(--shadow-collection); }
 .catalog-card .product-title { font-size: .9375rem; font-weight: 800; line-height: 1.22; }
 .catalog-card .product-card-copy { gap: .2rem; padding: .65rem; }
-.catalog-card .catalog-price { color: var(--color-primary); font-size: 1rem; font-weight: 900; }
+.catalog-card .catalog-price { color: var(--color-primary); font-size: 1rem; font-weight: 800; }
 .catalog-card .product-card-shop { margin-top: auto; }
 .catalog-card .business-card-copy { position: relative; padding: .75rem; }
 .maker-seal { position:absolute; top:-1.75rem; right:.75rem; border-radius:50%; border:3px solid var(--color-surface); object-fit:cover; }
