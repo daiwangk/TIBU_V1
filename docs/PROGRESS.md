@@ -21,6 +21,16 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-26 — F3.4 mobile refinements (draft #120)
+- Review overlay only. 09 uses bounded press feedback with cancellation. 27 uses a uniformly scaled, interruptible viewport layer for forward and Back. 29 contains the full foreground and resets sampled colour on fallback. 35 moves the sticky header as a unit with separate scroll thresholds. No production assets or dependencies changed.
+- F3.3 at 390px fit at rest in Chromium. A common device-specific failure was not reproduced. The new 320px end-frame test caught a temporary layer returning to x=0 before cleanup, corrected by retaining its destination transform.
+- 73b682bf passed 52 configurations, 6,552 sampled positions and 260 transfers in Chromium. Geometry checks seek animations at nine timestamps. Mobile-3.3.webm and Mobile-3.4.webm use the pinned original and current review. See #120 for latest CI and downloadable evidence.
+- Physical Safari/Chrome, native keyboard and accessibility checks remain manual. Publication requires the existing owner-only checkout. No merge or production adoption.
+### 2026-12-26 — F3.3 signature interaction review (#120, draft)
+- Isolated review/f3-motion overlay on F3.2 c8755e2d. The review workflow assembles it in scratch space after the production build. No app imports, new dependencies, production deployment or adoption. See review/f3-motion/MOTION.md for the 38 decisions.
+- Open Tibu-F3.3.html in the review artifact. Compare six originals, try twelve additions or choose Explore marketplace. Local checks and fixture actions only. No live saves or enquiries.
+- Chromium emulation covered all 18 studies at nine widths, touch save and reversal, retry, pinch, keyboard zoom, reduced motion, Undo and Back. Restored the existing gallery containment hook after the first regression run. Final job links and results belong on #120.
+- Pending physical iOS/Android, haptic hardware, VoiceOver/TalkBack and owner-only publication verification. Keep #113, #118 and #119 frozen.
 ### 2026-12-26 — F3.2 final review pass (#118)
 - Review only. Refined seller identity, tabs, business rails, category controls and everyday motion in review/f3. File selection lives in Preview options. Onboarding remains unchanged.
 - The review workflow builds the pinned F3.1 comparison from 142d3934 and the F3.2 preview in scratch space after production checks. Compare.html pairs screenshots. See MOTION.md and PR #118 for checks and the final artifact.
