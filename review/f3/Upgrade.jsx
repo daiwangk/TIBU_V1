@@ -11,6 +11,8 @@ import './client.css';
 import Welcome from './Welcome';
 
 export default function Upgrade({ leave }) {
+  const [client,pair]=useState(0);
+  const captions=['Splash','Desserts','Handmade','Fashion','Category','Seller identity','Videos','Product grid','Sticky tabs','Nearby'];
   const [references,update]=useState({});
   const [intro,begin]=useState(false);
   const [screen, select] = useState(0);
@@ -48,7 +50,7 @@ export default function Upgrade({ leave }) {
     {!present && <header className="u-tools">
       <button onClick={leave} aria-label="Motion Lab"><ArrowLeft/><span>Motion Lab</span></button>
       {control}
-      <button aria-label="Compare" disabled={intro} onClick={() => { setPreview(screen); side(true); comparison.current.showModal(); }}><Columns2/><span>Compare</span></button>
+      <button aria-label="Compare" onClick={() => { pair(0);setPreview(screen); side(true); comparison.current.showModal(); }}><Columns2/><span>Compare</span></button>
       <button aria-label="Dark mode" aria-pressed={night} onClick={() => theme(!night)}>{night ? <Sun/> : <Moon/>}</button>
       <button aria-label="Preview options" onClick={() => settings.current.showModal()}><SlidersHorizontal/></button>
       <button aria-label="Present" onClick={() => hide(true)}><Maximize2/></button>
@@ -77,6 +79,20 @@ export default function Upgrade({ leave }) {
             onClick={()=>resize(w)}>{w===390 ? <Smartphone/> : <Monitor/>}{w}</button>)}
             <button aria-label="Close comparison" onClick={()=>comparison.current.close()}><X/></button></div>
         </header>
+        <details className="f31-compare"><summary>Compare all 10 client screens</summary>
+          <label>Choose 01–10 together<input multiple type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{
+            Array.from(e.target.files).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).slice(0,10).forEach((file,i)=>{
+              const n=Number(file.name.match(/^(\d+)/)?.[1])||i+1;
+              const reader=new FileReader();reader.onload=()=>update(old=>({...old,[n]:reader.result}));reader.readAsDataURL(file);
+            });pair(1);
+          }}/></label>
+          <select aria-label="Client screen" value={client} onChange={e=>pair(Number(e.target.value))}><option value="0">Current app</option>
+          {captions.map((name,i)=><option key={name} value={i+1}>{i+1}. {name}</option>)}</select>
+        </details>
+        {client>0?<div className="u-pair" data-width="390">
+          <figure><figcaption>Client · {captions[client-1]}</figcaption>{references[client]?<img alt="Local client reference" src={references[client]}/>:<p>Choose the numbered images above. Files stay on this device.</p>}</figure>
+          <figure><figcaption>F3.1 · {captions[client-1]}</figcaption><img alt="Refined capture" src={pack.after?.['ref'+client]}/></figure>
+        </div>:<>
         <div className="f3-upload"><label>Client reference · local only <input key={shot} type="file" accept="image/png,image/jpeg,image/webp"
           onChange={e=>{const file=e.target.files[0];if(!file)return;
             const reader=new FileReader();reader.onload=()=>update(old=>({...old,[shot]:reader.result}));reader.readAsDataURL(file);
@@ -90,6 +106,7 @@ export default function Upgrade({ leave }) {
         <div className="u-between"><button aria-label="Previous comparison" onClick={()=>setPreview((preview+7)%8)}><ArrowLeft/></button>
           <button className="u-primary" onClick={()=>{comparison.current.close();open(preview);}}><Play/> Explore {screens[preview]}</button>
           <button aria-label="Next comparison" onClick={()=>setPreview((preview+1)%8)}><ArrowRight/></button></div>
+        </>}
       </>}
     </dialog>
   </div>;

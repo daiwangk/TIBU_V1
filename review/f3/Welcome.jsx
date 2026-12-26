@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
-import { ArrowRight, ArrowLeft } from 'lucide-react';
+
 import { items } from './catalog';
 import Photo from './Photo';
 import mark from '../../../../assets/logo.png?inline';
 
 const slides = [
-  ['DESSERTS','Discover homegrown brands near you.',0],
+  ['DESSERTS','Discover homegrown brands near you.',4],
   ['HANDMADE','Get in touch with businesses instantly.',1],
   ['FASHION','Grow your homegrown business with TIBU.',6],
 ];
@@ -27,16 +27,17 @@ export default function Welcome({finish}) {
       }
       touch.current=null;
     }}>
-    <div className="u-between">{slide ? <button aria-label="Previous slide" onClick={prev}><ArrowLeft/></button>:<span/>}
-      <button onClick={finish}>Skip</button></div>
-    {!slide ? <button className="f3-mark" aria-label="Begin introduction" onClick={next}>
-      <img src={mark} alt="TIBU"/><span>Explore TIBU <ArrowRight/></span></button> :
+
+    {!slide ? <button className="f3-mark" title="Begin introduction" aria-label="Begin introduction" onClick={next}>
+      <span className="f31-symbol"><img src={mark} alt=""/></span><b>TIBU</b><span>Find Homegrown Businesses<br/>Around You</span></button> :
       <div className="f3-slide" key={step}>
+        <strong>{slide[0]}</strong>
         <Photo item={items[slide[2]]} eager alt={items[slide[2]].name}/>
-        <div aria-live="polite"><strong>{slide[0]}</strong><h1>{slide[1]}</h1>
+        <div aria-live="polite"><h1>{slide[1].slice(0,-1)}</h1>
           <div className="f3-dots">{slides.map(([name],i)=><button key={name} aria-label={name}
             aria-pressed={step===i} onClick={()=>set(i)}><span/></button>)}</div>
-          <button className="u-primary" onClick={next}>{step===2?'Get Started':'Next'}<ArrowRight/></button>
+          <button className="u-primary" onClick={next}>{step===2?'Get Started':'Next'}</button>
+          <button className="f31-skip" onClick={finish}>Skip</button>
         </div>
       </div>}
   </section>;

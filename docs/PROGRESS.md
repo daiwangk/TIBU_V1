@@ -21,6 +21,12 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-26 — F3.1 client review on #118
+
+- Visually inspected references 01–10 in chat. Kept the originals private. In Compare, expand Compare all 10 client screens and select numbered local files. First visit opens the optional introduction. Use Present for full screen. Images, preview data, interactions and review scripts stay outside production. See review/f3/MOTION.md for the adoption matrix.
+- Reworked onboarding, category discovery, distance controls, seller summary, shop tabs, video grid and nearby sections. Try saving a card, swiping left in Saved and Undo, switching tabs, opening a product and returning, and simulating an enquiry. No hosted operations or real contact actions. Check latest review CI for keyboard and layout results. Final photo originals, seller clips, physical devices and live assistive technology remain outstanding.
+- Preserve #113. No merge or rollout. Hold F3A–F3D for visual approval.
+
 ### 2026-12-26 — F3.0 isolated visual review, draft #118
 
 - Authorized for review only. Branch design/f3-client-review starts at b0058560. The branch workflow copies #113 at fb93c9f into a disposable checkout after production checks. The review uses the existing logo.png for the intro, #116 art, Nunito and a system serif. No new package or production source changes. No persistence, deployment, or F3A–D implementation.

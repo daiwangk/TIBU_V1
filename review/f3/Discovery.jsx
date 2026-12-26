@@ -40,10 +40,10 @@ export default function Discovery({ui}) {
       <div><h2>Near you?</h2><button className="u-link" onClick={()=>open('Use my location')}>Use my location</button><button className="u-link" onClick={()=>open('Choose area')}><MapPin/>{area==='Set location'?'Choose area':area}<ArrowRight/></button></div>
       <button className="u-secondary" onClick={()=>go(1,{filters:{...defaultFilters,today:true}})}>Available today</button>
     </section>
-    <section><div className="u-between"><h2>New businesses</h2><button className="u-link" onClick={()=>go(1,{tab:1})}>See all<ArrowRight/></button></div>
+    <section className="f31-shops"><div className="u-between"><h2>New businesses</h2><button className="u-link" onClick={()=>go(1,{tab:1})}>See all<ArrowRight/></button></div>
       <Listings ui={ui} businesses={makers.slice(0,3)} stores/></section>
-    <section><div className="u-between"><h2>Available today</h2><button className="u-link" onClick={()=>go(1,{filters:{...defaultFilters,today:true}})}>See all<ArrowRight/></button></div><Listings ui={ui} list={items.filter(p=>p.today).slice(0,4)}/></section>
-    {area!=='Set location' && <section><h2>Nearby businesses</h2><Listings ui={ui} businesses={makers.filter(m=>m.area===area)} stores/></section>}
+    <section className="f31-promo"><div className="u-between"><h2>Available today</h2><button className="u-link" onClick={()=>go(1,{filters:{...defaultFilters,today:true}})}>See all<ArrowRight/></button></div><p>Explore local finds ready today.</p></section>
+    {area!=='Set location' && <section className="f31-shops"><h2>Nearby businesses</h2><Listings ui={ui} businesses={makers.filter(m=>m.area===area)} stores/></section>}
     {area!=='Set location' && <section><h2>Near you</h2><Listings ui={ui} list={items.filter(p=>makers[p.maker].area===area)}/></section>}
   </>;
   return <>
@@ -53,14 +53,15 @@ export default function Discovery({ui}) {
         <button aria-label="Category filters" onClick={()=>open('Filters')}><SlidersHorizontal/></button></div>
       <div className="u-categories">{labels.map((label,i)=><button key={label} aria-pressed={category===i}
         onClick={()=>patch({category:i,q:'',kind:''})}><img src={art[i]} alt=""/>{label}</button>)}</div>
-      <div className="f3-banner"><h1>{taglines[categories[category]] || labels[category]}</h1>
-        <Photo item={items.find(p=>p.category===category)} eager/></div>
+      <div className="f3-banner"><div><h1>{category===0?<>Sweet <em>Discoveries</em></>:labels[category]}</h1><p>{taglines[categories[category]]}</p></div>
+        <div>{items.filter(p=>p.category===category).slice(0,3).map(p=><Photo key={p.id} item={p} eager/>)}</div></div>
       <div className="f3-types">{['',...new Set(items.filter(p=>p.category===category).map(p=>p.name.split(' ').at(-1)))].map(k=>
         <button key={k} aria-pressed={kind===k} onClick={()=>patch({kind:k})}>{k||'All'}</button>)}</div>
     </div>}
-    {!savedPage && <div className="f3-radius"><MapPin/>{cat?<strong>Distance</strong>:<button onClick={()=>open('Choose area')}>{area}<ChevronDown/></button>}
-      <select aria-label="Sample distance" value={radius} onChange={e=>patch({radius:Number(e.target.value)})}>
-        <option value="0">Any distance</option>{[2,5,10].map(n=><option key={n} value={n}>Within {n} km</option>)}</select></div>}
+    {!savedPage && <div className="f3-radius">
+      {cat?<strong>Show me within</strong>:<button onClick={()=>open('Choose area')}><MapPin/>{area}<ChevronDown/></button>}
+      <div>{[2,5,10,0].map(n=><button key={n} aria-pressed={radius===n} onClick={()=>patch({radius:n})}><span>{n?n+' km':'Any distance'}</span></button>)}</div>
+    </div>}
     {!cat && <h1 className={savedPage?'u-wide':''}>{savedPage?'Saved':'Search'}</h1>}
     <div className="u-controls">
       <Tabs ui={ui} names={['Products','Businesses']} counts={[list.length,businesses.length]}/>
@@ -71,10 +72,12 @@ export default function Discovery({ui}) {
           {['Newest','Price ↑','Price ↓'].map(s=><option key={s}>{s}</option>)}</select></label>
       </div>}
     </div>
-    <div className="u-between u-summary"><strong aria-live="polite">{savedPage?'Saved '+(tab?'businesses':'products')+' · '+count:
+    <div className="u-between u-summary"><strong aria-live="polite" key={count}>{savedPage?'Saved '+(tab?'businesses':'products')+' · '+count:
       count+(count===1?' result':' results')}</strong>
       {savedPage && !tab && <button aria-label={rows?'Grid view':'List view'} onClick={()=>patch({rows:!rows})}>{rows?<LayoutGrid/>:<List/>}</button>}
       {cat && <button onClick={()=>open('Filters')}>{filters.max ? 'Up to '+formatPrice(Number(filters.max)) : 'Any price'}<ChevronDown/></button>}</div>
+    {cat&&count>0&&<h2>{tab?'Businesses':'Products'}</h2>}
     {count ? results : <Feedback page={page} state="Empty" go={go} retry={()=>patch({filters:defaultFilters,q:'',kind:'',radius:0})}/>}
+    {cat&&!tab&&businesses.length>0&&<section className="f31-shops"><h2>Businesses</h2><Listings ui={ui} businesses={businesses} stores/></section>}
   </>;
 }
