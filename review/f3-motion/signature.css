@@ -153,3 +153,7 @@
   .up .u-app[data-page="0"] .u-small>.u-between .u-flex{min-width:0;max-width:100%}
   .up .u-head button.u-find{overflow-wrap:anywhere}
 }
+
+@media(max-width:570px){
+  .s-studio :is(.s-press,.mobile-tones) .mobile-frame{max-height:167px}
+}

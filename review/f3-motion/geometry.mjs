@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 
 export default async function geometry(page,url,center,touch){
+  const failures=[];
   const widths=[320,360,375,390,393,412,430,767,768,1023,1024,1280,1440];
   const counters={runs:0,frames:0,transfers:0};
   for(const w of widths)for(const rotated of [false,true])for(const large of [false,true]){
     const h=w>850?844:Math.max(720,w+130);
     const width=rotated?h:w,height=rotated?w:h;
+    try{
     await page.setViewport({width,height,hasTouch:true,isMobile:true,isLandscape:width>height});
     await page.goto(url);
     await page.waitForSelector('.s-studio select');
@@ -114,7 +116,13 @@ export default async function geometry(page,url,center,touch){
     },large);
     counters.runs++;counters.frames+=stats.frames;counters.transfers+=stats.transfers;
     if(large&&rotated)process.stdout.write('Mobile pass '+w+' '+JSON.stringify(counters)+'\n');
+    }catch(error){
+      const message=width+'x'+height+' enlarged '+large+' '+error.message.slice(0,165);
+      if(failures.length<8)process.stdout.write('Geometry failure '+message+'\n');
+      failures.push(message);
+    }
   }
+  assert.equal(failures.length,0,failures.slice(0,5).join(' / '));
 
   const viewport={width:390,height:844,isMobile:true,hasTouch:true};
   await page.setViewport(viewport);

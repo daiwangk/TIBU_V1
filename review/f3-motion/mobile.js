@@ -62,6 +62,8 @@ export function transfer(node,from){
   frame.dataset.slow=node.closest('[data-slow=true]')?'true':'false';
   document.body.append(frame);
   const position=r=>'translate('+r.left+'px,'+r.top+'px) scale('+r.width/to.width+')';
+  // Hold the final rectangle even between WAAPI completion and cleanup.
+  frame.style.transform=position(to);
   const player=animate(frame,[{transform:position(from)},{transform:position(to)}],300);
   if(!player){frame.remove();return;}
   const cleanup=new AbortController();

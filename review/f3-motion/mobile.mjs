@@ -48,6 +48,9 @@ try{
       await choose(i);
       const [x,y]=await center(selector);
       await pause(400);
+      const shot=await page.screenshot({type:'jpeg',quality:80,path:join(folder,'Study-'+version+'-'+i+'.jpg')});
+      const jpg=shot.toString('base64');
+      for(let k=0;k<jpg.length;k+=6000)process.stdout.write('Frame m'+version+'-'+i+' '+jpg.slice(k,k+6000)+'\n');
       const report=await page.$eval(selector,el=>{
         const r=n=>{const b=n.getBoundingClientRect();return [b.x,b.width,b.height].map(Math.round);};
         return [r(el.closest('section')),r(el),r(el.querySelector('img'))];
