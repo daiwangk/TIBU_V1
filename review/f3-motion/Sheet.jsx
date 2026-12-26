@@ -8,7 +8,7 @@ import { art, gallery } from './media';
 import Photo from './Photo';
 
 export default function Sheet({ui}) {
-  const {modal,open,nav,patch,locate,area,user,edit,item,maker,go,toast,drafts,write,visited}=ui;
+  const {modal,open,nav,locate,area,user,edit,item,maker,go,toast,drafts,write,visited}=ui;
   const [filter,set]=useState(nav.filters);
   const [name,change]=useState(user);
   const [photo,choose]=useState(ui.initialPhoto);
