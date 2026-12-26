@@ -9,6 +9,41 @@ import { missingClientContent } from './src/lib/clientContent.js'
 export default defineConfig({
   plugins: [
     react(),
+    {
+      name: 'marketplace-route-hints',
+      apply: 'build',
+      transformIndexHtml: {
+        order: 'post',
+        handler(html, { bundle }) {
+          // Hint only static imports of the route being opened. Never
+          // request another route or evaluate code before the router needs it.
+          const chunks = Object.values(bundle ?? {}).filter(file => file.type === 'chunk')
+          const shared = new Set(chunks.filter(file => file.isEntry).flatMap(file => file.imports))
+          const hints = []
+          for (const [path, page] of [['category','CategoryPage'], ['p','ProductPage']]) {
+            const route = chunks.find(file => file.isDynamicEntry && file.name === page)
+            if (!route) continue
+            const files = new Set([route.fileName])
+            // Include the Category header's static Back hook, without crossing
+            // dynamic imports or changing the Product hint set.
+            for (const file of files) {
+              if (path !== 'category' && file !== route.fileName) break
+              for (const dependency of bundle[file]?.imports ?? []) {
+                if (!shared.has(dependency)) files.add(dependency)
+              }
+            }
+            const urls = [...files]
+            const links = urls.map(file => `<link rel="modulepreload" crossorigin href="/${file}">`).join('')
+            const styles = new Set(urls.flatMap(file => [...(bundle[file]?.viteMetadata?.importedCss ?? [])]))
+            const css = [...styles].map(file => `<link rel="preload" as="style" crossorigin href="/${file}">`).join('')
+            hints.push(`<template id="start-${path}">${css}${links}</template>`)
+          }
+          return html.replace('</head>', hints.join('') +
+            '<script>{const p=location.pathname.split("/");if(p[2]&&(p[1]==="category"||p[1]==="p")){const t=document.getElementById("start-"+p[1]);if(t)document.head.append(t.content)}}</script></head>')
+        },
+      },
+    },
+
     tailwindcss(),
     {
       name: 'supabase-key-classifier',
@@ -90,6 +125,12 @@ export default defineConfig({
             // small modules and already-used navigation icons together even when lazy routes import them.
             name: 'shell-ui',
             test: /[\\/]src[\\/]components[\\/](?:ui[\\/](?:Dialog|Sheet|IconButton|Button|Spinner)|decor[\\/]Blob)\.jsx$|[\\/]lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/](?:loader-circle|x|clock|heart|map-pin|chevron-down|chevron-right|sparkles|eye-off|star)\.mjs$/,
+            includeDependenciesRecursively: false,
+          }, {
+            // One runtime for the always-loaded React renderer and router.
+            // Never pull application modules or lazy route dependencies into it.
+            name: 'react-runtime',
+            test: /node_modules[\\/](?:react|react-dom|react-router|react-router-dom|scheduler|zustand)[\\/]/,
             includeDependenciesRecursively: false,
           }, {
             // The async mock adapter needs both geo and errors. Keep them

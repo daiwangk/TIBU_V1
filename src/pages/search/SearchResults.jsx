@@ -1,10 +1,11 @@
+import ResultGrid from '../../components/ResultGrid';
 import StateArt from '../../components/decor/StateArt';
 import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
 import ErrorState from '../../components/ui/ErrorState';
 import ProductCard from '../../components/ProductCard';
 import BusinessCard from '../../components/BusinessCard';
-import SaveButton from '../../components/SaveButton';
+import ResultSave from '../../components/ResultSave';
 import SearchResultsSkeleton from './SearchResultsSkeleton';
 
 /**
@@ -60,26 +61,26 @@ export default function SearchResults({ tab, query, items, q, filterCount, onRes
         if (event.target instanceof Element && event.target.closest('a')) onOpenResult();
       }}
     >
-      <p className="results-count">{items.length} {items.length === 1 ? 'result' : 'results'}{query.hasNextPage ? ' shown' : ''}</p>
+      <p className="results-count"><span key={items.length}>{items.length}</span> {items.length === 1 ? 'result' : 'results'}{query.hasNextPage ? ' shown' : ''}</p>
       {tab === 'products' ? (
-        <div className="discovery-products">
+        <ResultGrid className="discovery-products">
           {items.map((item) => (
-            <ProductCard key={item.id} product={item} action={<SaveButton kind="product" id={item.id} overlay />} />
+            <ProductCard key={item.id} product={item} action={<ResultSave kind="product" id={item.id} overlay />} />
           ))}
-        </div>
+        </ResultGrid>
       ) : (
-        <div className="discovery-businesses">
+        <ResultGrid className="discovery-businesses">
           {items.map((item) => (
-            <BusinessCard key={item.id} business={item} action={<SaveButton kind="business" id={item.id} />} />
+            <BusinessCard key={item.id} business={item} action={<ResultSave kind="business" id={item.id} />} />
           ))}
-        </div>
+        </ResultGrid>
       )}
 
       {query.hasNextPage && (
         <Button
           variant="secondary"
           onClick={() => query.fetchNextPage()}
-          disabled={query.isFetchingNextPage}
+          loading={query.isFetchingNextPage}
           className="w-full"
         >
           {query.isFetchingNextPage ? 'Loading...' : 'Load more'}

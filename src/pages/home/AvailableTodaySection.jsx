@@ -1,4 +1,3 @@
-import { CalendarCheck } from 'lucide-react';
 import ProductCard from '../../components/ProductCard';
 import SaveButton from '../../components/SaveButton';
 import HomeSection from './HomeSection';
@@ -9,7 +8,7 @@ export default function AvailableTodaySection({ query, viewAllTo }) {
   return (
     <HomeSection
       title="Available today"
-      icon={<CalendarCheck size={20} strokeWidth={1.75} />}
+      className="today-collection"
       subtitle="Ready today"
       viewAllTo={viewAllTo}
       query={query}

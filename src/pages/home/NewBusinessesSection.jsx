@@ -23,11 +23,10 @@ export default function NewBusinessesSection() {
         icon: <Store size={28} strokeWidth={1.75} aria-hidden="true" />,
         title: 'No new businesses yet',
       }}
-      renderItem={(b, index) => (
+      renderItem={(b) => (
         <BusinessCard
           key={b.id}
           business={b}
-          eager={index === 0}
           action={<SaveButton kind="business" id={b.id} />}
         />
       )}

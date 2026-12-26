@@ -1,0 +1,135 @@
+name: Marketplace review
+on:
+  push:
+    branches: [frontend/f3-marketplace]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 23
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - if: always()
+        run: npm run check:size
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 23
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: Prepare existing isolated audit tooling
+        run: |
+          mkdir -p "$RUNNER_TEMP/lh"
+          echo '{"private":true,"overrides":{"@sentry/node":"11.28.0"}}' > "$RUNNER_TEMP/lh/package.json"
+          npm install --prefix "$RUNNER_TEMP/lh" --ignore-scripts --no-audit --no-fund lighthouse@13.6.0
+      - run: REVIEW_FRAMES=1 node scripts/review-shell.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/review" marketplace
+      - uses: actions/checkout@v4
+        with:
+          ref: c8755e2dae1e5a7d4c557d47aa0408c653757003
+          path: benchmark
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: fb93c9f31cbec2f409fe13ac0f3f460eddc66694
+          path: frozen
+          persist-credentials: false
+          sparse-checkout: |
+            src/pages/dev/motion
+            scripts
+      - name: Render isolated frozen reference and capture matched views
+        run: |
+          cd benchmark
+          npm ci
+          cp -r ../frozen/src/pages/dev/motion src/pages/dev/
+          cp ../frozen/scripts/{build-motion-review,verify-motion-lab}.mjs scripts/
+          cp review/f3/*.{jsx,css} src/pages/dev/motion/upgrade/
+          node review/f3/prepare.mjs
+          node scripts/build-motion-review.mjs "$RUNNER_TEMP/ref"
+          node scripts/verify-motion-lab.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/ref" > "$RUNNER_TEMP/ref.log"
+          cd ..
+          node scripts/capture-marketplace.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/review" "$RUNNER_TEMP/ref"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          path: ${{ runner.temp }}/review
+          name: Tibu-marketplace
+          retention-days: 14
+
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b0058560dbaf133a8824532d4e6d9aeb7fd47cee
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: head
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: head/.node-version
+      - run: (cd base && npm ci) && (cd head && npm ci)
+      - name: Prepare existing isolated audit tooling
+        run: |
+          mkdir -p "$RUNNER_TEMP/lh"
+          echo '{"private":true,"overrides":{"@sentry/node":"11.28.0"}}' > "$RUNNER_TEMP/lh/package.json"
+          npm install --prefix "$RUNNER_TEMP/lh" --ignore-scripts --no-audit --no-fund lighthouse@13.6.0
+
+      - run: TIBU_PHOTO_PAIRS=1 node head/scripts/measure-lighthouse.mjs "$RUNNER_TEMP/lh" base head
+
+  traces:
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [standard, photos, home, collection, product, gallery, richhome, richcategory]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b0058560dbaf133a8824532d4e6d9aeb7fd47cee
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: head
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 99cc459ef737481c8dfeaebcc714f4e2f07a6419
+          path: original
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: head/.node-version
+      - run: (cd base && npm ci) && (cd head && npm ci) && (cd original && npm ci)
+      - name: Prepare existing isolated audit tooling
+        run: |
+          mkdir -p "$RUNNER_TEMP/lh"
+          echo '{"private":true,"overrides":{"@sentry/node":"11.28.0"}}' > "$RUNNER_TEMP/lh/package.json"
+          npm install --prefix "$RUNNER_TEMP/lh" --ignore-scripts --no-audit --no-fund lighthouse@13.6.0
+
+      - run: node head/scripts/marketplace-traces.mjs "$RUNNER_TEMP/lh" base head original "$RUNNER_TEMP/evidence" ${{ matrix.scenario }}
+      - uses: actions/upload-artifact@v4
+        with:
+          path: ${{ runner.temp }}/evidence
+          name: traces-${{ matrix.scenario }}
+          retention-days: 14

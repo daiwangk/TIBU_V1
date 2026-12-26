@@ -3,13 +3,15 @@ import { useId } from 'react';
 import { parsePriceRange } from '../../lib/priceRange';
 import useRouteTitle from '../../layouts/useRouteTitle';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
-import { useCategory, useCategories } from '../../queries/catalog';
+import { useCategory, useCategories, useInfiniteProductSearch, useInfiniteBusinessSearch } from '../../queries/catalog';
 import PageHeader from '../../components/ui/PageHeader';
 import LocationChip from '../../components/LocationChip';
 import { useSearchOrigin } from '../../stores/location';
 import EmptyState from '../../components/ui/EmptyState';
 import ErrorState from '../../components/ui/ErrorState';
-import CategoryArt from '../../components/CategoryArt';
+import CategoryLead from './CategoryLead';
+import { distanceScope } from '../../lib/distanceScope';
+import useSearchLocationScope from '../search/useSearchLocationScope';
 import { taglines } from './taglines';
 import CategorySkeleton from './CategorySkeleton';
 import CategoryFilters from './CategoryFilters';
@@ -45,6 +47,7 @@ export default function CategoryPage() {
   const rawPrice = searchParams.get('price') || '';
   const origin = useSearchOrigin();
 
+  useSearchLocationScope(origin, searchParams.has('scope'), setSearchParams);
   // Category data
   const {
     data: category,
@@ -126,6 +129,33 @@ export default function CategoryPage() {
     setParam('price', v || null);
   }
 
+  // ── Effective category slug for search ──
+  // When sub is selected, search by sub; otherwise search by parent slug
+  // (CONTRACT §2: "Filtering by a parent slug includes its children")
+  const effectiveCategory = sub ?? slug;
+
+  // ── Build search params ──
+  /** @type {import('../../services/contract').SearchParams} */
+  const searchBase = {
+    category: effectiveCategory,
+    ...distanceScope(searchParams.get('scope'), origin),
+    availableToday: today ? true : false,
+    ...(sortParam ? { sort: sortParam } : {}),
+  };
+
+  const productParams = {
+    ...searchBase,
+    ...(minPrice !== undefined ? { minPrice } : {}),
+    ...(maxPrice !== undefined ? { maxPrice } : {}),
+  };
+
+  // The six known top-level routes can request their first page alongside metadata.
+  // Wait for validation on arbitrary slugs and deep links with a subcategory.
+  const ready = !!category && !categoriesPending;
+  const start = ready || (!!tagline && !subParam && (catPending || !!category));
+  const products = useInfiniteProductSearch(productParams, { enabled: start && tab === 'products' });
+  const shops = useInfiniteBusinessSearch(searchBase, { enabled: start && tab === 'businesses' });
+
   // Keep the keyed banner and title mounted when the loading content is replaced.
   // ── Loading state ──
   if (catPending || (category && categoriesPending)) {
@@ -134,6 +164,7 @@ export default function CategoryPage() {
         <MarketplaceStyles />
         <h1 className="sr-only">Loading category</h1>
         <div className="h-14 bg-surface border-b border-border animate-pulse" aria-hidden="true" />
+        <div aria-hidden="true" className="collection-loading" />
         {tagline && (
           <section key="category-banner" aria-hidden="true" className="category-banner" data-tint={slug}>
             <div key="banner-copy">
@@ -177,40 +208,12 @@ export default function CategoryPage() {
     );
   }
 
-  // ── Effective category slug for search ──
-  // When sub is selected, search by sub; otherwise search by parent slug
-  // (CONTRACT §2: "Filtering by a parent slug includes its children")
-  const effectiveCategory = sub ?? slug;
-
-  // ── Build search params ──
-  /** @type {import('../../services/contract').SearchParams} */
-  const searchBase = {
-    category: effectiveCategory,
-    availableToday: today ? true : false,
-    ...(sortParam ? { sort: sortParam } : {}),
-  };
-
-  const productParams = {
-    ...searchBase,
-    ...(minPrice !== undefined ? { minPrice } : {}),
-    ...(maxPrice !== undefined ? { maxPrice } : {}),
-  };
-
-  const businessParams = { ...searchBase };
-
   return (
     <main className="marketplace-category flex min-w-0 w-full flex-col pb-4">
       <MarketplaceStyles />
       <PageHeader title={tagline ? 'Shop by category' : category.name} titleAs={tagline ? 'p' : 'h1'} fallbackTo="/" actions={<LocationChip />} />
-      {tagline && (
-        <section key="category-banner" className="category-banner" data-tint={slug}>
-          <span className="category-banner-art category-mark"><CategoryArt slug={slug} /></span>
-          <div key="banner-copy">
-            <h1 className="category-banner-title">{category.name}</h1>
-            <p className="category-banner-tagline">{tagline}</p>
-          </div>
-        </section>
-      )}
+      <CategoryLead category={category} categories={allCategories ?? []} tagline={tagline} tab={tab}
+        results={tab === 'products' ? products : shops} params={tab === 'products' ? productParams : searchBase} />
 
       <CategoryFilters
         tabsId={tabsId}
@@ -229,9 +232,9 @@ export default function CategoryPage() {
 
       <div className="marketplace-results mt-4" role="tabpanel" id={`${tabsId}-panel-${tab}`} aria-labelledby={`${tabsId}-tab-${tab}`} tabIndex={0}>
         {tab === 'products' ? (
-          <ProductGrid params={productParams} />
+          <ProductGrid query={products} />
         ) : (
-          <BusinessList params={businessParams} />
+          <BusinessList query={shops} />
         )}
       </div>
     </main>
