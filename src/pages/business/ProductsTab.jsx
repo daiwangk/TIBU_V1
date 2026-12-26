@@ -1,5 +1,6 @@
+import ResultGrid from '../../components/ResultGrid';
 import { useSearchParams } from 'react-router-dom';
-import SaveButton from '../../components/SaveButton';
+import ResultSave from '../../components/ResultSave';
 import { PackageX } from 'lucide-react';
 import EmptyState from '../../components/ui/EmptyState';
 import ProductCard from '../../components/ProductCard';
@@ -34,11 +35,11 @@ export default function ProductsTab({ products }) {
     <>
       <input className="shop-query control-focus" type="search" aria-label="Search this shop" placeholder="Search this shop" value={term} onChange={e => search(e.target.value)} />
       {!matches.length && <EmptyState title="No matching products" action={{ label: 'Clear search', onClick: () => search('') }} />}
-    <div className="discovery-products pt-4 pb-8">
+    <ResultGrid className="discovery-products pt-4 pb-8">
       {matches.map((p) => (
-        <ProductCard key={p.id} product={p} variant="grid" action={<SaveButton kind="product" id={p.id} overlay />} />
+        <ProductCard key={p.id} product={p} variant="grid" action={<ResultSave kind="product" id={p.id} overlay />} />
       ))}
-    </div>
+    </ResultGrid>
     </>
   );
 }
