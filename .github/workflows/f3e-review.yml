@@ -1,0 +1,69 @@
+name: Marketplace motion review
+on:
+  push:
+    branches: [feat/f3e-marketplace-motion]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 23
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: Prepare existing isolated audit tooling
+        run: |
+          mkdir -p "$RUNNER_TEMP/lh"
+          echo '{"private":true,"overrides":{"@sentry/node":"11.28.0"}}' > "$RUNNER_TEMP/lh/package.json"
+          npm install --prefix "$RUNNER_TEMP/lh" --ignore-scripts --no-audit --no-fund lighthouse@13.6.0
+      - run: REVIEW_FRAMES=1 node scripts/review-shell.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/review" marketplace
+      - uses: actions/checkout@v4
+        with:
+          ref: c795b0bb360c85b06cc5daa9cc8f4909ad0587b8
+          path: baseline
+          persist-credentials: false
+      - name: Compare F3 production components with F3E on the same local data
+        run: |
+          (cd baseline && npm ci && node scripts/review-shell.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/before" marketplace)
+          node scripts/capture-marketplace.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/review" "$RUNNER_TEMP/before" f3e
+          node scripts/verify-marketplace-motion.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/review"
+          mv "$RUNNER_TEMP/review/Tibu-F3.html" "$RUNNER_TEMP/review/Tibu-F3E.html"
+          mv "$RUNNER_TEMP/review/Tibu-F3.webm" "$RUNNER_TEMP/review/Tibu-F3E.webm"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          path: ${{ runner.temp }}/review
+          name: Tibu-F3E
+          retention-days: 14
+
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c795b0bb360c85b06cc5daa9cc8f4909ad0587b8
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: head
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: head/.node-version
+      - run: (cd base && npm ci) && (cd head && npm ci)
+      - name: Prepare existing isolated audit tooling
+        run: |
+          mkdir -p "$RUNNER_TEMP/lh"
+          echo '{"private":true,"overrides":{"@sentry/node":"11.28.0"}}' > "$RUNNER_TEMP/lh/package.json"
+          npm install --prefix "$RUNNER_TEMP/lh" --ignore-scripts --no-audit --no-fund lighthouse@13.6.0
+
+      - run: TIBU_PHOTO_PAIRS=1 node head/scripts/measure-lighthouse.mjs "$RUNNER_TEMP/lh" base head
+

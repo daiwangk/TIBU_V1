@@ -253,7 +253,7 @@
 }
 
 
-@media (width < 64rem) {
+@media (width < 48rem) {
   .shell-header {
     position:sticky;
     top:0;
@@ -264,7 +264,7 @@
   }
   [data-compact] .shell-header:not(:focus-within) .shell-toolbar { opacity:0; pointer-events:none; }
 }
-@media (width < 64rem) and (prefers-reduced-motion:no-preference) {
+@media (width < 48rem) and (prefers-reduced-motion:no-preference) {
   .shell-header { transition:transform var(--motion-standard) var(--ease-ui); }
   .shell-toolbar { transition:opacity var(--motion-fast) var(--ease-ui); }
 }

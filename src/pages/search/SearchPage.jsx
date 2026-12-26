@@ -1,6 +1,7 @@
 import DistanceScope from '../../components/DistanceScope';
 import { distanceScope } from '../../lib/distanceScope';
-import { useRef, useLayoutEffect, useState, useEffect, useMemo, useId } from 'react';
+import useFilterArrival from './useFilterArrival';
+import { useState, useEffect, useMemo, useId } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import useAppBack from '../../lib/useAppBack';
 import { marketplaceQuotes } from '../../lib/quotePreview.js';
@@ -117,22 +118,7 @@ export default function SearchPage() {
     }
     setSearchParams(next, { replace: true });
   }
-  const filterOrigin = useRef(null);
-  useLayoutEffect(() => {
-    const from = filterOrigin.current;
-    filterOrigin.current = null;
-    if (!from || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const chip = document.querySelector('.search-toolbar [data-filter="' + from.param + '"]');
-    if (!chip) return;
-    const box = chip.getBoundingClientRect();
-    if (box.left < 0 || box.right > innerWidth) return;
-    const dx = Math.max(-12, Math.min(12, (from.x - box.left) / 12));
-    const dy = Math.sign(from.y - box.top) * 6;
-    chip.animate?.([
-      { transform: `translate(${dx}px,${dy}px) scale(.96)`, opacity: .6 },
-      { transform: 'none', opacity: 1 },
-    ], { duration: 200, easing: getComputedStyle(chip).getPropertyValue('--ease-ui').trim() || 'ease-out' });
-  }, [searchParams]);
+  const filterOrigin = useFilterArrival(searchParams);
 
   function handleFilterChange(filters, rect) {
     const next = new URLSearchParams(searchParams);
