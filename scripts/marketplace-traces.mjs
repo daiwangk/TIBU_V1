@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { routes, buildFixture, photoFixtures, staticServer, listen, launch, connect, navigate } from './measure-lighthouse.mjs';
@@ -8,10 +8,39 @@ const [, , , base, head, original, destination, scenario] = process.argv;
 const folder = resolve(destination, scenario);
 await mkdir(folder, { recursive: true });
 const servers = new Map();
-const heavy = ['photos', 'gallery'].includes(scenario);
-const method = ['photos', 'standard'].includes(scenario) ? 'simulate' : 'devtools';
-const targets = { home: 'Home', collection: 'Category', gallery: 'Product', product: 'Product' };
-const entries = [['main', base], ['original', original], ['optimized', head]];
+const trial = scenario.startsWith('trial');
+const heavy = scenario.endsWith('Heavy') || ['photos', 'gallery', 'richhome', 'richcategory'].includes(scenario);
+const method = scenario.endsWith('Heavy') ? 'simulate' : ['photos', 'standard'].includes(scenario) ? 'simulate' : 'devtools';
+const targets = { richhome: 'Home', richcategory: 'Category', home: 'Home', collection: 'Category', gallery: 'Product', product: 'Product' };
+const variants = {
+  "route": [
+    "vite.config.js",
+    "const urls = [route.fileName, ...route.imports.filter(file => !shared.has(file))]",
+    "const files = new Set([route.fileName])\n            for (const file of files) {\n              for (const dependency of bundle[file]?.imports ?? []) {\n                if (!shared.has(dependency)) files.add(dependency)\n              }\n            }\n            const urls = [...files]"
+  ],
+  "icons": [
+    "src/components/CategoryArt.jsx",
+    "<img src={src}",
+    "<img src={src} loading=\"lazy\""
+  ],
+  "font": [
+    "vite.config.js",
+    "hints.push(`<template id=\"start-${path}\">${css}${links}</template>`)",
+    "const font = Object.keys(bundle).find(file => file.includes('nunito-latin-800-normal') && file.endsWith('.woff2'))\n            const hint = path === 'category' && font ? `<link rel=\"preload\" as=\"font\" crossorigin href=\"/${font}\">` : ''\n            hints.push(`<template id=\"start-${path}\">${css}${links}${hint}</template>`)"
+  ],
+  "styles": [
+    "vite.config.js",
+    "return html.replace('</head>'",
+    "const home = Object.keys(bundle).find(file => file.includes('home-polish-') && file.endsWith('.css'))\n          if (home) html = html.replace('</template>', `<link rel=\"preload\" as=\"style\" href=\"/${home}\"></template>`)\n          return html.replace('</head>'"
+  ],
+  "auto": [
+    "src/components/ProductCard.jsx",
+    " fetchPriority={eager ? 'high' : undefined}",
+    ""
+  ]
+};
+if (trial) targets[scenario] = scenario.includes('Home') ? 'Home' : 'Category';
+const entries = trial ? [['baseline', original], ...['icons', ...(targets[scenario] === 'Home' ? ['styles','auto'] : ['route','font'])].map(name=>[name,head])] : [['main', base], ['baseline', original], ['optimized', head]];
 const samples = [];
 const save = (name, value) => writeFile(resolve(folder, name), JSON.stringify(value));
 async function capture(prefix, artifacts, lhr) {
@@ -27,7 +56,25 @@ async function capture(prefix, artifacts, lhr) {
   const priorities = log.filter(e=>e.method==='Network.requestWillBeSent' && e.params.type==='Image')
     .map(e=>[new URL(e.params.request.url).pathname.slice(0,90),e.params.request.initialPriority,
       ...log.filter(m=>m.method==='Network.resourceChangedPriority'&&m.params.requestId===e.params.requestId).map(m=>m.params.newPriority)]);
-  const info = { prefix, priorities, shifts, paints, decodeTasks: decode.length, decodeMs: decode.reduce((s,e)=>s+e.dur,0)/1000,
+  // Trace the page's main thread only. Attribute by dominant nested events,
+  // without summing inclusive durations or equating task length with TBT.
+  const paint = events.find(e => e.name === 'largestContentfulPaint::Candidate');
+  const thread = events.filter(e => e.pid === paint?.pid && e.tid === paint?.tid);
+  const start = thread.find(e => e.name === 'navigationStart')?.ts ?? 0;
+  const tasks = thread.filter(e => e.name === 'RunTask' && e.dur > 50000 && e.ts >= start)
+    .map(task => {
+      const nested = thread.filter(e => e.ts >= task.ts && e.ts < task.ts + task.dur && e.dur);
+      const causes = {};
+      for (const e of nested) {
+        if (!/^(EvaluateScript|EvaluateModule|FunctionCall|RunMicrotasks|Layout|UpdateLayoutTree|Paint|Decode Image|ImageDecodeTask|v8.compile|ParseHTML|TimerFire|FireAnimationFrame|MinorGC|MajorGC)$/.test(e.name)) continue;
+        const key = e.name + ' ' + (e.args?.data?.url?.split('/').pop() ?? '');
+        causes[key] = Math.max(causes[key] ?? 0, Math.round(e.dur / 1000));
+      }
+      return [Math.round((task.ts - start) / 1000), Math.round(task.dur / 1000),
+        Object.entries(causes).sort((a,b)=>b[1]-a[1]).slice(0,5)];
+    });
+  process.stdout.write('Tasks '+JSON.stringify({prefix,tasks,links:lhr.audits['long-tasks']?.details?.items?.slice(0,4)})+'\n');
+  const info = { prefix, tasks, priorities, shifts, paints, decodeTasks: decode.length, decodeMs: decode.reduce((s,e)=>s+e.dur,0)/1000,
     phases:lhr.audits['lcp-breakdown-insight']?.details?.items };
   await save(prefix + '.paint.json', info);
   process.stdout.write('Paint '+JSON.stringify(info)+'\n');
@@ -37,7 +84,19 @@ let chrome;
 try {
   for (const [label,root] of entries) {
     const output = resolve(destination, '..', scenario + '-' + label);
-    await buildFixture(root, output, heavy ? photoFixtures(true) : undefined);
+    const change = variants[label];
+    const file = change && resolve(root,change[0]);
+    const source = file && await readFile(file,'utf8');
+    try {
+      if (file) {
+        const edited = source.replace(change[1],change[2]);
+        assert.notEqual(source,edited);
+        await writeFile(file,edited);
+      }
+      await buildFixture(root,output,heavy ? photoFixtures(true) : undefined);
+    } finally {
+      if (file) await writeFile(file,source);
+    }
     const server = staticServer(output);
     await listen(server);
     servers.set(label,server);
@@ -46,7 +105,7 @@ try {
     '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1','--no-sandbox'] });
   for (const [route,path] of routes) {
     if (targets[scenario] && targets[scenario] !== route) continue;
-    for (let run=0;run<5;run++) {
+    for (let run=0;run<(trial ? 3 : 5);run++) {
       const order = [...servers.keys()];
       if (run%2) order.reverse();
       for (const label of order) {
