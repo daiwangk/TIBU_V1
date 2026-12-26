@@ -140,11 +140,22 @@ export default async function geometry(page,url,center,touch){
   assert.equal(await page.$('.mobile-transfer'),null);
   await page.tap('.s-studio header .s-action');
   await page.select('[aria-label="Choose screen"]','1');
+  const field='.u-head .u-small .u-find input';
+  await page.tap(field);
+  await page.keyboard.type('cake');
+  await page.$eval('.u-scroll',root=>{root.scrollTop=90;});
+  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  assert.equal(await page.$eval(field,el=>el===document.activeElement&&el.value==='cake'),true);
+  await page.$eval('.u-filters button',el=>el.click());
+  await page.waitForSelector('.u-filters button[aria-pressed=true]');
   await page.tap('.u-grid .u-card');
   await page.waitForSelector('[data-hero]');
   assert.equal(await page.$('.mobile-transfer'),null);
   await page.evaluate(()=>history.back());
   await page.waitForSelector('.u-grid .u-card');
   assert.equal(await page.$('.mobile-transfer'),null);
+  assert.equal(await page.$eval(field,el=>el.value),'cake');
+  assert.equal(await page.$eval('.u-filters button',el=>el.getAttribute('aria-pressed')),'true');
+  process.stdout.write('PASS query, focus and active filter survive scroll or Back as appropriate\n');
   process.stdout.write('PASS resize, reverse, reduced lab and marketplace\n');
 }

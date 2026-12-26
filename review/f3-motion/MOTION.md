@@ -1,4 +1,10 @@
-# TIBU F3.3 interaction decisions
+# TIBU interaction decisions
+
+F3.4 keeps the F3.3 decisions intact. Only 09, 27, 29 and 35 are under review.
+Compare Mobile-3.3.webm with Mobile-3.4.webm in the same order. For manual testing,
+press and drag off a card, tap a second product, go Back mid-transition, rotate,
+cycle the gallery, then scroll Search in both directions with a query and filter.
+Confirm on iPhone Safari and Android Chrome before approving the touch feel.
 
 Recommendations for review only. The [original ledger](../f3/MOTION.md) remains the F3.2 record. A recommendation confers no production approval. All changes live in the isolated review.
 
@@ -49,4 +55,4 @@ The legacy toggle expected an extra nested span. The original progress demo deco
 
 ## Review
 
-Open Tibu-F3.3.html. Choose a study, speed and replay. The system reduction setting wins. Try both columns independently. Explore marketplace opens the unchanged design. Select First visit for branding, Seller for availability, Search for filters and Save, then a card for gallery, contact and return. No real enquiries are sent. The original lab and controls remain available for historical comparison. No new dependencies. No app entry imports.
+Open Tibu-F3.4.html. Choose a study, speed and replay. The system reduction setting wins. Try both columns independently. Explore marketplace opens the unchanged design. Select First visit for branding, Seller for availability, Search for filters and Save, then a card for gallery, contact and return. No real enquiries are sent. The original lab and controls remain available for historical comparison. No new dependencies. No app entry imports.
