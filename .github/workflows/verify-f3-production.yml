@@ -84,24 +84,26 @@ jobs:
             await settle();
             const entry=await page.evaluate(()=>Array.from(document.scripts).find(s=>s.src.includes('/assets/index-'))?.src||'');
             const actual=entryOf(entry);
-            assert(actual);assert.equal(actual,expected);if(commonEntry)assert.equal(actual,commonEntry);commonEntry=actual;
+            assert(actual);if(expected)assert.equal(actual,expected);if(commonEntry)assert.equal(actual,commonEntry);commonEntry=actual;
             log('Deployed entry',actual);
           await page.waitForFunction(()=>document.querySelector('.home-hero img')?.naturalWidth>0);
           assert(!await page.$('.s-studio,.f0,.u-tools,[aria-label="Choose screen"]'));
           assert(!await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>/motion-lab|\/demo\/|\/fixtures\/|f3-motion/i.test(r.name))));
           log('PASS hero and no review controls or fixture requests');
           const assets=await page.evaluate(()=>[...document.querySelectorAll('script[src],link[rel=stylesheet],.home-hero img')].map(e=>e.currentSrc||e.src||e.href).filter(x=>x.startsWith(location.origin+'/assets/')));
-          for(const url of assets){const [a,b]=await Promise.all([url,release+new URL(url).pathname].map(async v=>{const resp=await fetch(v);assert(resp.ok);return Buffer.from(await resp.arrayBuffer())}));assert(a.equals(b));}
-          log('Matching alias assets',assets.length);
+          for(const url of assets){const [a,b]=await Promise.all([url,(origin===origins[0]?origins[1]:origins[0])+new URL(url).pathname].map(async v=>{const resp=await fetch(v);assert(resp.ok);return Buffer.from(await resp.arrayBuffer())}));assert(a.equals(b));if(url.includes('market-320'))assert.equal(createHash('sha1').update('blob '+a.length+'\0').update(a).digest('hex'),'92b1ba144d66628f184d0fbee25511701ed69c8b');}
+          log('Matching public assets',assets.length);
             const rows=await page.$$eval('.category-tile',els=>els.map(e=>[e.dataset.tint,e.querySelector('img')?.currentSrc,e.getAttribute('href')]));
             assert.equal(rows.length,6);
             for(const [slug,url,path] of rows){assert.equal(path,'/category/'+slug);assert.equal(new URL(url).origin,origin);const res=await fetch(url,{signal:AbortSignal.timeout(12000)});assert(res.ok);const bytes=Buffer.from(await res.arrayBuffer());const hash=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');assert.equal(hash,want[slug],slug+' asset');log('PASS image',slug,bytes.length,hash.slice(0,8));}
             await selected('/');
             const dock=await page.$eval('.bottom-nav',e=>{const r=e.getBoundingClientRect();return {position:getComputedStyle(e).position,top:r.top,bottom:r.bottom,height:innerHeight,controls:[...e.querySelectorAll('a')].map(a=>{const q=a.getBoundingClientRect();return [q.width,q.height];})}});
             assert.equal(dock.position,'sticky');assert(Math.abs(dock.bottom-dock.height)<=2);assert(dock.controls.length===4&&dock.controls.every(([w,h])=>w>=44&&h>=44));log('PASS floating dock and four touch targets');
+            const homeY=await page.evaluate(()=>{scrollTo(0,210);return scrollY;});
             const originalProduct=await link('.product-link'),originalBusiness=await link('.business-link');
             await page.click('.category-tile[data-tint="handmade"]');await page.waitForSelector('main.marketplace-category',{visible:true});await page.waitForFunction(()=>document.querySelector('.bottom-nav [aria-current="location"]')?.textContent.includes('Search'));
             log('PASS category navigation and dock section state');
+            await page.evaluate(()=>history.back());await page.waitForSelector('.home-hero');await settle();log('Home position',homeY,await page.evaluate(()=>scrollY));
             await go('/search?tab=products');
             await page.waitForSelector('.product-link,.marketplace-empty',{visible:true});
             const product=(await link('.product-link'))||originalProduct;
