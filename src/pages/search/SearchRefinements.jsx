@@ -27,7 +27,7 @@ export default function SearchRefinements({ category, availableToday, price, rea
   return (
     <ul aria-label="Active search filters" className="flex flex-wrap items-center gap-2 pt-1">
       {active.map(([param, label]) => (
-        <li key={param}>
+        <li key={param} data-filter={param}>
           <button
             type="button"
             aria-label={`Remove ${label} filter`}

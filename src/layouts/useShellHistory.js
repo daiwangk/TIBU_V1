@@ -49,11 +49,26 @@ export default function useShellHistory(session) {
       window.scrollTo({ top: 0, behavior: 'instant' });
       y = 0;
     }
-    function remember() { if (!observer) y = scrollY; }
+    // Reuse the history listener. Only write on a deliberate direction change.
+    const root = document.documentElement;
+    let edge = 0;
+    let compact = false;
+    function remember() {
+      if (!observer) y = scrollY;
+      const top = Math.max(0, scrollY);
+      edge = compact ? Math.max(edge, top) : Math.min(edge, top);
+      if (compact ? top < 6 || edge - top > 32 : top > 68 && top - edge > 46) {
+        compact = !compact;
+        edge = top;
+        root.toggleAttribute('data-compact', compact);
+      }
+    }
+    remember();
     window.addEventListener('scroll', remember, { passive: true });
     return () => {
       // A reversal can leave the lazy outlet before its restored height is ready.
       stop();
+      root.removeAttribute('data-compact');
       window.removeEventListener('scroll', remember);
       positions.delete(key);
       positions.set(key, y);

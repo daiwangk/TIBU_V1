@@ -252,3 +252,19 @@
 
 }
 
+
+@media (width < 64rem) {
+  .shell-header {
+    position:sticky;
+    top:0;
+    z-index:30;
+  }
+  [data-compact] .shell-header:not(:focus-within) {
+    transform:translateY(calc(-100% + 72px + env(safe-area-inset-top)));
+  }
+  [data-compact] .shell-header:not(:focus-within) .shell-toolbar { opacity:0; pointer-events:none; }
+}
+@media (width < 64rem) and (prefers-reduced-motion:no-preference) {
+  .shell-header { transition:transform var(--motion-standard) var(--ease-ui); }
+  .shell-toolbar { transition:opacity var(--motion-fast) var(--ease-ui); }
+}

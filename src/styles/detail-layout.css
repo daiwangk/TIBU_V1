@@ -177,3 +177,10 @@
   .gallery-track [data-current] { transition:transform var(--motion-standard) var(--ease-ui),opacity var(--motion-fast) var(--ease-ui); }
   .gallery-track [data-current=false] { transform:scale(.97); opacity:.8; }
 }
+
+@media (width < 64rem) and (prefers-reduced-motion:no-preference) {
+  .detail-contact.marketplace-contact > *, .detail-contact.marketplace-contact::before,
+  .detail-contact.marketplace-contact .ui-action { transition:translate var(--motion-standard) var(--ease-ui); }
+  [data-compact] .detail-contact.marketplace-contact::before,
+  [data-compact] .detail-contact.marketplace-contact .ui-action { translate:0 -2px; }
+}
