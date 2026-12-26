@@ -7,7 +7,7 @@ import Action from './Action';
 import Pull from './Pull';
 import Zoom from './Zoom';
 import Mark from './Mark';
-import {animate,flight,reveal,receipt,buzz,quiet} from './motion33';
+import {flight,reveal,receipt,buzz,quiet} from './motion33';
 import {move} from './move';
 
 export default function Study({n}){

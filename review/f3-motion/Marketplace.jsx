@@ -125,7 +125,8 @@ export default function Marketplace({clip,uploads, start, select, state, show, q
     }),(isShop?'shop':'product')+id);
     return true;
   }
-  const ui={filterOrigin,clip,present,anchor,uploads, initialPhoto,nav,patch,go,back:()=>history.state?.motion33&&stack.current.length?history.back():go(page===7?6:0,{},true),saved,shops,heart,area,locate,
+  const applyFilter=(filters,button)=>{filterOrigin.current=button.getBoundingClientRect();patch({filters});};
+  const ui={applyFilter,clip,present,anchor,uploads, initialPhoto,nav,patch,go,back:()=>history.state?.motion33&&stack.current.length?history.back():go(page===7?6:0,{},true),saved,shops,heart,area,locate,
     available,toggle,user,edit,modal,open,toast,quiet,drafts,write,visited,
     item:items[product], maker:makers[page===3?items[product].maker:shop]};
   const contact=page===3||page===4;

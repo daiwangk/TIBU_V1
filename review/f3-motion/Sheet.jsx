@@ -64,7 +64,7 @@ export default function Sheet({ui}) {
         <button key={a} aria-pressed={area===a} onClick={()=>{locate(a);close();}}>{a}{area===a && <Check/>}</button>)}</div></>}
       {modal==='Shop by category' && <div className="u-choices">{labels.map((label,i)=>
         <button key={label} onClick={()=>go(2,{category:i})}><img src={art[i]} alt=""/>{label}</button>)}</div>}
-      {modal==='Filters' && <form onSubmit={e=>{e.preventDefault(); ui.filterOrigin.current=e.currentTarget.querySelector(".u-primary").getBoundingClientRect();patch({filters:filter});close();}}>
+      {modal==='Filters' && <form onSubmit={e=>{e.preventDefault(); ui.applyFilter(filter,e.currentTarget.querySelector(".u-primary"));close();}}>
         <label>Maximum price (₹)<input type="number" min="0" inputMode="numeric" placeholder="Any price" value={filter.max}
           onChange={e=>set({...filter,max:e.target.value})}/></label>
         {nav.page===1 && <label>Category<select value={filter.category} onChange={e=>set({...filter,category:Number(e.target.value)})}>
