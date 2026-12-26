@@ -52,7 +52,7 @@ try {
   await page.goto(pathToFileURL(join(folder,'Tibu-Motion-Lab.html')).href);
   const jump=i=>page.select('[aria-label="Choose screen"]',String(i));
   await jump(5);
-  const saved=()=>page.$eval('.u-grid article',els=>els.map(el=>el.dataset.card));
+  const saved=()=>page.$$eval('.u-grid article',els=>els.map(el=>el.dataset.card));
   const original=await saved();
   await page.$eval('.u-grid article',el=>{
     for(const [type,x] of [['touchstart',170],['touchend',50]]){
@@ -66,7 +66,7 @@ try {
   await jump(1);
   await page.click('.u-grid article:first-child .u-heart');
   await page.click('.u-grid article:nth-child(2) .u-heart');
-  assert.equal((await page.$('.u-toast')).length,2);
+  assert.equal((await page.$$('.u-toast')).length,2);
   await page.click('.u-toast button');
   await page.click('.u-toast button');
   await jump(0);
