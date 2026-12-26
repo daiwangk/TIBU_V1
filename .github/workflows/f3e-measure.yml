@@ -24,7 +24,7 @@ jobs:
             echo "Testing $part"
             case $part in
               cards) sed -i 's/|decor/|ProductCard|BusinessCard|SaveButton|decor/' vite.config.js ;;
-              together) sed -i '/name: .shell-ui.,/,+2d' vite.config.js ;;
+              together) sed -i '/name: .shell-ui.,/,+3d' vite.config.js ;;
               icons) sed -i 's/|decor/|SaveButton|decor/;s/|star)/|star|store|image|circle-alert|search|bell|user|house)/' vite.config.js ;;
               queries) sed -i 's/queries\\\/keys/queries\\\/(?:keys|saved|catalog|contact|notifications|me)/' vite.config.js ;;
             esac

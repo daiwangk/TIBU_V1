@@ -117,10 +117,10 @@ export default function SearchPage() {
     }
     setSearchParams(next, { replace: true });
   }
-  const origin = useRef(null);
+  const filterOrigin = useRef(null);
   useLayoutEffect(() => {
-    const from = origin.current;
-    origin.current = null;
+    const from = filterOrigin.current;
+    filterOrigin.current = null;
     if (!from || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const chip = document.querySelector('.search-toolbar [data-filter="' + from.param + '"]');
     if (!chip) return;
@@ -142,7 +142,7 @@ export default function SearchPage() {
     if (filters.price && tab === 'products') next.set('price', filters.price); else next.delete('price');
     if (marketplaceQuotes && filters.readyBy && tab === 'products') next.set('readyBy', filters.readyBy); else next.delete('readyBy');
     const param = ['cat', 'today', 'sort', 'price', 'readyBy'].find(k => next.has(k) && next.get(k) !== searchParams.get(k));
-    if (rect && param) origin.current = { param, x: rect.left + rect.width / 2, y: rect.top };
+    if (rect && param) filterOrigin.current = { param, x: rect.left + rect.width / 2, y: rect.top };
     setSearchParams(next, { replace: true });
   }
   function handleResetFilters() {
