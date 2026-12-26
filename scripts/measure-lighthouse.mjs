@@ -140,9 +140,9 @@ function listen(server) {
   });
 }
 
-async function navigate(server, chrome, route, throttlingMethod = 'simulate') {
+async function navigate(server, chrome, route, throttlingMethod = 'simulate', capture) {
   const url = `http://127.0.0.1:${server.address().port}${route}`;
-  const { lhr } = await lighthouse(url, {
+  const { lhr, artifacts } = await lighthouse(url, {
     port: chrome.port,
     onlyCategories: ['performance'],
     throttlingMethod,
@@ -150,6 +150,7 @@ async function navigate(server, chrome, route, throttlingMethod = 'simulate') {
     logLevel: 'error',
   });
   if (lhr.runtimeError) throw new Error(`${route}: ${lhr.runtimeError.message}`);
+  if (capture) await capture(artifacts, lhr);
   const data = metricIds.map((id) => lhr.audits[id]?.numericValue);
   if (data.some((value) => !Number.isFinite(value))) throw new Error(`Missing Lighthouse metrics for ${route}.`);
   const requests = (lhr.audits['network-requests']?.details?.items ?? [])
@@ -359,6 +360,11 @@ function format([lcp, cls, tbt]) {
   return `${Math.round(lcp)} ms | ${cls.toFixed(3)} | ${Math.round(tbt)} ms`;
 }
 
+export { routes, buildFixture, photoFixtures, staticServer, listen, launch, navigate };
+
+if (import.meta.url === pathToFileURL(resolve(process.argv[1])).href) await runChecks();
+
+async function runChecks() {
 const scratch = await mkdtemp(join(tmpdir(), 'tibu-lighthouse-'));
 const base = join(scratch, 'base');
 const head = join(scratch, 'head');
@@ -477,4 +483,5 @@ try {
   headServer.close();
   lazyIconServer.close();
   await rm(scratch, { recursive: true, force: true });
+}
 }

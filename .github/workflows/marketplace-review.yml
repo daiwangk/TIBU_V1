@@ -94,3 +94,42 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/lh" --ignore-scripts --no-audit --no-fund lighthouse@13.6.0
 
       - run: TIBU_PHOTO_PAIRS=1 node head/scripts/measure-lighthouse.mjs "$RUNNER_TEMP/lh" base head
+
+  traces:
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [probe]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b0058560dbaf133a8824532d4e6d9aeb7fd47cee
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: head
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: e4babf0554838656a9a89f84cb6736dda21bc3aa
+          path: original
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: head/.node-version
+      - run: (cd base && npm ci) && (cd head && npm ci) && (cd original && npm ci)
+      - name: Prepare existing isolated audit tooling
+        run: |
+          mkdir -p "$RUNNER_TEMP/lh"
+          echo '{"private":true,"overrides":{"@sentry/node":"11.28.0"}}' > "$RUNNER_TEMP/lh/package.json"
+          npm install --prefix "$RUNNER_TEMP/lh" --ignore-scripts --no-audit --no-fund lighthouse@13.6.0
+
+      - run: node head/scripts/marketplace-traces.mjs "$RUNNER_TEMP/lh" base head original "$RUNNER_TEMP/evidence" ${{ matrix.scenario }}
+      - uses: actions/upload-artifact@v4
+        with:
+          path: ${{ runner.temp }}/evidence
+          name: traces-${{ matrix.scenario }}
+          retention-days: 14
