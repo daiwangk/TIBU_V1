@@ -40,10 +40,10 @@ export default function Discovery({ui}) {
       <div><h2>Near you?</h2><button className="u-link" onClick={()=>open('Use my location')}>Use my location</button><button className="u-link" onClick={()=>open('Choose area')}><MapPin/>{area==='Set location'?'Choose area':area}<ArrowRight/></button></div>
       <button className="u-secondary" onClick={()=>go(1,{filters:{...defaultFilters,today:true}})}>Available today</button>
     </section>
+    {area!=='Set location' && <section className="f31-shops"><h2>Nearby businesses</h2><Listings ui={ui} businesses={makers.filter(m=>m.area===area)} stores/></section>}
     <section className="f31-shops"><div className="u-between"><h2>New businesses</h2><button className="u-link" onClick={()=>go(1,{tab:1})}>See all<ArrowRight/></button></div>
       <Listings ui={ui} businesses={makers.slice(0,3)} stores/></section>
     <section className="f31-promo"><div className="u-between"><h2>Available today</h2><button className="u-link" onClick={()=>go(1,{filters:{...defaultFilters,today:true}})}>See all<ArrowRight/></button></div><p>Explore local finds ready today.</p></section>
-    {area!=='Set location' && <section className="f31-shops"><h2>Nearby businesses</h2><Listings ui={ui} businesses={makers.filter(m=>m.area===area)} stores/></section>}
     {area!=='Set location' && <section><h2>Near you</h2><Listings ui={ui} list={items.filter(p=>makers[p.maker].area===area)}/></section>}
   </>;
   return <>
@@ -65,7 +65,7 @@ export default function Discovery({ui}) {
     {!cat && <h1 className={savedPage?'u-wide':''}>{savedPage?'Saved':'Search'}</h1>}
     <div className="u-controls">
       <Tabs ui={ui} names={['Products','Businesses']} counts={[list.length,businesses.length]}/>
-      {!savedPage && <div className="u-filters">
+      {!cat && !savedPage && <div className="u-filters">
         <button aria-pressed={filters.today} onClick={()=>filter({today:!filters.today})}>Available today</button>
         <button onClick={()=>open('Filters')} aria-pressed={!!filters.max||filters.category!==-1}><SlidersHorizontal/>Filters</button>
         <label><ArrowUpDown/><select aria-label="Sort products" disabled={!!tab} value={filters.order} onChange={e=>filter({order:e.target.value})}>
@@ -76,7 +76,7 @@ export default function Discovery({ui}) {
       count+(count===1?' result':' results')}</strong>
       {savedPage && !tab && <button aria-label={rows?'Grid view':'List view'} onClick={()=>patch({rows:!rows})}>{rows?<LayoutGrid/>:<List/>}</button>}
       {cat && <button onClick={()=>open('Filters')}>{filters.max ? 'Up to '+formatPrice(Number(filters.max)) : 'Any price'}<ChevronDown/></button>}</div>
-    {cat&&count>0&&<h2>{tab?'Businesses':'Products'}</h2>}
+
     {count ? results : <Feedback page={page} state="Empty" go={go} retry={()=>patch({filters:defaultFilters,q:'',kind:'',radius:0})}/>}
     {cat&&!tab&&businesses.length>0&&<section className="f31-shops"><h2>Businesses</h2><Listings ui={ui} businesses={businesses} stores/></section>}
   </>;

@@ -27,6 +27,7 @@ export default function Marketplace({uploads, start, select, state, show, quiet,
   const [compact, compress] = useState(false);
   const [drafts, write] = useState({});
   const [visited, track] = useState([]);
+  const recentSearch=useRef(null);
   const stack = useRef([]);
   const panel = useRef(null);
   const jump = useRef(null);
@@ -40,6 +41,7 @@ export default function Marketplace({uploads, start, select, state, show, quiet,
   const patch = data => change(v=>({...v,...data}));
   useLayoutEffect(()=>{
     stack.current=[];
+    recentSearch.current=null;
     panel.current.scrollTop=0;
     return ()=>clearTimeout(timer.current);
   },[start]);
@@ -60,7 +62,8 @@ export default function Marketplace({uploads, start, select, state, show, quiet,
   function go(next, options={}, returning=false) {
     const root=panel.current;
     const button=document.activeElement;
-    const prev=returning && stack.current.pop();
+    if(page===1) recentSearch.current={nav,scroll:root.scrollTop};
+    const prev=returning ? stack.current.pop() : next===1 && !Object.keys(options).length && recentSearch.current;
     const dest=prev?.nav || {...route(next),...options};
     const image=page===3 && returning ? root.querySelector('[data-hero]') :
       dest.page===3 && root.querySelector('[data-card="'+dest.product+'"] .u-shot');

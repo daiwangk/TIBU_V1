@@ -66,7 +66,7 @@ export default function Upgrade({ leave }) {
       <p>Sample listings only. Changes reset when you reload or leave Tibu 2.0. Press Escape to exit presentation.</p>
       <button className="u-primary" onClick={() => settings.current.close()}>Done</button>
     </dialog>
-    {intro ? <Welcome finish={()=>{begin(false);open(0);hide(false);}}/> : <div className="u-frame">
+    {intro ? <Welcome references={references} finish={()=>{begin(false);open(0);hide(false);}}/> : <div className="u-frame">
       <Marketplace {...{uploads, start, select, state, show, quiet, present, hide}}/>
     </div>}
     <dialog className="u-comparison" ref={comparison} onClose={()=>side(false)} aria-label="Current and upgraded Tibu">

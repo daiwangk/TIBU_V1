@@ -22,6 +22,7 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 ### 2026-12-26 — F3.1 client review on #118
+- Visual pass on 76f37ef: reviewed the ten mobile states, Home and desktop category. Moved category sorting and availability into Filters, grouped both business rails after sample location selection and added local onboarding photo windows. See review/f3/MOTION.md for the offline walkthrough.
 
 - Visually inspected references 01–10 in chat. Kept the originals private. In Compare, expand Compare all 10 client screens and select numbered local files. First visit opens the optional introduction. Use Present for full screen. Images, preview data, interactions and review scripts stay outside production. See review/f3/MOTION.md for the adoption matrix.
 - Reworked onboarding, category discovery, distance controls, seller summary, shop tabs, video grid and nearby sections. Try saving a card, swiping left in Saved and Undo, switching tabs, opening a product and returning, and simulating an enquiry. No hosted operations or real contact actions. Check latest review CI for keyboard and layout results. Final photo originals, seller clips, physical devices and live assistive technology remain outstanding.

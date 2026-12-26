@@ -32,3 +32,10 @@ All times are milliseconds using D41 UI easing cubic-bezier(.2,0,0,1) unless sta
 | 24 Carousel depth | Product gallery swipe | 200 | Arrows, thumbnails, snap | Limit to visible slides | Selective | F3C |
 | 25 Delete collapse | Unsave acknowledged | 200 | Restore focus, Undo | Layout risk, use transform | Selective | F4 |
 | 26 ASCII | User starts brand demo | 300 cycle | Skip, static logo | Repeated text work | Experimental | Lab |
+
+### Walking through F3.1 offline
+
+- Compare → Compare all 10 client screens → choose the ten numbered originals together. The browser keeps these in memory. First visit uses CSS windows onto the photo regions in the supplied phone mockups 02–04. Reload to return to fixture photography. The right-hand comparison images remain the independent fixture renders.
+- First visit → Present → activate the logo, swipe or use Next. Home → search → filter → open a card, change the gallery image and return. Try the heart and Saved → swipe left → Undo. The heart is also a direct removal control.
+- Storefront → Products / Videos / Reviews. Scroll the shop and switch tabs. Video tiles are silent motion studies using still photos, with optional local video. No video feed or view counters.
+- Open a contact sheet and use the offline enquiry preview to exercise pending, recovery and success. No message leaves the device. Use preview options to switch between loading and populated states and repeat with reduced motion.

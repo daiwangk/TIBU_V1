@@ -27,7 +27,7 @@ export default function Sheet({ui}) {
     return ()=>node.close();
   },[ui.anchor,ui.quiet]);
   function close() {open('');}
-  const count=search(items,nav.q,nav.page===2?{...filter,category:nav.category}:filter).length;
+  const count=search(items,nav.q,nav.page===2?{...filter,category:nav.category}:filter).filter(p=>(!nav.radius||1+p.maker%8<=nav.radius)&&(!nav.kind||p.name.endsWith(nav.kind))).length;
   const key=modal+nav.page+maker.id+item.id;
   const draft=drafts[key]||'';
   const about=nav.page===3?item.name+' · '+formatPrice(item.price):maker.name;
@@ -67,6 +67,8 @@ export default function Sheet({ui}) {
           onChange={e=>set({...filter,max:e.target.value})}/></label>
         {nav.page===1 && <label>Category<select value={filter.category} onChange={e=>set({...filter,category:Number(e.target.value)})}>
           <option value="-1">All categories</option>{labels.map((s,i)=><option key={s} value={i}>{s}</option>)}</select></label>}
+        {nav.page===2 && !nav.tab && <label>Sort products<select value={filter.order} onChange={e=>set({...filter,order:e.target.value})}>
+          {['Newest','Price ↑','Price ↓'].map(s=><option key={s}>{s}</option>)}</select></label>}
         <button type="button" className="u-secondary" aria-pressed={filter.today} onClick={()=>set({...filter,today:!filter.today})}>
           {filter.today&&<Check/>}Available today</button>
         <div className="u-between"><button type="button" onClick={()=>set(defaultFilters)}>Clear filters</button>

@@ -10,7 +10,7 @@ const slides = [
   ['FASHION','Grow your homegrown business with TIBU.',6],
 ];
 
-export default function Welcome({finish}) {
+export default function Welcome({finish,references}) {
   const [step, set] = useState(-1);
   const touch = useRef(null);
   const next = () => step === 2 ? finish() : set(step+1);
@@ -32,7 +32,9 @@ export default function Welcome({finish}) {
       <span className="f31-symbol"><img src={mark} alt=""/></span><b>TIBU</b><span>Find Homegrown Businesses<br/>Around You</span></button> :
       <div className="f3-slide" key={step}>
         <strong>{slide[0]}</strong>
-        <Photo item={items[slide[2]]} eager alt={items[slide[2]].name}/>
+        {references[step+2] ? <span className="u-photo f31-local" data-slide={step}>
+          <img src={references[step+2]} alt={slide[0]+' · client photograph'}/></span> :
+          <Photo item={items[slide[2]]} eager alt={items[slide[2]].name}/>
         <div aria-live="polite"><h1>{slide[1].slice(0,-1)}</h1>
           <div className="f3-dots">{slides.map(([name],i)=><button key={name} aria-label={name}
             aria-pressed={step===i} onClick={()=>set(i)}><span/></button>)}</div>

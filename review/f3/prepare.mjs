@@ -45,7 +45,12 @@ const extra=`
     await page.keyboard.press('Escape');
     await jump(0);
     await click('Present');
-    await capture(10,'.u-near');
+    await page.click('.u-near button');
+    await page.waitForSelector('dialog[open] .u-primary');
+    await page.click('dialog[open] .u-primary');
+    await page.waitForSelector('.f31-shops + .f31-shops');
+    await ready();
+    await capture(10,'.f31-shops');
     await page.keyboard.press('Escape');
   }
   after.ref5=after['Category-390'];

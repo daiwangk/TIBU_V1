@@ -196,3 +196,15 @@
 .up button[aria-busy=true]{position:relative;overflow:hidden}
 .up button[aria-busy=true]:after{content:"";position:absolute;bottom:2px;left:0;width:40%;height:3px;background:currentColor;animation:busy31 1s linear infinite}
 .up[data-quiet=false] dialog.u-sheet[open]{animation:none}
+
+.up .f3-mark b{color:var(--brand)}
+.up .f3-slide .f31-local{position:relative;overflow:hidden}
+.up .f3-slide .f31-local img{position:absolute;max-width:none;width:146%;height:260%;left:-22%;top:-47%;object-fit:fill}
+.up .f31-local[data-slide="1"] img{width:140%;left:-17%;top:-46%}
+.up .f31-local[data-slide="2"] img{width:150%;height:257%;left:-27%;top:-45%}
+@media(max-width:799px){.up .f3-slide{padding-top:clamp(24px,6vh,58px);padding-bottom:max(22px,env(safe-area-inset-bottom))}}
+.up .f3-types button[aria-pressed=true]{background:transparent}
+.up .f31-shops .u-business>span+span{padding:8px;font-size:14px}
+.up .f31-shops .u-business small{font-size:12px}
+.up .f31-shops .u-stores{scrollbar-width:none}
+.up[data-quiet=true] button[aria-busy=true]:after{animation:none;width:100%}
