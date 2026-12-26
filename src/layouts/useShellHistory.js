@@ -22,18 +22,21 @@ export default function useShellHistory(session) {
 
   useLayoutEffect(() => {
     const prior = positions.get(kind === 'POP' ? key : state?.resume);
-    let y = window.scrollY;
+    let y = prior ?? scrollY;
     let observer, cancel;
     function stop(event) {
       if (event?.target.closest?.('.bottom-nav')) return;
       observer?.disconnect();
       cancel?.abort();
+      if (event) y = scrollY;
       observer = undefined;
     }
     function restore() {
       window.scrollTo({ top: prior, behavior: 'instant' });
-      y = window.scrollY;
-      if (y >= prior - 1) stop();
+      if (scrollY >= prior - 1) {
+        y = scrollY;
+        stop();
+      }
     }
     if (!hash && prior != null) {
       // Retry only while a lazy outlet or list is too short. User input wins.
@@ -46,15 +49,14 @@ export default function useShellHistory(session) {
       window.scrollTo({ top: 0, behavior: 'instant' });
       y = 0;
     }
-    function remember() { y = window.scrollY; }
+    function remember() { if (!observer) y = scrollY; }
     window.addEventListener('scroll', remember, { passive: true });
     return () => {
       // A reversal can leave the lazy outlet before its restored height is ready.
-      const saved = observer ? prior : y;
       stop();
       window.removeEventListener('scroll', remember);
       positions.delete(key);
-      positions.set(key, saved);
+      positions.set(key, y);
       if (positions.size > 20) positions.delete(positions.keys().next().value);
     };
   }, [key, kind, state, hash, current, positions, session]);

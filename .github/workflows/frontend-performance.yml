@@ -211,8 +211,9 @@ jobs:
             for (const route of ['/','/category/handmade']) {
               for (let n=0;n<3;n++) {
                 for (const [label,server] of n%2?[...runs].reverse():runs) {
-                  const {data,fcp,observedLcp,lcpNode,requests}=await navigate(server,chrome,route);
+                  const {data,fcp,observedLcp,lcpNode,requests,lcpPhases}=await navigate(server,chrome,route);
                   console.log('SAMPLE',route,n,label,Math.round(data[0]),Math.round(fcp),observedLcp,lcpNode,requests.filter(a=>a.file.endsWith('.css')).map(a=>a.bytes).join(','));
+                  if(n===0 && route!=='/') console.log('PHASES',label,JSON.stringify(lcpPhases),JSON.stringify(requests.filter(a=>a.file.includes('CategoryPage')||a.file.endsWith('.css'))));
                 }
               }
             }

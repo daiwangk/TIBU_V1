@@ -66,8 +66,14 @@ function clearStickyHeaders(target) {
   else if (rect.bottom > end && rect.height < end - bottom) window.scrollBy(0, rect.bottom - end + 8);
 }
 
-function RouteContent() {
-  const { hash, pathname } = useLocation();
+export default function AppShell() {
+  const { pathname, hash } = useLocation();
+  const action = useNavigationType();
+  const desktop = useSyncExternalStore(watchDesktop, isDesktop);
+  const sessionVersion = useAuthStore((state) => state.sessionVersion);
+  const { data: unread } = useUnreadCounts();
+  const search = useShellHistory(sessionVersion);
+  useEffect(watchKeyboard, []);
   useEffect(() => {
     if (!hash) return;
     let id;
@@ -79,7 +85,7 @@ function RouteContent() {
     const observer = new MutationObserver(reveal);
     function reveal() {
       const target = document.getElementById(id);
-      if (!target) return;
+      if (!target?.getClientRects().length) return;
       observer.disconnect();
       target.scrollIntoView();
       clearStickyHeaders(target);
@@ -87,18 +93,7 @@ function RouteContent() {
     observer.observe(document.getElementById('main-content'), { childList: true, subtree: true });
     reveal();
     return () => observer.disconnect();
-  }, [hash, pathname]);
-  return <Outlet />;
-}
-
-export default function AppShell() {
-  const { pathname } = useLocation();
-  const action = useNavigationType();
-  const desktop = useSyncExternalStore(watchDesktop, isDesktop);
-  const sessionVersion = useAuthStore((state) => state.sessionVersion);
-  const { data: unread } = useUnreadCounts();
-  const search = useShellHistory(sessionVersion);
-  useEffect(watchKeyboard, []);
+  }, [hash, pathname, sessionVersion]);
   useShellTitle(pathname);
 
   return (
@@ -119,7 +114,7 @@ export default function AppShell() {
           }}
         >
           <Suspense key={sessionVersion} fallback={<main className="route-loading"><h1 className="sr-only">Loading</h1><Spinner size={32} /></main>}>
-            <RouteContent />
+            <Outlet />
           </Suspense>
         </div>
         {!desktop && !isBottomNavHidden(pathname) && <BottomNav key={sessionVersion} search={search} hasEnquiryUnread={Boolean(unread?.enquiries)} />}
