@@ -386,6 +386,31 @@ try {
   });
 
   console.log('');
+  if (!heavy) {
+    await smokeTest(headServer, chrome);
+    const browser = await connect({ browserURL: `http://127.0.0.1:${chrome.port}` });
+    try {
+      if (process.env.TIBU_DISCOVERY_SCREENSHOTS) {
+        const photoBefore = join(scratch, 'photo-before');
+        const photoAfter = join(scratch, 'photo-after');
+        await buildFixture(beforeDirectory, photoBefore, photoFixtures());
+        await buildFixture(headDirectory, photoAfter, photoFixtures());
+        const beforeServer = staticServer(photoBefore);
+        const afterServer = staticServer(photoAfter);
+        try {
+          await listen(beforeServer);
+          await listen(afterServer);
+          await captureComparisons(browser, process.env.TIBU_DISCOVERY_SCREENSHOTS, beforeServer, afterServer);
+        } finally {
+          beforeServer.close();
+          afterServer.close();
+        }
+      }
+      await verifyOverlays(headDirectory, browser);
+    } finally {
+      browser.disconnect();
+    }
+  }
   console.log('## Lighthouse mobile · five cold runs per route');
   console.log('');
   const summaries = [];
@@ -442,31 +467,7 @@ try {
   for (const summary of summaries) console.log(summary);
   console.log('');
   console.log(`Lighthouse ${environment.version}, simulated mobile throttling, optimized loopback fixtures. ${environment.browser}`);
-  if (!heavy) {
-  await smokeTest(headServer, chrome);
-  const browser = await connect({ browserURL: `http://127.0.0.1:${chrome.port}` });
-  try {
-    if (process.env.TIBU_DISCOVERY_SCREENSHOTS) {
-      const photoBefore = join(scratch, 'photo-before');
-      const photoAfter = join(scratch, 'photo-after');
-      await buildFixture(beforeDirectory, photoBefore, photoFixtures());
-      await buildFixture(headDirectory, photoAfter, photoFixtures());
-      const beforeServer = staticServer(photoBefore);
-      const afterServer = staticServer(photoAfter);
-      try {
-        await listen(beforeServer);
-        await listen(afterServer);
-        await captureComparisons(browser, process.env.TIBU_DISCOVERY_SCREENSHOTS, beforeServer, afterServer);
-      } finally {
-        beforeServer.close();
-        afterServer.close();
-      }
-    }
-    await verifyOverlays(headDirectory, browser);
-  } finally {
-    browser.disconnect();
-  }
-  }
+
 } finally {
   await chrome?.kill();
   baseServer.close();

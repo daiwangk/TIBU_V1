@@ -49,6 +49,8 @@ try {
 
   await pause(750);
   await tap('.bottom-nav a:nth-child(2)');
+  await page.type('.search-toolbar input','candle',{delay:140});
+  await page.waitForSelector('.product-link');
   await tap('button[aria-label^="Open filters"]');
   await page.keyboard.press('Escape');
   await pause(550);

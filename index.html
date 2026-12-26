@@ -4,11 +4,17 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#71244f" />
+    <meta name="theme-color" content="#5A2348" />
     <meta
       name="description"
       content="tibu — discover homegrown local businesses near you. Handmade, desserts, fashion, jewellery and more."
     />
+    <!-- Keep the responsive image hint inert on every route except Home. -->
+    <template>
+      <link rel="preload" as="image" fetchpriority="high" media="(width < 768px)" href="/src/assets/market-320.webp" />
+      <link rel="preload" as="image" fetchpriority="high" media="(width >= 768px)" href="/src/assets/market-768.webp" />
+    </template>
+    <script>if(location.pathname==='/')document.head.append(document.currentScript.previousElementSibling.content)</script>
     <style data-home-geometry>
 /* Reserve the Home layout before its route stylesheet arrives. */
 .home-intro { padding-block-start: calc(var(--spacing) * 2); }

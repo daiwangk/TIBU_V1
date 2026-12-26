@@ -94,12 +94,12 @@
 .home-page :is(.category-disc,.category-disc-skeleton) { width: 72px; border-radius: var(--radius-field); }
 .home-page :is(.category-tile,.category-tile-skeleton) { width:72px; }
 .home-page .category-disc { box-shadow:var(--shadow-collection); background:var(--color-surface); }
-.home-page .category-disc img { width:3.25rem; border-radius: .75rem; }
+.home-page .category-disc img { width:min(3.25rem,90%); border-radius: .75rem; }
 @media(width < 64rem) {
   .home-page .home-row[data-kind] > :not(.sr-only) { width:clamp(9.5rem,42vw,15rem); }
 }
 @media(width >= 64rem) {
-  .home-page :is(.category-tile,.category-tile-skeleton) { width:100%; flex-direction:row; justify-content:center; background:var(--color-surface); border:1px solid var(--color-border); }
+  .home-page :is(.category-tile,.category-tile-skeleton) { width:100%; flex-direction:row; flex-wrap:wrap; justify-content:center; background:var(--color-surface); border:1px solid var(--color-border); }
   .home-page .category-disc { box-shadow:none; flex:none; }
   .home-page .business-logo,.home-page .business-logo-skeleton { aspect-ratio:1.8; }
 }

@@ -10,9 +10,10 @@ export default function HomeHero() {
         <p className="hero-description">Discover small shops and makers near you.</p>
         <Link to="/search?tab=products" className="hero-action self-start">Browse products</Link>
       </div>
-      <img className="hero-market" src={small} srcSet={small + ' 320w, ' + large + ' 768w'}
-        sizes="(max-width: 767px) 140px, (max-width: 1280px) 46vw, 580px"
-        width="768" height="768" alt="" fetchPriority="high" />
+      <picture className="hero-market">
+        <source media="(width >= 768px)" srcSet={large} />
+        <img src={small} width="320" height="320" alt="" fetchPriority="high" />
+      </picture>
     </section>
   );
 }
