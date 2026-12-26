@@ -32,6 +32,7 @@ const extra=`
       await writeFile(join(path,'Reference-'+num+'-'+width+'.jpg'),Buffer.from(bytes,'base64'));
       if(width===390){after['ref'+num]='data:image/jpeg;base64,'+bytes;await sample(page,'ref'+num);}
     };
+    if(width===1440)await sample(page,'wideShop',48);
     await capture(8,'.f3-sticky');
     await page.click('[role=tab]:nth-of-type(2)');
     await page.waitForSelector('.f3-clips');

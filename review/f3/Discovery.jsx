@@ -42,7 +42,7 @@ export default function Discovery({ui}) {
     </section>
     {area!=='Set location' && <section className="f31-shops"><h2>Nearby businesses</h2><Listings ui={ui} businesses={makers.filter(m=>m.area===area)} stores/></section>}
     <section className="f31-shops"><div className="u-between"><h2>New businesses</h2><button className="u-link" onClick={()=>go(1,{tab:1})}>See all<ArrowRight/></button></div>
-      <Listings ui={ui} businesses={makers.slice(0,3)} stores/></section>
+      <Listings ui={ui} businesses={makers.filter(m=>m.area!==area).slice(0,3)} stores/></section>
     <section className="f31-promo"><div className="u-between"><h2>Available today</h2><button className="u-link" onClick={()=>go(1,{filters:{...defaultFilters,today:true}})}>See all<ArrowRight/></button></div><p>Explore local finds ready today.</p></section>
     {area!=='Set location' && <section><h2>Near you</h2><Listings ui={ui} list={items.filter(p=>makers[p.maker].area===area)}/></section>}
   </>;
@@ -52,7 +52,11 @@ export default function Discovery({ui}) {
       <div className="u-find"><input type="search" aria-label="Search category" value={q} placeholder={'Search '+labels[category]} onChange={e=>patch({q:e.target.value})}/>
         <button aria-label="Category filters" onClick={()=>open('Filters')}><SlidersHorizontal/></button></div>
       <div className="u-categories">{labels.map((label,i)=><button key={label} aria-pressed={category===i}
-        onClick={()=>patch({category:i,q:'',kind:''})}><img src={art[i]} alt=""/>{label}</button>)}</div>
+        onClick={e=>{
+          const el=e.currentTarget,rail=el.parentElement;
+          rail.scrollTo({left:rail.scrollLeft+el.getBoundingClientRect().left-rail.getBoundingClientRect().left-(rail.clientWidth-el.offsetWidth)/2,behavior:ui.quiet?'instant':'smooth'});
+          patch({category:i,q:'',kind:''});
+        }}><img src={art[i]} alt=""/>{label}</button>)}</div>
       <div className="f3-banner"><div><h1>{category===0?<>Sweet <em>Discoveries</em></>:labels[category]}</h1><p>{taglines[categories[category]]}</p></div>
         <div>{items.filter(p=>p.category===category).slice(0,3).map(p=><Photo key={p.id} item={p} eager/>)}</div></div>
       <div className="f3-types">{['',...new Set(items.filter(p=>p.category===category).map(p=>p.name.split(' ').at(-1)))].map(k=>

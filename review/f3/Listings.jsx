@@ -40,7 +40,7 @@ export default function Listings({ui,list,businesses,stores=!!ui.nav.tab}) {
     {stores ? businesses.map(shop=><article key={shop.id} data-card={'b'+shop.id}>
       <button className="u-business" onClick={()=>go(4,{shop:shop.id})}>
         <Photo item={items.find(p=>p.maker===shop.id)}/>
-        <span><strong>{shop.name}</strong><small>{shop.area}</small><span className="u-rating"><Star/>{shop.rating} ({shop.reviews})</span></span>
+        <span><b aria-hidden="true" className="seal32" data-maker={shop.id}>{shop.name.split(' ').filter(w=>w!=='&').map(w=>w[0]).join('')}</b><strong>{shop.name}</strong><small>{shop.area}</small><span className="u-rating"><Star/>{shop.rating} ({shop.reviews})</span></span>
         <ChevronRight/></button><Heart ui={ui} entry={shop} shop/>
       </article>) : list.map((p,i)=><article key={p.id} data-card={p.id}>
         <button className="u-card" aria-label={p.name+', '+formatPrice(p.price)+', '+makers[p.maker].name+(p.today?', Available today':'')} onClick={()=>go(3,{product:p.id})}>

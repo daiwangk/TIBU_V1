@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Heart as Save, MessageCircle, ArrowLeft, ChevronRight, MapPin, Share2, Star, Store, Truck, Maximize2 } from 'lucide-react';
+import { Heart as Save, ArrowLeft, ChevronRight, MapPin, Share2, Star, Store, Truck, Maximize2 } from 'lucide-react';
 import { formatPrice } from '../../../../lib/format';
 import { items, labels } from './catalog';
 import { gallery } from './media';
@@ -27,20 +27,20 @@ export default function Detail({ui}) {
   const initials=<span className="u-avatar">{maker.name.split(' ').filter(word=>word!=='&').slice(0,2).map(w=>w[0]).join('')}</span>;
   return <>
     <div className="u-wide u-between"><button onClick={back}><ArrowLeft/>Back</button>
-      <div className="u-flex"><Heart ui={ui} entry={business?maker:item} shop={business}/><button aria-label="Share" onClick={()=>open('Share')}><Share2/></button></div>
+      <div className="u-flex">{!business&&<Heart ui={ui} entry={item}/>}<button aria-label="Share" onClick={()=>open('Share')}><Share2/></button></div>
     </div>
     {business ? <>
       <section className="u-storehead">
         <div className="u-cover">{list.slice(0,1).map(p=><button key={p.id} aria-label={p.name} onClick={()=>go(3,{product:p.id})}><Photo item={p} index={gallery(p,ui.uploads)[0]} eager/></button>)}</div>
         <div className="u-story">
-          {initials}
+          <div className="identity32">{initials}
+            <button className="u-heart" aria-pressed={ui.shops.includes(maker.id)} onClick={()=>ui.heart(maker.id,true)}><Save fill={ui.shops.includes(maker.id)?'currentColor':'none'}/>{ui.shops.includes(maker.id)?'Saved':'Save'}</button>
+          </div>
           <div className="f31-title"><h1>{maker.name}</h1><span>{labels[list[0].category]}</span></div>
           <div className="u-flex">{rating}<MapPin/>{maker.area}</div>
           <h2>About</h2><p>{maker.about}</p>
           {expanded&&fulfilment}
           <button aria-expanded={expanded} onClick={()=>expand(!expanded)}>{expanded?'Show less':'Read more'}</button>
-          <div className="f31-actions"><button onClick={()=>open('WhatsApp')}><MessageCircle/>WhatsApp</button>
-            <button aria-pressed={ui.shops.includes(maker.id)} onClick={()=>ui.heart(maker.id,true)}><Save fill={ui.shops.includes(maker.id)?'currentColor':'none'}/>{ui.shops.includes(maker.id)?'Saved':'Save'}</button></div>
           <div className="f31-stats">{[[list.length,'Products'],[maker.reviews,'Reviews'],[list.filter(p=>p.today).length,'Ready today']].map(([n,label])=><span key={label}><b>{n}</b>{label}</span>)}</div>
           <Navigation ui={ui} inline/>
         </div>
@@ -50,7 +50,7 @@ export default function Detail({ui}) {
         <div className="f3-types">{['',...new Set(list.map(p=>p.name.split(' ').at(-1)))].map(k=><button key={k} aria-pressed={kind===k} onClick={()=>ui.patch({kind:k})}>{k||'All'}</button>)}</div>
         {match.length ? <Listings ui={ui} list={match} stores={false}/> :
           <button onClick={()=>ui.patch({term:'',kind:''})}>No matches · Clear search</button>}</>}
-      {tab===1 && <StudioClips list={list}/>}
+      {tab===1 && <StudioClips list={list} clip={ui.clip}/>}
       {tab===2 && <div className="u-panel"><h2>{maker.reviews} reviews</h2>{rating}<p>“Beautifully packed and ready when promised.”</p><small>Ananya Rao</small></div>}
     </> : <>
       <section className="u-product">

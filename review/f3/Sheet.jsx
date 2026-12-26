@@ -92,7 +92,8 @@ export default function Sheet({ui}) {
           {status==='error' && <p role="alert">Connection lost. Your message is still here.</p>}
           <button className="u-primary" type="submit" aria-busy={status==='waiting'} disabled={!draft.trim()||status==='waiting'}>
             {ask ? status==='error'?'Try again':status==='waiting'?'Sending…':'Send enquiry':'Save draft'}</button>
-          {status==='waiting' && <div className="u-between">
+          {status==='waiting' && ui.present && <button type="button" onClick={()=>{close();write({...drafts,[key]:''});toast('Message sent · Preview');}}>Finish offline enquiry</button>}
+          {status==='waiting' && !ui.present && <div className="u-between">
             <button type="button" onClick={()=>send('error')}>Simulate failure</button>
             <button type="button" onClick={()=>{close();write({...drafts,[key]:''});toast('Message sent · Preview');}}>Simulate success</button></div>}
         </form> : signedOut && <><h2>{maker.name}</h2><p>{about}</p>

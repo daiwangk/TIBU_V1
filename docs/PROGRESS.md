@@ -21,6 +21,11 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-26 — F3.2 final review pass (#118)
+- Review only. Refined seller identity, tabs, business rails, category controls and everyday motion in review/f3. File selection lives in Preview options. Onboarding remains unchanged.
+- The review workflow builds the pinned F3.1 comparison from 142d3934 and the F3.2 preview in scratch space after production checks. Compare.html pairs screenshots. See MOTION.md and PR #118 for checks and the final artifact.
+- Real phones, AT and private client originals still require manual review. No production changes. Await visual approval before F3A.
+
 ### 2026-12-26 — F3.1 client review on #118
 - Visual pass on 76f37ef: reviewed the ten mobile states, Home and desktop category. Moved category sorting and availability into Filters, grouped both business rails after sample location selection and added local onboarding photo windows. See review/f3/MOTION.md for the offline walkthrough.
 

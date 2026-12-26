@@ -11,6 +11,8 @@ import './client.css';
 import Welcome from './Welcome';
 
 export default function Upgrade({ leave }) {
+  const [clip,setClip]=useState('');
+  useEffect(()=>()=>{if(clip)URL.revokeObjectURL(clip);},[clip]);
   const [client,pair]=useState(0);
   const captions=['Splash','Desserts','Handmade','Fashion','Category','Seller identity','Videos','Product grid','Sticky tabs','Nearby'];
   const [references,update]=useState({});
@@ -62,12 +64,18 @@ export default function Upgrade({ leave }) {
       {pack.photos?.seller0 && <label><input type="checkbox" checked={uploads}
         onChange={e=>changePhotos(e.target.checked)}/>Test seller photos</label>}
       <label><input type="checkbox" checked={quiet} disabled={quiet && !reduce} onChange={e=>motion(e.target.checked)}/> Reduce motion</label>
+      <label>Storefront video · local only<input type="file" accept="video/*" onChange={e=>{
+        const file=e.target.files[0];
+        if(file)setClip(URL.createObjectURL(file));
+        e.target.value='';
+      }}/></label>
+      {clip && <button onClick={()=>setClip('')}>Remove local video</button>}
       {uploads && <p>Home and Search show mixed lighting, framing and image sizes. Open a product to check the entire photo.</p>}
       <p>Sample listings only. Changes reset when you reload or leave Tibu 2.0. Press Escape to exit presentation.</p>
       <button className="u-primary" onClick={() => settings.current.close()}>Done</button>
     </dialog>
     {intro ? <Welcome references={references} finish={()=>{begin(false);open(0);hide(false);}}/> : <div className="u-frame">
-      <Marketplace {...{uploads, start, select, state, show, quiet, present, hide}}/>
+      <Marketplace {...{clip,uploads, start, select, state, show, quiet, present, hide}}/>
     </div>}
     <dialog className="u-comparison" ref={comparison} onClose={()=>side(false)} aria-label="Current and upgraded Tibu">
       {compare && <>

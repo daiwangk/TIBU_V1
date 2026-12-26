@@ -190,8 +190,7 @@
 @keyframes lift31{from{transform:translateY(45%);opacity:.2}}
 @keyframes depth31{from{transform:scale(.955);opacity:.65}}
 @keyframes busy31{from{transform:translateX(-105%)}to{transform:translateX(245%)}}
-.up[data-quiet=false] :is(.u-heart,.f31-actions button)[aria-pressed=true]:is(:focus,:not(:focus)) svg{animation:save31 300ms var(--ease-ui)}
-.up[data-quiet=false] :is(.u-tabs span,.u-summary strong,.u-toast svg:first-child){animation:lift31 200ms var(--ease-ui)}
+.up[data-quiet=false] :is(.u-summary strong){animation:lift31 200ms var(--ease-ui)}
 .up[data-quiet=false] :is([data-hero] .u-photo,.f3-types [aria-pressed=true]:before,.f3-radius [aria-pressed=true] span){animation:depth31 200ms var(--ease-ui)}
 .up button[aria-busy=true]{position:relative;overflow:hidden}
 .up button[aria-busy=true]:after{content:"";position:absolute;bottom:2px;left:0;width:40%;height:3px;background:currentColor;animation:busy31 1s linear infinite}
@@ -208,3 +207,73 @@
 .up .f31-shops .u-business small{font-size:12px}
 .up .f31-shops .u-stores{scrollbar-width:none}
 .up[data-quiet=true] button[aria-busy=true]:after{animation:none;width:100%}
+
+/* Final marketplace pass. Keep contact and navigation outside the scroll surface. */
+.up .identity32{display:flex;align-items:flex-end;justify-content:space-between;margin:0 4px 15px}
+.up .identity32 .u-avatar,.up .seal32{background:#5a2348;color:#fff6e9;font:600 32px var(--editorial);letter-spacing:-.05em}
+.up .identity32 .u-avatar{width:clamp(84px,24cqw,100px);height:auto;aspect-ratio:1;border:4px solid var(--paper);margin-top:-40px;box-shadow:0 2px 8px #3505201c,inset 0 0 0 4px #5a2348,inset 0 0 0 5px #f1d3ad8c}
+.up .identity32 button{background:var(--tint);color:var(--brand);padding:0 18px;gap:8px}
+.up .f31-stats{padding:14px 0;margin:10px 0;border-radius:14px}
+.up .f31-stats span{gap:3px;color:var(--dim);line-height:1.25}
+.up .f31-stats b{font-size:23px;line-height:1.12;color:var(--ink);font-variant-numeric:tabular-nums}
+.up .u-contact button:nth-child(2){color:var(--good)}
+.up .u-app[data-page="4"] .u-local strong{transition:transform var(--standard);transform-origin:left}
+.up .u-app[data-page="4"][data-compact=true] .u-local strong{transform:scale(.91)}
+.up .f3-sticky{top:56px;box-shadow:0 1px var(--hair)}
+.up .f3-sticky .u-tabs:before{border-radius:4px;transition:transform var(--standard)}
+@container(min-width:1024px){.up .identity32 .u-avatar{margin-top:0}.up .f3-sticky{top:72px}.up .u-story .u-contact{margin-top:16px}}
+@media(max-height:500px){.up .f3-sticky{top:0}}
+.up .f3-category .u-categories{scroll-snap-type:x proximity;scrollbar-width:none;padding-block:3px}
+.up .f3-category .u-categories button{scroll-snap-align:center}
+.up .f3-category .u-categories button[aria-pressed=true] img{background:#5a2348;padding:9px;border-radius:16px}
+.up .f3-banner h1{font-weight:600;line-height:1;letter-spacing:-.035em}
+.up .f3-banner em{font-size:1.07em;font-weight:400;letter-spacing:-.01em}
+.up .f3-banner p{max-width:19ch;line-height:1.32;margin-top:9px}
+.up .f3-types button:before,.up .f3-radius span{transition:transform var(--fast)}
+.up .f3-types button:active:before,.up .f3-radius button:active span{transform:scale(.94)}
+.up .f3-clips{gap:12px}
+.up .f3-clips :is(button,video){aspect-ratio:.72;border-radius:14px;background:#20171b}
+.up .f3-clips button>span:last-child{width:44px;height:44px;padding:0;justify-content:center;background:#27131d63;border:1.5px solid #fffffff0;box-shadow:0 2px 12px #0002;transition:opacity var(--standard)}
+.up .f3-clips button[aria-pressed=true]>span:last-child{opacity:.75}
+.up .f3-clips button svg{fill:white;width:17px;height:17px}
+.up .f3-clips button .lucide-play{margin-left:2px}
+.up .f3-clips button:hover:not([aria-pressed=true]) img{transform:scale(1.025)}
+.seal32{display:none}
+.up .f31-shops .seal32{display:grid;place-items:center;width:31px;aspect-ratio:1;border-radius:50%;font-size:13px;grid-row:1/4;align-self:center}
+.up .seal32:is([data-maker="1"],[data-maker="4"]){background:#34564d}
+.up .seal32:is([data-maker="2"],[data-maker="5"]){background:#824128}
+.up .f31-shops .u-business>span+span{grid-template-columns:auto minmax(0,1fr);gap:3px 7px;padding:10px 8px}
+.up .f31-shops .u-business strong{font-size:14px;line-height:1.18;overflow-wrap:anywhere}
+.up .f31-shops .u-rating{font-size:12px}
+.up .f31-shops .u-business>.u-photo{aspect-ratio:1.06}
+.up .f31-shops h2,.up .f31-promo h2{font:800 19px/1.15 var(--font-body);letter-spacing:-.02em}
+.up .f31-promo{display:grid;grid-template-columns:1fr auto;align-items:center;padding:20px;gap:4px 10px}
+.up .f31-promo .u-between{display:contents}
+.up .f31-promo p{margin:0;font-size:14px;line-height:1.3}
+.up .f31-promo button{grid-column:2;grid-row:1/3}
+.up .u-live{display:grid;gap:4px;max-height:28%;overflow:auto;scrollbar-width:thin}
+.up .u-toast{font-size:14px;gap:6px}
+.up .u-toast button:last-child{margin-left:auto}
+.up .u-dock{position:relative;isolation:isolate}
+.up .u-dock button[aria-current]{background:none}
+.up .u-dock:before{content:"";position:absolute;inset:6px auto 6px 6px;width:calc(25% - 6px);background:var(--tint);border-radius:32px;z-index:-1;transition:transform var(--standard)}
+.u-dock:has(:nth-child(2)[aria-current]):before{transform:translateX(calc(100% + 4px))}
+.u-dock:has(:nth-child(3)[aria-current]):before{transform:translateX(calc(200% + 8px))}
+.u-dock:has(:nth-child(4)[aria-current]):before{transform:translateX(calc(300% + 12px))}
+.up .u-dock:not(:has([aria-current])):before{display:none}
+.up .u-tabs .digits32{overflow:hidden;position:relative;font-variant-numeric:tabular-nums}
+.digits32 i{display:block;font-style:normal}
+.digits32 i:first-child{position:absolute;opacity:0}
+.up[data-quiet=false] .u-app :is(.u-story,.u-info,.u-heart:focus svg){animation:none}
+.up[data-quiet=false] .u-app .u-content{animation:up-image var(--fast)}
+.tick32{position:relative;width:20px;height:20px;transform:rotate(45deg)}
+.tick32:before,.tick32:after{content:"";position:absolute;background:currentColor;border-radius:2px;bottom:4px;right:5px}
+.tick32:before{width:8px;height:2px;transform-origin:left}
+.tick32:after{height:15px;width:2px;transform-origin:bottom}
+.up[data-quiet=false] .tick32:before{animation:down32 80ms var(--ease-ui)}
+.up[data-quiet=false] .tick32:after{animation:rise32 120ms 80ms backwards}
+@keyframes down32{from{transform:scaleX(0)}}
+@keyframes rise32{from{transform:scaleY(0)}}
+.up[data-quiet=false] .u-sheet [role=alert]{animation:up-image var(--fast)}
+.up .u-sheet button[aria-busy=true]{transform:scaleX(.97);opacity:1}
+.up .u-sheet [type=submit]{transition:transform var(--standard),opacity var(--fast)}

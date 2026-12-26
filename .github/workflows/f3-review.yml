@@ -26,18 +26,30 @@ jobs:
           sparse-checkout: |
             src/pages/dev/motion
             scripts
+      - uses: actions/checkout@v4
+        with:
+          ref: 142d3934bb26a9298382b1c3d410663ffbf8c62f
+          path: previous
+          persist-credentials: false
+          sparse-checkout: review/f3
       - name: Assemble temporary review and verify the offline file
         run: |
           set -eu
           cp -r frozen/src/pages/dev/motion src/pages/dev/
           cp frozen/scripts/{build-motion-review,verify-motion-lab}.mjs scripts/
-          cp review/f3/*.{jsx,css} src/pages/dev/motion/upgrade/
-          node review/f3/prepare.mjs
           mkdir -p "$RUNNER_TEMP/lh"
           echo '{"private":true,"overrides":{"@sentry/node":"11.28.0"}}' > "$RUNNER_TEMP/lh/package.json"
           npm install --prefix "$RUNNER_TEMP/lh" --ignore-scripts --no-audit --no-fund lighthouse@13.6.0
+          cp previous/review/f3/*.{jsx,css} src/pages/dev/motion/upgrade/
+          node previous/review/f3/prepare.mjs
+          node scripts/build-motion-review.mjs "$RUNNER_TEMP/before"
+          node scripts/verify-motion-lab.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/before" > "$RUNNER_TEMP/baseline.log"
+          cp -r frozen/src/pages/dev/motion/. src/pages/dev/motion/
+          cp review/f3/*.{jsx,css} src/pages/dev/motion/upgrade/
+          node review/f3/prepare.mjs
           node scripts/build-motion-review.mjs "$RUNNER_TEMP/review"
           node scripts/verify-motion-lab.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/review"
+          node review/f3/capture.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/review" "$RUNNER_TEMP/before"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
