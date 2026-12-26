@@ -1,4 +1,4 @@
-import { cp, readdir, writeFile, stat } from 'node:fs/promises';
+import { cp, readFile, readdir, writeFile, stat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
@@ -31,19 +31,21 @@ try {
   // Build compact review sheets from the actual delivered captures.
   for(const width of [390,1440]){
     for(const dark of [false,true]){
-      const jpg=await page.evaluate(async (w,night)=>{
+      const shots=await Promise.all(['Home','Search','Category','Product','Storefront','Saved','Profile','Seller'].map(name=>
+        readFile(join(folder,'Tibu 2.0',name+'-'+width+(dark?'-dark':'')+'.jpg'),'base64')));
+      const jpg=await page.evaluate(async (w,sources)=>{
         const grid=document.createElement('canvas');
         const x=w===390?180:420,y=w===390?390:280,cols=w===390?4:2;
         grid.width=x*cols;grid.height=y*8/cols;
         const ctx=grid.getContext('2d');
-        for(const [i,name] of ['Home','Search','Category','Product','Storefront','Saved','Profile','Seller'].entries()){
+        for(const [i,source] of sources.entries()){
           const img=new Image();
-          img.src='Tibu 2.0/'+name+'-'+w+(night?'-dark':'')+'.jpg';
+          img.src='data:image/jpeg;base64,'+source;
           await img.decode();
           ctx.drawImage(img,(i%cols)*x,Math.floor(i/cols)*y,x,y);
         }
         return grid.toDataURL('image/jpeg',.74).split(',')[1];
-      },width,dark);
+      },width,shots);
       for(let i=0;i<jpg.length;i+=6000)process.stdout.write('Frame grid'+width+dark+' '+jpg.slice(i,i+6000)+'\n');
     }
   }

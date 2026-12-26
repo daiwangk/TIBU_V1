@@ -293,3 +293,4 @@
 .up .f31-shops .u-between{min-height:44px}
 .up .f31-shops h2{line-height:1.35}
 .up .u-live:empty{display:none}
+.up .f3-clips .u-photo[data-upload=true] img{object-position:center 75%}

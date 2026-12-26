@@ -7,7 +7,7 @@ export default function StudioClips({list,clip}) {
   const [failed,fail]=useState('');
   const stories=list[0]?.id===0 ? [...list,
     {...list[0],id:'slice',name:'Strawberry cake slice',photo:8},
-    {...list[0],id:'baker',name:'Behind the scenes',photo:'seller0'}
+    {...list[0],id:'baker',name:'Baker’s table',photo:'slice'}
   ] : list;
   const video=useRef(null);
   return <section aria-label="Studio stories"><div className="f3-clips">
