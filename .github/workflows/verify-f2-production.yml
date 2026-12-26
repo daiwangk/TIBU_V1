@@ -47,7 +47,10 @@ jobs:
            await page.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
            page.setDefaultTimeout(15000);
            let fixture=false,beacons=0,fixtureReads=0;
-           const blocked=[],failed=[],errors=[],reads=new Set();
+           const blocked=[],failed=[],errors=[],reads=new Set(),pending=new Map();
+            page.on('request',r=>{const u=new URL(r.url());pending.set(r,r.method()+' '+u.hostname+' '+u.pathname);});
+            page.on('requestfinished',r=>pending.delete(r));
+            page.on('requestfailed',r=>pending.delete(r));
            await page.setBypassServiceWorker(true);
            await page.setRequestInterception(true);
            const safePath=u=>u.pathname.split('/').slice(0,4).join('/');
@@ -151,7 +154,10 @@ jobs:
               for(const label of ['WhatsApp','Call']){await button(label,'footer.detail-contact');await page.waitForSelector('dialog[open] input[type=email]',{visible:true});await close();log('PASS',kind,fixture?'browser-only fixture':'live','guest',label+' gate');}
               await button('Report');await page.waitForSelector('dialog[open] textarea[name=details]',{visible:true});await close();log('PASS',kind,fixture?'browser-only fixture':'live','report form (no submission)');
             }
-            await settle();
+            // Explicitly observe the final closed dialog for failures; report persistent network traffic separately.
+            await page.waitForSelector('dialog[open]',{hidden:true});
+            try{await settle();log('PASS final network idle');}catch(e){log('GAP final network idle',e.name,JSON.stringify([...pending.values()]));assert.equal(pending.size,0,'A real request remains pending');}
+            await new Promise(r=>setTimeout(r,1000));
             assert(reads.has('categories'));assert(reads.has('search_products'));assert(reads.has('search_businesses'));assert(reads.has('grievance_config'));
             assert.equal(failed.length+blocked.length+errors.length,0);
             log('PASS complete host',origin);
