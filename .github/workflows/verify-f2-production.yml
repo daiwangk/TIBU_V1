@@ -47,11 +47,16 @@ jobs:
            await page.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
            page.setDefaultTimeout(15000);
            let fixture=false,beacons=0,fixtureReads=0;
-           const blocked=[],failed=[],errors=[],reads=new Set(),pending=new Map();
-            page.on('request',r=>{const u=new URL(r.url());pending.set(r,r.method()+' '+u.hostname+' '+u.pathname);});
-            page.on('requestfinished',r=>pending.delete(r));
-            page.on('requestfailed',r=>pending.delete(r));
-           await page.setBypassServiceWorker(true);
+           const blocked=[],failed=[],errors=[],reads=new Set();
+            const cdp=await page.createCDPSession();
+            await cdp.send('Network.enable');await cdp.send('Page.enable');
+            const active=new Map();let loaderId;
+            cdp.on('Page.frameNavigated',({frame})=>{if(!frame.parentId)loaderId=frame.loaderId;});
+            cdp.on('Network.requestWillBeSent',e=>active.set(e.requestId,{loader:e.loaderId,request:e.request.method+' '+new URL(e.request.url).hostname+' '+new URL(e.request.url).pathname}));
+            cdp.on('Network.loadingFinished',e=>active.delete(e.requestId));
+            cdp.on('Network.loadingFailed',e=>active.delete(e.requestId));
+            const currentRequests=()=>[...active.values()].filter(e=>e.loader===loaderId).map(e=>e.request);
+            await page.setBypassServiceWorker(true);
            await page.setRequestInterception(true);
            const safePath=u=>u.pathname.split('/').slice(0,4).join('/');
            page.on('request',r=>{
@@ -156,7 +161,8 @@ jobs:
             }
             // Explicitly observe the final closed dialog for failures; report persistent network traffic separately.
             await page.waitForSelector('dialog[open]',{hidden:true});
-            try{await settle();log('PASS final network idle');}catch(e){log('GAP final network idle',e.name,JSON.stringify([...pending.values()]));assert.equal(pending.size,0,'A real request remains pending');}
+            for(let attempt=0;attempt<25 && currentRequests().length;attempt++)await new Promise(r=>setTimeout(r,500));
+            log('Final document CDP request state',JSON.stringify(currentRequests()));assert.equal(currentRequests().length,0,'A request belonging to the current document remains pending');
             await new Promise(r=>setTimeout(r,1000));
             assert(reads.has('categories'));assert(reads.has('search_products'));assert(reads.has('search_businesses'));assert(reads.has('grievance_config'));
             assert.equal(failed.length+blocked.length+errors.length,0);
