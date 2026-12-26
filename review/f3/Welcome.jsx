@@ -34,7 +34,7 @@ export default function Welcome({finish,references}) {
         <strong>{slide[0]}</strong>
         {references[step+2] ? <span className="u-photo f31-local" data-slide={step}>
           <img src={references[step+2]} alt={slide[0]+' · client photograph'}/></span> :
-          <Photo item={items[slide[2]]} eager alt={items[slide[2]].name}/>
+          <Photo item={items[slide[2]]} eager alt={items[slide[2]].name}/>}
         <div aria-live="polite"><h1>{slide[1].slice(0,-1)}</h1>
           <div className="f3-dots">{slides.map(([name],i)=><button key={name} aria-label={name}
             aria-pressed={step===i} onClick={()=>set(i)}><span/></button>)}</div>
