@@ -99,7 +99,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [probe]
+        scenario: [collection]
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -127,23 +127,6 @@ jobs:
           echo '{"private":true,"overrides":{"@sentry/node":"11.28.0"}}' > "$RUNNER_TEMP/lh/package.json"
           npm install --prefix "$RUNNER_TEMP/lh" --ignore-scripts --no-audit --no-fund lighthouse@13.6.0
 
-      - name: Compare local encodings without changing source artwork
-        run: |
-          if command -v convert >/dev/null; then
-            for f in head/src/assets/market-*.webp; do
-              identify "$f"
-              for codec in avif webp; do
-                trial="$RUNNER_TEMP/test.$codec"
-                if convert "$f" -quality 85 "$trial"; then
-                  identify "$trial"
-                  compare -metric PSNR "$f" "$trial" null: 2>&1 || true
-                  echo
-                fi
-              done
-            done
-          else
-            echo "No native ImageMagick"
-          fi
       - run: node head/scripts/marketplace-traces.mjs "$RUNNER_TEMP/lh" base head original "$RUNNER_TEMP/evidence" ${{ matrix.scenario }}
       - uses: actions/upload-artifact@v4
         with:

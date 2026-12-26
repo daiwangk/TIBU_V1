@@ -9,6 +9,30 @@ import { missingClientContent } from './src/lib/clientContent.js'
 export default defineConfig({
   plugins: [
     react(),
+    {
+      name: 'marketplace-route-hints',
+      apply: 'build',
+      transformIndexHtml: {
+        order: 'post',
+        handler(html, { bundle }) {
+          // Hint only direct, static imports of the route being opened. Never
+          // request another route or evaluate code before the router needs it.
+          const chunks = Object.values(bundle ?? {}).filter(file => file.type === 'chunk')
+          const shared = new Set(chunks.filter(file => file.isEntry).flatMap(file => file.imports))
+          const hints = []
+          for (const [path, page] of [['category','CategoryPage'], ['p','ProductPage']]) {
+            const route = chunks.find(file => file.isDynamicEntry && file.name === page)
+            if (!route) continue
+            const urls = [route.fileName, ...route.imports.filter(file => !shared.has(file))]
+            const links = urls.map(file => `<link rel="modulepreload" crossorigin href="/${file}">`).join('')
+            hints.push(`<template id="start-${path}">${links}</template>`)
+          }
+          return html.replace('</head>', hints.join('') +
+            '<script>{const p=location.pathname.split("/");if(p[2]&&(p[1]==="category"||p[1]==="p")){const t=document.getElementById("start-"+p[1]);if(t)document.head.append(t.content)}}</script></head>')
+        },
+      },
+    },
+
     tailwindcss(),
     {
       name: 'supabase-key-classifier',

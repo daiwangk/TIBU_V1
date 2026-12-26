@@ -89,7 +89,7 @@ async function buildFixture(root, outDir, fixturePlugin) {
   process.env.VITE_FEATURES_GRIEVANCE = 'true';
   const requireFromCheckout = createRequire(resolve(root, 'package.json'));
   const { build } = await import(pathToFileURL(requireFromCheckout.resolve('vite')));
-  const built = await build({
+  await build({
     root: resolve(root),
     envDir: false,
     ...(fixturePlugin ? { plugins: [fixturePlugin] } : {}),
@@ -102,10 +102,6 @@ async function buildFixture(root, outDir, fixturePlugin) {
     },
     build: { outDir },
   });
-  if (process.argv.at(-1)==='probe') for(const file of built.output) {
-    if(file.type==='chunk' && /^(mock|services|index|entry-static|client-helpers|module-loader|react-runtime)/.test(file.name))
-      process.stdout.write('Graph '+file.fileName+' '+JSON.stringify(file.imports)+'\n');
-  }
 }
 
 function staticServer(directory) {
@@ -364,7 +360,7 @@ function format([lcp, cls, tbt]) {
   return `${Math.round(lcp)} ms | ${cls.toFixed(3)} | ${Math.round(tbt)} ms`;
 }
 
-export { routes, buildFixture, photoFixtures, staticServer, listen, launch, connect, navigate };
+export { routes, buildFixture, photoFixtures, staticServer, listen, launch, navigate };
 
 if (import.meta.url === pathToFileURL(resolve(process.argv[1])).href) await runChecks();
 
