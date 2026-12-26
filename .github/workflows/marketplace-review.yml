@@ -1,0 +1,27 @@
+name: Marketplace review
+on:
+  push:
+    branches: [frontend/f3-marketplace]
+permissions:
+  contents: read
+jobs:
+  artwork:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fb93c9f31cbec2f409fe13ac0f3f460eddc66694
+          persist-credentials: false
+          sparse-checkout: src/pages/dev/motion/upgrade/assets
+      - name: Encode approved still life with system WebP codec
+        run: |
+          python3 - <<'PY'
+          import ctypes as c, base64, subprocess
+          for w in [320, 768]:
+            src='src/pages/dev/motion/upgrade/assets/home.png'
+            raw=subprocess.check_output(['convert',src,'-resize',str(w)+'x'+str(w)+'^','-gravity','Center','-extent',str(w)+'x'+str(w),'-depth','8','rgb:-'])
+            buf=c.c_void_p()
+            n=c.CDLL('libwebp.so.7').WebPEncodeRGB(raw,w,w,w*3,c.c_float(78),c.byref(buf))
+            encoded=base64.b64encode(c.string_at(buf,n)).decode()
+            for i in range(0,len(encoded),4000): print('Asset',w,encoded[i:i+4000])
+          PY
