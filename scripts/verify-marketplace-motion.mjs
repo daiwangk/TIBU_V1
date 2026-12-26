@@ -118,14 +118,17 @@ try {
   await page.select('#sort','newest');
   await page.tap('[form="filters-form"]');
   await wait('[data-filter="sort"]');
+  await page.waitForNetworkIdle();
   await page.focus('.marketplace-search input');
   for (const [y,compact] of [[170,true],[164,true],[172,true],[120,false]]) {
-    await page.evaluate(top=>scrollTo(0,top),y);
+    await page.evaluate(top=>scrollTo({top,behavior:"instant"}),y);
     await frames();
-    assert.equal(await page.evaluate(()=>document.documentElement.hasAttribute('data-compact')),compact);
+    log('Scroll request',y,'actual',await page.evaluate(()=>scrollY));
+    assert.equal(await page.evaluate(()=>scrollY),y);
+    await page.waitForFunction(value=>document.documentElement.hasAttribute('data-compact')===value,{},compact);
     assert(await page.evaluate(()=>document.activeElement.matches('.marketplace-search input')));
   }
-  await page.evaluate(()=>scrollTo(0,360));
+  await page.evaluate(()=>scrollTo({top:360,behavior:"instant"}));
   await frames();
   await page.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations===1).map(a=>a.finished.catch(()=>{}))));
   await photo('Compact-390');

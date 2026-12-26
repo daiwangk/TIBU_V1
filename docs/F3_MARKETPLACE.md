@@ -45,3 +45,56 @@ The [approved F3.2 matrix](https://github.com/daiwangk/TIBU_V1/blob/c8755e2dae1e
 Extract the marketplace artifact. Open Tibu-F3.html for the hash-routed mock build or Compare.html for paired captures at 390 and 1440 px. Tibu-F3.webm records the app journey. Fixture inventories and seller media differ between the two builds. Test sign-in, messaging, reporting and external video playback separately with authorized accounts.
 
 Before integration close PR #119 to discard the group. After integration revert its squash commit (or revert the merge with mainline parent 1) on a new review branch. Restore the matching baseline budget with that revert and rerun check, check:size and performance CI. No data reversal or configuration change is involved.
+
+## F3E production adoption · review #121
+
+The table above records #119. This ledger supersedes its planning column. Live means shipped in or before #119. F3E means proposed in this branch only. Later, Study and Excluded convey no implementation authorization. Frozen interaction reference [#120](https://github.com/daiwangk/TIBU_V1/pull/120) at 9a93ed75. No prototype imports.
+
+| ID | Interaction | Decision and scope |
+|---:|---|---|
+| 01 | Soft toggle | Later · F5 seller availability. Existing switch semantics stay intact. |
+| 02 | Hold to confirm | Excluded · keep explicit confirmations. |
+| 03 | Magnetic buttons | Excluded · stationary targets. |
+| 04 | Tab guide | Live · results and storefront. |
+| 05 | Skeleton handoff | Live · preserve image boxes and show content immediately. |
+| 06 | Button to progress | Live · pending state. F4/F5 extensions require actual operation state. |
+| 07 | Origin menu | Live · sheet and dialog placement. |
+| 08 | Expandable search | Live · Home to Search. |
+| 09 | Card lift | F3E · contained press, cancel on movement, fine pointer lift. |
+| 10 | Liquid heart | F3E · reversible fill on the real saved state. Keep login, rollback and confirmed Undo. |
+| 11 | Success ripple | Study · no extra receipt effect. |
+| 12 | Inline explanation | Live · failed enquiry retains draft. |
+| 13 | Blurred icon swap | Excluded · keep labels legible. |
+| 14 | Masked reveal | Excluded · avoid delaying photos. |
+| 15 | Staged focus | Live · Search and sheets. |
+| 16 | Circular wipe | Excluded · no theme wipe. |
+| 17 | Rolling numbers | Live · result totals. |
+| 18 | Text decode | Excluded · keep text readable. |
+| 19 | Drag lift | Study · no F5 adoption without separate approval and accessible reordering. |
+| 20 | Avatar fan | Excluded · static identity. |
+| 21 | Toast stack | Live · distinct outcomes. |
+| 22 | Swipe actions | Live · eligible result grids with heart alternative. Saved collection remains F4. |
+| 23 | Drawn check | Live · confirmed save receipt. |
+| 24 | Carousel depth | Live · active product slide with native scroll and controls. |
+| 25 | Delete collapse | Study · no automatic F4 adoption. |
+| 26 | Signature path | Later · F4 first visit only. ASCII excluded. |
+| 27 | Shared photo | F3E · visible matched card and gallery, Back when available. Fall through on stale or missing geometry. |
+| 28 | Save to dock | Study · excluded from F3E. |
+| 29 | Gallery tones | F3E · decoded readable image sample with a neutral fallback. No new image request. |
+| 30 | Elastic selection | F3E · selected category artwork only. |
+| 31 | Pull to refresh | Study · native refresh unchanged. |
+| 32 | Contextual contact | F3E · slight mobile dock shift. All actions remain available. |
+| 33 | Pinch zoom | F3E · photo dialog only, buttons, keyboard, reset and Escape. |
+| 34 | Filter to chip | F3E · animate one visible changed selection after apply. |
+| 35 | Compact search | F3E · compress the secondary row on intentional scroll. Keep the same input. |
+| 36 | Enquiry receipt | Later · F4 after confirmed service success only. |
+| 37 | Matched loading colour | Study · no new metadata. |
+| 38 | Haptics | Study · no vibration in production. |
+
+### Review the candidate
+
+Extract Tibu-F3E. Open Compare.html for paired 390 and 1440 px captures. Watch Tibu-F3E.webm. Open Tibu-F3E.html as a guest to test filters, product opening, zoom, Back, login prompts and the contact bar. Open Tibu-Saves.html for a separate offline buyer. In Search choose Products and save a result, remove it, then choose Undo. Changes are in memory only. Reload to clear. These files use local sample listings. They do not verify hosted writes or third-party media.
+
+On iOS Safari and Android Chrome, drag off a card, cancel the gesture, tap, reverse with Back and rotate. Check the original scroll offset. Change a filter while typing, reverse scroll slightly then deliberately, inspect contact clearance and zoom with two fingers. Check VoiceOver and TalkBack focus, 200% text and reduced motion. Check neutral surfaces with cross-origin photography.
+
+Close the draft to discard F3E. After a future authorized integration, revert only its squash commit including its matching size limits in a new reviewed PR. Run check, check:size, mobile and performance checks again. No schema, service, hosting or flag rollback.
