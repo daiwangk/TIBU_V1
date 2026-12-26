@@ -13,15 +13,23 @@ jobs:
           ref: fb93c9f31cbec2f409fe13ac0f3f460eddc66694
           persist-credentials: false
           sparse-checkout: src/pages/dev/motion/upgrade/assets
-      - name: Encode approved still life with system WebP codec
+      - name: Encode approved still life in Chromium
         run: |
-          python3 - <<'PY'
-          import ctypes as c, base64, subprocess
-          for w in [320, 768]:
-            src='src/pages/dev/motion/upgrade/assets/home.png'
-            raw=subprocess.check_output(['convert',src,'-resize',str(w)+'x'+str(w)+'^','-gravity','Center','-extent',str(w)+'x'+str(w),'-depth','8','rgb:-'])
-            buf=c.c_void_p()
-            n=c.CDLL('libwebp.so.7').WebPEncodeRGB(raw,w,w,w*3,c.c_float(78),c.byref(buf))
-            encoded=base64.b64encode(c.string_at(buf,n)).decode()
-            for i in range(0,len(encoded),4000): print('Asset',w,encoded[i:i+4000])
-          PY
+          cat > prepare.html <<'HTML'
+          <body><img src="src/pages/dev/motion/upgrade/assets/home.png" onload="encode(this)">
+          <script>
+          function encode(img){
+            document.body.replaceChildren();
+            for(const width of [320,768]){
+              const c=document.createElement('canvas');
+              c.width=c.height=width;
+              const ctx=c.getContext('2d');
+              ctx.imageSmoothingQuality='high';
+              ctx.drawImage(img,0,0,width,width);
+              const s=c.toDataURL('image/webp',.79).split(',')[1];
+              for(let i=0;i<s.length;i+=4000)document.body.append('\nAsset '+width+' '+s.slice(i,i+4000)+'\n');
+            }
+          }
+          </script></body>
+          HTML
+          google-chrome --headless --no-sandbox --allow-file-access-from-files --dump-dom "file://$PWD/prepare.html" | grep '^Asset '
