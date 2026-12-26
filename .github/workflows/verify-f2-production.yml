@@ -1,0 +1,167 @@
+name: Read-only F2 production verification
+on:
+  push:
+    branches: [verify/f2-production-f1d5ec9]
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check the authorized public deployment in guest Chromium
+        run: |
+          cd "$RUNNER_TEMP"
+          printf '%s\n' '{"private":true,"overrides":{"@sentry/node":"11.28.0"}}' > package.json
+          npm install --ignore-scripts --no-fund --no-audit lighthouse@13.6.0
+          cat > smoke.mjs <<'CHECK'
+          import assert from 'node:assert/strict';
+          import {createRequire} from 'node:module';
+          import {createHash} from 'node:crypto';
+          const req=createRequire(createRequire(import.meta.url).resolve('lighthouse'));
+          const {launch}=await import(req.resolve('puppeteer-core'));
+          const browser=await launch({executablePath:process.env.CHROME,headless:true,args:['--disable-dev-shm-usage','--no-sandbox']});
+          const log=(...args)=>process.stdout.write(args.join(' ')+'\n');
+          const db='srsffetceelvlciscfat.supabase.co';
+          const release='https://07bcb0d1.tibu-app.pages.dev';
+          const want={"crochet":"a06d9e9830fff65b0710fa766125a9ea22e53c67","desserts":"f4a2fb5d95521d65ec583b93b602c561f62ef258","fashion":"d1ec9f3c46ed8b391ea7d54fff5c9012b701a9d4","gifts":"75afb1de26c6010f930b286a177f3c796dcdcc23","handmade":"925ca2bc0b675f6b3df1df3432eff77a40eabbcf","jewellery":"836f3e86d1ee263615a3c3413f733423dc71c560"};
+          log('Expected production project',db,'merge f1d5ec90c185e0cc4de06bce8d5cf90796412c93');
+          const entryOf=s=>s.match(/\/assets\/index-[\w-]+\.js/)?.[0];
+          let expected;
+          try{const stamp=await fetch(release,{signal:AbortSignal.timeout(20000)});expected=entryOf(await stamp.text());log('Deployment alias HTTP',stamp.status,new URL(stamp.url).hostname,'entry',expected||'not publicly readable');}catch(e){log('GAP deployment alias response unavailable',e.name);}
+          let commonEntry;
+          const problems=[];
+          const sampleId='11111111-1111-4111-8111-111111111111';
+          const sampleBizId='22222222-2222-4222-8222-222222222222';
+          const sampleSlug='local-review-fixture';
+          const category={slug:'crochet',name:'Crochet'};
+          const businessRow={id:sampleBizId,slug:sampleSlug,name:'Browser-only review shop',description:'Local response fixture. No server record.',status:'approved',locality:'Mumbai',city:'Mumbai',categories:category,logo_url:null,banner_url:null,rating_count:0,rating_avg:0,delivery_available:true,pickup_available:true,approved_at:'2026-12-01T00:00:00Z'};
+          const productRow={id:sampleId,name:'Browser-only review product',description:('This is a controlled local response for checking the contact footer and final content clearance. ').repeat(18),details:[{label:'Material',value:'Cotton'}],is_active:true,price_paise:35000,product_images:[],created_at:'2026-12-01T00:00:00Z',delivery_available:true,pickup_available:true,categories:category};
+          const origins=['https://thetibu.in','https://tibu-app.pages.dev'];
+          try {
+          for(const origin of origins){
+           const ctx=await browser.createBrowserContext();
+           const page=await ctx.newPage();
+           await page.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
+           page.setDefaultTimeout(15000);
+           let fixture=false,beacons=0,fixtureReads=0;
+           const blocked=[],failed=[],errors=[],reads=new Set();
+           await page.setBypassServiceWorker(true);
+           await page.setRequestInterception(true);
+           const safePath=u=>u.pathname.split('/').slice(0,4).join('/');
+           page.on('request',r=>{
+            const u=new URL(r.url()),m=r.method(),rpc=u.pathname.split('/rpc/')[1],backend=u.hostname===db;
+            if(m==='POST'&&(u.pathname.startsWith('/cdn-cgi/')||u.hostname==='cloudflareinsights.com')){beacons++;return r.respond({status:204,headers:{'access-control-allow-origin':origin}});}
+            if(fixture&&backend&&m==='GET'){
+             let row;
+             if(u.pathname==='/rest/v1/products'&&u.searchParams.get('id')==='eq.'+sampleId)row={...productRow,businesses:businessRow};
+             if(u.pathname==='/rest/v1/businesses'&&u.searchParams.get('slug')==='eq.'+sampleSlug)row={...businessRow,business_images:[],business_videos:[],products:Array.from({length:8},(_,i)=>({...productRow,id:'11111111-1111-4111-8111-'+String(i+2).padStart(12,'0')}))};
+             if(row){fixtureReads++;return r.respond({status:200,headers:{'access-control-allow-origin':origin,'content-type':'application/json'},body:JSON.stringify(r.headers().accept?.includes('object')?row:[row])});}
+            }
+            const allowed=(u.origin===origin||backend||['data:','blob:'].includes(u.protocol)||u.hostname==='static.cloudflareinsights.com')&&
+              (['GET','HEAD','OPTIONS'].includes(m)||backend&&m==='POST'&&['search_products','search_businesses','grievance_config','search_ready_products'].includes(rpc));
+            if(!allowed){blocked.push(m+' '+u.hostname+' '+(rpc||safePath(u)));return r.abort();}
+            return r.continue();
+           });
+           page.on('response',r=>{
+             const u=new URL(r.url());
+             if(u.hostname===db&&r.status()>=200&&r.status()<300)reads.add(u.pathname.split('/').pop());
+             if(r.status()>=400)failed.push('HTTP '+r.status()+' '+u.hostname+' '+safePath(u));
+           });
+           page.on('requestfailed',r=>{const e=r.failure()?.errorText;if(e==='net::ERR_ABORTED')return;const u=new URL(r.url());failed.push((e||'failed')+' '+u.hostname+' '+safePath(u));});
+           const clean=s=>s.replace(/https?:\/\/[^\s)]+/g,'[url]').replace(/eyJ[\w.-]+/g,'[redacted]').slice(0,220);
+           page.on('pageerror',e=>errors.push(clean(e.message)));
+           page.on('console',m=>{if(m.type()==='error')errors.push(clean(m.text()));});
+           const go=async(path)=>{const response=await page.goto(origin+path,{waitUntil:'domcontentloaded'});assert.equal(response.status(),200);};
+           const settle=()=>page.waitForNetworkIdle({idleTime:500,timeout:12000});
+           const selected=link=>page.waitForFunction(path=>document.querySelector('.bottom-nav [aria-current="page"]')?.getAttribute('href')?.split('?')[0]===path,{},link);
+           const button=async(name,scope='document')=>{await page.waitForFunction((label,which)=>Array.from((which==='document'?document:document.querySelector(which))?.querySelectorAll('button')||[]).some(b=>!b.disabled&&b.getClientRects().length&&(b.textContent.trim()===label||b.getAttribute('aria-label')===label)),{},name,scope);await page.evaluate((label,which)=>Array.from((which==='document'?document:document.querySelector(which)).querySelectorAll('button')).find(b=>!b.disabled&&b.getClientRects().length&&(b.textContent.trim()===label||b.getAttribute('aria-label')===label)).click(),name,scope);};
+           const close=async()=>{await page.keyboard.press('Escape');await page.waitForSelector('dialog[open]',{hidden:true});};
+           const link=sel=>page.$eval('body',(b,s)=>b.querySelector(s)?.getAttribute('href')||null,sel);
+           try {
+            log('HOST',origin);
+            await go('/');
+            await page.waitForSelector('#home-title',{visible:true});
+            await page.waitForFunction(()=>document.querySelectorAll('.category-tile img').length===6&&[...document.querySelectorAll('.category-tile img')].every(i=>i.complete&&i.naturalWidth===192));
+            await settle();
+            const entry=await page.evaluate(()=>Array.from(document.scripts).find(s=>s.src.includes('/assets/index-'))?.src||'');
+            const actual=entryOf(entry);
+            assert(actual);if(expected)assert.equal(actual,expected);if(commonEntry)assert.equal(actual,commonEntry);commonEntry=actual;
+            log('Deployed entry',actual);
+            const rows=await page.$$eval('.category-tile',els=>els.map(e=>[e.dataset.tint,e.querySelector('img')?.currentSrc,e.getAttribute('href')]));
+            assert.equal(rows.length,6);
+            for(const [slug,url,path] of rows){assert.equal(path,'/category/'+slug);assert.equal(new URL(url).origin,origin);const res=await fetch(url,{signal:AbortSignal.timeout(12000)});assert(res.ok);const bytes=Buffer.from(await res.arrayBuffer());const hash=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');assert.equal(hash,want[slug],slug+' asset');log('PASS image',slug,bytes.length,hash.slice(0,8));}
+            await selected('/');
+            const dock=await page.$eval('.bottom-nav',e=>{const r=e.getBoundingClientRect();return {position:getComputedStyle(e).position,top:r.top,bottom:r.bottom,height:innerHeight,controls:[...e.querySelectorAll('a')].map(a=>{const q=a.getBoundingClientRect();return [q.width,q.height];})}});
+            assert.equal(dock.position,'sticky');assert(Math.abs(dock.bottom-dock.height)<=2);assert(dock.controls.length===4&&dock.controls.every(([w,h])=>w>=44&&h>=44));log('PASS floating dock and four touch targets');
+            const originalProduct=await link('.product-link'),originalBusiness=await link('.business-link');
+            await page.click('.category-tile[data-tint="handmade"]');await page.waitForSelector('main.marketplace-category',{visible:true});await page.waitForFunction(()=>document.querySelector('.bottom-nav [aria-current="location"]')?.textContent.includes('Search'));
+            log('PASS category navigation and dock section state');
+            await go('/search?tab=products');
+            await page.waitForSelector('.product-link,.marketplace-empty',{visible:true});
+            const product=(await link('.product-link'))||originalProduct;
+            await go('/search?tab=businesses');await page.waitForSelector('.business-link,.marketplace-empty',{visible:true});
+            const business=(await link('.business-link'))||originalBusiness;
+            log('Live public availability',JSON.stringify({product:!!product,business:!!business}));
+            await go('/search?q=cake&tab=products&sort=newest&price=0-5000');
+            await page.waitForSelector('.product-link,.marketplace-empty',{visible:true});
+            const filterUrl=page.url();
+            const field='.marketplace-search input[type=search]';
+            assert.equal(await page.$eval(field,e=>e.value),'cake');
+            await page.click('button[aria-label^="Open filters"]');await page.waitForSelector('dialog[open] #sort',{visible:true});
+            assert.equal(await page.$eval('dialog[open] #sort',e=>e.value),'newest');await close();
+            assert(await page.evaluate(()=>document.activeElement.getAttribute('aria-label')?.startsWith('Open filters')));
+            const offset=await page.evaluate(()=>{window.scrollTo(0,Math.min(260,document.documentElement.scrollHeight-innerHeight));return scrollY;});
+            await page.waitForFunction(y=>Math.abs(scrollY-y)<2,{},offset);
+            for(const [n,path] of [[1,'/'],[2,'/search'],[1,'/'],[2,'/search']]){await page.$eval('.dock-track a:nth-child('+n+')',a=>a.click());await selected(path);}
+            await page.waitForSelector('.product-link,.marketplace-empty',{visible:true});await page.waitForFunction(y=>Math.abs(scrollY-y)<2,{},offset);assert.equal(page.url(),filterUrl);assert.equal(await page.$eval(field,e=>e.value),'cake');
+            await page.evaluate(()=>history.back());await page.waitForSelector('#home-title',{visible:true});await page.evaluate(()=>history.forward());await page.waitForSelector('.product-link,.marketplace-empty',{visible:true});assert.equal(page.url(),filterUrl);
+            log('PASS Search URL, query, filters, rapid dock and Back/Forward; scroll offset',offset,offset>0?'nonzero':'no nonzero live result offset');
+            await page.setViewport({width:1280,height:900});
+            await go('/');await page.waitForSelector('.shell-toolbar .header-search input',{visible:true});assert.equal(await page.$('.bottom-nav'),null);
+            assert.equal(await page.$eval('.shell-header',e=>getComputedStyle(e).position),'sticky');log('PASS desktop sticky toolbar');
+            await page.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
+            await go('/grievance-redressal');await page.waitForFunction(()=>document.body.innerText.includes('Use Report on a product'));log('PASS grievance guidance');
+            for(const next of ['/profile/settings','/profile/complaints','/saved']){
+              await go(next);await page.waitForSelector('input[type=email]',{visible:true});assert.equal(new URL(page.url()).pathname,'/login');assert.equal(new URL(page.url()).searchParams.get('next'),next);log('PASS guest redirect',next);
+            }
+            for(const [kind,path,fixturePath,root,endPhrase] of [
+              ['Product',product,'/p/'+sampleId,'.product-detail',"This product isn't available"],
+              ['Storefront',business,'/b/'+sampleSlug,'.business-detail',"This business isn't available"],
+            ]){
+              fixture=false;
+              if(!path){await go(kind==='Product'?'/p/unavailable':'/b/nonexistent-review-shop');await page.waitForFunction(msg=>document.body.innerText.includes(msg),{},endPhrase);log('PASS live unavailable',kind,'; populated live check unavailable');fixture=true;}
+              await go(path||fixturePath);await page.waitForSelector(root+' footer.detail-contact',{visible:true});
+              await page.waitForFunction(()=>[...document.querySelectorAll('footer.detail-contact button')].some(b=>b.textContent.trim()==='Call'&&!b.disabled));
+              for(const size of [100,150]){
+                const layout=await page.evaluate(async(size)=>{
+                  document.documentElement.style.fontSize=size+'%';
+                  const bar=document.querySelector('footer.detail-contact'),last=document.querySelector('.detail-end');
+                  window.scrollTo(0,0);await new Promise(requestAnimationFrame);
+                  const first=bar.getBoundingClientRect();
+                  window.scrollTo(0,document.documentElement.scrollHeight);await new Promise(requestAnimationFrame);
+                  const r=bar.getBoundingClientRect(),end=last.getBoundingClientRect();
+                  return {position:getComputedStyle(bar).position,firstBottom:first.bottom,bottom:r.bottom,height:innerHeight,end:end.bottom,top:r.top,buttons:[...bar.querySelectorAll('button')].map(b=>{const q=b.getBoundingClientRect();return [q.width,q.height,q.left,q.right];}),width:innerWidth};
+                },size);
+                assert.equal(layout.position,'sticky');assert(layout.firstBottom<=layout.height+2);assert(Math.abs(layout.bottom-layout.height)<=3);assert(layout.end<=layout.top+2);assert(layout.buttons.every(([w,h,left,right])=>w>=44&&h>=44&&left>=-1&&right<=layout.width+1));log('PASS',kind,fixture?'browser-only fixture':'live','sticky contact',size+'%');
+              }
+              await page.evaluate(()=>document.documentElement.style.fontSize='');
+              for(const label of ['WhatsApp','Call']){await button(label,'footer.detail-contact');await page.waitForSelector('dialog[open] input[type=email]',{visible:true});await close();log('PASS',kind,fixture?'browser-only fixture':'live','guest',label+' gate');}
+              await button('Report');await page.waitForSelector('dialog[open] textarea[name=details]',{visible:true});await close();log('PASS',kind,fixture?'browser-only fixture':'live','report form (no submission)');
+            }
+            await settle();
+            assert(reads.has('categories'));assert(reads.has('search_products'));assert(reads.has('search_businesses'));assert(reads.has('grievance_config'));
+            assert.equal(failed.length+blocked.length+errors.length,0);
+            log('PASS complete host',origin);
+           } catch(e){problems.push(origin+': '+clean(e.message));log('FAIL',origin,clean(e.stack||e.message));}
+           finally{
+             log('Diagnostics',origin,JSON.stringify({backend:db,reads:[...reads],fixtureReads,beaconsSuppressed:beacons,failed,errors,blocked:[...new Set(blocked)]}));
+             await ctx.close();
+           }
+          }
+          }finally{await browser.close();}
+          assert.deepEqual(problems,[]);
+          CHECK
+          CHROME=$(which google-chrome) node smoke.mjs
