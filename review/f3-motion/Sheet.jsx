@@ -99,12 +99,12 @@ export default function Sheet({ui}) {
             <textarea rows="4" placeholder={ask?'Ask about availability or pick-up…':''} value={draft} disabled={status==='waiting'}
               onChange={e=>write({...drafts,[key]:e.target.value})}/></label>
           <p>Offline preview · Nothing will be sent or published.</p>
-          {status==='error' && <p role="alert">Couldn’t complete the check. Your message is still here.</p>}
+          {status==='error' && <p role="alert">Connection lost. Your message is still here.</p>}
           <button className="u-primary" type="submit" data-pending={status==='waiting'} aria-busy={status==='waiting'} disabled={!draft.trim()||status==='waiting'}>
             {ask ? status==='error'?'Try again':status==='waiting'?'Sending…':'Send enquiry':'Save draft'}</button>
           {status==='waiting' && !ui.present && <div className="u-between">
             <button type="button" onClick={()=>send('error')}>Simulate failure</button>
-            <button type="button" onClick={()=>{close();write({...drafts,[key]:''});toast('Enquiry complete · Preview');}}>Simulate success</button></div>}
+            <button type="button" onClick={()=>{close();write({...drafts,[key]:''});toast('Message sent · Preview only');}}>Simulate success</button></div>}
         </form> : signedOut && <><h2>{maker.name}</h2><p>{about}</p>
           <p>Preview only. No contact details are revealed and {modal} will stay closed.</p></>}
       {modal==='Messages' && <div className="u-rows">{makers.slice(0,2).map(m=>

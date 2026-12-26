@@ -9,7 +9,7 @@ export default function Notice({entry,notify}) {
     return ()=>clearTimeout(timer);
   },[id,notify,undo]);
   const close=()=>notify(queue=>queue.filter(n=>n.id!==id));
-  return <div className="u-toast" data-confirm={!!undo||text.startsWith("Enquiry")||text.startsWith("Changes saved")}>{(undo||text.startsWith("Enquiry")||text.startsWith("Changes saved"))&&<span aria-hidden="true" className="tick32"/>}{text}
+  return <div className="u-toast" data-confirm={!!undo||/^(Enquiry|Message sent)/.test(text)||text.startsWith("Changes saved")}>{(undo||/^(Enquiry|Message sent)/.test(text)||text.startsWith("Changes saved"))&&<span aria-hidden="true" className="s-receipt"><span className="tick32"/></span>}{text}
     {undo && <button onClick={()=>{undo();close();}}>Undo</button>}
     <button aria-label="Dismiss" onClick={close}><X/></button></div>;
 }

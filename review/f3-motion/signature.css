@@ -68,7 +68,7 @@
 .up .u-gallery [data-hero]{background:color-mix(in srgb,var(--sample,#ecc6ae) 22%,var(--paper))}
 .up .u-photo{background-color:var(--sample,var(--tint))}
 .up .u-toast,.s-done,.s-action{position:relative}
-.s-done:after,.up .u-toast[data-confirm=true] .tick32:after{content:'';position:absolute;inset:-4px;border:1px solid currentColor;border-radius:99px;opacity:0;pointer-events:none}
+.s-done:after,.up .u-toast[data-confirm=true] .s-receipt:after{content:'';position:absolute;inset:-4px;border:1px solid currentColor;border-radius:99px;opacity:0;pointer-events:none}
 .up .u-toast .tick32{position:relative}
 .up[data-quiet=false] .u-app .s-liquid svg{animation:none;transition:none}
 @keyframes s-ring{from{opacity:.55;transform:scale(.82)}to{opacity:0;transform:scale(1.23)}}
@@ -87,7 +87,7 @@
   [data-quiet=false] .s-liquid[data-full=true],[data-quiet=false] .s-cats button[aria-pressed=true],[data-quiet=false] .u-categories [aria-pressed=true] .tile32{animation:s-press var(--s-long) var(--ease-ui)}
   [data-quiet=false] :is(.s-toggle[aria-checked=true] i,.u-switch[aria-checked=true] span:after){animation:s-tap var(--s-time) var(--ease-ui)}
   [data-quiet=false] :is(.s-toggle[aria-checked=false] i,.u-switch[aria-checked=false] span:after){animation:s-release var(--s-time) var(--ease-ui)}
-  [data-quiet=false] .s-done:after,[data-quiet=false] .u-toast[data-confirm=true] .tick32:after{animation:s-ring var(--s-long) ease-out}
+  [data-quiet=false] .s-done:after,[data-quiet=false] .u-toast[data-confirm=true] .s-receipt:after{animation:s-ring var(--s-long) ease-out}
   [data-quiet=false] :is(.s-done,.s-action progress,.s-chip,.u-toast[data-confirm=true]){animation:s-text var(--s-time) var(--ease-ui)}
   [data-quiet=false] .u-app[data-compact=true]>.u-contact{transform:translateY(-2px)}
   [data-quiet=false] .u-app[data-compact=true] .u-head .u-find:not(:focus-within){transform:scale(.975)}
@@ -100,3 +100,9 @@
 .up[data-quiet=false] .u-sheet [data-pending=true]{animation:s-text var(--s-time) var(--ease-ui)}
 .s-studio .s-photo .s-image{background:var(--sample,#fae6dd)}
 .s-studio .s-scroller label{background:#fff5f4}
+
+.s-receipt{display:inline-flex;position:relative;flex:none}
+.s-mark .s-half{position:absolute;overflow:hidden;inset:0 0 50%;display:block}
+.s-mark .s-half + .s-half{inset:50% 0 0}
+.up .s-mark .s-half img,.s-studio .s-mark .s-half img{position:absolute;width:191%;max-width:none;top:-44%;left:-45.5%}
+.up .s-mark .s-half+.s-half img,.s-studio .s-mark .s-half+.s-half img{top:-144%}
