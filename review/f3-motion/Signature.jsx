@@ -1,3 +1,4 @@
+import {flushSync} from 'react-dom';
 import {useState} from 'react';
 import {ArrowLeft,RotateCcw} from 'lucide-react';
 import {useReducedMotion} from '../../../../lib/useReducedMotion';
@@ -38,6 +39,16 @@ export default function Signature({back,explore}){
   const Old=previous[n], system=useReducedMotion(), quiet=system||mode==='Reduced';
   const slow=!quiet&&mode==='0.5×';
   function choose(i){pick(i);document.body.dataset.buzz='no';}
+  function play(){
+    document.body.dataset.buzz='no';
+    flushSync(()=>replay(key+1));
+    const pane=document.querySelector('.s-panes section:last-child');
+    pane.scrollIntoView({block:'nearest'});
+    if(n===38||n===26)return;
+    if(n===32||n===35){pane.querySelector('.s-scroller').scrollTop=120;return;}
+    const target=pane.querySelector(({30:'button:nth-child(2)',33:'[aria-label="Zoom in"]'})[n]||'button');
+    target?.click();
+  }
   return <main className="s-studio" data-slow={slow} data-quiet={quiet}>
     <header><button onClick={back}><ArrowLeft/>Motion Lab</button><button className="s-action" onClick={explore}>Explore marketplace</button></header>
     <div className="s-content">
@@ -47,7 +58,7 @@ export default function Signature({back,explore}){
         <select aria-label="Choose interaction" value={index} onChange={e=>choose(+e.target.value)}>
           {studies.map(([id,title],i)=><option key={id} value={i}>{String(id).padStart(2,'0')} · {title}</option>)}
         </select>
-        <button onClick={()=>replay(key+1)}><RotateCcw/>Replay</button>
+        <button onClick={play}><RotateCcw/>Replay</button>
       </div>
       <div className="s-row" role="group" aria-label="Playback">
         {['Normal','0.5×','Reduced'].map(v=><button key={v} disabled={system&&v!=='Reduced'} aria-pressed={system?v==='Reduced':mode===v} onClick={()=>speed(v)}>{v}</button>)}

@@ -41,6 +41,7 @@ export default function Zoom({children}){
   return <div className="s-viewer">
     <div className="s-canvas" tabIndex={0} role="group" aria-label="Photo. Plus and minus zoom, arrows pan, zero resets."
       onKeyDown={e=>{
+        if(e.ctrlKey||e.metaKey||e.altKey)return;
         const {scale,x,y}=view.current;
         const delta={ArrowUp:[0,35],ArrowDown:[0,-35],ArrowLeft:[35,0],ArrowRight:[-35,0]}[e.key];
         if(delta)update(scale,x+delta[0],y+delta[1]);
@@ -53,7 +54,7 @@ export default function Zoom({children}){
         fingers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
         e.currentTarget.setPointerCapture(e.pointerId);last.current=sample();
       }} onPointerMove={move} onPointerUp={end} onLostPointerCapture={end} onPointerCancel={end}>
-      <div ref={photo}>{children}</div>
+      <div className="u-closeup" ref={photo}>{children}</div>
     </div>
     <div className="s-row">
       <button type="button" aria-label="Zoom out" disabled={level<=1} onClick={()=>update(level-.5,0,0,true)}><Minus/></button>
