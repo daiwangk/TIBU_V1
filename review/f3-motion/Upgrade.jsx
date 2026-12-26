@@ -59,7 +59,7 @@ export default function Upgrade({ leave }) {
   </select>;
   return <div className="up" data-slow={slow} data-night={night} data-quiet={quiet} data-size={mode} data-present={present}>
     {!present && <header className="u-tools">
-      <button onClick={()=>showCollection(true)} aria-label="F3.3 motion collection"><ArrowLeft/><span>F3.3</span></button>
+      <button onClick={document.title==='TIBU F3.3'?()=>showCollection(true):leave} aria-label={document.title==='TIBU F3.3'?'F3.3 motion collection':'Motion Lab'}><ArrowLeft/><span>{document.title==='TIBU F3.3'?'F3.3':'Motion Lab'}</span></button>
       {control}
       <button aria-label="Compare" onClick={() => { pair(0);setPreview(screen); side(true); comparison.current.showModal(); }}><Columns2/><span>Compare</span></button>
       <button aria-label="Dark mode" aria-pressed={night} onClick={() => theme(!night)}>{night ? <Sun/> : <Moon/>}</button>
@@ -68,6 +68,7 @@ export default function Upgrade({ leave }) {
     </header>}
     <dialog className="u-settings" ref={settings} aria-label="Preview options">
       <div className="u-between"><h2>Preview options</h2><button aria-label="Close options" onClick={() => settings.current.close()}><X/></button></div>
+      <button className="u-secondary" onClick={()=>{settings.current.close();showCollection(true);}}>F3.3 · Signature studies</button>
       <label>Viewport<select value={mode} onChange={e=>choose(e.target.value)}>{['Responsive','Phone','Tablet','Desktop'].map(s=><option key={s}>{s}</option>)}</select></label>
       <label>Screen state<select value={state} onChange={e=>show(e.target.value)}>{['Populated','Loading','Empty','Error'].map(s=><option key={s}>{s}</option>)}</select></label>
       {pack.photos?.seller0 && <label><input type="checkbox" checked={uploads}

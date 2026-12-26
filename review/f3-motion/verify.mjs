@@ -19,6 +19,7 @@ try{
   page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('Network request');});
   page.setDefaultTimeout(5000);
   const url=pathToFileURL(file).href;
+  page.on('console',m=>{if(m.type()==='error')process.stdout.write('Console '+m.text().slice(0,200)+'\n');});
   const choose=async i=>{await page.select('.s-studio select',String(i));await page.evaluate(()=>document.querySelector('.s-studio').scrollTop=0);};
   const photo=async name=>{
     await page.evaluate(()=>document.fonts.ready);
@@ -50,7 +51,7 @@ try{
   assert.equal(await page.$eval('.s-toggle',e=>e.ariaChecked),'true');
   await choose(1);
   await tap('.s-stack input');
-  await tap('.s-action:not(header button)');
+  await tap('.s-stack .s-action');
   await page.waitForFunction(()=>document.querySelector('.s-stack [role=status]').textContent.includes('failed'));
   await tap('.s-stack .s-action');
   await page.waitForSelector('.s-done');
@@ -89,7 +90,7 @@ try{
   await tap('.u-toast button');
   await tap('.u-grid .u-card');
   await page.waitForSelector('[data-hero]');
-  await page.goBack();
+  await page.goBack({timeout:4000});
   await page.waitForSelector('.u-grid .u-card');
   assert.deepEqual(errors,[]);
   process.stdout.write('PASS mobile touch, progress retry, liquid reversal, pinch, keyboard zoom, reduced motion, Undo and browser Back\n');

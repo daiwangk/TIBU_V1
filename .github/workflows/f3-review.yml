@@ -49,9 +49,9 @@ jobs:
           cp review/f3-motion/*.{jsx,css,js} src/pages/dev/motion/upgrade/
           node review/f3/prepare.mjs
           node scripts/build-motion-review.mjs "$RUNNER_TEMP/review"
-          node scripts/verify-motion-lab.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/review"
           cp review/f3-motion/MOTION.md "$RUNNER_TEMP/review/"
           node review/f3-motion/verify.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/review"
+          node scripts/verify-motion-lab.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/review"
           node review/f3-motion/capture.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/review" "$RUNNER_TEMP/before"
       - uses: actions/upload-artifact@v4
         if: always()
