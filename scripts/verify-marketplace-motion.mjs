@@ -112,6 +112,25 @@ try {
     log('PASS contained forward and Back',width,forward.join(','),back.join(','));
   }
   await page.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
+  await open('/search?tab=products&sort=newest');
+  await page.$eval(card+' img', el=>el.decode());
+  await page.$eval(card,el=>el.click());
+  await wait('.photo-transfer');
+  await page.setViewport({width:844,height:390,isMobile:true,hasTouch:true,isLandscape:true});
+  await page.waitForSelector('.photo-transfer',{hidden:true});
+  await wait(enlarge);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await page.evaluate(()=>history.back());
+  await wait(card);
+  await page.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
+  await open('/category/desserts');
+  await wait('.collection-rail [aria-current] img');
+  await page.$eval('.collection-rail [aria-current] img', img=>{
+    const tile=img.parentElement.getBoundingClientRect();
+    const r=img.getBoundingClientRect();
+    if(r.left<tile.left-1||r.right>tile.right+1) throw Error('Artwork escaped');
+  });
+  log('PASS interrupted flight on rotation, landscape geometry, category art');
   await open('/search?tab=products');
   await page.tap('[aria-label^="Open filters"]');
   await wait('#sort');

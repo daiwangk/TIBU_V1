@@ -21,6 +21,14 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-27 — F3E marketplace motion · draft #121
+
+- Based on c795b0bb. [Adoption ledger](F3_MARKETPLACE.md) tracks 38 decisions. This candidate changes 09, 10, 27, 29, 30, 32, 33, 34 and 35 only. F4–F6 remain on hold. #113, #118, #120 remain references.
+- Preserved the account and data paths, retained F2 history and measured return geometry after scroll restoration. Cancel a flight on input or resize. The zoom dialog loads on demand. Colour sampling falls back to cream for unreadable media. Keep hover-only enhancements optional.
+- Removed the shell dependency on the full notification model for its badge formatter and left two route icons outside the eager UI group. No dependencies added. [Build](https://github.com/daiwangk/TIBU_V1/actions/runs/51998239066) passed. 644 tests passed, one skipped. Ratcheted the two gzip ceilings from 217,544 / 217,762 to 217,094 / 217,312 bytes including the unchanged 218 inline bytes in the latter.
+- [Review workflow](https://github.com/daiwangk/TIBU_V1/actions/runs/51998234967) exercised all 13 widths from 320 to 1440, five routes, 100/150/200% font sizing, simulated insets, keyboard and filtered history. Nine samples per direction per width for the matched photo, touch cancellation, pinch, reset, Escape, reduced motion and compact search. Check the [draft PR](https://github.com/daiwangk/TIBU_V1/pull/121) for final head checks, paired Lighthouse results and the current offline review artifact.
+- Outstanding: owner-only publication (version 3 unchanged, local source checkout runtime unavailable), physical iOS/Android, assistive technology and hosted authenticated writes. No F3E production authorization. Close the draft to discard this group. No data rollback.
+
 ### 2026-12-27 — F3A–F3D production integration and read-only verification
 
 - #119 head eec7a437 merged by squash into b0058560 as c795b0bb360c85b06cc5daa9cc8f4909ad0587b8. Identical Git tree f414a160. All 13 applicable PR checks passed. [Cloudflare](https://github.com/daiwangk/TIBU_V1/runs/160763463237) reported success on the merge and [main CI](https://github.com/daiwangk/TIBU_V1/actions/runs/51995504770) passed. Accepted synthetic performance residuals remain documented on #119.
