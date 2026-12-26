@@ -99,7 +99,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [collection]
+        scenario: [home]
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:

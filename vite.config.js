@@ -25,7 +25,9 @@ export default defineConfig({
             if (!route) continue
             const urls = [route.fileName, ...route.imports.filter(file => !shared.has(file))]
             const links = urls.map(file => `<link rel="modulepreload" crossorigin href="/${file}">`).join('')
-            hints.push(`<template id="start-${path}">${links}</template>`)
+            const styles = new Set(urls.flatMap(file => [...(bundle[file]?.viteMetadata?.importedCss ?? [])]))
+            const css = [...styles].map(file => `<link rel="preload" as="style" crossorigin href="/${file}">`).join('')
+            hints.push(`<template id="start-${path}">${css}${links}</template>`)
           }
           return html.replace('</head>', hints.join('') +
             '<script>{const p=location.pathname.split("/");if(p[2]&&(p[1]==="category"||p[1]==="p")){const t=document.getElementById("start-"+p[1]);if(t)document.head.append(t.content)}}</script></head>')

@@ -360,7 +360,7 @@ function format([lcp, cls, tbt]) {
   return `${Math.round(lcp)} ms | ${cls.toFixed(3)} | ${Math.round(tbt)} ms`;
 }
 
-export { routes, buildFixture, photoFixtures, staticServer, listen, launch, navigate };
+export { routes, buildFixture, photoFixtures, staticServer, listen, launch, connect, navigate };
 
 if (import.meta.url === pathToFileURL(resolve(process.argv[1])).href) await runChecks();
 

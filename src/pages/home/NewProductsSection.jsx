@@ -24,10 +24,11 @@ export default function NewProductsSection() {
         icon: <Store size={28} strokeWidth={1.75} aria-hidden="true" />,
         title: 'No new products yet',
       }}
-      renderItem={(p) => (
+      renderItem={(p, index) => (
         <ProductCard
           key={p.id}
           product={p}
+          eager={index === 0}
           action={<SaveButton kind="product" id={p.id} overlay />}
         />
       )}

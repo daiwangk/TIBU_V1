@@ -1,7 +1,8 @@
+import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { routes, buildFixture, photoFixtures, staticServer, listen, launch, navigate } from './measure-lighthouse.mjs';
+import { routes, buildFixture, photoFixtures, staticServer, listen, launch, connect, navigate } from './measure-lighthouse.mjs';
 
 const [, , , base, head, original, destination, scenario] = process.argv;
 const folder = resolve(destination, scenario);
@@ -65,7 +66,51 @@ try {
     }
   }
   await save('samples.json',samples);
+  if (scenario === 'home') await verifyStartup(chrome, servers.get('optimized'));
 } finally {
   await chrome?.kill();
   for (const server of servers.values()) server.close();
+}
+
+// Separate from timed samples. Hold scripts to check the usable HTML and
+// exercise the handoff with focus already inside the page.
+async function verifyStartup(chrome, server) {
+  const browser = await connect({ browserURL:'http://127.0.0.1:'+chrome.port });
+  try {
+    for (const width of [390, 1280]) {
+      const context = await browser.createBrowserContext();
+      const page = await context.newPage();
+      await page.setViewport({ width, height:844 });
+      const photos = [];
+      let resume;
+      const gate = new Promise(resolve => { resume = resolve; });
+      await page.setRequestInterception(true);
+      page.on('request', async request => {
+        if (request.resourceType() === 'script') await gate;
+        if (/market-\d+.*webp/.test(request.url())) photos.push(request.url());
+        await request.continue();
+      });
+      const visit = page.goto('http://127.0.0.1:'+server.address().port);
+      await page.waitForSelector('#first-browse',{ visible:true });
+      await page.evaluate(()=>document.querySelector('.hero-market img').decode());
+      const snapshot = () => page.evaluate(() => {
+        const hero = document.querySelector('.home-hero');
+        const link = hero.querySelector('a');
+        return [hero.innerText, link.href, hero.querySelector('img').currentSrc];
+      });
+      const first = await snapshot();
+      await page.focus('#first-browse');
+      await page.screenshot({path:resolve(folder,'native-'+width+'.png')});
+      resume();
+      await visit;
+      await page.waitForSelector('.home-row .product-link');
+      assert.deepEqual(await snapshot(), first);
+      assert.equal(photos.length,1);
+      assert(await page.evaluate(()=>document.activeElement.matches('.hero-action')));
+      process.stdout.write('PASS native browse, same hero and one download at '+width+'px\n');
+      await context.close();
+    }
+  } finally {
+    browser.disconnect();
+  }
 }

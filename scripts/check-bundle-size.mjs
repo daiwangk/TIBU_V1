@@ -115,6 +115,14 @@ for (const asset of output) {
 
 if (servicesBytes === 0) throw new Error('Bundle size check did not find the services module.');
 
+// Report inline bootstrap separately, keeping the existing chunk gate strict.
+const inline = [...html.toString('utf8').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
+  .map(match => match[1].trim()).filter(Boolean).join('\n');
+const inlineBytes = inline ? gzipSync(inline).length : 0;
+process.stdout.write('Inline JS inside HTML: ' + inlineBytes + ' gzip bytes. Including entry chunks: ' +
+  (initialBytes + inlineBytes) + ' gzip bytes.\n');
+if (!measureOnly && initialBytes + inlineBytes > 218_264) throw Error('Combined F3 script budget exceeded.');
+
 const delta = initialBytes - maxInitialBytes;
 console.log(`Initial JS: ${initialBytes} gzip bytes across ${initialFiles.size} chunks (ceiling: ${maxInitialBytes}).`);
 console.log(`Other JS: ${lazyBytes} gzip bytes. Emitted CSS: ${cssBytes} gzip bytes.`);
