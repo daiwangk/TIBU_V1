@@ -15,7 +15,7 @@ export default defineConfig({
       transformIndexHtml: {
         order: 'post',
         handler(html, { bundle }) {
-          // Hint only direct, static imports of the route being opened. Never
+          // Hint only static imports of the route being opened. Never
           // request another route or evaluate code before the router needs it.
           const chunks = Object.values(bundle ?? {}).filter(file => file.type === 'chunk')
           const shared = new Set(chunks.filter(file => file.isEntry).flatMap(file => file.imports))
@@ -23,7 +23,16 @@ export default defineConfig({
           for (const [path, page] of [['category','CategoryPage'], ['p','ProductPage']]) {
             const route = chunks.find(file => file.isDynamicEntry && file.name === page)
             if (!route) continue
-            const urls = [route.fileName, ...route.imports.filter(file => !shared.has(file))]
+            const files = new Set([route.fileName])
+            // Include the Category header's static Back hook, without crossing
+            // dynamic imports or changing the Product hint set.
+            for (const file of files) {
+              if (path !== 'category' && file !== route.fileName) break
+              for (const dependency of bundle[file]?.imports ?? []) {
+                if (!shared.has(dependency)) files.add(dependency)
+              }
+            }
+            const urls = [...files]
             const links = urls.map(file => `<link rel="modulepreload" crossorigin href="/${file}">`).join('')
             const styles = new Set(urls.flatMap(file => [...(bundle[file]?.viteMetadata?.importedCss ?? [])]))
             const css = [...styles].map(file => `<link rel="preload" as="style" crossorigin href="/${file}">`).join('')

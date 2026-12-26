@@ -72,13 +72,13 @@ function photoFixtures(heavy = false) {
   };
 }
 
-function lazyCategoryIcons() {
+function eagerCategoryIcons() {
   return {
     name: 'category-icon-loading-experiment',
     enforce: 'pre',
     transform(source, id) {
       if (!id.replaceAll('\\', '/').endsWith('/src/components/CategoryArt.jsx')) return;
-      const variant = source.replace('<img src={src}', '<img loading="lazy" src={src}');
+      const variant = source.replace('<img src={src} loading="lazy"', '<img src={src} loading="eager"');
       if (variant === source) throw new Error('Could not apply the category icon loading experiment.');
       return variant;
     },
@@ -368,19 +368,19 @@ async function runChecks() {
 const scratch = await mkdtemp(join(tmpdir(), 'tibu-lighthouse-'));
 const base = join(scratch, 'base');
 const head = join(scratch, 'head');
-const lazyIcons = join(scratch, 'lazy-icons');
+const eagerIcons = join(scratch, 'eager-icons');
 const baseServer = staticServer(base);
 const headServer = staticServer(head);
-const lazyIconServer = staticServer(lazyIcons);
+const eagerIconServer = staticServer(eagerIcons);
 let chrome;
 try {
   const heavy = process.env.TIBU_PHOTO_PAIRS === '1';
   await buildFixture(baseDirectory, base, heavy ? photoFixtures(true) : undefined);
   await buildFixture(headDirectory, head, heavy ? photoFixtures(true) : undefined);
-  await buildFixture(headDirectory, lazyIcons, lazyCategoryIcons());
+  await buildFixture(headDirectory, eagerIcons, eagerCategoryIcons());
   await listen(baseServer);
   await listen(headServer);
-  await listen(lazyIconServer);
+  await listen(eagerIconServer);
   chrome = await launch({
     chromeFlags: [
       '--headless=new',
@@ -449,7 +449,7 @@ try {
     for (let run = 1; !heavy && ['Home', 'Category'].includes(name) && run <= 3; run++) {
       const samples = {};
       const order = [['main', baseServer], ['PR', headServer]];
-      if (name === 'Home') order.push(['lazyIcons', lazyIconServer]);
+      if (name === 'Home') order.push(['eagerIcons', eagerIconServer]);
       if (run % 2 === 0) order.reverse();
       for (const [label, server] of order) samples[label] = await navigate(server, chrome, route, 'devtools');
       const { main: networkBefore, PR: networkAfter } = samples;
@@ -464,9 +464,9 @@ try {
       const iconRequests = ({ requests }) => requests.filter(({ file }) =>
         /\/(?:desserts|handmade|crochet|jewellery|fashion|gifts)-[^/]+\.webp$/.test(file));
       console.log(JSON.stringify({ route: name, mode: 'category-icon-experiment', run,
-        eager: networkAfter.data, lazy: samples.lazyIcons.data,
-        eagerRequests: iconRequests(networkAfter), lazyRequests: iconRequests(samples.lazyIcons),
-        lazyLcpNode: samples.lazyIcons.lcpNode }));
+        eager: samples.eagerIcons.data, lazy: networkAfter.data,
+        eagerRequests: iconRequests(samples.eagerIcons), lazyRequests: iconRequests(networkAfter),
+        lazyLcpNode: networkAfter.lcpNode }));
     }
     summaries.push(`| ${name} | ${format(median(before))} | ${format(median(after))} |`);
   }
@@ -481,7 +481,7 @@ try {
   await chrome?.kill();
   baseServer.close();
   headServer.close();
-  lazyIconServer.close();
+  eagerIconServer.close();
   await rm(scratch, { recursive: true, force: true });
 }
 }

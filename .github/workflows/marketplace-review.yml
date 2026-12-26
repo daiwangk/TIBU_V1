@@ -99,7 +99,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [trialHome, trialCategory, trialHomeHeavy, trialCategoryHeavy, standard, photos, home, collection, product, gallery, richhome, richcategory]
+        scenario: [standard, photos, home, collection, product, gallery, richhome, richcategory]
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:

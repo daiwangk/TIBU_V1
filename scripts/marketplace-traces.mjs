@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { routes, buildFixture, photoFixtures, staticServer, listen, launch, connect, navigate } from './measure-lighthouse.mjs';
@@ -8,48 +8,17 @@ const [, , , base, head, original, destination, scenario] = process.argv;
 const folder = resolve(destination, scenario);
 await mkdir(folder, { recursive: true });
 const servers = new Map();
-const trial = scenario.startsWith('trial');
-const heavy = scenario.endsWith('Heavy') || ['photos', 'gallery', 'richhome', 'richcategory'].includes(scenario);
-const method = scenario.endsWith('Heavy') ? 'simulate' : ['photos', 'standard'].includes(scenario) ? 'simulate' : 'devtools';
+const heavy = ['photos', 'gallery', 'richhome', 'richcategory'].includes(scenario);
+const method = ['photos', 'standard'].includes(scenario) ? 'simulate' : 'devtools';
 const targets = { richhome: 'Home', richcategory: 'Category', home: 'Home', collection: 'Category', gallery: 'Product', product: 'Product' };
-const variants = {
-  "route": [
-    "vite.config.js",
-    "const urls = [route.fileName, ...route.imports.filter(file => !shared.has(file))]",
-    "const files = new Set([route.fileName])\n            for (const file of files) {\n              for (const dependency of bundle[file]?.imports ?? []) {\n                if (!shared.has(dependency)) files.add(dependency)\n              }\n            }\n            const urls = [...files]"
-  ],
-  "icons": [
-    "src/components/CategoryArt.jsx",
-    "<img src={src}",
-    "<img src={src} loading=\"lazy\""
-  ],
-  "font": [
-    "vite.config.js",
-    "hints.push(`<template id=\"start-${path}\">${css}${links}</template>`)",
-    "const font = Object.keys(bundle).find(file => file.includes('nunito-latin-800-normal') && file.endsWith('.woff2'))\n            const hint = path === 'category' && font ? `<link rel=\"preload\" as=\"font\" crossorigin href=\"/${font}\">` : ''\n            hints.push(`<template id=\"start-${path}\">${css}${links}${hint}</template>`)"
-  ],
-  "styles": [
-    "vite.config.js",
-    "return html.replace('</head>'",
-    "const home = Object.keys(bundle).find(file => file.includes('home-polish-') && file.endsWith('.css'))\n          if (home) html = html.replace('</template>', `<link rel=\"preload\" as=\"style\" href=\"/${home}\"></template>`)\n          return html.replace('</head>'"
-  ],
-  "auto": [
-    "src/components/ProductCard.jsx",
-    " fetchPriority={eager ? 'high' : undefined}",
-    ""
-  ]
-};
-if (trial) targets[scenario] = scenario.includes('Home') ? 'Home' : 'Category';
-const entries = trial ? [['baseline', original], ...['icons', ...(targets[scenario] === 'Home' ? ['styles','auto'] : ['route','font'])].map(name=>[name,head])] : [['main', base], ['baseline', original], ['optimized', head]];
+const entries = [['main', base], ['baseline', original], ['optimized', head]];
 const samples = [];
 const save = (name, value) => writeFile(resolve(folder, name), JSON.stringify(value));
-async function capture(prefix, artifacts, lhr) {
+async function capture(prefix, artifacts, lhr, run) {
   const trace = artifacts.Trace ?? artifacts.traces?.defaultPass;
   const log = artifacts.DevtoolsLog ?? artifacts.devtoolsLogs?.defaultPass;
   if (!trace?.traceEvents || !log) throw Error('Trace unavailable ' + Object.keys(artifacts));
   const events = trace.traceEvents;
-  await writeFile(resolve(folder, prefix + '.trace.json.gz'), gzipSync(JSON.stringify(trace)));
-  await save(prefix + '.network.json', log.filter(item => item.method.startsWith('Network.')));
   const shifts = events.filter(e => e.name === 'LayoutShift' && !e.args.data.had_recent_input).map(e => e.args.data);
   const decode = events.filter(e => /Decode Image|ImageDecodeTask/.test(e.name) && e.dur);
   const paints = events.filter(e => e.name === 'largestContentfulPaint::Candidate').map(e => e.args.data);
@@ -73,7 +42,10 @@ async function capture(prefix, artifacts, lhr) {
       return [Math.round((task.ts - start) / 1000), Math.round(task.dur / 1000),
         Object.entries(causes).sort((a,b)=>b[1]-a[1]).slice(0,5)];
     });
-  process.stdout.write('Tasks '+JSON.stringify({prefix,tasks,links:lhr.audits['long-tasks']?.details?.items?.slice(0,4)})+'\n');
+  process.stdout.write('Tasks '+JSON.stringify({prefix,run,tasks,links:lhr.audits['long-tasks']?.details?.items?.slice(0,4)})+'\n');
+  if (run) return;
+  await writeFile(resolve(folder, prefix + '.trace.json.gz'), gzipSync(JSON.stringify(trace)));
+  await save(prefix + '.network.json', log.filter(item => item.method.startsWith('Network.')));
   const info = { prefix, tasks, priorities, shifts, paints, decodeTasks: decode.length, decodeMs: decode.reduce((s,e)=>s+e.dur,0)/1000,
     phases:lhr.audits['lcp-breakdown-insight']?.details?.items };
   await save(prefix + '.paint.json', info);
@@ -84,19 +56,7 @@ let chrome;
 try {
   for (const [label,root] of entries) {
     const output = resolve(destination, '..', scenario + '-' + label);
-    const change = variants[label];
-    const file = change && resolve(root,change[0]);
-    const source = file && await readFile(file,'utf8');
-    try {
-      if (file) {
-        const edited = source.replace(change[1],change[2]);
-        assert.notEqual(source,edited);
-        await writeFile(file,edited);
-      }
-      await buildFixture(root,output,heavy ? photoFixtures(true) : undefined);
-    } finally {
-      if (file) await writeFile(file,source);
-    }
+    await buildFixture(root, output, heavy ? photoFixtures(true) : undefined);
     const server = staticServer(output);
     await listen(server);
     servers.set(label,server);
@@ -105,13 +65,13 @@ try {
     '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1','--no-sandbox'] });
   for (const [route,path] of routes) {
     if (targets[scenario] && targets[scenario] !== route) continue;
-    for (let run=0;run<(trial ? 3 : 5);run++) {
+    for (let run=0;run<5;run++) {
       const order = [...servers.keys()];
       if (run%2) order.reverse();
       for (const label of order) {
         const prefix = route+'-'+label;
-        const sample=await navigate(servers.get(label),chrome,path,method,run ? null :
-          (artifacts,lhr)=>capture(prefix,artifacts,lhr));
+        const sample=await navigate(servers.get(label),chrome,path,method,
+          (artifacts,lhr)=>capture(prefix,artifacts,lhr,run));
         const transfer={js:0,css:0,html:0,images:0,other:0};
         for (const {file,bytes} of sample.requests) {
           const kind=file.endsWith('.js')?'js':file.endsWith('.css')?'css':/\.(webp|png|jpe?g|avif|svg)$/i.test(file)?'images':file===path.split('?')[0]?'html':'other';
