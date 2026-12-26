@@ -37,12 +37,11 @@ function watchKeyboard() {
       }
     }
   }
-  const controller = new AbortController();
-  const { signal } = controller;
-  viewport.addEventListener('resize', resize, { signal });
-  document.addEventListener('focusin', resize, { signal });
+  viewport.addEventListener('resize', resize);
+  document.addEventListener('focusin', resize);
   return () => {
-    controller.abort();
+    viewport.removeEventListener('resize', resize);
+    document.removeEventListener('focusin', resize);
     root.removeAttribute('data-keyboard');
   };
 }
@@ -66,14 +65,8 @@ function clearStickyHeaders(target) {
   else if (rect.bottom > end && rect.height < end - bottom) window.scrollBy(0, rect.bottom - end + 8);
 }
 
-export default function AppShell() {
-  const { pathname, hash } = useLocation();
-  const action = useNavigationType();
-  const desktop = useSyncExternalStore(watchDesktop, isDesktop);
-  const sessionVersion = useAuthStore((state) => state.sessionVersion);
-  const { data: unread } = useUnreadCounts();
-  const search = useShellHistory(sessionVersion);
-  useEffect(watchKeyboard, []);
+function RouteContent() {
+  const { hash, pathname } = useLocation();
   useEffect(() => {
     if (!hash) return;
     let id;
@@ -85,7 +78,7 @@ export default function AppShell() {
     const observer = new MutationObserver(reveal);
     function reveal() {
       const target = document.getElementById(id);
-      if (!target?.getClientRects().length) return;
+      if (!target) return;
       observer.disconnect();
       target.scrollIntoView();
       clearStickyHeaders(target);
@@ -93,7 +86,18 @@ export default function AppShell() {
     observer.observe(document.getElementById('main-content'), { childList: true, subtree: true });
     reveal();
     return () => observer.disconnect();
-  }, [hash, pathname, sessionVersion]);
+  }, [hash, pathname]);
+  return <Outlet />;
+}
+
+export default function AppShell() {
+  const { pathname } = useLocation();
+  const action = useNavigationType();
+  const desktop = useSyncExternalStore(watchDesktop, isDesktop);
+  const sessionVersion = useAuthStore((state) => state.sessionVersion);
+  const { data: unread } = useUnreadCounts();
+  const search = useShellHistory(sessionVersion);
+  useEffect(watchKeyboard, []);
   useShellTitle(pathname);
 
   return (
@@ -114,7 +118,7 @@ export default function AppShell() {
           }}
         >
           <Suspense key={sessionVersion} fallback={<main className="route-loading"><h1 className="sr-only">Loading</h1><Spinner size={32} /></main>}>
-            <Outlet />
+            <RouteContent />
           </Suspense>
         </div>
         {!desktop && !isBottomNavHidden(pathname) && <BottomNav key={sessionVersion} search={search} hasEnquiryUnread={Boolean(unread?.enquiries)} />}

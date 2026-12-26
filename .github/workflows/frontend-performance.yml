@@ -249,50 +249,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: head/.node-version
-      - name: Measure isolated alternative startup groupings without changing the PR
+      - name: Compare the verified grouping with the preceding F2 startup graph
         run: |
           (cd head && npm ci)
-          cat > head/scripts/shell-budget-probe.mjs <<'ENDPROBE'
-          import { readFile, writeFile } from 'node:fs/promises';
-          import { execFileSync } from 'node:child_process';
-          const configuration = await readFile('vite.config.js','utf8');
-          const app = await readFile('src/layouts/AppShell.jsx','utf8');
-          const history = await readFile('src/layouts/useShellHistory.js','utf8');
-          const header = await readFile('src/layouts/DesktopHeader.jsx','utf8');
-          const variants = [
-            ['original',configuration],
-            ['shared-nav-icons',configuration.replace('(?:loader-circle|x)', '(?:loader-circle|x|clock|heart|map-pin|chevron-down|chevron-right|sparkles|eye-off|star)')],
-            ['query-hooks',configuration.replace("groups: [{","groups: [{name:'query-hooks',test:/\\/src\\/queries\\/(?:catalog|activity|contact|saved|notifications|me|enquiries|reviews)\\.js$/,includeDependenciesRecursively:false},{")],
-            ['separate-icons',configuration.replace("groups: [{","groups: [{name:'eager-icons',test:/\\/lucide-react\\/dist\\/esm\\/icons\\/(?:clock|heart|map-pin|chevron-down|chevron-right|sparkles|eye-off|star)\\.mjs$/,includeDependenciesRecursively:false},{")],
-            ['shared-helpers', configuration.replace('(geo|errors)','(geo|errors)').replace('(?:geo|errors)','(?:geo|errors|authGuard|guards|savedHelpers|whatsapp)')],
-            ['route-title',configuration.replace("groups: [{","groups: [{name:'route-helpers',test:/\\/src\\/(?:layouts\\/useRouteTitle|pages\\/notifications\\/notificationsModel)\\.js$/,includeDependenciesRecursively:false},{")],
-          ];
-          function measure(label) {
-            const output = execFileSync(process.execPath,['scripts/check-bundle-size.mjs','.','--measure-only'],{encoding:'utf8'});
-            console.log('VARIANT',label,output.match(/Initial JS: [^\n]*/)[0]);
-          }
-          try {
-            for(const [label,source] of variants) {
-              if (label!=='original' && source===configuration) continue;
-              await writeFile('vite.config.js',source);
-              measure(label);
-            }
-            await writeFile('vite.config.js',configuration);
-            // Compare the earlier shell implementation with the new scroll margin fix,
-            // and keep the strongest implementation that meets the budget.
-            for (const label of ['original-app','earlier-history','both','clock']) {
-              if(label==='original-app'||label==='both') await writeFile('src/layouts/AppShell.jsx',await readFile('../original/src/layouts/AppShell.jsx'));
-              else await writeFile('src/layouts/AppShell.jsx',app);
-              if(label==='earlier-history'||label==='both') await writeFile('src/layouts/useShellHistory.js',await readFile('../original/src/layouts/useShellHistory.js'));
-              else await writeFile('src/layouts/useShellHistory.js',history);
-              if(label==='clock') await writeFile('src/layouts/DesktopHeader.jsx',header.replace('Bell, Heart, Search, User','Bell, Clock, Heart, User').replace('<Search size={18} aria-hidden="true" />','<Clock size={18} aria-hidden="true" />'));
-              measure(label);
-            }
-          }finally{
-            await writeFile('vite.config.js',configuration);
-            await writeFile('src/layouts/AppShell.jsx',app);
-            await writeFile('src/layouts/useShellHistory.js',history);
-            await writeFile('src/layouts/DesktopHeader.jsx',header);
-          }
-          ENDPROBE
-          (cd head && node scripts/shell-budget-probe.mjs)
+          cp head/vite.config.js "$RUNNER_TEMP/tibu-final-vite.config.js"
+          trap 'cp "$RUNNER_TEMP/tibu-final-vite.config.js" head/vite.config.js' EXIT
+          node head/scripts/check-bundle-size.mjs head
+          cp original/vite.config.js head/vite.config.js
+          node head/scripts/check-bundle-size.mjs head --measure-only

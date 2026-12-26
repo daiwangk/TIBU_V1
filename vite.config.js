@@ -87,9 +87,9 @@ export default defineConfig({
             includeDependenciesRecursively: false,
           }, {
             // These shared controls already load with the shell. Keep their
-            // small modules together even when lazy routes also import them.
+            // small modules and already-used navigation icons together even when lazy routes import them.
             name: 'shell-ui',
-            test: /[\\/]src[\\/]components[\\/](?:ui[\\/](?:Dialog|Sheet|IconButton|Button|Spinner)|decor[\\/]Blob)\.jsx$|[\\/]lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/](?:loader-circle|x)\.mjs$/,
+            test: /[\\/]src[\\/]components[\\/](?:ui[\\/](?:Dialog|Sheet|IconButton|Button|Spinner)|decor[\\/]Blob)\.jsx$|[\\/]lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/](?:loader-circle|x|clock|heart|map-pin|chevron-down|chevron-right|sparkles|eye-off|star)\.mjs$/,
             includeDependenciesRecursively: false,
           }, {
             // The async mock adapter needs both geo and errors. Keep them
