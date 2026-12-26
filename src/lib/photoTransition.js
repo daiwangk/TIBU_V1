@@ -47,7 +47,6 @@ function carry(img, from, target) {
   });
   const controller = new AbortController();
   const options = { signal: controller.signal, passive: true };
-  const y = scrollY;
   function stop() {
     controller.abort();
     canvas.remove();
@@ -56,11 +55,10 @@ function carry(img, from, target) {
   }
   flight = { canvas, stop };
   player.finished.then(stop, stop);
-  for (const event of ['resize', 'pointerdown', 'keydown', 'orientationchange', 'pagehide']) {
+  for (const event of ['wheel', 'touchstart', 'resize', 'pointerdown', 'keydown', 'orientationchange', 'pagehide']) {
     window.addEventListener(event, stop, options);
   }
   window.visualViewport?.addEventListener('resize', stop, options);
-  window.addEventListener('scroll', () => { if (scrollY !== y) stop(); }, options);
 }
 
 // Both rectangles are in viewport coordinates. A cold deep link, missing
@@ -80,12 +78,12 @@ export function connectPhoto(track) {
     flight?.stop();
     if (reduced() || !visible(from) || image.currentSrc !== url) return;
     // React restores layout and horizontal rail offsets before the next paint.
-    requestAnimationFrame(() => {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
       if (location.href === link || selection.link !== link) return;
       const card = [...document.querySelectorAll('a.product-link')].find(el =>
         el.href === link && visible(el.querySelector('.product-media')?.getBoundingClientRect()));
       const target = card?.querySelector('.product-media img');
       if (target && target.src === image.src) carry(image, from, target);
-    });
+    }));
   };
 }

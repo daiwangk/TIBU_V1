@@ -23,6 +23,7 @@ jobs:
           echo '{"private":true,"overrides":{"@sentry/node":"11.28.0"}}' > "$RUNNER_TEMP/lh/package.json"
           npm install --prefix "$RUNNER_TEMP/lh" --ignore-scripts --no-audit --no-fund lighthouse@13.6.0
       - run: REVIEW_FRAMES=1 node scripts/review-shell.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/review" marketplace
+      - run: node scripts/verify-marketplace-motion.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/review"
       - uses: actions/checkout@v4
         with:
           ref: c795b0bb360c85b06cc5daa9cc8f4909ad0587b8
@@ -32,7 +33,7 @@ jobs:
         run: |
           (cd baseline && npm ci && node scripts/review-shell.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/before" marketplace)
           node scripts/capture-marketplace.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/review" "$RUNNER_TEMP/before" f3e
-          node scripts/verify-marketplace-motion.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/review"
+          cp docs/F3_MARKETPLACE.md "$RUNNER_TEMP/review/"
           mv "$RUNNER_TEMP/review/Tibu-F3.html" "$RUNNER_TEMP/review/Tibu-F3E.html"
           mv "$RUNNER_TEMP/review/Tibu-F3.webm" "$RUNNER_TEMP/review/Tibu-F3E.webm"
       - uses: actions/upload-artifact@v4

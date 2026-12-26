@@ -15,6 +15,26 @@ const fixtures = {
   enforce: 'pre',
   transform(code, id) {
     const path = id.replaceAll('\\', '/');
+    // Two file-only fixture profiles. The normal artifact stays a guest.
+    // No Supabase session, browser credentials, real seller or network writes.
+    if (variant === 'marketplace' && path.endsWith('/src/app/authSync.js')) {
+      return code.replace('syncSession(null);', "syncSession(document.documentElement.hasAttribute('data-offline-saves') ? { userId:'local-buyer', email:'review@example.invalid' } : null);");
+    }
+    if (variant === 'marketplace' && path.endsWith('/src/services/mock/index.js')) {
+      return code.replace('export const getSavedIds = unavailable;', `
+        const ids = { productIds: [], businessIds: [] };
+        export async function getSavedIds() { return { ...ids }; }
+      `).replace('export const setSaved = unavailable;', `
+        export async function setSaved({ kind, id, saved }) {
+          const key = kind + 'Ids';
+          const remaining = ids[key].filter(item => item !== id);
+          ids[key] = saved ? [id, ...remaining] : remaining;
+        }
+      `).replace('export const getMe = unavailable;', "export const getMe = async () => ({id:'local-buyer', fullName:'Offline reviewer', role:'customer'});")
+        .replace('export const getUnreadCounts = unavailable;', 'export const getUnreadCounts = async () => ({notifications:0, enquiries:0});')
+        .replace('export const listSavedProducts = unavailable;', 'export const listSavedProducts = async () => products.filter(p => ids.productIds.includes(p.id));')
+        .replace('export const listSavedBusinesses = unavailable;', 'export const listSavedBusinesses = async () => businesses.filter(b => ids.businessIds.includes(b.id));');
+    }
     if (path.endsWith('/src/App.jsx')) return code.replaceAll('BrowserRouter', 'HashRouter');
     if (path.endsWith('/src/pages/home/HomeHero.jsx')) return code.replace('/home-market.svg#market', '#market');
     if (path.endsWith('/src/services/mock/fixtures.js')) return code + `
@@ -70,6 +90,10 @@ await writeFile(file, `<!doctype html><html lang="en-IN"><head><meta charset="ut
 <title>Tibu · ${name}</title>${geometry}<style>${css}</style></head><body>${sprite}<div id="root"></div>
 <script type="module">${js.replaceAll('</script', '<\\/script')}</script></body></html>`);
 
+if (variant === 'marketplace') {
+  const html = await readFile(file, 'utf8');
+  await writeFile(join(directory, 'Tibu-Saves.html'), html.replace('<html lang=', '<html data-offline-saves lang='));
+}
 const req = createRequire(createRequire(resolve(tools, 'package.json')).resolve('lighthouse'));
 const { launch } = await import(pathToFileURL(req.resolve('puppeteer-core')));
 const browser = await launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'] });

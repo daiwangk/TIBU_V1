@@ -36,6 +36,11 @@ try {
     await page.evaluate(() => document.fonts.ready);
     await frames();
   };
+  await page.evaluateOnNewDocument(() => {
+    new MutationObserver(() => {
+      document.querySelector('.photo-transfer')?.getAnimations()[0]?.pause();
+    }).observe(document, {childList:true,subtree:true});
+  });
   const sample = async () => {
     await page.waitForSelector('.photo-transfer');
     return page.$eval('.photo-transfer', canvas => {

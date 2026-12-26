@@ -118,7 +118,7 @@ export default function SearchPage() {
     }
     setSearchParams(next, { replace: true });
   }
-  const filterOrigin = useFilterArrival(searchParams);
+  const prepareArrival = useFilterArrival(searchParams);
 
   function handleFilterChange(filters, rect) {
     const next = new URLSearchParams(searchParams);
@@ -127,8 +127,7 @@ export default function SearchPage() {
     if (filters.sort) next.set('sort', filters.sort); else next.delete('sort');
     if (filters.price && tab === 'products') next.set('price', filters.price); else next.delete('price');
     if (marketplaceQuotes && filters.readyBy && tab === 'products') next.set('readyBy', filters.readyBy); else next.delete('readyBy');
-    const param = ['cat', 'today', 'sort', 'price', 'readyBy'].find(k => next.has(k) && next.get(k) !== searchParams.get(k));
-    if (rect && param) filterOrigin.current = { param, x: rect.left + rect.width / 2, y: rect.top };
+    prepareArrival(next, rect);
     setSearchParams(next, { replace: true });
   }
   function handleResetFilters() {

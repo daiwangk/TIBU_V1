@@ -21,5 +21,8 @@ export default function useFilterArrival(searchParams) {
     return () => animation?.cancel();
   }, [searchParams]);
 
-  return filterOrigin;
+  return (next, rect) => {
+    const param = ['cat', 'today', 'sort', 'price', 'readyBy'].find(k => next.has(k) && next.get(k) !== searchParams.get(k));
+    if (rect && param) filterOrigin.current = { param, x: rect.left + rect.width / 2, y: rect.top };
+  };
 }

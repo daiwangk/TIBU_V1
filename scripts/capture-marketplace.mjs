@@ -73,6 +73,21 @@ try {
   await tap('.bottom-nav a:first-child');
   await tap('.home-row .product-link');
   await pause(550);
+  if (motion) {
+    await page.goto('about:blank');
+    await page.goto(pathToFileURL(join(folder,'Tibu-Saves.html')).href+'#/search?tab=products&sort=newest');
+    const heart='.marketplace-search .save-button';
+    await page.waitForSelector(heart);
+    await page.waitForNetworkIdle();
+    await tap(heart);
+    await page.waitForSelector(heart+'[aria-pressed=true]');
+    await tap(heart);
+    const undo='[data-sonner-toast] [data-button]';
+    await page.waitForSelector(undo);
+    await tap(undo);
+    await page.waitForSelector(heart+'[aria-pressed=true]');
+    process.stdout.write('PASS local save, unsave and Undo\n');
+  }
   await cdp.send('Page.stopScreencast');
   assert(frames.length>12);
   const movie=join(folder,'Tibu-F3.webm');

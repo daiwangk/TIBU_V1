@@ -4,7 +4,7 @@ let origin;
 export const selection = {};
 export const cardPress = {
   onPointerDown(e) {
-    origin = e.isPrimary ? e : null;
+    origin = e.isPrimary ? { clientX: e.clientX, clientY: e.clientY } : null;
   },
   onPointerMove(e) {
     if (origin && Math.hypot(e.clientX - origin.clientX, e.clientY - origin.clientY) > 8) origin = false;
