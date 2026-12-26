@@ -11,6 +11,12 @@ const extra=`
       if(width===390)await sample(page,'intro'+i);
       await page.click(i===0?'.f3-mark':'.f3-slide .u-primary');
     }
+    await jump(3);
+    await page.focus('[data-hero]');
+    await page.keyboard.press('ArrowRight');
+    assert(await page.$('[aria-label="Photo 2"][aria-pressed=true]'));
+    await page.keyboard.press('ArrowLeft');
+    assert(await page.$('[aria-label="Photo 1"][aria-pressed=true]'));
     await jump(4);
     await page.click('[role=tab]:nth-of-type(2)');
     await page.waitForSelector('.f3-clips');

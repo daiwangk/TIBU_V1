@@ -11,7 +11,7 @@ export default function StudioClips({list}) {
   }}/></label><p>Silent photo stories · review samples</p><div className="f3-clips">
     {clip && <video aria-label="Local preview clip" controls playsInline muted src={clip}/>}
     {list.map((item,i)=><button key={item.id} aria-pressed={active===i} aria-label={(active===i?'Pause ':'Play ')+item.name}
-      onClick={()=>set(active===i?null:i)}>
+      onAnimationEnd={e=>{if(e.animationName==="f3pan")set(null);}} onClick={()=>set(active===i?null:i)}>
       <Photo item={item}/><span>{active===i?<Pause/>:<Play/>}{item.name}</span>
     </button>)}
   </div></section>;

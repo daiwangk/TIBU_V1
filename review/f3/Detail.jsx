@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowLeft, ChevronRight, MapPin, Share2, Star, Store, Truck, Maximize2 } from 'lucide-react';
 import { formatPrice } from '../../../../lib/format';
 import { items, labels } from './catalog';
@@ -16,10 +16,12 @@ export default function Detail({ui}) {
   const term=ui.nav.term||'';
   const business=page===4;
   const list=items.filter(p=>p.maker===maker.id);
+  const initial=useRef(null);
   const pictures=gallery(item,ui.uploads);
+  const advance = direction => set(current=>Math.max(0,Math.min(pictures.length-1,current+direction)));
   const rating=<span className="u-rating"><Star/>{maker.rating} <small>({maker.reviews})</small></span>;
   const fulfilment=<div className="u-delivery"><span><Truck/> Delivery</span><span><Store/> Pick-up</span></div>;
-  const initials=<span className="u-avatar">{maker.name.split(' ').slice(0,2).map(w=>w[0]).join('')}</span>;
+  const initials=<span className="u-avatar">{maker.name.split(' ').filter(word=>word!=='&').slice(0,2).map(w=>w[0]).join('')}</span>;
   return <>
     <div className="u-wide u-between"><button onClick={back}><ArrowLeft/>Back</button>
       <div className="u-flex"><Heart ui={ui} entry={business?maker:item} shop={business}/><button aria-label="Share" onClick={()=>open('Share')}><Share2/></button></div>
@@ -42,7 +44,16 @@ export default function Detail({ui}) {
     </> : <>
       <section className="u-product">
         <div className="u-gallery">
-          <button data-hero="" aria-label="View full photo" onClick={()=>open('Photos',index)}><Photo item={item} index={pictures[index]} eager/><span><Maximize2/></span></button>
+          <button data-hero="" onTouchStart={e=>{initial.current=e.touches.length===1?e.touches[0]:null;}}
+            onTouchCancel={()=>{initial.current=null;}}
+            onTouchEnd={e=>{
+              const from=initial.current;
+              initial.current=null;
+              if(!from)return;
+              const dx=e.changedTouches[0].clientX-from.clientX;
+              if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(e.changedTouches[0].clientY-from.clientY))advance(dx<0?1:-1);
+            }}
+            onKeyDown={e=>{if(e.key==='ArrowLeft')advance(-1);if(e.key==='ArrowRight')advance(1);}} aria-label="View full photo" onClick={()=>open('Photos',index)}><Photo item={item} index={pictures[index]} alt={item.name} eager/><span><Maximize2/></span></button>
           {pictures.length>1 && <div className="u-thumbs">{pictures.map((photo,i)=><button key={photo} aria-label={'Photo '+(i+1)}
             aria-pressed={index===i} onClick={()=>set(i)}><Photo item={item} index={photo} eager/></button>)}</div>}
         </div>

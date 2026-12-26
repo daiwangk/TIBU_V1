@@ -88,3 +88,9 @@
 .f3-clips video{width:100%;aspect-ratio:3/4;object-fit:contain;background:#221720;border-radius:16px}
 @container(min-width:768px){.up .f3-banner .u-photo{min-height:155px}.up .f3-types button{padding-inline:24px}}
 @container(max-width:540px){.up .u-app[data-page="1"] h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}}
+
+.u-gallery [data-hero], .welcome{touch-action:pan-y pinch-zoom}
+.up .f3-clips button[aria-pressed=true] img{animation-iteration-count:1;animation-fill-mode:forwards}
+.up[data-quiet=true] .f3-clips button[aria-pressed=true] img{animation:none}
+.up .f3-clips button[aria-pressed=true]{outline:3px solid var(--brand);outline-offset:2px}
+@container(min-width:768px){.up .u-app[data-page="2"] .u-filters>*{flex:0 0 auto}}
