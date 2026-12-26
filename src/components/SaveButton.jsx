@@ -42,7 +42,10 @@ export default function SaveButton({ kind, id, onCommit, overlay = false, classN
       onClick={handleClick}
       className={`save-button ${overlay ? 'save-overlay' : ''} ${className}`}
     >
-      <Heart size={20} aria-hidden="true" className={saved ? 'fill-current' : ''} />
+      <span className="save-mark" aria-hidden="true">
+        <Heart size={20} />
+        <span><Heart size={20} fill="currentColor" /></span>
+      </span>
     </IconButton>
   );
 }

@@ -137,3 +137,8 @@ main .category-banner { display:grid; grid-template-columns:46% 54%; padding:0; 
 }
 @keyframes tick-short { from {transform:scaleY(0)} }
 @keyframes tick-long { 0%,40% {transform:scaleX(0)} }
+
+@media (prefers-reduced-motion:no-preference) {
+  .collection-rail [aria-current] img { animation:category-settle var(--motion-slow) var(--ease-ui); }
+}
+@keyframes category-settle { from { transform:scale(.94); } 68% { transform:scale(1.035); } to { transform:none; } }
