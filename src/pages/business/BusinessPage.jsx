@@ -90,7 +90,9 @@ export default function BusinessPage() {
   }
 
   function handleTabChange(value) {
-    setSearchParams({ tab: value }, { replace: true });
+    const next = new URLSearchParams(searchParams);
+    next.set('tab', value);
+    setSearchParams(next, { replace: true, preventScrollReset: true });
   }
 
   const headerActions = (

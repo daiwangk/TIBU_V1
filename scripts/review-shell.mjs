@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { build } from 'vite';
 
 const [tools, directory, variant] = process.argv.slice(2);
-const name = variant === 'base' ? 'Before' : 'F2';
+const name = variant === 'base' ? 'Before' : variant === 'marketplace' ? 'F3' : 'F2';
 await mkdir(directory, { recursive: true });
 const file = resolve(directory, 'Tibu-' + name + '.html');
 const fixtures = {
@@ -28,7 +28,8 @@ const fixtures = {
         const product = products.find(p => p.id === id);
         if (!product) throw Error('Missing local listing ' + id);
         const shop = businesses.find(b => b.id === product.businessId);
-        shop.logoUrl = url;
+        shop.logoUrl = index === 0 ? null : url;
+        shop.bannerUrl = url;
         if (index === 0) product.description = 'Strawberry sponge layered with whipped cream and fresh berries.';
         Object.assign(product, { imageUrl: url, images: [{ id, url, position: 0 }], name, price,
           createdAt: new Date(BASE_DATE + (4 - index) * 60000).toISOString() });
@@ -96,13 +97,13 @@ try {
     }
   };
   try {
-    for (const width of [390, 1280]) {
-      await page.setViewport({ width, height: width === 390 ? 844 : 900, isMobile: width < 768, hasTouch: width < 768 });
+    for (const width of variant === 'marketplace' ? [390, 1280, 1440] : [390, 1280]) {
+      await page.setViewport({ width, height: width === 390 ? 844 : width === 1440 ? 960 : 900, isMobile: width < 768, hasTouch: width < 768 });
       await open('/', '.home-row .product-link');
       await shot('home-' + width);
       await open('/search?tab=products', '.product-link');
       await shot('search-' + width);
-      if (name === 'F2') {
+      if (name !== 'Before') {
         await page.click('button[aria-label^="Open filters"]');
         await page.waitForSelector('dialog[open] #sort', { visible: true });
         await page.waitForNetworkIdle();
@@ -114,8 +115,14 @@ try {
       await page.waitForSelector('footer.detail-contact', { visible: true });
       await page.waitForNetworkIdle();
       await shot('detail-' + width);
+      if (variant === 'marketplace') {
+        await open('/category/desserts', '.category-banner h1');
+        await shot('category-' + width);
+        await open('/b/berry-bakes', '.business-info');
+        await shot('shop-' + width);
+      }
     }
-    if (name === 'F2') {
+    if (name !== 'Before') {
       await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
       await open('/', '.home-row .product-link');
       const row = '.home-new-products .home-row';
@@ -182,7 +189,7 @@ try {
       await page.waitForFunction(() => document.activeElement.getAttribute('aria-label')?.startsWith('Open filters'));
       process.stdout.write('PASS reduced motion, search focus and filter focus return\n');
     }
-    if (name === 'F2') {
+    if (name !== 'Before') {
       await page.setViewport({ width: 1280, height: 900 });
       await open('/search?q=candle&sort=newest', '.product-link');
       await page.click('.product-link');
@@ -204,6 +211,10 @@ try {
         await page.setViewport({ width, height: 844, isMobile: width < 768, hasTouch: width < 768 });
         await client.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: 34 } });
         for (const [path, ready, bar] of [
+          ...(variant === 'marketplace' ? [
+            ['/', '.home-row .product-link', '.bottom-nav'],
+            ['/category/desserts', '.category-banner h1', '.bottom-nav'],
+          ] : []),
           ['/search?q=candle&sort=newest', '.product-link', '.bottom-nav'],
           ['/p/aura-candles-vanilla-soy-candle', 'footer.detail-contact', 'footer.detail-contact'],
           ['/b/aura-candles', 'footer.detail-contact', 'footer.detail-contact'],
@@ -213,6 +224,11 @@ try {
             const check = await page.evaluate(async (selector, scale) => {
               document.documentElement.style.fontSize = scale + '%';
               await document.fonts.ready;
+              if (document.documentElement.scrollWidth > innerWidth + 1) {
+                const outside = [...document.querySelectorAll('main *')].find(node =>
+                  node.getBoundingClientRect().right > innerWidth + 1 && !node.closest('.discovery-scroll,.collection-rail,.gallery-track'));
+                return 'viewport overflow ' + outside?.className;
+              }
               const el = document.querySelector(selector);
               if (!el) return innerWidth >= 1024 ? 'ok' : 'missing';
               const targets = [...el.querySelectorAll('a,button')];

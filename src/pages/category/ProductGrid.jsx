@@ -1,18 +1,18 @@
+import ResultGrid from '../../components/ResultGrid';
 import StateArt from '../../components/decor/StateArt';
 import ProductCard from '../../components/ProductCard';
-import SaveButton from '../../components/SaveButton';
+import ResultSave from '../../components/ResultSave';
 import EmptyState from '../../components/ui/EmptyState';
 import ErrorState from '../../components/ui/ErrorState';
 import SearchResultsSkeleton from '../search/SearchResultsSkeleton';
 import Button from '../../components/ui/Button';
-import { useInfiniteProductSearch } from '../../queries/catalog';
 
 /**
  * Infinite product grid for the category page.
  *
- * @param {{ params: import('../../services/contract').SearchParams }} props
+ * @param {{ query: ReturnType<typeof import('../../queries/catalog').useInfiniteProductSearch> }} props
  */
-export default function ProductGrid({ params }) {
+export default function ProductGrid({ query }) {
   const {
     data,
     isPending,
@@ -21,7 +21,7 @@ export default function ProductGrid({ params }) {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useInfiniteProductSearch(params);
+  } = query;
 
   if (isPending) return <SearchResultsSkeleton tab="products" />;
 
@@ -49,17 +49,17 @@ export default function ProductGrid({ params }) {
 
   return (
     <section aria-label="Products" className="flex flex-col gap-4 pb-8">
-      <p className="results-count px-screen">{allProducts.length} {allProducts.length === 1 ? 'product' : 'products'}{hasNextPage ? ' shown' : ''}</p>
-      <div className="discovery-products px-screen">
+      <p className="results-count px-screen"><span key={allProducts.length}>{allProducts.length}</span> {allProducts.length === 1 ? 'product' : 'products'}{hasNextPage ? ' shown' : ''}</p>
+      <ResultGrid className="discovery-products px-screen">
         {allProducts.map((product) => (
           <ProductCard
             key={product.id}
             product={product}
             variant="grid"
-            action={<SaveButton kind="product" id={product.id} overlay />}
+            action={<ResultSave kind="product" id={product.id} overlay />}
           />
         ))}
-      </div>
+      </ResultGrid>
 
       {hasNextPage && (
         <div className="flex justify-center px-screen">

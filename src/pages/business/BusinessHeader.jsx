@@ -41,7 +41,7 @@ export default function BusinessHeader({ business }) {
       {/* Banner */}
       <div className="business-banner">
         <ImagePlaceholder
-          src={business.bannerUrl}
+          src={business.bannerUrl || business.products?.find(p => p.imageUrl)?.imageUrl}
           alt={`${business.name} banner`}
           aspect="16/9"
           width={1200}
@@ -94,6 +94,7 @@ export default function BusinessHeader({ business }) {
 
           {business.description && (
             <div className="mt-4 space-y-1">
+              <h2 className="font-heading text-lg font-extrabold">About</h2>
               <p
                 ref={textRef}
                 id={descriptionId}
@@ -120,6 +121,11 @@ export default function BusinessHeader({ business }) {
               )}
             </div>
           )}
+          <dl className="shop-totals">
+            <div><dt>Products</dt><dd>{business.products.length}</dd></div>
+            <div><dt>Reviews</dt><dd>{business.reviewCount}</dd></div>
+            <div><dt>Ready today</dt><dd>{business.products.filter(p => p.availableToday).length}</dd></div>
+          </dl>
         </div>
       </div>
     </section>

@@ -1,8 +1,13 @@
 @import "tailwindcss" source("../");
 
 /* D40 defines the palette. D41 defines the responsive and motion scales. */
+@theme static {
+  --font-editorial: Georgia, "Times New Roman", serif;
+  --shadow-collection: 0 2px 7px #34132116;
+}
+
 @theme {
-  --color-editorial-plum: #580d47;
+  --color-editorial-plum: #5A2348;
   --color-editorial-magenta: #af105f;
   --color-editorial-coral: #ff9b83;
   --color-editorial-cream: #f6f1eb;
@@ -17,11 +22,11 @@
   --text-editorial-hero: clamp(2rem, 6vw, 4.25rem);
 
   /* ── Backgrounds ─────────────────────────────────── */
-  --color-bg: #f6f1eb;        /* warm cream page and app column */
-  --color-surface: #fffdf9;   /* cards and sheets (warm white) */
+  --color-bg: #fffcfa;        /* warm cream page and app column */
+  --color-surface: #fff;   /* cards and sheets (warm white) */
 
   /* ── Brand / Primary ─────────────────────────────── */
-  --color-primary: #71244f;   /* plum — logo, headings, active nav, icons, primary button */
+  --color-primary: #5A2348;   /* plum — logo, headings, active nav, icons, primary button */
   --color-primary-fg: #ffffff;
 }
 
@@ -32,7 +37,7 @@
   --tracking-title: -.025em;
   --press-scale: .98;
   --color-home-accent: #ff9b83;
-  --color-hero-start: #580d47;
+  --color-hero-start: #5A2348;
   --color-hero-end: #af105f;
   --color-discovery-border: #cdb4c1;
   --color-desserts: #ffdadf;
@@ -46,7 +51,7 @@
 @theme {
   /* ── Pastel surfaces ─────────────────────────────── */
   --color-lime: #f6e4d8;      /* soft peach accent (name kept, D40) */
-  --color-blush: #f2e6ea;     /* pale pink hero tint */
+  --color-blush: #fce4ed;     /* pale pink hero tint */
   --color-lavender: #f1e7ee;  /* mauve tint — hovers, info banners */
   --color-mint: #dcded3;      /* soft sage — chips, strips, "Available today" */
 

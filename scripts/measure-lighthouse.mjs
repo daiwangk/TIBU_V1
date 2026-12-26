@@ -23,6 +23,7 @@ const routes = [
   ['Home', '/'],
   ['Search', '/search?q=candle'],
   ['Category', '/category/handmade'],
+  ['Storefront', '/b/aura-candles'],
   ['Product', '/p/aura-candles-vanilla-soy-candle'],
 ];
 const metricIds = ['largest-contentful-paint', 'cumulative-layout-shift', 'total-blocking-time'];
@@ -38,7 +39,7 @@ const contentTypes = {
   '.jpg': 'image/jpeg',
 };
 
-function photoFixtures() {
+function photoFixtures(heavy = false) {
   return {
     name: 'discovery-screenshot-fixtures',
     enforce: 'pre',
@@ -55,10 +56,12 @@ function photoFixtures() {
         products.forEach((product, index) => {
           const photo = index % existingPhotos.length;
           product.imageUrl = index % 5 === 4 ? null : existingPhotos[photo];
+          if (${heavy}) product.images = existingPhotos.map((url, position) => ({ id: product.id + position, url, position }));
           if (index % 3 === 0) product.name = names[photo];
           product.price = [349, 1250, 2400, 580][photo];
         });
         businesses.forEach((business, index) => {
+          if (${heavy}) business.bannerUrl = existingPhotos[(index + 1) % existingPhotos.length];
           if (index % 5 !== 4) business.logoUrl = existingPhotos[index % existingPhotos.length];
         });
         if (new URLSearchParams(location.search).has('empty-home')) {
@@ -69,13 +72,13 @@ function photoFixtures() {
   };
 }
 
-function lazyCategoryIcons() {
+function eagerCategoryIcons() {
   return {
     name: 'category-icon-loading-experiment',
     enforce: 'pre',
     transform(source, id) {
       if (!id.replaceAll('\\', '/').endsWith('/src/components/CategoryArt.jsx')) return;
-      const variant = source.replace('<img src={src}', '<img loading="lazy" src={src}');
+      const variant = source.replace('<img src={src} loading="lazy"', '<img src={src} loading="eager"');
       if (variant === source) throw new Error('Could not apply the category icon loading experiment.');
       return variant;
     },
@@ -137,9 +140,9 @@ function listen(server) {
   });
 }
 
-async function navigate(server, chrome, route, throttlingMethod = 'simulate') {
+async function navigate(server, chrome, route, throttlingMethod = 'simulate', capture) {
   const url = `http://127.0.0.1:${server.address().port}${route}`;
-  const { lhr } = await lighthouse(url, {
+  const { lhr, artifacts } = await lighthouse(url, {
     port: chrome.port,
     onlyCategories: ['performance'],
     throttlingMethod,
@@ -147,6 +150,7 @@ async function navigate(server, chrome, route, throttlingMethod = 'simulate') {
     logLevel: 'error',
   });
   if (lhr.runtimeError) throw new Error(`${route}: ${lhr.runtimeError.message}`);
+  if (capture) await capture(artifacts, lhr);
   const data = metricIds.map((id) => lhr.audits[id]?.numericValue);
   if (data.some((value) => !Number.isFinite(value))) throw new Error(`Missing Lighthouse metrics for ${route}.`);
   const requests = (lhr.audits['network-requests']?.details?.items ?? [])
@@ -356,21 +360,27 @@ function format([lcp, cls, tbt]) {
   return `${Math.round(lcp)} ms | ${cls.toFixed(3)} | ${Math.round(tbt)} ms`;
 }
 
+export { routes, buildFixture, photoFixtures, staticServer, listen, launch, connect, navigate };
+
+if (import.meta.url === pathToFileURL(resolve(process.argv[1])).href) await runChecks();
+
+async function runChecks() {
 const scratch = await mkdtemp(join(tmpdir(), 'tibu-lighthouse-'));
 const base = join(scratch, 'base');
 const head = join(scratch, 'head');
-const lazyIcons = join(scratch, 'lazy-icons');
+const eagerIcons = join(scratch, 'eager-icons');
 const baseServer = staticServer(base);
 const headServer = staticServer(head);
-const lazyIconServer = staticServer(lazyIcons);
+const eagerIconServer = staticServer(eagerIcons);
 let chrome;
 try {
-  await buildFixture(baseDirectory, base);
-  await buildFixture(headDirectory, head);
-  await buildFixture(headDirectory, lazyIcons, lazyCategoryIcons());
+  const heavy = process.env.TIBU_PHOTO_PAIRS === '1';
+  await buildFixture(baseDirectory, base, heavy ? photoFixtures(true) : undefined);
+  await buildFixture(headDirectory, head, heavy ? photoFixtures(true) : undefined);
+  await buildFixture(headDirectory, eagerIcons, eagerCategoryIcons());
   await listen(baseServer);
   await listen(headServer);
-  await listen(lazyIconServer);
+  await listen(eagerIconServer);
   chrome = await launch({
     chromeFlags: [
       '--headless=new',
@@ -382,6 +392,31 @@ try {
   });
 
   console.log('');
+  if (!heavy) {
+    await smokeTest(headServer, chrome);
+    const browser = await connect({ browserURL: `http://127.0.0.1:${chrome.port}` });
+    try {
+      if (process.env.TIBU_DISCOVERY_SCREENSHOTS) {
+        const photoBefore = join(scratch, 'photo-before');
+        const photoAfter = join(scratch, 'photo-after');
+        await buildFixture(beforeDirectory, photoBefore, photoFixtures());
+        await buildFixture(headDirectory, photoAfter, photoFixtures());
+        const beforeServer = staticServer(photoBefore);
+        const afterServer = staticServer(photoAfter);
+        try {
+          await listen(beforeServer);
+          await listen(afterServer);
+          await captureComparisons(browser, process.env.TIBU_DISCOVERY_SCREENSHOTS, beforeServer, afterServer);
+        } finally {
+          beforeServer.close();
+          afterServer.close();
+        }
+      }
+      await verifyOverlays(headDirectory, browser);
+    } finally {
+      browser.disconnect();
+    }
+  }
   console.log('## Lighthouse mobile · five cold runs per route');
   console.log('');
   const summaries = [];
@@ -396,6 +431,12 @@ try {
         samples[label] = await navigate(server, chrome, route);
         const { data, requests, observedLcp, fcp, lcpNode } = samples[label];
         console.log(JSON.stringify({
+          transfer: requests.reduce((totals, {file, bytes}) => {
+            const type = file.endsWith('.js') ? 'js' : file.endsWith('.css') ? 'css'
+              : /\.(webp|svg|png|jpe?g|avif)$/i.test(file) ? 'images' : file === route.split('?')[0] ? 'html' : 'other';
+            totals[type] += bytes;
+            return totals;
+          }, {js:0,css:0,html:0,images:0,other:0}),
           route: name, label, run: run + 1, data, observedLcp, fcp, lcpNode,
           ...(run === 0 ? { requests } : {}),
         }));
@@ -405,9 +446,10 @@ try {
       after.push(current.data);
       environment = current;
     }
-    for (let run = 1; name === 'Home' && run <= 3; run++) {
+    for (let run = 1; !heavy && ['Home', 'Category'].includes(name) && run <= 3; run++) {
       const samples = {};
-      const order = [['main', baseServer], ['PR', headServer], ['lazyIcons', lazyIconServer]];
+      const order = [['main', baseServer], ['PR', headServer]];
+      if (name === 'Home') order.push(['eagerIcons', eagerIconServer]);
       if (run % 2 === 0) order.reverse();
       for (const [label, server] of order) samples[label] = await navigate(server, chrome, route, 'devtools');
       const { main: networkBefore, PR: networkAfter } = samples;
@@ -417,12 +459,14 @@ try {
         mainLcpNode: networkBefore.lcpNode, prLcpNode: networkAfter.lcpNode,
         mainPhases: networkBefore.lcpPhases, prPhases: networkAfter.lcpPhases,
         ...(run === 1 ? { mainRequests: networkBefore.requests, prRequests: networkAfter.requests } : {}) }));
+      if (run === 1) console.log(JSON.stringify({ shiftsFor: name, shifts: networkAfter.shifts }));
+      if (name !== 'Home') continue;
       const iconRequests = ({ requests }) => requests.filter(({ file }) =>
         /\/(?:desserts|handmade|crochet|jewellery|fashion|gifts)-[^/]+\.webp$/.test(file));
       console.log(JSON.stringify({ route: name, mode: 'category-icon-experiment', run,
-        eager: networkAfter.data, lazy: samples.lazyIcons.data,
-        eagerRequests: iconRequests(networkAfter), lazyRequests: iconRequests(samples.lazyIcons),
-        lazyLcpNode: samples.lazyIcons.lcpNode }));
+        eager: samples.eagerIcons.data, lazy: networkAfter.data,
+        eagerRequests: iconRequests(samples.eagerIcons), lazyRequests: iconRequests(networkAfter),
+        lazyLcpNode: networkAfter.lcpNode }));
     }
     summaries.push(`| ${name} | ${format(median(before))} | ${format(median(after))} |`);
   }
@@ -432,33 +476,12 @@ try {
   for (const summary of summaries) console.log(summary);
   console.log('');
   console.log(`Lighthouse ${environment.version}, simulated mobile throttling, optimized loopback fixtures. ${environment.browser}`);
-  await smokeTest(headServer, chrome);
-  const browser = await connect({ browserURL: `http://127.0.0.1:${chrome.port}` });
-  try {
-    if (process.env.TIBU_DISCOVERY_SCREENSHOTS) {
-      const photoBefore = join(scratch, 'photo-before');
-      const photoAfter = join(scratch, 'photo-after');
-      await buildFixture(beforeDirectory, photoBefore, photoFixtures());
-      await buildFixture(headDirectory, photoAfter, photoFixtures());
-      const beforeServer = staticServer(photoBefore);
-      const afterServer = staticServer(photoAfter);
-      try {
-        await listen(beforeServer);
-        await listen(afterServer);
-        await captureComparisons(browser, process.env.TIBU_DISCOVERY_SCREENSHOTS, beforeServer, afterServer);
-      } finally {
-        beforeServer.close();
-        afterServer.close();
-      }
-    }
-    await verifyOverlays(headDirectory, browser);
-  } finally {
-    browser.disconnect();
-  }
+
 } finally {
   await chrome?.kill();
   baseServer.close();
   headServer.close();
-  lazyIconServer.close();
+  eagerIconServer.close();
   await rm(scratch, { recursive: true, force: true });
+}
 }

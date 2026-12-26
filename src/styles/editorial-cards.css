@@ -1,10 +1,9 @@
-.product-media .availability-badge.bg-mint { background: var(--color-editorial-coral); color: var(--color-ink); }
+.product-media .availability-badge.bg-mint { background: var(--color-mint); color: var(--color-ink); }
 .catalog-save .save-button {
   border-radius: var(--radius-editorial-pill);
   box-shadow: var(--shadow-editorial-sm);
   background: color-mix(in srgb, var(--color-surface) 92%, var(--color-editorial-cream));
   color: var(--color-primary);
-  backdrop-filter: blur(5px);
 }
 .catalog-save .save-button[aria-pressed="true"] { background: var(--color-editorial-blush); color: var(--color-editorial-plum); }
 
@@ -12,32 +11,6 @@
 .category-mark img {
   mix-blend-mode: multiply;
   mask: radial-gradient(ellipse closest-side, #000 69%, transparent 99%) center / 118% 118% no-repeat;
-}
-:is(.category-tile:active .category-mark, .category-banner-art) {
-  outline: 2px solid var(--color-editorial-plum);
-  outline-offset: 1px;
-}
-:is(.category-tile:active .category-mark, .category-banner-art)::before,
-:is(.category-tile:active .category-mark, .category-banner-art)::after {
-  content: '';
-  position: absolute;
-  z-index: 1;
-}
-:is(.category-tile:active .category-mark, .category-banner-art)::before {
-  inset: -3px -3px auto auto;
-  width: calc(var(--spacing) * 4.75);
-  aspect-ratio: 1;
-  border-radius: var(--radius-editorial-pill);
-  background: var(--color-editorial-plum);
-  box-shadow: 0 0 0 2px var(--color-editorial-cream);
-}
-:is(.category-tile:active .category-mark, .category-banner-art)::after {
-  inset: calc(var(--spacing) * .5) calc(var(--spacing) * .8) auto auto;
-  width: calc(var(--spacing) * 1.4);
-  height: calc(var(--spacing) * 2.25);
-  border: solid var(--color-primary-fg);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
 }
 .catalog-card:has(> a:active) { opacity: .9; }
 @media (hover: hover) and (pointer: fine) {

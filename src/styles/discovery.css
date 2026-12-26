@@ -31,8 +31,8 @@
   [data-tint="gifts"] { --tint: var(--color-gifts); }
 
   .product-media, .business-logo { @apply relative w-full shrink-0 overflow-hidden; }
-  .product-media, .product-media-skeleton { aspect-ratio: 4 / 3; }
-  .business-logo, .business-logo-skeleton { aspect-ratio: 4 / 3; }
+  .product-media, .product-media-skeleton { aspect-ratio: 1; }
+  .business-logo, .business-logo-skeleton { aspect-ratio: 1; }
   .product-title { @apply line-clamp-2 font-body text-sm leading-snug font-bold text-ink; }
   .product-shop { @apply min-w-0 truncate font-body text-sm text-muted; }
   .business-card-copy { @apply p-3; }
@@ -77,11 +77,5 @@
 .card-media-inner { position: absolute; inset: 0; aspect-ratio: auto; }
 
 .catalog-card { position: relative; }
-.catalog-price {
-  width: fit-content;
-  padding: calc(var(--spacing) * .75) calc(var(--spacing) * 2);
-  border-radius: var(--radius-editorial-pill);
-  background: var(--color-editorial-coral);
-  color: var(--color-ink);
-}
+.catalog-price { width:fit-content; color:var(--color-primary); }
 .catalog-save { position: absolute; inset: calc(var(--spacing) * 2) calc(var(--spacing) * 2) auto auto; }
