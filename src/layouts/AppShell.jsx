@@ -37,11 +37,12 @@ function watchKeyboard() {
       }
     }
   }
-  viewport.addEventListener('resize', resize);
-  document.addEventListener('focusin', resize);
+  const controller = new AbortController();
+  const { signal } = controller;
+  viewport.addEventListener('resize', resize, { signal });
+  document.addEventListener('focusin', resize, { signal });
   return () => {
-    viewport.removeEventListener('resize', resize);
-    document.removeEventListener('focusin', resize);
+    controller.abort();
     root.removeAttribute('data-keyboard');
   };
 }

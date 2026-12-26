@@ -177,89 +177,37 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           path: head
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 37461726d1a41de087eef8da5cf84c5af212f94f
+          path: original
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: head/.node-version
-      - name: Compare the same shell with a separate navigation stylesheet in an isolated checkout
+      - name: Repeat matched base, original F2 and current head paint measurements
         run: |
           tools="$RUNNER_TEMP/review-tools"
           mkdir -p "$tools"
           printf '%s\n' '{"private":true,"overrides":{"@sentry/node":"11.28.0"}}' > "$tools/package.json"
           npm install --prefix "$tools" --ignore-scripts --no-fund --no-audit lighthouse@13.6.0
           (cd base && npm ci)
+          (cd original && npm ci)
           (cd head && npm ci)
           sed '/^const scratch = await mkdtemp/,$d' head/scripts/measure-lighthouse.mjs > head/scripts/probe.mjs
           cat >> head/scripts/probe.mjs <<'ENDPROBE'
-          
-          import { writeFile, readdir, stat } from 'node:fs/promises';
           const scratch = await mkdtemp(join(tmpdir(), 'shell-'));
           const runs = [];
           let chrome;
-          async function inspect(label, checkout) {
-            const dir = join(scratch, label);
-            await buildFixture(checkout, dir);
-            let html = await readFile(join(dir, 'index.html'), 'utf8');
-            const files = Array.from(html.matchAll(/href="\/(assets\/[^"]+\.css)"/g), x => x[1]);
-            for (const file of files) {
-              const css = await readFile(join(dir, file),'utf8');
-              console.log('STYLES',label,file,gzipSync(css).length,css.includes('.dock-track'),css.includes('--container-page:'),css.includes('--spacing-desktop-header:'));
-            }
-            const server = staticServer(dir);
-            await listen(server);
-            runs.push([label,server]);
-          }
           try {
-            await inspect('base',baseDirectory);
-            await inspect('original',headDirectory);
-            const shellPath = join(headDirectory,'src/styles/shell.css');
-            const css = await readFile(shellPath,'utf8');
-            const pivot = css.indexOf(':root {');
-            await writeFile(shellPath, css.slice(0,pivot).trimEnd()+'\n');
-            await writeFile(join(headDirectory,'src/styles/navigation.css'),'@reference "./theme.css";\n\n'+css.slice(pivot));
-            const app = join(headDirectory,'src/layouts/AppShell.jsx');
-            await writeFile(app,(await readFile(app,'utf8')).replace("import DesktopHeader from './DesktopHeader';","import DesktopHeader from './DesktopHeader';\nimport '../styles/navigation.css';"));
-            const config = join(headDirectory,'vite.config.js');
-            await writeFile(config,(await readFile(config,'utf8')).replace('test: /[\\\\/]src[\\\\/]components','test: /[\\\\/]src[\\\\/]styles[\\\\/]navigation\\.css$|[\\\\/]src[\\\\/]components'));
-            await inspect('split',headDirectory);
-            // Move compiled navigation CSS into the existing HTML style instead of
-            // creating an additional blocking request. Test-only variant.
-            const dir = join(scratch, 'split');
-            const doc = join(dir,'index.html');
-            const html = await readFile(doc,'utf8');
-            const link = html.match(/<link[^>]+href="\/(assets\/shell-ui-[^"]+\.css)"[^>]*>/);
-            if (!link) throw Error('missing split stylesheet');
-            const inline = await readFile(join(dir,link[1]),'utf8');
-            const copy = join(scratch,'inline');
-            const {cp} = await import('node:fs/promises');
-            await cp(dir,copy,{recursive:true});
-            await writeFile(join(copy,'index.html'),html.replace(link[0],'<style>'+inline+'</style>'));
-            const inlineServer=staticServer(copy);
-            await listen(inlineServer); runs.push(['inline',inlineServer]);
-            // Isolate the effect of the entry animation using the unchanged original
-            // bundle and identical CSS, plus a diagnostic override.
-            const next = join(scratch,'noMotion');
-            await cp(join(scratch,'original'),next,{recursive:true});
-            const noMotionHtml = await readFile(join(next,'index.html'),'utf8');
-            await writeFile(join(next,'index.html'),noMotionHtml.replace('</head>','<style>.shell-content>*,.shell-content>main>* {animation:none!important}</style></head>'));
-            const noMotion=staticServer(next);await listen(noMotion);runs.push(['noMotion',noMotion]);
-            // Restore the original source before the production budget measurement.
-            await writeFile(shellPath,css);
-            await writeFile(app,(await readFile(app,'utf8')).replace("\nimport '../styles/navigation.css';",""));
-            await rm(join(headDirectory,'src/styles/navigation.css'));
-            await writeFile(config,(await readFile(config,'utf8')).replace('test: /[\\\\/]src[\\\\/]styles[\\\\/]navigation\\.css$|[\\\\/]src[\\\\/]components','test: /[\\\\/]src[\\\\/]components'));
-            chrome = await launch({chromeFlags:['--headless=new','--no-sandbox','--disable-background-networking','--disable-dev-shm-usage','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1']});
-            const browser=await connect({browserURL:'http://127.0.0.1:'+chrome.port});
-            const page=await browser.newPage();
-            for (const width of [390,1024,1280]) {
-              await page.setViewport({width,height:844});
-              for (const [label,server] of runs.slice(1)) {
-                await page.goto('http://127.0.0.1:'+server.address().port);
-                await page.waitForSelector('#home-title');
-                await page.evaluate(()=>document.fonts.ready);
-                console.log('LAYOUT',width,label,await page.evaluate(()=>['.shell-header','.shell-toolbar','#home-title','.bottom-nav','.dock-track','.header-action'].map(s=>{let r=document.querySelector(s)?.getBoundingClientRect();return r ? [r.x,r.y,r.width,r.height].map(Math.round).join(','):'-'}).join(' ')));
-              }
+            for (const [label, checkout] of [['base', baseDirectory], ['original', beforeDirectory], ['final', headDirectory]]) {
+              const dir = join(scratch,label);
+              await buildFixture(checkout,dir);
+              const server=staticServer(dir);
+              await listen(server);
+              runs.push([label,server]);
             }
-            await page.close();browser.disconnect();
+            chrome=await launch({chromeFlags:['--headless=new','--no-sandbox','--disable-background-networking','--disable-dev-shm-usage','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1']});
             for (const route of ['/','/category/handmade']) {
               for (let n=0;n<3;n++) {
                 for (const [label,server] of n%2?[...runs].reverse():runs) {
@@ -269,10 +217,10 @@ jobs:
               }
             }
           } finally {
-            await chrome?.kill();for(const [,s] of runs)s.close();
+            await chrome?.kill();
+            for(const [,s] of runs)s.close();
             await rm(scratch,{recursive:true,force:true});
           }
-          
           ENDPROBE
-          node head/scripts/probe.mjs "$tools" base head
+          node head/scripts/probe.mjs "$tools" base head original
           node head/scripts/check-bundle-size.mjs head --measure-only

@@ -159,7 +159,9 @@ try {
       await page.evaluate(() => history.forward());
       await page.waitForFunction(() => document.querySelector('.marketplace-search .product-link') && Math.abs(scrollY - 300) < 2);
       assert.equal(page.url(), results);
+      const beforeFocus = await page.evaluate(() => scrollY);
       await page.focus('.dock-track a:first-child');
+      assert.equal(await page.evaluate(() => scrollY), beforeFocus, 'Dock keyboard focus should not move the list');
       await page.keyboard.press('Enter');
       await page.waitForSelector('#home-title');
       await page.focus('.dock-track a:nth-child(2)');

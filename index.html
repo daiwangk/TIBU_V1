@@ -115,6 +115,147 @@
   .home-page .location-prompt { padding-inline-start: calc(var(--spacing) * 4); }
   .home-page .location-prompt-actions { gap: calc(var(--spacing) * 3); }
 }
+
+/* Shell geometry and feedback use the same shared tokens. Keeping these small
+   rules in the existing early style avoids an extra blocking CSS network window. */
+/* One interpolated pill. CSS retargets it from its current position even on rapid taps. */
+.dock-track::before {
+  content: '';
+  z-index: -1;
+  position: absolute;
+  inset: 6px auto 6px 6px;
+  width: calc(25% - 3px);
+  border-radius: inherit;
+  background: var(--color-lavender);
+  opacity: 0;
+}
+
+.dock-track:has([aria-current])::before { opacity: 1; }
+.dock-track:has(:nth-child(2)[aria-current])::before { transform: translateX(100%); }
+.dock-track:has(:nth-child(3)[aria-current])::before { transform: translateX(200%); }
+.dock-track:has(:nth-child(4)[aria-current])::before { transform: translateX(300%); }
+
+
+.bottom-nav-link svg { stroke-width: 1.75; }
+.bottom-nav-link[aria-current] svg { stroke-width: 2.15; }
+.bottom-nav-link > span { position: relative; }
+.bottom-nav-link:active { color: var(--color-primary); background: var(--color-editorial-blush); }
+@supports not selector(:has(*)) {
+  .bottom-nav-link[aria-current] { background: var(--color-lavender); }
+}
+@media (forced-colors: active) {
+  .bottom-nav-link[aria-current] { outline: 2px solid Highlight; outline-offset: -4px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dock-track::before {
+    transition: transform var(--motion-standard) var(--ease-ui), opacity var(--motion-fast) var(--ease-ui);
+  }
+  .bottom-nav-link > span { transition: transform var(--motion-fast) var(--ease-ui); }
+  .bottom-nav-link:active > span { transform: scale(.9); }
+}
+
+
+@media (prefers-reduced-motion: no-preference) {
+  .shell-content > :not(.route-loading) {
+    animation: page-entry var(--motion-fast) var(--ease-ui);
+  }
+
+  .marketplace-search .search-input { animation: search-arrive var(--motion-standard) var(--ease-ui); }
+  @keyframes search-arrive {
+    from { transform: scaleX(.965); }
+  }
+  @keyframes page-entry {
+    from { opacity: .91; }
+    to { opacity: 1; }
+  }
+  .shell-content > main > :is(.product-info, .marketplace-results, .home-intro, .business-info) {
+    animation: content-step var(--motion-standard) var(--ease-ui);
+  }
+  @keyframes content-step { from { transform: translateY(var(--entry-step, 4px)); } }
+  .shell-body[data-return] { --entry-step: -3px; }
+}
+
+/* Let the viewport shrink without fixing two layers around a focused field. */
+:root[data-keyboard] .bottom-nav,
+:root[data-keyboard] .marketplace-filters { position: static; }
+
+:root[data-keyboard] .detail-contact { position: relative; }
+@media (height < 32rem) {
+  .shell-body .detail-contact { position: relative; }
+}
+
+/* Older engines use conservative offsets. With anchor positioning, a taller
+   header or a second row of tabs automatically moves the notification. */
+[data-sticky-header] { anchor-name: --toolbar; }
+
+/* Keep feedback outside the dock, status area and the sticky toolbar. */
+html [data-sonner-toaster][data-y-position="top"] {
+  top: calc(env(safe-area-inset-top) + var(--shell-top) + .75rem);
+}
+@media (width < 64rem) {
+  html:has(.shell-header) [data-sonner-toaster][data-y-position="top"],
+  html:has(.route-sticky) [data-sonner-toaster][data-y-position="top"] {
+    top: calc(env(safe-area-inset-top) + 4.25rem);
+  }
+}
+@supports (top: anchor(bottom)) {
+  html:root body [data-sonner-toaster][data-y-position="top"] {
+    position-anchor: --toolbar;
+    top: max(calc(env(safe-area-inset-top) + .5rem), calc(anchor(bottom, var(--shell-top)) + .5rem));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html [data-sonner-toaster] [data-sonner-toast] { transition: none; animation: none; }
+}
+
+@media (width < 48rem) and (height >= 38rem) {
+  /* The brand row scrolls away. Keep the search field immediately accessible. */
+  .shell-header {
+    position: sticky;
+    z-index: 30;
+    top: calc(-52px - 1.25rem);
+  }
+  .shell-header:has(.shell-toolbar:focus-within) { top: 0; }
+  .shell-header > .header-search { margin-bottom: 0; padding-bottom: 4px; }
+}
+@media (width < 64rem) {
+  :root:has(.bottom-nav) { scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+  .bottom-nav-link { scroll-margin-block-end: calc(-6rem - env(safe-area-inset-bottom)); }
+  :root:has(.detail-contact) { scroll-padding-bottom: calc(9rem + env(safe-area-inset-bottom)); }
+  /* At high text zoom, leave room for labels before adding extra rows. */
+  .shell-toolbar .location-trigger { max-width: min(46%, 11rem); }
+}
+@media (height < 32rem) {
+  .shell-body .bottom-nav, .shell-body .marketplace-filters { position: static; }
+}
+
+
+
+@media (width >= 64rem) {
+  .header-search:focus-within:has(:placeholder-shown) .search-history:not([hidden]) { display: flex; }
+  .search-history svg { flex: none; color: var(--color-primary); }
+  .search-history:hover { background: var(--color-lavender); }
+  .header-search > div {
+    margin-inline: min(1.25vw, 1rem);
+  }
+  .header-search:focus-within > div { margin-inline: 0; }
+  .header-search:has(.search-history:focus-visible) .search-input { outline: none; }
+  .header-search .search-input:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .search-history { animation: open-history var(--motion-fast) var(--ease-ui); }
+    @keyframes open-history { from { opacity: .4; transform: scale(.98) translateY(-4px); } }
+    /* Layout changes only once. Animate the new field inside its reserved slot. */
+    .header-search:focus-within > div { animation: search-open var(--motion-standard) var(--ease-ui); }
+    @keyframes search-open { from { transform: scaleX(.95); } }
+  }
+  @media (width < 72rem) {
+    .header-action.header-home { display: none; }
+  }
+}
 </style>
     <title>tibu — local homegrown businesses</title>
     <!-- Fonts are self-hosted via Fontsource (src/index.css, D40). -->

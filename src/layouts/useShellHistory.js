@@ -1,8 +1,6 @@
 import { useLayoutEffect, useState } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
 
-const cancelOn = ['pointerdown', 'wheel', 'keydown'];
-
 /** History entries can share a URL but still have different scroll positions. */
 export default function useShellHistory(session) {
   const { key, pathname, search, hash, state } = useLocation();
@@ -25,11 +23,11 @@ export default function useShellHistory(session) {
   useLayoutEffect(() => {
     const prior = positions.get(kind === 'POP' ? key : state?.resume);
     let y = window.scrollY;
-    let observer;
+    let observer, cancel;
     function stop(event) {
       if (event?.target.closest?.('.bottom-nav')) return;
       observer?.disconnect();
-      for (const event of cancelOn) window.removeEventListener(event, stop);
+      cancel?.abort();
       observer = undefined;
     }
     function restore() {
@@ -41,7 +39,8 @@ export default function useShellHistory(session) {
       // Retry only while a lazy outlet or list is too short. User input wins.
       observer = new ResizeObserver(restore);
       observer.observe(document.getElementById('main-content'));
-      for (const event of cancelOn) window.addEventListener(event, stop, { passive: true });
+      cancel = new AbortController();
+      for (const event of ['pointerdown', 'wheel', 'keydown']) window.addEventListener(event, stop, { passive: true, signal: cancel.signal });
       restore();
     } else if (!hash && (kind === 'PUSH' || (current && kind === 'REPLACE'))) {
       window.scrollTo({ top: 0, behavior: 'instant' });
