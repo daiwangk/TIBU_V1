@@ -77,7 +77,7 @@ await writeFile(join(directory,'Review.html'), `<!doctype html><html lang="en"><
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>TIBU · F5</title>
 <style>body{max-width:54rem;margin:5vh auto;padding:1.25rem;background:#fffcfa;color:#5a2348;font:1rem/1.5 system-ui}h1{font:700 2.5rem Georgia}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.8rem}a{padding:1rem;background:#fff;color:inherit;border-radius:1rem;border:1px solid #ead6de;text-decoration:none}a:is(:hover,:focus-visible){background:#5a2348;color:white}</style>
 <h1>TIBU · Seller studio</h1><p>Private demonstration with fictional data. Use sample information only. No messages, uploads or decisions leave this browser. Reload to reset a scenario. Registration screens are for inspection only.</p>
-<nav>${journeys.map(([label,mode,path])=>'<a href="Tibu-F5.html?case='+mode+'#'+path+'">'+label+'</a>').join('')}</nav></html>`);
+<nav>${journeys.map(([label,mode,path])=>'<a href="Tibu-F5.html?case='+mode+'#'+path+'">'+label+'</a>').join('')}</nav><h2>Walkthroughs</h2><nav><a href="Seller.webm">Availability and inventory</a><a href="Admin.webm">Review a rejected shop</a></nav></html>`);
 const req = createRequire(createRequire(resolve(tools, 'package.json')).resolve('lighthouse'));
 const { launch } = await import(pathToFileURL(req.resolve('puppeteer-core')));
 const browser = await launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'] });
@@ -219,6 +219,9 @@ try {
   report('PASS failed reply retained, sent on retry, notification list');
   await go('product','/seller/products/item0','input[name=name]');
   await page.type('input[name=name]',' pink');
+  await clickText('Done');
+  await textIs('Discard your changes?');
+  await clickText('Keep editing');
   await consent();
   await clickText('Save changes');
   await textIs('Your entries are still here');
@@ -232,6 +235,155 @@ try {
   await page.click('form button[type=submit]:enabled');
   await textIs('Under review');
   report('PASS interrupted product edit and application submission recovery');
+  await go('loading','/seller','[aria-label=Loading]');
+  await shot('Loading');
+  await go('error','/seller','main [role=alert]');
+  await shot('Error');
+  await clickText('Try again');
+  await page.waitForSelector('#seller-status');
+  await go('save','/seller/onboarding?step=1','input[name=name]');
+  await page.type('input[name=name]',' West');
+  await clickText('Next');
+  await textIs('Your entries are still here');
+  await clickText('Next');
+  await textIs('Step 2 of 7');
+  await page.click('[data-step-back]');
+  await page.waitForSelector('input[name=name]');
+  assert((await page.$eval('input[name=name]',n=>n.value)).includes('West'));
+  report('PASS loading, error retry, draft restoration');
+  await go('seller','/seller/products/new','input[name=name]');
+  await page.type('input[name=name]','Small basket');
+  await page.type('input[name=price]','450');
+  await consent();
+  await clickText('Save product');
+  await textIs('Saved.');
+  await page.waitForSelector('input[type=file]:enabled');
+  report('PASS product creation unlocks photos');
+  await go('admin','/admin','[role=tab]');
+  await page.focus('[role=tab][aria-selected=true]');
+  await page.keyboard.press('ArrowRight');
+  await textIs('Cocoa Table');
+  const rect=await (await page.$('[role=tablist]')).boundingBox();
+  const y=Math.round(rect.y+rect.height/2);
+  await page.touchscreen.touchStart(305,y);
+  for(const x of [250,190,140,70]) await page.touchscreen.touchMove(x,y);
+  await page.touchscreen.touchEnd();
+  await page.waitForFunction(()=>document.querySelector('[role=tablist]').scrollLeft>0);
+  report('PASS keyboard and touch scrolling');
+  const widths=[320,360,375,390,393,412,430,767,768,1023,1024,1280,1440,1536,1920];
+  const views=[
+    ['Pitch','guest','/sell','.seller-pitch'],
+    ...Array.from({length:7},(_,i)=>['Setup'+(i+1),'draft','/seller/onboarding?step='+(i+1),'#seller-step-title']),
+    ['Dashboard','seller','/seller','#seller-status'],
+    ['Business','seller','/seller/business','#edit-basics'],
+    ['Inventory','seller','/seller/products','input[type=search]'],
+    ['Editor','seller','/seller/products/item0','input[name=name]'],
+    ['Messages','seller','/seller/enquiries','main a'],
+    ['Queue','admin','/admin','input[type=search]'],
+    ['Decision','admin',application+0,'.admin-decision button'],
+  ];
+  await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
+  const device=await page.createCDPSession();
+  const failures=[];
+  for(const [label,mode,path,selector] of views){
+    await go(mode,path,selector);
+    await wait(320);
+    for(const width of widths){
+      await viewport(width);
+      await device.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:32,bottom:34}});
+      await page.evaluate(large=>{document.documentElement.style.fontSize=large?'200%':'';},width===320);
+      await wait(80);
+      const result=await page.evaluate(()=>{
+        const root=document.documentElement;
+        const overflow=root.scrollWidth-root.clientWidth;
+        const trouble=[...document.querySelectorAll('main *')].filter(n=>n.getBoundingClientRect().right>root.clientWidth+1)
+          .slice(0,4).map(n=>n.tagName+'.'+String(n.className).slice(0,24));
+        return [overflow,trouble];
+      });
+      if(result[0]>1){report('Overflow '+label+' '+width+' '+JSON.stringify(result));failures.push([label,width]);}
+      if(width===320||width===1440)await shot(label+'-'+width);
+      if(width===390&&label==='Dashboard'){
+        assert((await page.$eval('.seller-work',n=>parseFloat(getComputedStyle(n).paddingBottom)))>=82);
+        assert.equal(await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches),true);
+      }
+    }
+    report('Measured '+label+' '+widths.join(','));
+  }
+  await device.send('Emulation.setSafeAreaInsetsOverride',{insets:{}});
+  await device.detach();
+  await page.emulateMediaFeatures([]);
+  assert.deepEqual(failures,[]);
+  report('PASS 15 widths, 200% text at 320, reduced motion and simulated safe insets');
+  async function record(label, journey){
+  const frames=[];
+  const cdp=await page.createCDPSession();
+  cdp.on('Page.screencastFrame',e=>{
+    frames.push([e.metadata.timestamp,e.data]);
+    void cdp.send('Page.screencastFrameAck',{sessionId:e.sessionId});
+  });
+  await cdp.send('Page.startScreencast',{format:'jpeg',quality:85});
+
+  await wait(750);
+  await journey();
+  await wait(950);
+  await cdp.send('Page.stopScreencast');
+  await cdp.detach();
+  assert(frames.length>2);
+  if(frames.length){
+  const movie=join(directory,label+'.webm');
+  const output=await page.evaluate(async shots=>{
+    const canvas=document.createElement('canvas');
+    canvas.width=390;canvas.height=844;
+    const ctx=canvas.getContext('2d');
+    const stream=canvas.captureStream(30);
+    const rec=new MediaRecorder(stream,{mimeType:'video/webm',videoBitsPerSecond:3500000});
+    const parts=[];
+    rec.ondataavailable=e=>parts.push(e.data);
+    const done=new Promise(resolve=>rec.onstop=resolve);
+    const start=performance.now();
+    for(const [time,src] of shots){
+      const img=new Image();
+      img.src='data:image/jpeg;base64,'+src;
+      await img.decode();
+      await new Promise(r=>setTimeout(r,Math.max(0,start+(time-shots[0][0])*1000-performance.now())));
+      ctx.drawImage(img,0,0,390,844);
+      if(rec.state==='inactive')rec.start();
+    }
+    await new Promise(r=>setTimeout(r,600));
+    rec.stop();await done;
+    const reader=new FileReader();
+    const result=new Promise(r=>reader.onload=()=>r(reader.result));
+    reader.readAsDataURL(new Blob(parts));
+    return result;
+  },frames);
+  await writeFile(movie,Buffer.from(output.split(',')[1],'base64'));
+
+
+  report('Recording frames '+frames.length);
+  }
+
+  }
+  await viewport(390);
+  await go('seller','/seller','#seller-available-today');
+  await record('Seller',async()=>{
+    await page.tap('#seller-available-today');
+    await page.waitForSelector('#seller-available-today[aria-checked="true"]:enabled');
+    await wait(900);
+    await page.tap('a[href="#/seller/products"]');
+    await page.waitForSelector('input[type=search]');
+    await wait(950);
+    await page.type('input[type=search]','baskets',{delay:180});
+    await wait(650);
+    await clickText('Clear filters');
+  });
+  await go('admin',application+2,'.admin-decision button');
+  await record('Admin',async()=>{
+    await page.tap('.admin-decision button');
+    await page.waitForSelector(confirm);
+    await wait(1300);
+    await page.tap(confirm);
+    await textIs('Approved by Sample reviewer');
+  });
   assert.deepEqual(errors,[]);
   report('PASS registration, role transition and all seven steps');
 } finally { await browser.close(); }

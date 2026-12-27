@@ -39,3 +39,8 @@
 .seller-work [role="alert"] { overflow-wrap: anywhere; }
 .seller-work #seller-step-title:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; border-radius: .25rem; }
 .seller-work input[type="file"] + button { white-space: normal; }
+
+.seller-work :is(button, a) { white-space: normal; height: auto; min-height: 2.75rem; max-width: 100%; }
+.seller-work :is(button, a):not([role="switch"]) { overflow-wrap: anywhere; }
+.seller-work :is(select, input:not([type="checkbox"])) { max-width: 100%; }
+.seller-work [aria-label="Application summary"] > div { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }

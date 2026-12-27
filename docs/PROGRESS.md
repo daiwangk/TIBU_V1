@@ -21,6 +21,10 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-27 — F5 · accessibility and release verification
+
+- First four interactive milestones passed their focused browser journeys. The F5H review adds the 15-width matrix, 200% at 320, safe insets, reduced motion, keyboard and touch, interrupted draft and product recovery, and two Chromium recordings. CI and paired performance remain required on the final head. Use only fictional data. Owner-only site checkout blocked at the Git host, existing versions preserved. Rollback before release is to close the draft without merging.
+
 ### 2026-12-27 — F5 · enquiries, notifications and moderation
 
 - Link the seller inbox and dashboard to existing notification settings. Preserve opt-in and non-real-time messaging. Add scoped admin search and desktop decision/history panel, full-frame media and named confirmations. Rejected → Approve uses republish in the adapter, which sends approved. Migration 0004 logs approve for rejected and republish only for unpublished. Preserve existing mapping and test the alias. No permission changes.
