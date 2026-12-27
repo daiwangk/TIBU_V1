@@ -187,7 +187,7 @@ async function retryUpload(page, submitLabel) {
 async function verifyProducts(context, origin) {
   for (const id of ['new', product.id]) {
     await withFixture(context, origin, editor + id, {
-      role: 'seller', shop, methods: ['uploadProductImage', 'saveProduct'],
+      role: 'seller', shop, methods: ['uploadProductImage', 'saveProduct', 'removeProductImage'],
     }, async (page) => {
       const input = 'input[name=name]';
       const draft = ' Edited draft';
