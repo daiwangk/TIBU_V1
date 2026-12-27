@@ -51,11 +51,13 @@ const css = output.filter(item => item.fileName.endsWith('.css') && !item.fileNa
 assert(css.length > 100);
 const geometry = (await readFile('index.html','utf8')).match(/<style data-home-geometry>[\s\S]*?<\/style>/)?.[0];
 assert(geometry);
+const appearance = (await readFile('index.html','utf8')).match(/<script>try\{document\.documentElement\.dataset\.theme=.*?<\/script>/)?.[0];
+assert(appearance);
 const sprite = (await readFile('public/home-market.svg', 'utf8')).replace('<svg ', '<svg width="0" height="0" aria-hidden="true" ');
 await writeFile(file, `<!doctype html><html lang="en-IN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' data:; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'">
-<title>Tibu · ${name}</title>${geometry}<style>${css}</style></head><body>${sprite}<div id="root"></div>
+<title>Tibu · ${name}</title>${appearance}${geometry}<style>${css}</style></head><body>${sprite}<div id="root"></div>
 <script>document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(a&&!a.getAttribute('href').startsWith('#'))e.preventDefault()},true)</script>
 <script type="module">${js.replaceAll('</script', '<\\/script')}</script></body></html>`);
 
@@ -460,6 +462,24 @@ try {
   await clickText('Try again');
   await page.waitForSelector(alertButton,{hidden:true});
   report('PASS F5I admin read isolation, resubmitted approval, seller decisions, buyer scope and read retry');
+  await viewport(390);
+  await go('buyer','/profile','fieldset legend');
+  for (const mode of ['dark','light','system']) {
+    await page.evaluate(value=>document.querySelector('input[name="appearance"][value="'+value+'"]').click(),mode);
+    await page.waitForFunction(value=>document.documentElement.dataset.theme===value,{},mode);
+    await page.reload();
+    await page.waitForSelector('input[name="appearance"]:checked');
+    assert.equal(await page.$eval('input[name="appearance"]:checked',input=>input.value),mode);
+    assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).colorScheme),mode==='system'?'light dark':mode);
+  }
+  for (const route of ['/privacy','/terms','/grievance-redressal','/about','/help','/seller/reviews']) {
+    await viewport(320);
+    await go('approved',route,'main');
+    await page.evaluate(()=>{ document.documentElement.style.fontSize='200%';document.documentElement.dataset.theme='dark'; });
+    await wait(150);
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route);
+  }
+  report('PASS F6 appearance reload, narrow reading and review screens');
   assert.deepEqual(failures,[]);
   assert.deepEqual(errors,[]);
   report('PASS registration, role transition and all seven steps');

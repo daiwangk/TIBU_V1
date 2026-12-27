@@ -13,6 +13,7 @@ const ProductPhotoViewer = lazy(() => import('./ProductPhotoViewer'));
 export default function ImageGallery({ images, name = 'Product', className = '', imageFallback }) {
   const [index, setIndex] = useState(0);
   const scroller = useRef(null);
+  const destination = useRef(null);
   const reduceMotion = useReducedMotion();
   const count = images?.length ?? 0;
   const current = Math.min(index, count - 1);
@@ -40,6 +41,19 @@ export default function ImageGallery({ images, name = 'Product', className = '',
     return () => observer.disconnect();
   }, [count, images, multiple]);
 
+  // A second keyboard action may arrive before the first slide is halfway across.
+  useEffect(() => {
+    const viewport = scroller.current;
+    if (!viewport || !multiple) return;
+    const clear = () => { destination.current = null; };
+    const events = ['pointerdown', 'pointercancel', 'wheel', 'scrollend'];
+    for (const type of events) viewport.addEventListener(type, clear, { passive: true });
+    return () => {
+      clear();
+      for (const type of events) viewport.removeEventListener(type, clear);
+    };
+  }, [multiple, first]);
+
   if (!count) {
     return <div className={`gallery-frame aspect-square overflow-hidden rounded-card ${className}`}><ImagePlaceholder fallback={imageFallback} /></div>;
   }
@@ -47,11 +61,14 @@ export default function ImageGallery({ images, name = 'Product', className = '',
   function goTo(index) {
     const viewport = scroller.current;
     if (index < 0 || index >= count || !viewport) return;
-    viewport.scrollTo({ left: viewport.clientWidth * index, behavior: reduceMotion ? 'auto' : 'smooth' });
+    const left = viewport.clientWidth * index;
+    destination.current = 'onscrollend' in viewport && left !== viewport.scrollLeft ? index : null;
+    viewport.scrollTo({ left, behavior: reduceMotion ? 'instant' : 'smooth' });
   }
 
   function onKeyDown(event) {
-    const targets = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: count - 1 };
+    const from = destination.current ?? current;
+    const targets = { ArrowLeft: from - 1, ArrowRight: from + 1, Home: 0, End: count - 1 };
     if (!Object.hasOwn(targets, event.key)) return;
     event.preventDefault();
     goTo(targets[event.key]);

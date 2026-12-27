@@ -1,4 +1,5 @@
 import '../../styles/buyer.css';
+import Appearance from './Appearance';
 import { Pencil, UserRound, UserX } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import Avatar from '../../components/ui/Avatar';
@@ -105,6 +106,7 @@ export default function ProfilePage() {
         {status === 'authenticated' && <MemberContent />}
         {import.meta.env.VITE_FEATURES_ACCOUNT_DELETION === 'true' && status === 'authenticated'
           && <ProfileRows title="Settings" rows={settingsRows} />}
+        <Appearance />
         <ProfileRows title="Tibu" rows={INFO_ROWS} />
         {status === 'authenticated' && <LogoutButton />}
       </main>

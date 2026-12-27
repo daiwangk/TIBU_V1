@@ -1,7 +1,7 @@
 name: F5 seller review
 on:
   push:
-    branches: [feat/f5-seller-admin, feat/f5i-in-app-notifications, fix/f5i-application-checklist]
+    branches: [feat/f5-seller-admin, feat/f5i-in-app-notifications, fix/f5i-application-checklist, feat/f6-frontend-completion]
 permissions:
   contents: read
 jobs:

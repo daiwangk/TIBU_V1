@@ -1,0 +1,91 @@
+/* Native preference is available before React, including on deep links. */
+:root { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+@supports (color: light-dark(white, black)) {
+  :root {
+    --color-bg: light-dark(#fffcfa, #19131a);
+    --color-surface: light-dark(#fff, #271e29);
+    --color-primary: light-dark(#5a2348, #ffc0e4);
+    --color-primary-fg: light-dark(#fff, #36132d);
+    --color-editorial-plum: light-dark(#5a2348, #ffc0e4);
+    --color-editorial-magenta: light-dark(#af105f, #ff9ec8);
+    --color-editorial-cream: light-dark(#f6f1eb, #241b24);
+    --color-editorial-blush: light-dark(#f2e6ea, #422b3b);
+    --color-ink: light-dark(#3a1631, #fff4fa);
+    --color-body: light-dark(#4a4556, #efe3ed);
+    --color-muted: light-dark(#625c6b, #cebfce);
+    --color-border: light-dark(#e8e0d6, #594758);
+    --color-discovery-border: light-dark(#cdb4c1, #997f94);
+    --color-lime: light-dark(#f6e4d8, #483129);
+    --color-blush: light-dark(#fce4ed, #49273b);
+    --color-lavender: light-dark(#f1e7ee, #392b40);
+    --color-mint: light-dark(#dcded3, #263e38);
+    --color-sage: light-dark(#748e83, #98baac);
+    --color-sage-strong: light-dark(#4c6357, #b0dec9);
+    --color-error: light-dark(#b3261e, #ffaaa8);
+    --color-coral: light-dark(#e5735f, #ffab99);
+  }
+}
+/* Brand artwork and saturated photo overlays retain their original ink. */
+.home-hero, .hero-copy, .hero-market {
+  --color-primary: #5a2348;
+  --color-primary-fg: #fff;
+  --color-ink: #3a1631;
+  --color-lime: #f6e4d8;
+  --color-editorial-blush: #f2e6ea;
+}
+:where(input, textarea, select) { scroll-margin-block: 6rem; }
+:where(p, h1, h2, h3, label, button, a) { overflow-wrap: anywhere; }
+:where(.state-layout) { text-wrap: pretty; }
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within, :root, body, .app-shell * { scroll-behavior: auto; }
+}
+@media (forced-colors: active) {
+  :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
+  button[aria-pressed="true"] { border: 2px solid Highlight; }
+}
+
+/* Category art is composed on white using multiply. Keep that canvas local. */
+.category-mark { background-color: #fff; }
+:is(.category-mark, .category-disc) { --color-surface: #fff; }
+:root[data-keyboard] :is(input, textarea, select) { scroll-margin-bottom: 1.5rem; }
+@media (max-height: 32rem) and (orientation: landscape) {
+  [data-buyer=conversation] > header { max-height: 34dvh; overflow: auto; }
+}
+@media (max-width: 767px) {
+  :where(input:not([type=checkbox],[type=radio]), select, textarea) { font-size: max(16px, 1rem); }
+}
+
+.seller-photo .media-fit { object-fit: contain; }
+.seller-photo.media-slot { background: var(--color-bg); }
+
+/* Leave room for enlarged headings before wrapping the action group. */
+.page-header {
+  height: auto;
+  min-height: var(--spacing-page-header);
+  flex-wrap: wrap;
+  row-gap: .25rem;
+}
+.page-header .page-heading { flex-basis: min(5rem, 48%); }
+.page-header-actions {
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-inline-start: auto;
+}
+.page-header-actions > * { max-width: 100%; }
+@media (max-width: 359px) {
+  .page-header { padding-inline: .5rem; }
+  .page-header-actions { gap: .125rem; }
+  .page-header .page-heading { white-space: normal; }
+}
+
+.bottom-nav { container-type: inline-size; }
+@container (width < 13rem) {
+  .dock-track { grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 1rem; }
+  .dock-track .bottom-nav-link { min-height: 44px; flex-direction: row; gap: 6px; }
+}
+@media (max-height: 420px) {
+  .bottom-nav { position: static; }
+}

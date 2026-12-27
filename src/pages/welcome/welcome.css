@@ -11,9 +11,9 @@ body:has(.welcome-dialog[open]) { overflow: hidden; }
 }
 .welcome-dialog::backdrop { background: color-mix(in srgb, var(--color-ink) 45%, transparent); }
 .welcome-dialog:has(.welcome-mark) {
-  background: radial-gradient(ellipse at 90% 4%, #ffccae, transparent 35%),
-    radial-gradient(circle at 10% 76%, #c5ddcb, transparent 35%),
-    radial-gradient(circle at 95% 62%, #efe3ff, transparent 30%), var(--color-bg);
+  background: radial-gradient(ellipse at 90% 4%, light-dark(#ffccae, #5e3434), transparent 35%),
+    radial-gradient(circle at 10% 76%, light-dark(#c5ddcb, #2d453d), transparent 35%),
+    radial-gradient(circle at 95% 62%, light-dark(#efe3ff, #40304b), transparent 30%), var(--color-bg);
 }
 .welcome-inner {
   display: flex;

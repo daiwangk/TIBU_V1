@@ -2,8 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
+    <script>try{document.documentElement.dataset.theme=localStorage.tibuTheme||''}catch{}</script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#5A2348" />
     <meta
       name="description"
@@ -355,10 +357,10 @@ html [data-sonner-toaster][data-y-position="top"] {
         inset: 0;
         padding-bottom: 7.5rem;
         text-align: center;
-        color: #3a1631;
-        background: radial-gradient(ellipse at 90% 4%, #ffccae, transparent 35%),
-          radial-gradient(circle at 10% 76%, #c5ddcb, transparent 35%),
-          radial-gradient(circle at 95% 62%, #efe3ff, transparent 30%), #fffcfa;
+        color: var(--color-ink, #3a1631);
+        background: radial-gradient(ellipse at 90% 4%, light-dark(#ffccae, #5e3434), transparent 35%),
+          radial-gradient(circle at 10% 76%, light-dark(#c5ddcb, #2d453d), transparent 35%),
+          radial-gradient(circle at 95% 62%, light-dark(#efe3ff, #40304b), transparent 30%), var(--color-bg, #fffcfa);
       }
       .intro-frame::before {
         content: "";
@@ -368,7 +370,7 @@ html [data-sonner-toaster][data-y-position="top"] {
         border-radius: 21%;
         background: url("/src/assets/logo.png") center -25.5px / 191% auto no-repeat;
       }
-      .intro-frame strong { font: bold 3rem/1.5 Georgia, serif; color: #5A2348; }
+      .intro-frame strong { font: bold 3rem/1.5 Georgia, serif; color: var(--color-primary, #5A2348); }
       .intro-frame span { font-size: 1.125rem; line-height: 1.5; }
       body:has(#root.intro > .app-shell) { overflow: hidden; }
     </style>

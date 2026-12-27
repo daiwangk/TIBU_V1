@@ -6,6 +6,7 @@ import { fileToObjectUrl } from '../lib/image';
 import { shouldToast, userMessage } from '../lib/errors';
 import PendingUpload from './PendingUpload';
 import PhotoPicker from './PhotoPicker';
+import ImagePlaceholder from './ui/ImagePlaceholder';
 import IconButton from './ui/IconButton';
 
 /**
@@ -85,7 +86,7 @@ export default function PhotoGrid({ images, max, upload, remove, noun = 'photo',
         <ul className="grid grid-cols-3 gap-2">
           {images.map((image, i) => (
             <li key={image.id} className="relative aspect-square overflow-hidden rounded-card bg-lavender">
-              <img src={image.url} alt={`${noun[0].toUpperCase()}${noun.slice(1)} ${i + 1}`} className="h-full w-full object-contain" />
+              <ImagePlaceholder src={image.url} alt={`${noun[0].toUpperCase()}${noun.slice(1)} ${i + 1}`} className="seller-photo h-full w-full" />
               <IconButton
                 label={`Remove ${noun} ${i + 1}`}
                 disabled={disabled || busy}

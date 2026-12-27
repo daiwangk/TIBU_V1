@@ -79,8 +79,8 @@ function Conversation({ as, threadId }) {
   }, [threadId, unreadCount, following, isError, isRefetching, markingRead, dataUpdatedAt, markRead]);
 
   return (
-    <div data-buyer={as === 'customer' ? 'conversation' : undefined} ref={viewportRef} className="mx-auto flex h-[calc(var(--chat-height,100dvh)-env(safe-area-inset-top,0px)-var(--shell-top,0px))] w-full max-w-3xl min-h-0 flex-col overflow-hidden bg-bg">
-      <header ref={headerRef} tabIndex={-1} className="z-20 flex shrink-0 flex-col border-b border-border bg-surface">
+    <div data-buyer="conversation" data-seller-thread={isSeller || undefined} ref={viewportRef} className="mx-auto flex h-[calc(var(--chat-height,100dvh)-env(safe-area-inset-top,0px)-var(--shell-top,0px))] w-full max-w-3xl min-h-0 flex-col overflow-hidden bg-bg">
+      <header ref={headerRef} aria-label={isSeller ? 'Shop enquiry' : 'Shopping enquiry'} tabIndex={-1} className="z-20 flex shrink-0 flex-col border-b border-border bg-surface">
         <div className="flex min-h-14 items-center gap-2 px-3">
           <IconButton label="Back" onClick={handleBack}>
             <ArrowLeft size={20} aria-hidden="true" />

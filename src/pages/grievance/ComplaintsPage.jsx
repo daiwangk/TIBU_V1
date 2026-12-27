@@ -23,9 +23,9 @@ export default function ComplaintsPage({ admin = false }) {
   return (
     <div className="min-h-svh bg-bg">
       <PageHeader title={admin ? 'Complaints' : 'My complaints'} fallbackTo={admin ? '/admin' : '/grievance-redressal'} />
-      <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-screen py-6">
+      <main className={`mx-auto flex w-full flex-col gap-5 px-screen py-6 ${admin ? 'max-w-6xl' : 'max-w-3xl'}`}>
         {admin && config.data && (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 rounded-card-lg bg-lavender p-4 sm:grid-cols-2">
             <Select id="status-filter" label="Status" value={status} onChange={(event) => setStatus(event.target.value)}>
               <option value="">All statuses</option>
               {Object.entries(STATUSES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -38,17 +38,21 @@ export default function ComplaintsPage({ admin = false }) {
             </Select>
           </div>
         )}
-        {(config.isPending || (config.data && list.isPending)) && <Skeleton className="h-24" />}
+        {(config.isPending || (config.data && list.isPending)) && <div role="status" aria-label="Loading complaints" className="grid gap-4"><Skeleton className="h-32" /><Skeleton className="h-32" /></div>}
         {error && <ErrorState error={error} onRetry={retry} />}
-        {!error && list.isSuccess && items.length === 0 && <EmptyState title="No complaints to show" />}
-        <ul className="flex flex-col gap-3">
+        {!error && list.isSuccess && items.length === 0 && <EmptyState title="No complaints to show" text={admin
+          ? 'Try a different status or item type to see other reports.'
+          : 'Reports you submit will appear here with their status.'} />}
+        <ul className={admin ? 'grid items-start gap-4 lg:grid-cols-2' : 'grid gap-4'}>
           {items.map((item) => (
-            <li key={item.id} className="flex flex-col gap-2 rounded-card border border-border bg-surface p-4">
-              <p className="font-semibold text-ink">{REASONS[item.reason]} · {STATUSES[item.status]}</p>
+            <li key={item.id} className="flex min-w-0 flex-col gap-3 rounded-card-lg border border-border bg-surface p-5 shadow-soft">
+              <h2 className="flex flex-wrap items-center justify-between gap-2 font-heading text-lg font-bold text-ink">
+                {REASONS[item.reason]} <span className="rounded-full bg-lavender px-3 py-2 text-sm text-primary">{STATUSES[item.status]}</span>
+              </h2>
               <p className="break-all text-sm text-muted">{item.id}</p>
               <p className="text-sm text-muted">{item.targetType} · {complaintDate(item.createdAt)}</p>
               {item.resolvedAt && <p className="text-sm text-muted">Closed {complaintDate(item.resolvedAt)}</p>}
-              {admin ? <ComplaintReview item={item} /> : item.reply && <p className="whitespace-pre-wrap break-words">{item.reply}</p>}
+              {admin ? <ComplaintReview item={item} /> : item.reply && <p className="whitespace-pre-wrap break-words rounded-field bg-bg p-4 text-body">{item.reply}</p>}
             </li>
           ))}
         </ul>
