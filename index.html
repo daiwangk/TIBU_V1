@@ -340,10 +340,16 @@ html [data-sonner-toaster][data-y-position="top"] {
 </style>
     <style>
       /* Match the approved opening frame without waiting for the lazy dialog or its CSS. */
-      #root.intro > .app-shell { visibility: hidden; }
+      /* Keep the shell non-interactive while it renders behind the opaque cover.
+         Scope to the shell so the error boundary always remains operable. */
+      #root.intro > .app-shell { interactivity: inert; }
+      @supports not (interactivity: inert) {
+        #root.intro > .app-shell { visibility: hidden; }
+      }
       .intro-frame { display: none; }
       #root.intro:has(> .app-shell) + .intro-frame {
         display: grid;
+        z-index: 1000;
         place-content: center;
         position: fixed;
         inset: 0;

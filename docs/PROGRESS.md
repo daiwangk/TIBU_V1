@@ -24,6 +24,7 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 ### 2026-12-27 — #122 first paint after F4 visual approval
 
 - Reproduced Home painting from the HTML template with app code held in a fresh 390×844 Chromium context. The offline preview bypasses this template. On pristine direct Home visits show the approved opening artwork through the lazy dialog handoff, without a startup timer. Keep stored state, query/hash, callback and deep routes on the original native path. Reuse the route hint templates within the combined script budget.
+- The first version passed CI but delayed Home hero painting behind the dialog (5,425 → 8,310 ms browser-throttled). Use CSS interactivity: inert with a visibility fallback with the opaque opening frame so Home can render underneath. Check full viewport coverage, hit testing and keyboard exclusion while scripts are held, then dialog handoff and Skip.
 - Local HTML checks covered fresh and returning visitors, query/hash, callback, Product and Category. Added a built HTTP first-paint regression in the performance run. Verify final CI, review artifact, Lighthouse and bundle limits on the integration head. No database, contract, flag or hosting change. Roll back via the integrated squash revert if needed.
 
 ### 2026-12-27 — F4 onboarding photography · draft #122

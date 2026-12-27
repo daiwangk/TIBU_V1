@@ -324,10 +324,22 @@ async function verifyFirstPaint(browser, origin) {
       function inspect() {
         if (document.querySelector('.welcome-dialog[open]')) return;
         const shell = document.querySelector('.app-shell');
-        if (shell && getComputedStyle(shell).visibility !== 'hidden') window.homeExposed = true;
+        const cover = document.querySelector('.intro-frame');
+        const bounds = cover.getBoundingClientRect();
+        const covered = bounds.width >= innerWidth && bounds.height >= innerHeight &&
+          getComputedStyle(cover).backgroundColor === 'rgb(255, 252, 250)' &&
+          [[1, 1], [innerWidth / 2, innerHeight / 2], [innerWidth - 1, innerHeight - 1]]
+            .every(([x, y]) => cover.contains(document.elementFromPoint(x, y)));
+        if (shell) {
+          const style = getComputedStyle(shell);
+          const blocked = style.visibility === 'hidden' || style.interactivity === 'inert';
+          if (!blocked || !covered) window.homeExposed = true;
+        }
         requestAnimationFrame(inspect);
       }
       inspect();
+      document.querySelector('.hero-action').focus();
+      if (document.activeElement !== document.body) throw Error('Covered Home accepted focus');
     });
     hold = false;
     await Promise.all(held.map(request => request.continue()));
