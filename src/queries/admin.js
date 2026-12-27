@@ -1,5 +1,5 @@
 /**
- * Admin hooks — src/queries/admin.js. One hook per admin service (CONTRACT §7). The list is loaded once
+ * Admin hooks — src/queries/admin.js. One hook per admin service (CONTRACT §7). The list is loaded together
  * for every status and grouped on the client.
  */
 
@@ -13,6 +13,12 @@ function useAdminQuery(queryKey, queryFn) {
   return useQuery({
     // Admin screens render their own loading and error states.
     meta: { silent: true },
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: 'always',
+    refetchOnMount: 'always',
+    gcTime: 0,
+    retry: false,
     queryKey,
     queryFn,
     enabled: status === 'authenticated',

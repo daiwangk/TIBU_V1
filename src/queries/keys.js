@@ -11,6 +11,7 @@ export const qk = {
   myReview: (businessId) => ['myReview', businessId],
   applications: (status) => ['applications', status], application: (id) => ['application', id],
   threads: (as) => ['threads', as], thread: (id) => ['thread', id], myThread: (businessId) => ['myThread', businessId],
+  digest: (token) => ['digest', token],
   notifications: ['notifications'], unread: ['unread'], myStats: ['myStats'],
   grievanceConfig: ['grievanceConfig'],
   accountDeletion: (userId) => ['accountDeletion', userId],

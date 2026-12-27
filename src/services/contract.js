@@ -286,6 +286,7 @@ export const FUNCTION_NAMES = [
   'getThread',
   'sendMessage',
   'markThreadRead',
+  'listDigestShops',
   'listNotifications',
   'markNotificationsRead',
   'getUnreadCounts',

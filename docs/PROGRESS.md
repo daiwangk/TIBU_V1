@@ -21,6 +21,10 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-27 — F5I · dev verification and inbox
+
+- Development project lxsnktdqjwgiymlakwem only. Both new migrations rehearsed, applied and tested again inside rollback. Keep connector-assigned migration versions. Confirmed two admins, independent reads, rejection and resubmission, revoked role, delayed digest, opt-out and public destination. Existing missing-field RPC raises 22P02 for incomplete data but creates no alert. No change to that seller generator or the 05:00 UTC schedule. Site source checkout failed at git.chatgpt-team.site port 443. No public review uploads.
+
 ### 2026-12-27 — F5I · dependent on #123 at 3de8efdb\n\n- Isolated in-app work only. Reuse consent RPC row locking and seller decision generator. Fan out one generic application event per active admin, restrict historical access and purge alerts on demotion. No email, browser push or production release.
 
 ### 2026-12-27 — F5 · management regression coverage

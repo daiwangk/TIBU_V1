@@ -349,6 +349,7 @@ export const listMyThreads = unavailable;
 export const getThread = unavailable;
 export const sendMessage = unavailable;
 export const markThreadRead = unavailable;
+export const listDigestShops = unavailable;
 export const listNotifications = unavailable;
 export const markNotificationsRead = unavailable;
 export const getUnreadCounts = unavailable;

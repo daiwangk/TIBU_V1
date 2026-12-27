@@ -23,11 +23,7 @@ import { revealContact } from './contact.js';
 import { getSavedIds, listSavedBusinesses, listSavedProducts, setSaved } from './saved.js';
 import { trackView, listRecent, listConnected } from './activity.js';
 import { deletePushSubscription, savePushSubscription } from './push.js';
-import {
-  getUnreadCounts,
-  listNotifications,
-  markNotificationsRead,
-} from './notifications.js';
+import { getUnreadCounts } from './unread.js';
 import { deleteMyReview, getMyReview, saveMyReview } from './reviews.js';
 
 export {
@@ -75,7 +71,11 @@ export const getThread = loadEnquiryMethod('getThread');
 export const sendMessage = loadEnquiryMethod('sendMessage');
 export const markThreadRead = loadEnquiryMethod('markThreadRead');
 
-export { listNotifications, markNotificationsRead, getUnreadCounts };
+const loadInbox = (name) => async (...args) => (await import('./notifications.js'))[name](...args);
+export const listDigestShops = loadInbox('listDigestShops');
+export const listNotifications = loadInbox('listNotifications');
+export const markNotificationsRead = loadInbox('markNotificationsRead');
+export { getUnreadCounts };
 
 export {
   getSession,

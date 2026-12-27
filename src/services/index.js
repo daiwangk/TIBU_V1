@@ -80,6 +80,7 @@ export const {
   getThread,
   sendMessage,
   markThreadRead,
+  listDigestShops,
   listNotifications,
   markNotificationsRead,
   getUnreadCounts,

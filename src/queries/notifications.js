@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   getUnreadCounts,
+  listDigestShops,
   listNotifications,
 } from '../services/index.js';
 import { useAuthStore } from '../stores/auth.js';
@@ -27,6 +28,9 @@ export function useInfiniteNotifications({ limit = 20 } = {}) {
   return useInfiniteQuery({
     queryKey: [...qk.notifications, { limit, infinite: true }],
     queryFn: ({ pageParam }) => listNotifications({ limit, offset: pageParam }),
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: 'always',
+    refetchIntervalInBackground: false,
     initialPageParam: 0,
     getNextPageParam: (lastPage, pages) =>
       lastPage.length === limit ? pages.length * limit : undefined,
@@ -62,6 +66,17 @@ export function useUnreadCounts() {
     queryFn: getUnreadCounts,
     enabled: authStatus === 'authenticated',
     refetchInterval: 60_000,
-    refetchOnWindowFocus: true,
+    refetchOnWindowFocus: 'always',
+  });
+}
+
+/** Refresh public eligibility each time a digest is opened. */
+export function useDigestShops(token) {
+  return useQuery({
+    queryKey: qk.digest(token),
+    queryFn: () => listDigestShops(token),
+    gcTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: 'always',
   });
 }
