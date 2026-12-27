@@ -377,7 +377,7 @@ html [data-sonner-toaster][data-y-position="top"] {
     </div>
     <!-- This fragment is inert on deep links. Home can display its real editorial
          content and follow the native browse link while the app downloads. -->
-    <template id="home">
+    <template id="homeStart">
       <div class="app-shell">
         <div class="shell-body">
           <div class="home-start-header" aria-hidden="true"><span class="wordmark-name">TIBU</span></div>
@@ -399,7 +399,7 @@ html [data-sonner-toaster][data-y-position="top"] {
     </template>
     <!-- On pristine direct visits, cover both static and React Home until the dialog mounts.
          A blocked store, existing browser state, queries and callback hashes keep native Home. -->
-    <script>if(h){try{if(!l.search&&!l.hash&&!localStorage.length)root.className='intro'}catch{}root.append(home.content)}</script>
+    <script>if(h){try{if(!l.search&&!l.hash&&!localStorage.length)root.className='intro'}catch{}root.append(homeStart.content)}</script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
