@@ -24,9 +24,9 @@ function RatingSummary({ rating, reviewCount }) {
   return (
     <section
       aria-label="Rating summary"
-      className="flex items-center gap-4 rounded-card border border-border bg-surface px-5 py-4"
+      className="flex flex-wrap items-center gap-5 rounded-card-lg border border-border bg-lavender px-5 py-6"
     >
-      <div className="text-5xl font-heading font-bold text-ink leading-none">
+      <div className="font-editorial text-5xl font-bold text-primary leading-none">
         {formatRating(rating, reviewCount)}
       </div>
       <div className="flex flex-col gap-1">
@@ -60,8 +60,8 @@ function RatingSummary({ rating, reviewCount }) {
 /** A single read-only review row. */
 function ReviewRow({ review }) {
   return (
-    <li className="space-y-1.5 py-4 border-b border-border last:border-b-0">
-      <div className="flex items-center gap-2">
+    <li className="space-y-3 py-5 border-b border-border last:border-b-0">
+      <div className="flex flex-wrap items-center gap-2">
         <span className="font-heading font-semibold text-ink text-sm">
           {review.reviewerName}
         </span>
@@ -80,7 +80,7 @@ function ReviewRow({ review }) {
         ))}
       </div>
       {review.body && (
-        <p className="font-body text-sm text-body leading-relaxed">{review.body}</p>
+        <p className="whitespace-pre-wrap font-body text-base leading-relaxed text-body">{review.body}</p>
       )}
     </li>
   );
@@ -124,7 +124,7 @@ function ReviewsContent({ business }) {
         )}
 
         {!isLoading && !isError && reviews?.length > 0 && (
-          <ul className="rounded-card border border-border bg-surface px-4">
+          <ul className="rounded-card-lg border border-border bg-surface px-5 shadow-soft">
             {reviews.map((rev) => (
               <ReviewRow key={rev.id} review={rev} />
             ))}

@@ -21,6 +21,11 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### F6 — Dedicated treatments and appearance
+
+- Draft based on #125 at 406e2565. Review the five informational routes, two complaint roles, auth callback, seller conversation and reviews. Shared legal layout only, no content changes. Profile offers System, Light and Dark. Login sheet content loads on demand. Preserve #123–125, existing flags and production.
+- In progress. Track fixture, performance and device evidence in the F6 draft. No email or new motion studies.
+
 ### 2026-12-27 — F5I · permanent development correction and F6 planning
 
 - Applied fix_application_checklist on verified tibu-dev lxsnktdqjwgiymlakwem only. Matched the repository filename to hosted version 20261227180144 without changing SQL. No policy changes. Authenticated callers retain the consent wrapper and both client roles lack direct access to its helper.

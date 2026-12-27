@@ -88,3 +88,10 @@
 [data-buyer=updates] main button > div > div { flex-wrap: wrap; }
 [data-buyer=updates] main button > div:first-child { flex-shrink: 1; }
 [data-buyer=identity] section.flex p { white-space: normal; overflow-wrap: anywhere; }
+
+[data-seller-thread] > header { border-top: 3px solid var(--color-primary); }
+[data-seller-thread] > main {
+  background: color-mix(in srgb, var(--color-lavender) 32%, var(--color-bg));
+  scroll-padding-block: 1rem;
+}
+[data-seller-thread] footer textarea { line-height: 1.5; }
