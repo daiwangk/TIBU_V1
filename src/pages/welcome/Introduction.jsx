@@ -18,6 +18,7 @@ export default function Introduction() {
   const page = pages[index];
   useLayoutEffect(() => {
     const node = modal.current;
+    document.getElementById('root')?.classList.remove('intro');
     // Never steal focus from someone who started browsing during a slow load.
     if (window.scrollY || document.activeElement !== document.body || document.querySelector('dialog[open]')) return;
     node.showModal();
