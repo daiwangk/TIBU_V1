@@ -1,37 +1,28 @@
-import { lazy, Suspense, useEffect } from 'react';
-import { gateTitle } from '../lib/gateTitle';
-import { useAuthStore } from '../stores/auth';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { handlePendingStorageEvent, useLoginGateStore } from '../stores/loginGate';
+import { useAuthStore } from '../stores/auth';
 import Sheet from './ui/Sheet';
 
-// The form (react-hook-form + zod) downloads the first time the sheet opens, not with the app.
 const LoginSheetBody = lazy(() => import('./LoginSheetBody'));
 
-/**
- * Bottom sheet for gated actions (D10, D11), driven by `src/stores/loginGate.js`. Mounted once in App.jsx
- * (inside the router). After a successful login it closes and GateResumer replays the pending action.
- */
 export default function LoginSheet() {
-  const { open, pending, cancel } = useLoginGateStore();
-  const status = useAuthStore((s) => s.status);
+  const { open, cancel } = useLoginGateStore();
+  const authenticated = useAuthStore(s => s.status === 'authenticated');
+  const visible = open && !authenticated;
+  const [requested, setRequested] = useState(visible);
+  if (visible && !requested) setRequested(true);
 
-  // Another tab took or cancelled the action: close this tab's sheet instead of leaving it stale.
+  // Keep tab synchronisation active even before the first gated action.
   useEffect(() => {
     window.addEventListener('storage', handlePendingStorageEvent);
     return () => window.removeEventListener('storage', handlePendingStorageEvent);
   }, []);
 
-  // Signed in meanwhile (e.g. in another tab): never show the sheet to a signed-in user.
-  const visible = open && status !== 'authenticated';
-  const title = gateTitle(pending);
-
+  // Keep the loaded sheet mounted for its normal close and focus restoration.
+  if (!requested) return null;
   return (
-    <Sheet open={visible} onClose={cancel} title={title}>
-      {visible && (
-        <Suspense fallback={<p className="p-4 text-center text-body" role="status">Loading sign-in…</p>}>
-          <LoginSheetBody />
-        </Suspense>
-      )}
-    </Sheet>
+    <Suspense fallback={<Sheet open={visible} onClose={cancel} title="Loading sign-in…" />}>
+      <LoginSheetBody visible={visible} />
+    </Suspense>
   );
 }
