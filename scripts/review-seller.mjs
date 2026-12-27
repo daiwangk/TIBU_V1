@@ -100,10 +100,6 @@ try {
     await wait(350);
     await page.screenshot({path:join(directory,label+'.jpg'),type:'jpeg',quality:85,fullPage:true});
     report('Captured '+label);
-    if (['Registration','Step-1','Dashboard-seller','Inventory','Admin','Application','Product'].includes(label)) {
-      const preview=await page.screenshot({type:'jpeg',quality:55,encoding:'base64'});
-      report('F5shot '+label+' '+preview);
-    }
   }
   const viewport=width=>page.setViewport({width,height:844,isMobile:true,hasTouch:true});
   await viewport(390);
@@ -279,7 +275,7 @@ try {
   await page.emulateMediaFeatures([]);
   if(!failures.length) report('PASS 15 widths, 200% text at 320, reduced motion and simulated safe insets');
   await viewport(390);
-  await go('loading' ,'/seller','[aria-label=Loading]');
+  await go('loading','/seller','[aria-label=Loading]');
   await shot('Loading');
   await go('error','/seller','main [role=alert]');
   await shot('Error');

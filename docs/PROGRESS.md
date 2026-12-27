@@ -21,6 +21,12 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-27 — F5 · review handoff on draft #123
+
+- Application build 8966b8b7 passed npm run check (65 files, 645 passing, one skipped) and check:size. Tighten initial and combined budgets from 216,833 / 217,053 to 216,754 / 216,974 gzip bytes. No package changes. Keep release on hold pending review.
+- Chromium run 52126902517 covered 15 views × 15 widths including 200% text at 320, reduced motion and safe insets. Fixed overflow in branding, business and messages. Includes two walkthroughs, seller status rollback, save, upload and message retries, all moderation transitions and keyboard focus. Fixtures do not exercise hosted authentication, push or storage. No real users or customer data.
+- Actions artifacts on this public repository are not access-controlled to the owner. Stop further artifact uploads and screenshot logging. Keep final regression runs in temporary runner directories only. Owner-only Site publication remains blocked. See draft for final paired performance evidence. No changes to #113, #118, #120 or F6.
+
 ### 2026-12-27 — F5 · accessibility and release verification
 
 - First four interactive milestones passed their focused browser journeys. The F5H review adds the 15-width matrix, 200% at 320, safe insets, reduced motion, keyboard and touch, interrupted draft and product recovery, and two Chromium recordings. CI and paired performance remain required on the final head. Use only fictional data. Owner-only site checkout blocked at the Git host, existing versions preserved. Rollback before release is to close the draft without merging.

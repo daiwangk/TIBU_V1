@@ -23,9 +23,7 @@ jobs:
           echo '{"private":true,"overrides":{"@sentry/node":"11.28.0"}}' > "$RUNNER_TEMP/lh/package.json"
           npm install --prefix "$RUNNER_TEMP/lh" --ignore-scripts --no-audit --no-fund lighthouse@13.6.0
       - run: node scripts/review-seller.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/seller"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: Tibu-F5
-          path: ${{ runner.temp }}/seller
-          retention-days: 14
+      - name: Recheck existing buyer journeys without publishing artifacts
+        run: |
+          set -o pipefail
+          node scripts/review-buyer.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/buyer" | grep -v '^Shot '
