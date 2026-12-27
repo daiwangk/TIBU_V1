@@ -160,7 +160,7 @@ try {
   await shot('Upload-recovery');
   await clickText('Retry');
   await textIs('3 of 5 uploaded');
-  assert.equal(await page.$eval('button[aria-label^="Remove photo "]',nodes=>nodes.length),3);
+  assert.equal(await page.$$eval('button[aria-label^="Remove photo "]',nodes=>nodes.length),3);
   report('PASS inventory filters, empty state, one failed file, later success and individual retry');
   assert.deepEqual(errors,[]);
   report('PASS registration, role transition and all seven steps');
