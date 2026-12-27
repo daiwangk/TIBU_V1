@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import mark from '../../assets/logo.png';
-import desserts from '../../assets/categories/desserts.webp';
-import handmade from '../../assets/categories/handmade.webp';
-import fashion from '../../assets/categories/fashion.webp';
+import desserts from '../../assets/onboarding/desserts.webp';
+import handmade from '../../assets/onboarding/handmade.webp';
+import fashion from '../../assets/onboarding/fashion.webp';
 import './welcome.css';
 
 const pages = [
@@ -59,7 +59,7 @@ export default function Introduction() {
         <div aria-live="polite" aria-atomic="true" className="welcome-scene">
           {page ? <section key={index}>
             <h2>{page[0]}</h2>
-            <img width="192" height="192" src={page[2]} alt="" />
+            <img width="248" height="272" src={page[2]} alt="" />
             <p>{page[1]}</p>
           </section> : <div className="welcome-mark">
             <span className="welcome-symbol" aria-hidden="true">

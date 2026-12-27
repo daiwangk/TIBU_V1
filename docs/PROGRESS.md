@@ -21,6 +21,11 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-27 — F4 onboarding photography · draft #122
+
+- Replaced the three welcome-only category imports with dedicated 248×272 WebPs encoded from TIBU-onboarding-crops.zip (45,188 bytes total). Kept the full frame and the existing contain layout. Marketplace artwork and first-visit behavior are unchanged.
+- Checked the three source images and dimensions. Local checkout is an older branch with pending edits. Verify the draft in CI and the buyer preview, including all three slides at 390×844. No deployment or merge. Revert this commit to restore category artwork.
+
 ### 2026-12-27 — F4A–G buyer experience · draft #122
 
 - Original logo and path trace, reduced motion, three first-visit slides, touch and keyboard navigation, Skip, device-local completion. Direct guest Home only. No startup timer. Direct routes, auth callbacks, searches and returning sessions bypass. Category artwork substitutes for missing standalone onboarding photos until the approved originals are available.
