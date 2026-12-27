@@ -6,13 +6,23 @@ import { Link } from 'react-router-dom';
 import { useProductSearch } from '../../queries/catalog';
 import { useSearchOrigin } from '../../stores/location';
 import HomeHero from './HomeHero';
-import LocationPrompt from './LocationPrompt';
+import { useLocationStore, useVisibleLocation } from '../../stores/location';
 import SectionHeader from '../../components/SectionHeader';
 import CategoryShortcuts from '../../components/CategoryShortcuts';
 import NewBusinessesSection from './NewBusinessesSection';
 import NewProductsSection from './NewProductsSection';
 import AvailableTodaySection from './AvailableTodaySection';
 const NearYouSection = lazy(() => import('./NearYouSection'));
+
+const LocationPrompt = lazy(() => import('./LocationPrompt'));
+
+function LocalPrompt() {
+  const asked = useLocationStore(s => s.asked);
+  const empty = useVisibleLocation(s => s.lat == null);
+  return <Suspense fallback={!asked && empty ? <div aria-hidden="true" className="location-prompt" /> : null}>
+    <LocationPrompt />
+  </Suspense>;
+}
 
 const Introduction = lazy(() => import('../welcome/Introduction'));
 const direct = typeof window !== 'undefined' && !window.location.search && !window.location.hash && window.location.pathname === '/';
@@ -49,7 +59,7 @@ export default function HomePage() {
         </section>
       </div>
       <NewProductsSection />
-      <LocationPrompt />
+      <LocalPrompt />
       <FirstVisit />
       {sort === 'distance' && <Suspense fallback={null}><NearYouSection /></Suspense>}
       <NewBusinessesSection />
