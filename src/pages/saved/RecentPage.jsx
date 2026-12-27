@@ -1,3 +1,4 @@
+import '../../styles/buyer.css';
 import { History } from 'lucide-react';
 import Price from '../../components/Price';
 import EmptyState from '../../components/ui/EmptyState';
@@ -56,7 +57,7 @@ export default function RecentPage() {
   }
 
   return (
-    <div className="min-h-svh bg-bg">
+    <div data-buyer="history" className="min-h-svh bg-bg">
       <PageHeader title="Recently viewed" fallbackTo="/profile" />
       <main className="px-screen pt-4 pb-8">
         {status === 'guest' && data?.length > 0 && (

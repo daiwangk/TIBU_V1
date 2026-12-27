@@ -1,3 +1,4 @@
+import Spinner from '../../components/ui/Spinner';
 import { Send } from 'lucide-react';
 import Button from '../../components/ui/Button.jsx';
 import IconButton from '../../components/ui/IconButton.jsx';
@@ -35,11 +36,11 @@ export default function ThreadComposer({ body, setBody, isSending, sendError, ca
           </div>
           <IconButton
             type="submit"
-            label="Send message"
+            label={isSending ? 'Sending message' : 'Send message'} aria-busy={isSending}
             disabled={!canSend}
             className={`h-11 w-11 shrink-0 rounded-full ${canSend ? 'bg-primary text-primary-fg' : 'bg-border text-muted'}`}
           >
-            <Send size={18} aria-hidden="true" />
+            {isSending ? <Spinner size={18} /> : <Send size={18} aria-hidden="true" />}
           </IconButton>
         </div>
       </form>

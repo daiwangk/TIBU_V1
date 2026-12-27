@@ -1,3 +1,6 @@
+import { lazy, Suspense } from 'react';
+import { useLocation } from 'react-router-dom';
+import { useAuthStore } from '../../stores/auth';
 import homePolish from '../../styles/home-polish.css?url&no-inline';
 import { Link } from 'react-router-dom';
 import { useProductSearch } from '../../queries/catalog';
@@ -9,7 +12,20 @@ import CategoryShortcuts from '../../components/CategoryShortcuts';
 import NewBusinessesSection from './NewBusinessesSection';
 import NewProductsSection from './NewProductsSection';
 import AvailableTodaySection from './AvailableTodaySection';
-import NearYouSection from './NearYouSection';
+const NearYouSection = lazy(() => import('./NearYouSection'));
+
+const Introduction = lazy(() => import('../welcome/Introduction'));
+const direct = typeof window !== 'undefined' && !window.location.search && !window.location.hash && window.location.pathname === '/';
+
+function FirstVisit() {
+  const { key } = useLocation();
+  const guest = useAuthStore(s => s.status === 'guest' && !s.sessionVersion);
+  if (!direct || key !== 'default' || !guest) return null;
+  try {
+    if (localStorage.getItem('tibu.welcome.v1')) return null;
+  } catch { return null; }
+  return <Suspense fallback={null}><Introduction /></Suspense>;
+}
 
 /**
  * Home `/` — brand header, search, hero band, category shortcuts and discovery rows.
@@ -34,7 +50,8 @@ export default function HomePage() {
       </div>
       <NewProductsSection />
       <LocationPrompt />
-      <NearYouSection />
+      <FirstVisit />
+      {sort === 'distance' && <Suspense fallback={null}><NearYouSection /></Suspense>}
       <NewBusinessesSection />
       <AvailableTodaySection query={today} viewAllTo={todayUrl} />
       <footer className="home-section">

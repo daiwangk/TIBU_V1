@@ -1,3 +1,4 @@
+import '../../styles/buyer.css';
 import { useMe, useUpdateMe } from '../../queries/me';
 import PageHeader from '../../components/ui/PageHeader';
 import Switch from '../../components/ui/Switch';
@@ -13,7 +14,7 @@ export default function NotificationSettingsPage() {
   const updateMeMutation = useUpdateMe();
 
   return (
-    <div className="min-h-screen bg-bg pb-12">
+    <div data-buyer="preferences" className="min-h-screen bg-bg pb-12">
       <PageHeader title="Notification settings" fallbackTo="/notifications" />
 
       <main className="mx-auto w-full max-w-xl px-screen pt-4">

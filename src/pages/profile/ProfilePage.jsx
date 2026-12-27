@@ -1,3 +1,4 @@
+import '../../styles/buyer.css';
 import { Pencil, UserRound, UserX } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import Avatar from '../../components/ui/Avatar';
@@ -68,7 +69,7 @@ function MemberContent() {
       <section className="flex items-center gap-4">
         <Avatar src={profile.avatarUrl} name={profile.fullName || profile.email} size={64} />
         <div className="min-w-0 flex-1">
-          <h1 className="truncate font-heading text-xl font-bold text-ink">{profile.fullName || 'Your profile'}</h1>
+          <h1 className="wrap-anywhere font-heading text-xl font-bold text-ink">{profile.fullName || 'Your profile'}</h1>
           <p className="truncate font-body text-sm text-muted">{profile.email}</p>
         </div>
         <Button to="/profile/edit" variant="secondary" size="md" aria-label="Edit profile">
@@ -91,7 +92,7 @@ export default function ProfilePage() {
   const status = useAuthStore((s) => s.status);
 
   return (
-    <div className="min-h-svh bg-bg">
+    <div data-buyer="identity" className="min-h-svh bg-bg">
       <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-screen pt-6 pb-8">
         {status === 'loading' && <>{srHeading}<div role="status" aria-label="Loading profile"><HeaderSkeleton /></div></>}
         {status === 'guest' && (

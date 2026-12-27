@@ -14,7 +14,7 @@ export default function NotificationRow({ item, onTap }) {
   const isUnread = !item.readAt;
 
   return (
-    <button
+    <button data-unread={isUnread || undefined}
       type="button"
       onClick={() => onTap(item)}
       className={`flex w-full min-h-12 items-start gap-3 rounded-card border text-left p-3.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
@@ -29,7 +29,7 @@ export default function NotificationRow({ item, onTap }) {
 
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">
-          <p className="font-heading text-sm font-semibold text-ink line-clamp-1">
+          <p className="font-heading text-sm font-semibold text-ink wrap-anywhere">
             {isUnread && <span className="sr-only">Unread: </span>}
             {item.title}
           </p>
@@ -37,7 +37,7 @@ export default function NotificationRow({ item, onTap }) {
             {formatRelativeTime(item.createdAt)}
           </span>
         </div>
-        <p className="mt-0.5 font-body text-xs text-body line-clamp-2">{item.body}</p>
+        <p className="mt-0.5 font-body text-xs text-body wrap-anywhere">{item.body}</p>
         {item.productUnavailable && (
           <p className="mt-1 font-body text-xs text-muted">Product no longer available</p>
         )}

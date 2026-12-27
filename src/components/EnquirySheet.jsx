@@ -84,7 +84,7 @@ export default function EnquirySheet({ open, onClose, business, product = null }
           <div className="mt-3 flex items-center gap-3 rounded-card border border-border bg-bg/50 p-2.5">
             <div className="h-11 w-11 shrink-0 overflow-hidden rounded-btn bg-surface">
               {product.imageUrl ? (
-                <img src={product.imageUrl} alt={product.name} className="h-full w-full object-cover" />
+                <img src={product.imageUrl} alt={product.name} className="h-full w-full object-contain bg-bg" />
               ) : (
                 <ImagePlaceholder />
               )}

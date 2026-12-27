@@ -53,16 +53,16 @@ export default function MessageBubble({ msg, showDay }) {
         </div>
 
         <div className="mt-1 flex items-center gap-1 px-1">
-          <span className="font-body text-[10px] text-muted">
+          <span className="font-body text-xs text-muted">
             {formatMessageTime(msg.createdAt)}
           </span>
           {msg.fromMe && (
             <span
-              className={`flex items-center text-[10px] ${
+              className={`flex items-center text-xs ${
                 msg.isOptimistic ? 'text-muted' : 'text-primary'
               }`}
             >
-              <Check size={12} aria-hidden="true" />
+              {!msg.isOptimistic && <Check className="message-sent" size={14} aria-hidden="true" />}
               {msg.isOptimistic ? 'Sending' : 'Sent'}
             </span>
           )}

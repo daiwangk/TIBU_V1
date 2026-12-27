@@ -1,3 +1,5 @@
+import '../../styles/buyer.css';
+import { Link } from 'react-router-dom';
 import StateArt from '../../components/decor/StateArt';
 import { useId, useLayoutEffect, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
@@ -143,7 +145,7 @@ export default function SavedPage() {
   const businesses = useSavedBusinesses();
 
   return (
-    <div className="marketplace-saved min-h-svh bg-bg">
+    <div data-buyer="keeps" className="marketplace-saved min-h-svh bg-bg">
       <MarketplaceStyles />
       <header data-sticky-header className="marketplace-filters route-sticky z-10">
         <h1 className="px-screen pt-5 pb-2 font-heading text-3xl font-extrabold text-primary">Saved</h1>
@@ -160,6 +162,10 @@ export default function SavedPage() {
         />
       </header>
       <main>
+        <nav aria-label="Your activity" className="buyer-history">
+          <Link className="control-focus" to="/recent">Recently viewed</Link>
+          <Link className="control-focus" to="/connected">Previously connected</Link>
+        </nav>
         <section className="marketplace-results px-screen pt-4 pb-8" role="tabpanel" id={`${tabsId}-panel-${tab}`} aria-labelledby={`${tabsId}-tab-${tab}`} tabIndex={0}>
           {tab === 'products' ? (
             <SavedList key="products" query={products} savedIds={savedIds?.productIds} kind="product" />

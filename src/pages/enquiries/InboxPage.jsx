@@ -1,3 +1,4 @@
+import '../../styles/buyer.css';
 import StateArt from '../../components/decor/StateArt';
 import { useEffect, useId } from 'react';
 import { RefreshCw } from 'lucide-react';
@@ -80,7 +81,7 @@ export default function InboxPage({ as = 'customer' }) {
   }, [hasShopTab, explicitTab, waitingForShop, initialShopError, defaultTab, setParams]);
 
   return (
-    <div className="min-h-screen bg-bg">
+    <div data-buyer={as === 'customer' ? 'inbox' : undefined} className="min-h-screen bg-bg">
       <PageHeader title="Messages" fallbackTo={as === 'seller' ? '/seller' : '/profile'} actions={
         <IconButton label="Refresh messages" onClick={() => failed.refetch()} disabled={isLoading || failed.isRefetching}>
           <RefreshCw size={18} aria-hidden="true" />

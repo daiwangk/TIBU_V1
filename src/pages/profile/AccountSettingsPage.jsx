@@ -1,3 +1,4 @@
+import '../../styles/buyer.css';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -48,7 +49,7 @@ export default function AccountSettingsPage() {
   }
 
   return (
-    <div className="min-h-svh bg-bg pb-12">
+    <div data-buyer="account" className="min-h-svh bg-bg pb-12">
       <PageHeader title="Account settings" fallbackTo="/profile" />
       <main className="mx-auto w-full max-w-xl px-screen pt-4">
         {available.isPending && (

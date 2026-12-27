@@ -24,7 +24,7 @@ export default function ActivityRow({ to, imageUrl, title, detail, meta, round =
       >
         <div className={`h-14 w-14 flex-shrink-0 overflow-hidden ${shape}`}>
           {imageUrl ? (
-            <img src={imageUrl} alt="" className="h-full w-full object-cover" />
+            <img src={imageUrl} alt="" className="h-full w-full object-contain bg-bg" />
           ) : (
             <ImagePlaceholder aspect="1/1" bg={round ? 'mint' : 'lavender'} iconSize={20} className="h-full w-full" />
           )}
