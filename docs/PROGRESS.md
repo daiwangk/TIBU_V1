@@ -21,6 +21,10 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-27 — F5 · management regression coverage
+
+- The production-style management harness still expected immediate photo deletion. Exercise Keep it and assert zero calls, then confirm and assert exactly one removal before the original replacement and draft checks. Preserve the existing desktop width constraint at 1024 and all checks.
+
 ### 2026-12-27 — F5 · review handoff on draft #123
 
 - Application build 8966b8b7 passed npm run check (65 files, 645 passing, one skipped) and check:size. Tighten initial and combined budgets from 216,833 / 217,053 to 216,754 / 216,974 gzip bytes. No package changes. Keep release on hold pending review.
