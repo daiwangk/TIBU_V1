@@ -12,9 +12,7 @@ const LoginSheetBody = lazy(() => import('./LoginSheetBody'));
  * (inside the router). After a successful login it closes and GateResumer replays the pending action.
  */
 export default function LoginSheet() {
-  const open = useLoginGateStore((s) => s.open);
-  const pending = useLoginGateStore((s) => s.pending);
-  const cancel = useLoginGateStore((s) => s.cancel);
+  const { open, pending, cancel } = useLoginGateStore();
   const status = useAuthStore((s) => s.status);
 
   // Another tab took or cancelled the action: close this tab's sheet instead of leaving it stale.
