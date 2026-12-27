@@ -42,7 +42,8 @@ export default function OnboardingPage() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [step, showStatus]);
+    document.getElementById('seller-step-title')?.focus({ preventScroll: true });
+  }, [step, showStatus, isLoading]);
 
   // Write the resolved step into the URL as soon as the business is known (replacing a bare, junk or
   // out-of-range one). Otherwise the step would keep following the saved data, and finishing a step's
@@ -62,7 +63,7 @@ export default function OnboardingPage() {
   return (
     <div className="min-h-svh bg-bg">
       <PageHeader title={showStatus ? 'Your shop' : 'Set up your shop'} fallbackTo="/profile" />
-      <main className="mx-auto flex w-full lg:max-w-2xl flex-col gap-6 px-screen pt-6 pb-10">
+      <main className="seller-work mx-auto flex w-full lg:max-w-2xl flex-col gap-6 px-screen pt-6 pb-10">
         {isLoading && (
           <div className="flex flex-col gap-4" role="status" aria-label="Loading">
             <Skeleton className="h-16 w-full" />
@@ -77,14 +78,15 @@ export default function OnboardingPage() {
         {!isLoading && !showError && !showStatus && (
           <>
             <ProgressHeader step={step} />
+            <div key={step} className="seller-step">
             <StepComponent
-              key={step}
               business={business ?? null}
               onBack={step > 1 ? () => goTo(step - 1) : undefined}
               onSaved={() => goTo(step + 1)}
               onGoTo={goTo}
               onSubmitted={() => setParams({}, { replace: true })}
             />
+            </div>
           </>
         )}
       </main>

@@ -1,7 +1,8 @@
+import useSellerGuard from '../useSellerGuard';
 import { useId, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { shouldToast, userMessage } from '../../../lib/errors';
+import { userMessage } from '../../../lib/errors';
 import { normalizeInstagramHandle } from '../../../lib/instagram';
 import { useSaveMyBusiness, useSaveMyContacts } from '../../../queries/seller';
 import FormAlert from '../../auth/FormAlert';
@@ -26,7 +27,8 @@ export default function ContactStep({ business, onBack, onSaved, submitLabel = '
     register,
     handleSubmit,
     control,
-    formState: { errors, isSubmitting },
+    reset,
+    formState: { errors, isSubmitting, isDirty },
   } = useForm({
     resolver: zodResolver(contactSchema),
     defaultValues: {
@@ -38,6 +40,8 @@ export default function ContactStep({ business, onBack, onSaved, submitLabel = '
   });
   const sameAsPhone = useWatch({ control, name: 'sameAsPhone' });
 
+  useSellerGuard(isDirty || isSubmitting);
+
   async function onValid(values) {
     setFailure(null);
     try {
@@ -48,16 +52,17 @@ export default function ContactStep({ business, onBack, onSaved, submitLabel = '
         instagramHandle: normalizeInstagramHandle(values.instagramHandle),
       });
       await saveContacts.mutateAsync({ phone, whatsapp });
+      reset(values);
       onSaved();
     } catch (err) {
-      // Network / unknown errors already raise the global toast; show the rest here.
-      if (!shouldToast(err)) setFailure(err);
+      setFailure(err);
     }
   }
 
   return (
     <form onSubmit={handleSubmit(onValid)} noValidate className="flex flex-col gap-5">
-      {failure && <FormAlert>{userMessage(failure)}</FormAlert>}
+      {failure && <FormAlert>{userMessage(failure)} Your entries are still here. Try saving again.</FormAlert>}
+      {isDirty && <p className="text-sm font-semibold text-primary" role="status">Unsaved changes</p>}
 
       <div className="flex flex-col gap-1">
         <TextField

@@ -7,9 +7,9 @@ import Button from '../../../components/ui/Button';
  */
 export default function StepFooter({ onBack, loading = false, showNext = true, nextLabel = 'Next' }) {
   return (
-    <div className="mt-2 flex gap-3">
+    <div className="seller-actions mt-2">
       {onBack && (
-        <Button type="button" variant="secondary" size="lg" className="flex-1" onClick={onBack} disabled={loading}>
+        <Button type="button" variant="secondary" size="lg" className="flex-1" data-step-back="" onClick={onBack} disabled={loading}>
           Back
         </Button>
       )}

@@ -1,3 +1,5 @@
+import handmade from '../../assets/onboarding/handmade.webp';
+import './seller.css';
 import { BadgeCheck, ClipboardList, IndianRupee, MapPin, MessageCircle, UserPlus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -83,20 +85,24 @@ export default function SellLandingPage() {
   return (
     <div className="min-h-svh bg-bg">
       <PageHeader title="Sell on Tibu" titleAs="p" fallbackTo="/profile" />
-      <main className="flex flex-col gap-8 px-screen pt-6 pb-10">
-        <section className="rounded-card-lg bg-blush p-5">
-          <h1 className="font-heading text-2xl font-bold text-ink">Sell your homegrown business on Tibu</h1>
+      <main className="seller-work mx-auto flex w-full max-w-5xl flex-col gap-8 px-screen pt-6 pb-10">
+        <section className="seller-pitch rounded-card-lg bg-blush p-5">
+          <img src={handmade} alt="Crochet gifts and handmade keepsakes" width="248" height="272" />
+          <div>
+          <p className="seller-kicker">TIBU for sellers</p>
+          <h1 className="text-3xl font-bold text-primary">Give your homegrown business a home</h1>
           <p className="mt-2 font-body text-sm text-body">
             Reach customers near you, get enquiries on WhatsApp, and list your shop for free.
           </p>
           <div className="mt-5">
             <SellCta />
           </div>
+          </div>
         </section>
 
         <section aria-labelledby="sell-why">
           <h2 id="sell-why" className="font-heading text-lg font-bold text-ink">Why Tibu</h2>
-          <ul className="mt-3 flex flex-col gap-3">
+          <ul className="mt-3 grid gap-3 md:grid-cols-3">
             {BENEFITS.map(({ Icon, title, text }) => (
               <li key={title} className="flex items-start gap-3 rounded-card border border-border bg-surface p-4">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-mint text-primary" aria-hidden="true">
@@ -113,7 +119,7 @@ export default function SellLandingPage() {
 
         <section aria-labelledby="sell-steps">
           <h2 id="sell-steps" className="font-heading text-lg font-bold text-ink">How it works</h2>
-          <ol className="mt-3 flex flex-col gap-3">
+          <ol className="mt-3 grid gap-5 md:grid-cols-3">
             {STEPS.map(({ Icon, title, text }, index) => (
               <li key={title} className="flex items-start gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary font-body text-sm font-bold text-primary-fg">

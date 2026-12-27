@@ -1,3 +1,4 @@
+import useSellerGuard from '../useSellerGuard';
 import { useId, useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -6,7 +7,7 @@ import Input from '../../../components/ui/Input';
 import Select from '../../../components/ui/Select';
 import Skeleton from '../../../components/ui/Skeleton';
 import Textarea from '../../../components/ui/Textarea';
-import { shouldToast, userMessage } from '../../../lib/errors';
+import { userMessage } from '../../../lib/errors';
 import { useCategories } from '../../../queries/catalog';
 import { useSaveMyBusiness } from '../../../queries/seller';
 import FormAlert from '../../auth/FormAlert';
@@ -32,7 +33,8 @@ export default function BasicsStep({ business, onBack, onSaved, submitLabel = 'N
     register,
     handleSubmit,
     control,
-    formState: { errors, isSubmitting },
+    reset,
+    formState: { errors, isSubmitting, isDirty },
   } = useForm({
     resolver: zodResolver(basicsSchema),
     defaultValues: {
@@ -45,6 +47,8 @@ export default function BasicsStep({ business, onBack, onSaved, submitLabel = 'N
   const description = useWatch({ control, name: 'description' });
   const { groups, singles } = useMemo(() => groupLeafCategories(categories.data ?? []), [categories.data]);
 
+  useSellerGuard(isDirty || isSubmitting);
+
   async function onValid(values) {
     setFailure(null);
     try {
@@ -55,10 +59,10 @@ export default function BasicsStep({ business, onBack, onSaved, submitLabel = 'N
         description: values.description,
         establishedYear: values.establishedYear === '' ? null : Number(values.establishedYear),
       });
+      reset(values);
       onSaved();
     } catch (err) {
-      // Network / unknown errors already raise the global toast; show the rest here.
-      if (!shouldToast(err)) setFailure(err);
+      setFailure(err);
     }
   }
 
@@ -75,7 +79,8 @@ export default function BasicsStep({ business, onBack, onSaved, submitLabel = 'N
 
   return (
     <form onSubmit={handleSubmit(onValid)} noValidate className="flex flex-col gap-5">
-      {failure && <FormAlert>{userMessage(failure)}</FormAlert>}
+      {failure && <FormAlert>{userMessage(failure)} Your entries are still here. Try saving again.</FormAlert>}
+      {isDirty && <p className="text-sm font-semibold text-primary" role="status">Unsaved changes</p>}
 
       <TextField
         id={`${id}-name`}

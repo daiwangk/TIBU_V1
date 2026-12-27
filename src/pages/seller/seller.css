@@ -1,0 +1,31 @@
+.seller-work {
+  padding-bottom: calc(3rem + env(safe-area-inset-bottom));
+  overflow-wrap: anywhere;
+}
+.seller-work :is(h1, h2), .seller-kicker { text-wrap: balance; }
+.seller-kicker {
+  font-weight: 800;
+  font-size: .8125rem;
+  color: var(--color-primary);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.seller-pitch { display: grid; gap: 1.25rem; align-items: center; }
+.seller-pitch h1, .seller-title { font-family: var(--font-editorial); line-height: 1.12; }
+.seller-pitch img { width: auto; height: auto; max-height: 12rem; margin: auto; border-radius: var(--radius-card-lg); }
+.seller-progress { border-radius: var(--radius-card-lg); padding: 1.25rem; background: var(--color-lavender); }
+.seller-work form { min-width: 0; }
+.seller-work :is(input,textarea,select) { font-size: 1rem; min-width: 0; }
+.seller-actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.seller-actions > button { min-width: min(100%, 7rem); white-space: normal; height: auto; padding-block: .75rem; }
+@media (min-width: 48rem) {
+  .seller-pitch { grid-template-columns: 1fr 38%; padding: 2.5rem; }
+  .seller-pitch img { order: 1; max-height: 19rem; }
+  .seller-pitch h1 { font-size: 2.75rem; }
+  .seller-pitch > div { max-width: 28rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .seller-progress li { transition: background-color var(--motion-standard) var(--ease-ui); }
+  .seller-step { animation: seller-enter var(--motion-standard) var(--ease-ui); }
+}
+@keyframes seller-enter { from { opacity: .4; transform: translateY(.375rem); } }
