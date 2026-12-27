@@ -133,7 +133,10 @@ try {
   await page.tap('#seller-available-today');
   await page.waitForSelector('#seller-available-today[aria-checked="true"]:enabled');
   report('PASS dashboard states, availability rollback and retry');
-  const textIs=async text=>page.waitForFunction(t=>document.body.innerText.includes(t),{},text);
+  const textIs=async text=>{
+    try {await page.waitForFunction(t=>document.body.innerText.includes(t),{},text);}
+    catch(e){report('Missing '+text+' '+JSON.stringify(await page.evaluate(()=>document.body.innerText.slice(-420))));throw e;}
+  };
   const clickText=async text=>{
     const found=await page.evaluate(t=>[...document.querySelectorAll('button')].find(b=>b.innerText.trim()===t)?.outerHTML,text);
     assert(found,'Missing '+text);
@@ -178,7 +181,8 @@ try {
   for(const [id,action,result] of [[2,'Approve','Approved'],[0,'Reject','Rejected'],[1,'Unpublish','Unpublished'],[3,'Republish','Republished']]){
     await go('admin',application+id,'.admin-decision button');
     if(!id) await shot('Application');
-    await clickText(action);
+    await page.evaluate(t=>[...document.querySelectorAll('.admin-decision button')].find(b=>b.innerText.trim()===t).focus(),action);
+    await page.keyboard.press('Enter');
     await page.waitForSelector(confirm);
     await page.keyboard.press('Escape');
     await page.waitForSelector(confirm,{hidden:true});
@@ -226,7 +230,7 @@ try {
   await page.click('form button[type=submit]:enabled');
   await page.waitForSelector('form button[type=submit]:enabled');
   await page.click('form button[type=submit]:enabled');
-  await page.waitForSelector('#seller-status');
+  await textIs('Under review');
   report('PASS interrupted product edit and application submission recovery');
   assert.deepEqual(errors,[]);
   report('PASS registration, role transition and all seven steps');
