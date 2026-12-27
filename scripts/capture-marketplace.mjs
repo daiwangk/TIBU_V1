@@ -27,7 +27,7 @@ await writeFile(join(folder,'Compare.html'),`<!doctype html><html lang="en"><met
 select{padding:12px;border:1px solid #5a2348;background:white;color:inherit;border-radius:12px;font:inherit}
 main{display:flex;gap:18px;justify-content:center;margin-top:16px}section{min-width:0}img{display:block;margin:12px auto;width:100%;max-height:79vh;object-fit:contain;object-position:top;border-radius:12px}</style>
 <label>TIBU · <select aria-label="Matched captures">${pairs.map(n=>'<option>'+n.key+'</option>').join('')}</select></label>
-<main><section>${motion ? "F3 production" : "F3.2"}<img alt="Approved version"></section><section>${motion ? "F3E" : "Application"}<img alt="Polished version"></section></main>
+<main><section>${motion ? "F3E before" : "F3.2"}<img alt="Approved version"></section><section>${motion ? "F3E corrected" : "Application"}<img alt="Polished version"></section></main>
 <script>const s=document.querySelector('select');const pairs=${JSON.stringify(pairs)};s.onchange=()=>document.querySelectorAll('img').forEach((img,i)=>img.src=i?pairs[s.selectedIndex].actual:s.value+'${suffix}');s.onchange()</script></html>`);
 const chrome=await launch({chromeFlags:['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-background-networking']});
 try {

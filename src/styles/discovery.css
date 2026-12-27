@@ -86,7 +86,14 @@
 .save-button[aria-pressed=false] .save-mark > span { transform:translateY(100%); }
 .save-button[aria-pressed=false] .save-mark > span svg { transform:translateY(-100%); }
 .catalog-card :is(.product-media,.business-logo) { isolation:isolate; }
-.catalog-card .card-media-inner > img { max-width:100%; }
+/* A square card and its flight use the same centred, full-image geometry. */
+.catalog-card .card-media-inner { background:var(--color-editorial-cream); }
+.catalog-card .card-media-inner > img, .catalog-card .maker-seal {
+  max-width:100%;
+  object-fit:contain;
+  object-position:center;
+}
+.catalog-card .maker-seal { background:var(--color-surface); }
 @media (prefers-reduced-motion:no-preference) {
   .save-mark > span,.save-mark > span svg { transition:transform var(--motion-slow) var(--ease-ui); }
   .save-mark { transition:transform var(--motion-standard) var(--ease-ui); }

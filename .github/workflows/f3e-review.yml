@@ -26,10 +26,10 @@ jobs:
       - run: node scripts/verify-marketplace-motion.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/review"
       - uses: actions/checkout@v4
         with:
-          ref: c795b0bb360c85b06cc5daa9cc8f4909ad0587b8
+          ref: 710fa3f711ad9a0fd7b196c332ec06060feffd20
           path: baseline
           persist-credentials: false
-      - name: Compare F3 production components with F3E on the same local data
+      - name: Compare previous F3E components with F3E on the same local data
         run: |
           (cd baseline && npm ci && node scripts/review-shell.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/before" marketplace)
           node scripts/capture-marketplace.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/review" "$RUNNER_TEMP/before" f3e

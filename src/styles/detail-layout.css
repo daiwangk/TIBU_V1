@@ -154,7 +154,12 @@
 
 .product-intro h1 { font:500 clamp(1.65rem,3vw,2.65rem)/1.1 var(--font-editorial); letter-spacing:-.025em; color:var(--color-primary); }
 .product-info .product-seller { background:var(--color-surface); box-shadow:var(--shadow-collection); }
-.product-detail .gallery-track img { object-fit:contain; }
+.product-detail :is(.gallery-track,.gallery-thumbnails) img,
+.business-banner-media > img,
+.business-banner img.business-banner-logo { object-fit:contain; }
+.business-banner-media { background:color-mix(in srgb,var(--color-blush) 55%,var(--color-editorial-cream)); }
+.business-banner-media > img { width:auto; max-width:100%; margin:auto; border-radius:var(--radius-field); }
+.business-banner img.business-banner-logo { background:var(--color-surface); padding:12px; }
 .product-detail .gallery-track > div > span { background:var(--color-editorial-cream); }
 .business-info h1 { color:var(--color-primary); }
 .business-banner .business-banner-logo { width:clamp(76px,22vw,98px); height:auto; aspect-ratio:1; inset-block-end:-2rem; }

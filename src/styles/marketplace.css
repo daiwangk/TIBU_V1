@@ -95,7 +95,39 @@ main .category-banner { display:grid; grid-template-columns:46% 54%; padding:0; 
 .category-banner .category-banner-tagline { font-size:clamp(13px,.875rem,4vw); line-height:1.22; }
 .collection-art { display:flex; overflow:hidden; height:100%; gap:2px; border-radius:28% var(--radius-field) var(--radius-field) 14%; justify-content:center; align-items:center; }
 .collection-art > img { width:auto; height:88%; border-radius:24%; }
-.collection-art > span { min-width:0; flex:1; height:100%; }
+/* The curved edge belongs to the tinted surround, not to the photograph.
+   Reserve the full media column even before the results arrive. */
+.collection-art {
+  min-width:0;
+  min-height:0;
+  gap:clamp(3px,.55vw,8px);
+  background:color-mix(in srgb,var(--tint) 54%,var(--color-editorial-cream));
+}
+.collection-art > span {
+  flex:1 1 0;
+  min-width:0;
+  height:100%;
+  aspect-ratio:auto;
+  background:transparent;
+}
+.collection-art > span > img {
+  width:auto;
+  max-width:100%;
+  height:100%;
+  margin:auto;
+  object-fit:contain;
+  border-radius:var(--radius-field);
+}
+.collection-art:has(> span:nth-child(2)) {
+  padding-inline:5% 1%;
+  border-start-start-radius:14%;
+}
+.collection-art > span:first-child:nth-last-child(3) { flex-grow:1.35; }
+@media (width >= 48rem) {
+  .collection-art:has(> span:only-child) {
+    background:linear-gradient(105deg,color-mix(in srgb,var(--tint) 66%,white),var(--tint) 50%,color-mix(in srgb,var(--tint) 64%,var(--color-editorial-cream)));
+  }
+}
 .distance-scope { margin:.5rem var(--spacing-screen); background:var(--color-blush); padding:.5rem .625rem; font-size:.875rem; font-weight:700; border-radius:var(--radius-field); }
 .distance-scope div { display:flex; gap:.25rem; flex-wrap:wrap; }
 .distance-scope button { flex:1 0 auto; min-width:44px; min-height:44px; isolation:isolate; position:relative; padding-inline:.375rem; font-size:.8125rem; white-space:nowrap; }

@@ -60,7 +60,7 @@ try {
   };
   const card = '.marketplace-search .product-link';
   const enlarge = '[aria-label="Enlarge photo"]';
-  for (const width of [320,360,375,390,393,412,430,767,768,1023,1024,1280,1440]) {
+  for (const width of [320,360,375,390,393,412,430,767,768,1023,1024,1280,1440,1536,1920]) {
     log('Start motion', width);
     await page.setViewport({width,height:844,isMobile:width<768,hasTouch:true});
     await client.send('Emulation.setSafeAreaInsetsOverride',{insets:{bottom:34,left:6,right:6,top:8}});
