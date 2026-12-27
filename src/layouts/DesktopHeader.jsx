@@ -5,7 +5,7 @@ import Logo from '../components/brand/Logo';
 import Tagline from '../components/brand/Tagline';
 import LocationChip from '../components/LocationChip';
 import SearchField from '../components/SearchField';
-import { formatBadgeCount } from '../pages/notifications/notificationsModel';
+import { formatBadgeCount } from '../lib/formatBadgeCount';
 
 /** The desktop header also provides the compact Home header on phones. */
 export default function DesktopHeader({ desktop, unread, resume }) {

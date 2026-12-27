@@ -1,3 +1,4 @@
+import { cardPress } from '../lib/cardPress';
 import { Link } from 'react-router-dom';
 import Rating from './Rating';
 import Distance from './Distance';
@@ -30,6 +31,7 @@ export default function BusinessCard({ business, action, className = '', eager =
   return (
     <article className={`catalog-card ${className}`}>
       <Link
+        {...cardPress}
         to={`/b/${slug}`}
         className="business-link"
       >

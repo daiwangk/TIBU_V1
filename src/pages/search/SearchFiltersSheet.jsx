@@ -17,7 +17,7 @@ import { useSearchOrigin } from '../../stores/location';
  *   onClose: () => void,
  *   tab: 'products' | 'businesses',
  *   filters: { category: string, availableToday: boolean, sort: string, price: string, readyBy?: string },
- *   onChange: (filters: { category: string, availableToday: boolean, sort: string, price: string, readyBy?: string }) => void,
+ *   onChange: (filters: { category: string, availableToday: boolean, sort: string, price: string, readyBy?: string }, origin?: DOMRect) => void,
  *   onReset?: () => void
  * }} props
  */
@@ -68,7 +68,7 @@ export default function SearchFiltersSheet({ open, onClose, tab, filters, onChan
       sort: localSort,
       ...(marketplaceQuotes && tab === 'products' ? { readyBy: localReadyBy } : {}),
       price: tab === 'products' ? localPrice : ''
-    });
+    }, e.nativeEvent.submitter?.getBoundingClientRect());
     onClose();
   }
 

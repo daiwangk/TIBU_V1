@@ -4,6 +4,9 @@ import { Image } from 'lucide-react';
 /**
  * Reserved media with a fallback for missing or failed URLs.
  * The aspect ratio reserves space while the image loads.
+ * Cover is the default. Marketplace CSS opts in via the existing wrapper
+ * (card-media-inner, collection-art, business-banner-media or gallery track).
+ * Keep the box independent of the decoded image and its intrinsic ratio.
  *
  * Aspect ratio is controlled via a Tailwind class on the parent or
  * one of the built-in `aspect` presets below.
@@ -34,28 +37,15 @@ export default function ImagePlaceholder({
   ...imageProps
 }) {
   const [failed, setFailed] = useState(null);
-  const bgClass = {
-    lavender: 'bg-lavender',
-    blush: 'bg-blush',
-    lime: 'bg-lime',
-    mint: 'bg-mint',
-  }[bg] ?? 'bg-lavender';
-
-  const aspectClass = {
-    '1/1': 'aspect-square',
-    '4/3': 'aspect-[4/3]',
-    '3/4': 'aspect-[3/4]',
-    '16/9': 'aspect-video',
-  }[aspect] ?? 'aspect-square';
 
   return (
-    <span className={`relative flex w-full items-center justify-center text-muted ${bgClass} ${aspectClass} ${className}`}>
+    <span className={`media-slot ${className}`} data-aspect={aspect} data-bg={bg}>
       {src && failed !== src ? (
         <img
           key={src}
           src={src}
           alt={alt}
-          className="absolute inset-0 size-full object-cover"
+          className="media-fit"
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"
           {...imageProps}

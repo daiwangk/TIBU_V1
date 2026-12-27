@@ -1,3 +1,4 @@
+import { cardPress } from '../lib/cardPress';
 import { Link } from 'react-router-dom';
 import Price from './Price';
 import Distance from './Distance';
@@ -31,6 +32,7 @@ export default function ProductCard({ product, variant = 'grid', action, classNa
   return (
     <article className={`catalog-card shrink-0 snap-start ${variant === 'row' ? 'w-40' : 'w-full'} ${className}`}>
       <Link
+        {...cardPress}
         to={`/p/${id}`}
         className="product-link"
       >

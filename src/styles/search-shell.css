@@ -27,3 +27,22 @@
   }
   .search-toolbar li { flex-shrink: 0; }
 }
+
+@media (width < 64rem) {
+  .marketplace-search .marketplace-filters {
+    --lift:0px;
+    top:env(safe-area-inset-top,0px);
+    transform:translateY(calc(-1 * var(--lift)));
+  }
+  [data-compact] .marketplace-search .marketplace-filters:not(:has(.search-scope:focus-within)) {
+    --lift:calc(var(--scope-size,44px) + .5rem);
+  }
+  .search-toolbar > :first-child { position:relative; z-index:1; transform:translateY(var(--lift)); }
+  [data-compact] .search-toolbar .search-scope:not(:focus-within) { opacity:0; pointer-events:none; }
+}
+@media (width < 64rem) and (prefers-reduced-motion:no-preference) {
+  .marketplace-search .marketplace-filters,.search-toolbar > :first-child {
+    transition:transform var(--motion-standard) var(--ease-ui);
+  }
+  .search-toolbar .search-scope { transition:opacity var(--motion-fast) var(--ease-ui); }
+}

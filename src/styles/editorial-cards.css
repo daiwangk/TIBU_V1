@@ -17,8 +17,8 @@
   .catalog-card:hover > a { box-shadow: var(--shadow-editorial-lg); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .catalog-card { transition: transform var(--motion-fast) var(--ease-ui); }
-  .catalog-card:has(> a:active) { transform: scale(.98); }
+  .catalog-card { transition: transform var(--motion-standard) var(--ease-ui); }
+  .catalog-card:has(> a:active) { transform: scale(.984); transition-duration:var(--motion-fast); }
   @media (hover: hover) and (pointer: fine) {
     .catalog-card:hover:not(:has(> a:active)) { transform: translateY(-3px); }
   }

@@ -1,5 +1,6 @@
 import DistanceScope from '../../components/DistanceScope';
 import { distanceScope } from '../../lib/distanceScope';
+import useFilterArrival from './useFilterArrival';
 import { useState, useEffect, useMemo, useId } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import useAppBack from '../../lib/useAppBack';
@@ -117,13 +118,16 @@ export default function SearchPage() {
     }
     setSearchParams(next, { replace: true });
   }
-  function handleFilterChange(filters) {
+  const prepareArrival = useFilterArrival(searchParams);
+
+  function handleFilterChange(filters, rect) {
     const next = new URLSearchParams(searchParams);
     if (filters.category) next.set('cat', filters.category); else next.delete('cat');
     if (filters.availableToday) next.set('today', '1'); else next.delete('today');
     if (filters.sort) next.set('sort', filters.sort); else next.delete('sort');
     if (filters.price && tab === 'products') next.set('price', filters.price); else next.delete('price');
     if (marketplaceQuotes && filters.readyBy && tab === 'products') next.set('readyBy', filters.readyBy); else next.delete('readyBy');
+    prepareArrival(next, rect);
     setSearchParams(next, { replace: true });
   }
   function handleResetFilters() {

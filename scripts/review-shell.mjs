@@ -15,6 +15,26 @@ const fixtures = {
   enforce: 'pre',
   transform(code, id) {
     const path = id.replaceAll('\\', '/');
+    // Two file-only fixture profiles. The normal artifact stays a guest.
+    // No Supabase session, browser credentials, real seller or network writes.
+    if (variant === 'marketplace' && path.endsWith('/src/app/authSync.js')) {
+      return code.replace('syncSession(null);', "syncSession(document.documentElement.hasAttribute('data-offline-saves') ? { userId:'local-buyer', email:'review@example.invalid' } : null);");
+    }
+    if (variant === 'marketplace' && path.endsWith('/src/services/mock/index.js')) {
+      return code.replace('export const getSavedIds = unavailable;', `
+        const ids = { productIds: [], businessIds: [] };
+        export async function getSavedIds() { return { ...ids }; }
+      `).replace('export const setSaved = unavailable;', `
+        export async function setSaved({ kind, id, saved }) {
+          const key = kind + 'Ids';
+          const remaining = ids[key].filter(item => item !== id);
+          ids[key] = saved ? [id, ...remaining] : remaining;
+        }
+      `).replace('export const getMe = unavailable;', "export const getMe = async () => ({id:'local-buyer', fullName:'Offline reviewer', role:'customer'});")
+        .replace('export const getUnreadCounts = unavailable;', 'export const getUnreadCounts = async () => ({notifications:0, enquiries:0});')
+        .replace('export const listSavedProducts = unavailable;', 'export const listSavedProducts = async () => products.filter(p => ids.productIds.includes(p.id));')
+        .replace('export const listSavedBusinesses = unavailable;', 'export const listSavedBusinesses = async () => businesses.filter(b => ids.businessIds.includes(b.id));');
+    }
     if (path.endsWith('/src/App.jsx')) return code.replaceAll('BrowserRouter', 'HashRouter');
     if (path.endsWith('/src/pages/home/HomeHero.jsx')) return code.replace('/home-market.svg#market', '#market');
     if (path.endsWith('/src/services/mock/fixtures.js')) return code + `
@@ -33,6 +53,12 @@ const fixtures = {
         if (index === 0) product.description = 'Strawberry sponge layered with whipped cream and fresh berries.';
         Object.assign(product, { imageUrl: url, images: [{ id, url, position: 0 }], name, price,
           createdAt: new Date(BASE_DATE + (4 - index) * 60000).toISOString() });
+      }
+      // Browser-only ratio fixtures for the offline gallery audit.
+      if (globalThis.__reviewGallery) {
+        const product = products.find(p => p.id === featured[0][0]);
+        product.images = globalThis.__reviewGallery.map((url,position) => ({ id:'review-'+position, url, position }));
+        product.imageUrl = product.images[0].url;
       }
       products.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     `;
@@ -70,6 +96,10 @@ await writeFile(file, `<!doctype html><html lang="en-IN"><head><meta charset="ut
 <title>Tibu · ${name}</title>${geometry}<style>${css}</style></head><body>${sprite}<div id="root"></div>
 <script type="module">${js.replaceAll('</script', '<\\/script')}</script></body></html>`);
 
+if (variant === 'marketplace') {
+  const html = await readFile(file, 'utf8');
+  await writeFile(join(directory, 'Tibu-Saves.html'), html.replace('<html lang=', '<html data-offline-saves lang='));
+}
 const req = createRequire(createRequire(resolve(tools, 'package.json')).resolve('lighthouse'));
 const { launch } = await import(pathToFileURL(req.resolve('puppeteer-core')));
 const browser = await launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'] });
@@ -207,7 +237,7 @@ try {
       process.stdout.write('PASS keyboard search history, Escape and filtered resume\n');
 
       const client = await page.createCDPSession();
-      for (const width of [360, 390, 430, 767, 768, 1023, 1024, 1280, 1440]) {
+      for (const width of [320, 360, 375, 390, 393, 412, 430, 767, 768, 1023, 1024, 1280, 1440, 1536, 1920]) {
         await page.setViewport({ width, height: 844, isMobile: width < 768, hasTouch: width < 768 });
         await client.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: 34 } });
         for (const [path, ready, bar] of [

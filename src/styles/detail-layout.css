@@ -154,7 +154,12 @@
 
 .product-intro h1 { font:500 clamp(1.65rem,3vw,2.65rem)/1.1 var(--font-editorial); letter-spacing:-.025em; color:var(--color-primary); }
 .product-info .product-seller { background:var(--color-surface); box-shadow:var(--shadow-collection); }
-.product-detail .gallery-track img { object-fit:contain; }
+.product-detail :is(.gallery-track,.gallery-thumbnails) img,
+.business-banner-media > img,
+.business-banner img.business-banner-logo { object-fit:contain; }
+.business-banner-media { background:color-mix(in srgb,var(--color-blush) 55%,var(--color-editorial-cream)); }
+.business-banner-media > img { width:auto; height:auto; max-width:100%; max-height:100%; margin:auto; border-radius:var(--radius-field); }
+.business-banner img.business-banner-logo { background:var(--color-surface); padding:14px; }
 .product-detail .gallery-track > div > span { background:var(--color-editorial-cream); }
 .business-info h1 { color:var(--color-primary); }
 .business-banner .business-banner-logo { width:clamp(76px,22vw,98px); height:auto; aspect-ratio:1; inset-block-end:-2rem; }
@@ -176,4 +181,22 @@
 @media(prefers-reduced-motion:no-preference) {
   .gallery-track [data-current] { transition:transform var(--motion-standard) var(--ease-ui),opacity var(--motion-fast) var(--ease-ui); }
   .gallery-track [data-current=false] { transform:scale(.97); opacity:.8; }
+}
+
+@media (width < 64rem) and (prefers-reduced-motion:no-preference) {
+  .detail-contact.marketplace-contact > *, .detail-contact.marketplace-contact::before,
+  .detail-contact.marketplace-contact .ui-action { transition:translate var(--motion-standard) var(--ease-ui); }
+  [data-compact] .detail-contact.marketplace-contact::before,
+  [data-compact] .detail-contact.marketplace-contact .ui-action { translate:0 -2px; }
+}
+
+.zoom-stage {
+  height:min(52dvh, 27rem);
+  touch-action:none;
+  overflow:hidden;
+  border-radius:var(--radius-card);
+}
+.product-detail .gallery-track > div > span,.zoom-stage {
+  background:var(--color-editorial-cream);
+  background:color-mix(in srgb, var(--photo-tone,var(--color-editorial-cream)) 14%, var(--color-editorial-cream));
 }

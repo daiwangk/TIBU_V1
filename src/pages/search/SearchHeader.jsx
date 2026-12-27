@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react';
 import { ArrowLeft, SlidersHorizontal } from 'lucide-react';
 import Tabs from '../../components/ui/Tabs';
 import IconButton from '../../components/ui/IconButton';
@@ -23,8 +24,18 @@ import SearchField from '../../components/SearchField';
  * }} props
  */
 export default function SearchHeader({ value, onValueChange, onEnter, onClear, onBack, onOpenFilters, filterCount, tabs, autoFocus, refinements, readyPicker }) {
+  const header = useRef(null);
+  useLayoutEffect(() => {
+    const root = header.current;
+    const row = root.querySelector('.search-scope');
+    const observer = new ResizeObserver(() => {
+      root.style.setProperty('--scope-size', row.offsetHeight + 'px');
+    });
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, []);
   return (
-    <header data-sticky-header className="marketplace-filters route-sticky z-30 flex flex-col border-b border-border px-screen pt-4 pb-2">
+    <header ref={header} data-sticky-header className="marketplace-filters route-sticky z-30 flex flex-col border-b border-border px-screen pt-4 pb-2">
       <h1 className="sr-only">Search</h1>
       <div className="search-toolbar flex flex-col gap-3">
         <div className="flex items-center gap-2">

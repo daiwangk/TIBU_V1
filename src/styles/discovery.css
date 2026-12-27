@@ -1,4 +1,12 @@
 @layer components {
+  .media-slot { @apply relative flex w-full items-center justify-center text-muted aspect-square bg-lavender; }
+  .media-slot[data-aspect="4/3"] { aspect-ratio:4/3; }
+  .media-slot[data-aspect="3/4"] { aspect-ratio:3/4; }
+  .media-slot[data-aspect="16/9"] { aspect-ratio:16/9; }
+  .media-slot[data-bg="blush"] { @apply bg-blush; }
+  .media-slot[data-bg="lime"] { @apply bg-lime; }
+  .media-slot[data-bg="mint"] { @apply bg-mint; }
+  .media-fit { @apply absolute inset-0 size-full object-cover; }
   .location-prompt { @apply relative mx-screen flex flex-col gap-3 overflow-hidden rounded-card bg-mint p-4; }
   .location-prompt-copy { @apply relative flex items-start gap-3 pr-10; }
   .location-prompt-icon { @apply flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-surface text-primary; }
@@ -79,3 +87,36 @@
 .catalog-card { position: relative; }
 .catalog-price { width:fit-content; color:var(--color-primary); }
 .catalog-save { position: absolute; inset: calc(var(--spacing) * 2) calc(var(--spacing) * 2) auto auto; }
+
+/* Counter-moving windows fill the Lucide outline without painting a mask. */
+.save-mark { position:relative; display:block; width:20px; height:20px; overflow:hidden; }
+.save-mark > span { position:absolute; inset:0; overflow:hidden; }
+.save-button[aria-pressed=false] .save-mark > span { transform:translateY(100%); }
+.save-button[aria-pressed=false] .save-mark > span svg { transform:translateY(-100%); }
+.catalog-card :is(.product-media,.business-logo) { isolation:isolate; }
+/* A square card and its flight use the same centred, full-image geometry. */
+.catalog-card .card-media-inner { background:var(--color-editorial-cream); }
+.catalog-card .card-media-inner > img, .catalog-card .maker-seal {
+  max-width:100%;
+  object-fit:contain;
+  object-position:center;
+}
+.catalog-card .maker-seal { background:var(--color-surface); }
+@media (prefers-reduced-motion:no-preference) {
+  .save-mark > span,.save-mark > span svg { transition:transform var(--motion-slow) var(--ease-ui); }
+  .save-mark { transition:transform var(--motion-standard) var(--ease-ui); }
+  .save-button:active .save-mark { transform:scale(.88); }
+  .save-button:focus[aria-pressed=true] .save-mark { animation:save-settle var(--motion-slow) var(--ease-ui); }
+}
+@keyframes save-settle { from { transform:scale(.9); } 70% { transform:scale(1.06); } to { transform:none; } }
+
+.photo-transfer {
+  position:fixed;
+  inset:0 auto auto 0;
+  max-width:none;
+  pointer-events:none;
+  transform-origin:0 0;
+  z-index:19;
+  border-radius:6%;
+  background:var(--color-editorial-cream);
+}

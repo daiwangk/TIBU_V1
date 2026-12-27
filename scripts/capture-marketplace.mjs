@@ -10,13 +10,15 @@ const audit=createRequire(createRequire(resolve(tools,'package.json')).resolve('
 const {launch}=await import(pathToFileURL(audit.resolve('chrome-launcher')));
 const {connect}=await import(pathToFileURL(audit.resolve('puppeteer-core')));
 
+const motion = process.argv[5] === 'f3e';
+const suffix = motion ? '.png' : '.jpg';
 const pairs=[];
 for(const [screen,slug] of Object.entries({Home:'home',Search:'search',Category:'category',Product:'detail',Storefront:'shop'})){
   for(const width of [390,1440]){
     const key=screen+'-'+width;
     const actual='F3-'+slug+'-'+width+'.png';
     await stat(join(folder,actual));
-    await cp(join(reference,'Tibu 2.0',key+'.jpg'),join(folder,key+'.jpg'));
+    await cp(motion ? join(reference,actual) : join(reference,'Tibu 2.0',key+'.jpg'),join(folder,key+suffix));
     pairs.push({key,actual});
   }
 }
@@ -25,8 +27,8 @@ await writeFile(join(folder,'Compare.html'),`<!doctype html><html lang="en"><met
 select{padding:12px;border:1px solid #5a2348;background:white;color:inherit;border-radius:12px;font:inherit}
 main{display:flex;gap:18px;justify-content:center;margin-top:16px}section{min-width:0}img{display:block;margin:12px auto;width:100%;max-height:79vh;object-fit:contain;object-position:top;border-radius:12px}</style>
 <label>TIBU · <select aria-label="Matched captures">${pairs.map(n=>'<option>'+n.key+'</option>').join('')}</select></label>
-<main><section>F3.2<img alt="Approved version"></section><section>Application<img alt="Polished version"></section></main>
-<script>const s=document.querySelector('select');const pairs=${JSON.stringify(pairs)};s.onchange=()=>document.querySelectorAll('img').forEach((img,i)=>img.src=i?pairs[s.selectedIndex].actual:s.value+'.jpg');s.onchange()</script></html>`);
+<main><section>${motion ? "F3E before" : "F3.2"}<img alt="Approved version"></section><section>${motion ? "F3E corrected" : "Application"}<img alt="Polished version"></section></main>
+<script>const s=document.querySelector('select');const pairs=${JSON.stringify(pairs)};s.onchange=()=>document.querySelectorAll('img').forEach((img,i)=>img.src=i?pairs[s.selectedIndex].actual:s.value+'${suffix}');s.onchange()</script></html>`);
 const chrome=await launch({chromeFlags:['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-background-networking']});
 try {
   const browser=await connect({browserURL:'http://127.0.0.1:'+chrome.port});
@@ -57,6 +59,13 @@ try {
   await page.waitForSelector('.product-link');
   await tap('.product-link');
   await page.waitForSelector('footer.detail-contact');
+  if (motion) {
+    await tap('[aria-label="Enlarge photo"]');
+    await tap('[aria-label="Zoom in"]');
+    await tap('[aria-label="Reset photo"]');
+    await page.keyboard.press('Escape');
+    await pause(350);
+  }
   await tap('.save-button');
   await page.keyboard.press('Escape');
   await pause(550);
@@ -64,6 +73,21 @@ try {
   await tap('.bottom-nav a:first-child');
   await tap('.home-row .product-link');
   await pause(550);
+  if (motion) {
+    await page.goto('about:blank');
+    await page.goto(pathToFileURL(join(folder,'Tibu-Saves.html')).href+'#/search?tab=products&sort=newest');
+    const heart='.marketplace-search .save-button';
+    await page.waitForSelector(heart);
+    await page.waitForNetworkIdle();
+    await tap(heart);
+    await page.waitForSelector(heart+'[aria-pressed=true]');
+    await tap(heart);
+    const undo='[data-sonner-toast] [data-button]';
+    await page.waitForSelector(undo);
+    await tap(undo);
+    await page.waitForSelector(heart+'[aria-pressed=true]');
+    process.stdout.write('PASS local save, unsave and Undo\n');
+  }
   await cdp.send('Page.stopScreencast');
   assert(frames.length>12);
   const movie=join(folder,'Tibu-F3.webm');
