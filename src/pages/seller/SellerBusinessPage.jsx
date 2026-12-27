@@ -8,12 +8,12 @@ import SellerPage from './SellerPage';
 /** One editable part of the shop: a heading and a bordered card holding its form. */
 function Section({ id, title, hint, children }) {
   return (
-    <section aria-labelledby={id} className="seller-section grid items-start gap-3 lg:grid-cols-[1fr_2fr]">
+    <section aria-labelledby={id} className="seller-section grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
       <div>
         <h2 tabIndex={-1} id={id} className="seller-title text-2xl font-bold text-primary">{title}</h2>
         {hint && <p className="font-body text-xs text-muted">{hint}</p>}
       </div>
-      <div className="rounded-card border border-border bg-surface p-4">{children}</div>
+      <div className="min-w-0 rounded-card border border-border bg-surface p-3 sm:p-4">{children}</div>
     </section>
   );
 }

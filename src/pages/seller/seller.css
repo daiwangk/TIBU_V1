@@ -44,3 +44,6 @@
 .seller-work :is(button, a):not([role="switch"]) { overflow-wrap: anywhere; }
 .seller-work :is(select, input:not([type="checkbox"])) { max-width: 100%; }
 .seller-work [aria-label="Application summary"] > div { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+
+.seller-section :is(form, fieldset, div) { min-width: 0; }
+.seller-section :is(input, select, textarea) { max-width: 100%; }

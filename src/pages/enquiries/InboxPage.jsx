@@ -172,7 +172,7 @@ export default function InboxPage({ as = 'customer' }) {
 
                       {thread.productName && (
                         <div className="mt-1">
-                          <Badge variant="neutral" className="truncate max-w-[220px]">
+                          <Badge variant="neutral" className={isSeller ? "truncate max-w-full" : "truncate max-w-[220px]"}>
                             {thread.productName}
                           </Badge>
                         </div>

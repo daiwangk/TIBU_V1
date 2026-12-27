@@ -53,7 +53,7 @@ export default function ImageSlot({ label, hint, imageUrl, alt, photoName, shape
     onBusyChange?.(busy);
   }, [busy, onBusyChange]);
 
-  const frame = shape === 'video' ? 'w-full' : 'w-40';
+  const frame = shape === 'video' ? 'w-full' : 'w-40 max-w-full';
   const aspect = shape === 'video' ? 'aspect-video' : 'aspect-square';
 
   return (

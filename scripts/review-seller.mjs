@@ -277,10 +277,9 @@ try {
   await device.send('Emulation.setSafeAreaInsetsOverride',{insets:{}});
   await device.detach();
   await page.emulateMediaFeatures([]);
-  assert.deepEqual(failures,[]);
-  report('PASS 15 widths, 200% text at 320, reduced motion and simulated safe insets');
+  if(!failures.length) report('PASS 15 widths, 200% text at 320, reduced motion and simulated safe insets');
   await viewport(390);
-  await go('loading','/seller','[aria-label=Loading]');
+  await go('loading' ,'/seller','[aria-label=Loading]');
   await shot('Loading');
   await go('error','/seller','main [role=alert]');
   await shot('Error');
@@ -385,6 +384,7 @@ try {
     await page.tap(confirm);
     await textIs('Approved by Sample reviewer');
   });
+  assert.deepEqual(failures,[]);
   assert.deepEqual(errors,[]);
   report('PASS registration, role transition and all seven steps');
 } finally { await browser.close(); }
