@@ -37,22 +37,9 @@ export default function ImagePlaceholder({
   ...imageProps
 }) {
   const [failed, setFailed] = useState(null);
-  const bgClass = {
-    lavender: 'bg-lavender',
-    blush: 'bg-blush',
-    lime: 'bg-lime',
-    mint: 'bg-mint',
-  }[bg] ?? 'bg-lavender';
-
-  const aspectClass = {
-    '1/1': 'aspect-square',
-    '4/3': 'aspect-[4/3]',
-    '3/4': 'aspect-[3/4]',
-    '16/9': 'aspect-video',
-  }[aspect] ?? 'aspect-square';
 
   return (
-    <span className={`media-slot ${bgClass} ${aspectClass} ${className}`}>
+    <span className={`media-slot ${className}`} data-aspect={aspect} data-bg={bg}>
       {src && failed !== src ? (
         <img
           key={src}
