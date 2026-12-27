@@ -1,3 +1,4 @@
+import { toast } from 'sonner';
 import { useRef, useState } from 'react';
 import { Send } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -68,6 +69,7 @@ export default function EnquirySheet({ open, onClose, business, product = null }
         onSuccess: (threadId) => {
           submitting.current = false;
           handleClose();
+          toast.success('Message sent', { icon: <span aria-hidden="true" className="result-check" /> });
           navigate(`/enquiries/${encodeURIComponent(threadId)}`, { state: { focusThread: true } });
         },
         onError: () => { submitting.current = false; },

@@ -32,10 +32,12 @@ const fixtures = {
         }
       `).replace('export const getMe = unavailable;', "export const getMe = async () => ({id:'local-buyer', fullName:'Offline reviewer',email:'review@example.invalid', role:'customer',...profilePatch});")
         .replace('export const getUnreadCounts = unavailable;', 'export const getUnreadCounts = async () => ({notifications:0, enquiries:0});')
-        .replace('export const listSavedProducts = unavailable;', 'export const listSavedProducts = async () => {const mode=new URLSearchParams(location.hash.split("?")[1]).get("case"); if(mode==="loading")return new Promise(()=>{}); if(mode==="empty")return []; if(mode==="error"&&!window.recoverSaved)throw Error("Offline"); return products.filter(p => ids.productIds.includes(p.id));};')
+        .replace('export const listSavedProducts = unavailable;', 'export const listSavedProducts = async () => {const mode=new URLSearchParams(location.hash.split("?")[1]).get("case"); if(mode==="loading")return new Promise(()=>{}); if(mode==="empty")return []; if(mode==="error"&&!failedOnce){failedOnce=true;throw new AppError("config","Offline");} return products.filter(p => ids.productIds.includes(p.id));};')
         .replace('export const listSavedBusinesses = unavailable;', 'export const listSavedBusinesses = async () => businesses.filter(b => ids.businessIds.includes(b.id));')
         .replace('export const listMyThreads = unavailable;', `
           const profilePatch={};
+          let failedOnce=false;
+          let readAt=null;
           const now=new Date().toISOString();
           const thread={id:'review',businessName:businesses[0].name,businessSlug:businesses[0].slug,
             businessLogoUrl:businesses[0].logoUrl, unreadCount:0, lastMessageAt:now, lastMessagePreview:'Yes, we can do that.'};
@@ -46,10 +48,11 @@ const fixtures = {
         .replace('export const sendMessage = unavailable;', 'export const sendMessage=async({body})=>{const message={id:String(messages.length),body,fromMe:true,createdAt:new Date().toISOString()};messages.push(message);return message;};')
         .replace('export const listRecent = emptyActivity;', "export const listRecent=async()=>products.slice(0,4).map(product=>({kind:'product',product,viewedAt:now}));")
         .replace('export const listConnected = emptyActivity;', "export const listConnected=async()=>businesses.slice(0,3).map(business=>({business,channel:'call',contactedAt:now}));")
-        .replace('export const listNotifications = unavailable;', "export const listNotifications=async()=>[{id:'one',type:'enquiry_reply',title:thread.businessName,body:thread.lastMessagePreview,createdAt:now,readAt:now,link:'/enquiries/review'}];")
+        .replace('export const listNotifications = unavailable;', "export const listNotifications=async()=>[{id:'one',type:'enquiry_reply',title:thread.businessName,body:thread.lastMessagePreview,createdAt:now,readAt,link:'/enquiries/review'}];")
+        .replace('export const markNotificationsRead = unavailable;', 'export const markNotificationsRead=async()=>{readAt=now;};')
         .replace('export const updateMe = unavailable;', 'export const updateMe=async patch=>Object.assign(profilePatch,patch);');
     }
-    if (path.endsWith('/src/pages/home/HomePage.jsx')) return code.replace("window.location.pathname === '/'", 'true');
+    if (path.endsWith('/src/pages/home/HomePrompts.jsx')) return code.replace("window.location.pathname === '/'", 'true');
     if (path.endsWith('/src/services/mock/accountDeletion.js')) return code.replace('return false;', 'return true;');
     if (path.endsWith('/src/App.jsx')) return code.replaceAll('BrowserRouter', 'HashRouter');
     if (path.endsWith('/src/pages/home/HomeHero.jsx')) return code.replace('/home-market.svg#market', '#market');
@@ -184,6 +187,29 @@ try {
       assert.equal(await page.$('.welcome-dialog[open]'),null);
       await check(name,390);
       report('PASS '+name);
+      if(name==='Products'||name==='Businesses'){
+        const count=await page.$eval(ready,x=>x.length);
+        const card=await page.$('article');
+        const rect=await card.boundingBox();
+        if(name==='Products'){
+          const y=Math.round(rect.y+70),x=Math.round(rect.x+rect.width-20);
+          await page.touchscreen.touchStart(x,y);
+          await page.touchscreen.touchMove(x-100,y);
+          await page.touchscreen.touchEnd();
+        }else{
+          await page.focus('article .save-button');
+          await page.keyboard.press('Enter');
+        }
+        await page.waitForFunction(()=>[...document.querySelectorAll('[data-sonner-toast] button')].some(b=>b.textContent==='Undo'));
+        assert.equal(await page.$eval(ready,x=>x.length),count-1);
+        await page.evaluate(()=>[...document.querySelectorAll('[data-sonner-toast] button')].find(b=>b.textContent==='Undo').click());
+        await page.waitForFunction((s,n)=>document.querySelectorAll(s).length===n,{},ready,count);
+        report('PASS removal and Undo '+name);
+      }
+      if(name==='Updates'){
+        await page.click('.page-header-actions button');
+        await page.waitForSelector('[data-unread]',{hidden:true});
+      }
       if(name==='Preferences'){
         await page.tap(ready);
         await page.waitForFunction(()=>document.body.innerText.includes('Preferences saved'));
@@ -257,7 +283,6 @@ try {
     await page.waitForSelector(ready,{timeout:12000});
     await check('Saved-'+mode,390);
     if(mode==='error'){
-      await page.evaluate(()=>{window.recoverSaved=true;});
       await page.click('.state-layout button');
       await page.waitForSelector('.product-link');
     }
