@@ -8,7 +8,7 @@ import { build } from 'vite';
 // Ratchet this down when a PR reduces the production initial JS.
 const checkout = resolve(process.argv[2] ?? '.');
 const measureOnly = process.argv[3] === '--measure-only';
-const maxInitialBytes = 217_006;
+const maxInitialBytes = 216_956;
 
 // Exercise the production adapter with deterministic placeholders. This build
 // writes to a temporary directory and is never served or deployed.
@@ -121,7 +121,7 @@ const inline = [...html.toString('utf8').matchAll(/<script\b[^>]*>([\s\S]*?)<\/s
 const inlineBytes = inline ? gzipSync(inline).length : 0;
 process.stdout.write('Inline JS inside HTML: ' + inlineBytes + ' gzip bytes. Including entry chunks: ' +
   (initialBytes + inlineBytes) + ' gzip bytes.\n');
-if (!measureOnly && initialBytes + inlineBytes > 217_224) throw Error('Combined F3 script budget exceeded.');
+if (!measureOnly && initialBytes + inlineBytes > 217_174) throw Error('Combined F3 script budget exceeded.');
 
 const delta = initialBytes - maxInitialBytes;
 console.log(`Initial JS: ${initialBytes} gzip bytes across ${initialFiles.size} chunks (ceiling: ${maxInitialBytes}).`);

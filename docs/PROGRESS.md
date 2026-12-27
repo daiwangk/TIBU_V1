@@ -21,6 +21,13 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-27 — F4A–G buyer experience · draft #122
+
+- Original logo and path trace, reduced motion, three first-visit slides, touch and keyboard navigation, Skip, device-local completion. Direct guest Home only. No startup timer. Direct routes, auth callbacks, searches and returning sessions bypass. Category artwork substitutes for missing standalone onboarding photos until the approved originals are available.
+- Refined authentication and recovery, Saved and history shortcuts, confirmed sent indicators, inbox, notification preferences with pending/retry feedback, Profile and account settings. Existing data contracts and production flags unchanged. Split the optional nearby row and location prompt with space reserved for the prompt.
+- Baseline ee55c3e7 measured 217,006 initial and 217,224 combined gzip bytes. Buyer review b4fcc1fa measured 216,956 and 217,174. [Initial offline verification](https://github.com/daiwangk/TIBU_V1/actions/runs/52078474483) passed 15 widths, 200% text at 320, reduced motion, Skip and completion. F4 verification uses isolated local profiles. The offline account warning cannot delete an account. Final CI and performance comparisons are tracked on #122.
+- Outstanding: standalone photography, physical devices, assistive technology, real email/recovery, persistence and push on an approved test environment. Existing owner-only site requires a connected publishing workspace. No deployment or merge of #122. Roll back by closing the draft before integration or reverting the isolated squash after separate release authorization.
+
 ### 2026-12-27 — F3E production release and F4 preparation
 
 - Approved #121 head `03edfa38056393c07a981c32d8d86e6b80ef2568` was clean against c795b0bb with six applicable jobs green. Squashed to `ee55c3e709175d1d2bf5457efa56380bb2484891`. Both trees 8f3abf3d. [Cloudflare Pages](https://github.com/daiwangk/TIBU_V1/runs/161024067753) deployment ddd88fa3 and [main CI](https://github.com/daiwangk/TIBU_V1/actions/runs/52076783059) succeeded. Accepted performance debt includes the simulated Home median shift and Category throttling differences documented in #121.

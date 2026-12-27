@@ -32,7 +32,7 @@ const fixtures = {
         }
       `).replace('export const getMe = unavailable;', "export const getMe = async () => ({id:'local-buyer', fullName:'Offline reviewer',email:'review@example.invalid', role:'customer',...profilePatch});")
         .replace('export const getUnreadCounts = unavailable;', 'export const getUnreadCounts = async () => ({notifications:0, enquiries:0});')
-        .replace('export const listSavedProducts = unavailable;', 'export const listSavedProducts = async () => products.filter(p => ids.productIds.includes(p.id));')
+        .replace('export const listSavedProducts = unavailable;', 'export const listSavedProducts = async () => {const mode=new URLSearchParams(location.hash.split("?")[1]).get("case"); if(mode==="loading")return new Promise(()=>{}); if(mode==="empty")return []; if(mode==="error"&&!window.recoverSaved)throw Error("Offline"); return products.filter(p => ids.productIds.includes(p.id));};')
         .replace('export const listSavedBusinesses = unavailable;', 'export const listSavedBusinesses = async () => businesses.filter(b => ids.businessIds.includes(b.id));')
         .replace('export const listMyThreads = unavailable;', `
           const profilePatch={};
@@ -50,6 +50,7 @@ const fixtures = {
         .replace('export const updateMe = unavailable;', 'export const updateMe=async patch=>Object.assign(profilePatch,patch);');
     }
     if (path.endsWith('/src/pages/home/HomePage.jsx')) return code.replace("window.location.pathname === '/'", 'true');
+    if (path.endsWith('/src/services/mock/accountDeletion.js')) return code.replace('return false;', 'return true;');
     if (path.endsWith('/src/App.jsx')) return code.replaceAll('BrowserRouter', 'HashRouter');
     if (path.endsWith('/src/pages/home/HomeHero.jsx')) return code.replace('/home-market.svg#market', '#market');
     if (path.endsWith('/src/services/mock/fixtures.js')) return code + `
@@ -82,7 +83,7 @@ const fixtures = {
 
 const { output } = await build({
   root: process.cwd(), mode: 'mock', envDir: false, publicDir: false, logLevel: 'error',
-  define: { 'import.meta.env.VITE_DATA_SOURCE': '"mock"', 'import.meta.env.VITE_SENTRY_DSN': '""' },
+  define: { 'import.meta.env.VITE_FEATURES_ACCOUNT_DELETION': '"true"', 'import.meta.env.VITE_DATA_SOURCE': '"mock"', 'import.meta.env.VITE_SENTRY_DSN': '""' },
   plugins: [fixtures],
   build: {
     write: false, cssCodeSplit: false, assetsInlineLimit: 1000000,
@@ -150,6 +151,7 @@ try {
     ['Products','/saved','.product-link'],['Businesses','/saved?tab=businesses','.business-link'],
     ['Recent','/recent','main li'],['Connected','/connected','main li'],
     ['Inbox','/enquiries','a[href*="enquiries/review"]'],['Thread','/enquiries/review','textarea'],
+    ['Settings','/profile/settings','[data-buyer=account] main section button'],['Reset','/reset-password','input[type=password]'],
     ['Updates','/notifications','main button'],['Preferences','/notifications/settings','[role=switch]']
   ];
   await page.setViewport({width:390,height:844,hasTouch:true,isMobile:true});
@@ -229,6 +231,38 @@ try {
   await page.tap('.welcome-skip');
   assert.equal(await page.evaluate(()=>localStorage.getItem('tibu.welcome.v1')), 'done');
   report('PASS Skip');
+
+  await go('/login');
+  await page.waitForSelector('input[type=email]');
+  await page.type('input[type=email]','unfinished');
+  await page.click('button[type=submit]');
+  await page.waitForSelector('[aria-invalid=true]');
+  assert.equal(await page.$eval('input[type=email]',e=>e.value),'unfinished');
+  await check('Validation',390);
+  await go('/reset-password');
+  await page.waitForFunction(()=>document.body.innerText.includes('Link not valid'));
+  await check('Expired',390);
+  report('PASS invalid login retains input and expired recovery can restart');
+  await go('/profile/settings',true);
+  await page.waitForSelector('[data-buyer=account] main section button');
+  await page.click('[data-buyer=account] main section button');
+  await page.waitForSelector('input[name=confirmation]');
+  assert(await page.$eval('button[type=submit]',e=>e.disabled));
+  await check('Account',390);
+  await page.click('[data-buyer=account] form button[type=button]');
+  assert.equal(await page.$('input[name=confirmation]'),null);
+  report('PASS account warning and cancel without deletion');
+  for(const [mode,ready] of [['loading','[aria-label="Loading saved products"]'],['empty','.marketplace-empty'],['error','.state-layout [role=alert]']]){
+    await go('/saved?case='+mode,true);
+    await page.waitForSelector(ready,{timeout:12000});
+    await check('Saved-'+mode,390);
+    if(mode==='error'){
+      await page.evaluate(()=>{window.recoverSaved=true;});
+      await page.click('.state-layout button');
+      await page.waitForSelector('.product-link');
+    }
+    report('PASS Saved '+mode);
+  }
   await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
   for(const width of widths){
     await page.setViewport({width,height:width>=768?940:844,isMobile:width<768,hasTouch:true});
@@ -250,6 +284,7 @@ try {
     }
     report('Checked '+width);
   }
+  await writeFile(join(directory,'Review.html'), `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TIBU · Buyer review</title><style>body{max-width:48rem;margin:auto;padding:1.25rem;background:#fffaf6;color:#5a2348;font:1rem/1.5 system-ui}h1{font:700 2rem Georgia}nav{display:flex;flex-wrap:wrap;gap:.75rem}a{background:white;color:inherit;border:1px solid #ead6de;border-radius:1.25rem;padding:.85rem 1.2rem;text-decoration:none}a:focus-visible,a:hover{background:#5a2348;color:white}video{max-width:100%;max-height:65vh;border-radius:1rem}</style><h1>TIBU · F4</h1><p>Local review only. Use fictional information. No real credentials, account deletion, email or server writes. Reload to reset local buyer changes.</p><nav><a href="Tibu-Welcome.html">First visit</a><a href="Tibu-Buyer.html">Buyer Home</a>${journeys.map(([name,route],i)=>'<a href="Tibu-'+(i<3?'Welcome':'Buyer')+'.html#'+route+'">'+name+'</a>').join('')}</nav><h2>Saved states</h2><nav>${['loading','empty','error'].map(s=>'<a href="Tibu-Buyer.html#/saved?case='+s+'">'+s+'</a>').join('')}</nav><h2>Walkthrough</h2><video controls playsinline src="Tibu-F4.webm"></video></html>`);
   report(JSON.stringify(errors.slice(0,20)));
   assert.equal(errors.length,0);
 } finally {await browser.close();}
