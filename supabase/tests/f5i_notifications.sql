@@ -24,14 +24,24 @@ begin
  begin
    perform public.submit_business_for_review(version_text);
    raise exception 'incomplete submission accepted';
- exception when invalid_text_representation then
-   -- Existing unchecked RPC uses text[] || untyped literal for missing fields (22P02).
-   if sqlerrm not like 'malformed array literal:%' then raise; end if;
- when others then if sqlerrm not like 'incomplete_application:%' then raise; end if;
+ exception when raise_exception then
+   if sqlerrm <> 'incomplete_application:category,description,logo,instagram_handle,contacts,at_least_one_product' then raise; end if;
  end;
+ assert (select status='draft' and name='Fixture studio' from public.businesses where id=shop);
+ assert not exists(select from public.content_consents where target_id=shop);
  assert not exists(select from public.notifications where link=url);
  update public.businesses set category_id=(select min(id) from public.categories),description='Sample',
    instagram_handle='sample',logo_url='/sample.webp' where id=shop;
+ update public.businesses set status='rejected', rejection_reason='Please add contact information.' where id=shop;
+ begin
+   perform public.submit_business_for_review(version_text);
+   raise exception 'incomplete resubmission accepted';
+ exception when raise_exception then
+   if sqlerrm <> 'incomplete_application:contacts,at_least_one_product' then raise; end if;
+ end;
+ assert (select status='rejected' and rejection_reason='Please add contact information.' from public.businesses where id=shop);
+ assert not exists(select from public.notifications where link=url);
+ update public.businesses set status='draft', rejection_reason=null where id=shop;
  insert into public.business_contacts values(shop,'9000000000','9000000000',now());
  insert into public.products(business_id,name,price_paise) values(shop,'Sample',10000);
  perform public.submit_business_for_review(version_text);

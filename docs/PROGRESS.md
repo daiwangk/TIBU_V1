@@ -21,6 +21,11 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-27 — F5I follow-up · development verification and validation candidate
+
+- Base #124 at 959854fa. Two overlapping dev sessions on a disposable seller, repeated for draft and rejected. Each winner confirmed actual lock contention via pg_blocking_pids, one event and two recipient rows. Each second request returned invalid_status:pending and zero new rows. Removed fixture alerts before commit. Confirmed zero fixture jobs, accounts, shops and alerts after cleanup.
+- Replace ambiguous text array concatenation with array_append. Preserve consent, row lock, grants, status and all seven eligibility tests. Rollback rehearsal included incomplete draft and rejected shop, admin isolation, rejection and approval, digest retry and opt-out. UI step links give actionable instructions. See draft for final test status and migration gate.
+- The 27 December natural digest preceded installation. Its copied marker is not proof of a post-install run. Read-only follow-up scheduled after 10:30 IST on 28 December. F5J templates and F6 audit are private planning artifacts only. No production, email, push, DNS or paid changes.
 ### 2026-12-27 — F5I · review gates and handoff
 
 - Dev rollback tests also covered unique-event rejection, failed batch rollback, delayed delivery, hidden shops, role revocation and private queue isolation. The three internal tables intentionally have RLS with no client policies or grants. Only owner functions process them. Dev cron remains active. No production operations.

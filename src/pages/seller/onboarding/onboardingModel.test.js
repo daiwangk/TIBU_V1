@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { businessToInput, clampStep, firstIncompleteStep, groupLeafCategories, isStepComplete, missingFromError } from './onboardingModel.js';
+import { checklistAction, businessToInput, clampStep, firstIncompleteStep, groupLeafCategories, isStepComplete, missingFromError } from './onboardingModel.js';
 
 const base = {
   name: 'Sweet Crumbs',
@@ -136,4 +136,12 @@ describe('missingFromError', () => {
   it('returns null for any other error', () => {
     for (const err of [null, undefined, new Error('x'), { cause: {} }, { cause: { missing: [] } }]) expect(missingFromError(err)).toBeNull();
   });
+});
+
+it('routes every server omission and the photo check to an actionable step', () => {
+  const missing = ['category', 'description', 'logo', 'location', 'instagram_handle', 'contacts', 'at_least_one_product', 'product_image'];
+  const items = missingFromError({ cause: { missing } });
+  expect(items.map(i => i.step)).toEqual([1, 1, 4, 2, 3, 3, 5, 5]);
+  expect(new Set(items.map(i => checklistAction(i.key))).size).toBe(8);
+  expect(checklistAction('constructor')).toContain('Review your shop details');
 });
