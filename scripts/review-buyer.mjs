@@ -30,11 +30,12 @@ const fixtures = {
           const remaining = ids[key].filter(item => item !== id);
           ids[key] = saved ? [id, ...remaining] : remaining;
         }
-      `).replace('export const getMe = unavailable;', "export const getMe = async () => ({id:'local-buyer', fullName:'Offline reviewer',email:'review@example.invalid', role:'customer'});")
+      `).replace('export const getMe = unavailable;', "export const getMe = async () => ({id:'local-buyer', fullName:'Offline reviewer',email:'review@example.invalid', role:'customer',...profilePatch});")
         .replace('export const getUnreadCounts = unavailable;', 'export const getUnreadCounts = async () => ({notifications:0, enquiries:0});')
         .replace('export const listSavedProducts = unavailable;', 'export const listSavedProducts = async () => products.filter(p => ids.productIds.includes(p.id));')
         .replace('export const listSavedBusinesses = unavailable;', 'export const listSavedBusinesses = async () => businesses.filter(b => ids.businessIds.includes(b.id));')
         .replace('export const listMyThreads = unavailable;', `
+          const profilePatch={};
           const now=new Date().toISOString();
           const thread={id:'review',businessName:businesses[0].name,businessSlug:businesses[0].slug,
             businessLogoUrl:businesses[0].logoUrl, unreadCount:0, lastMessageAt:now, lastMessagePreview:'Yes, we can do that.'};
@@ -46,7 +47,7 @@ const fixtures = {
         .replace('export const listRecent = emptyActivity;', "export const listRecent=async()=>products.slice(0,4).map(product=>({kind:'product',product,viewedAt:now}));")
         .replace('export const listConnected = emptyActivity;', "export const listConnected=async()=>businesses.slice(0,3).map(business=>({business,channel:'call',contactedAt:now}));")
         .replace('export const listNotifications = unavailable;', "export const listNotifications=async()=>[{id:'one',type:'enquiry_reply',title:thread.businessName,body:thread.lastMessagePreview,createdAt:now,readAt:now,link:'/enquiries/review'}];")
-        .replace('export const updateMe = unavailable;', 'export const updateMe=async patch=>Object.assign(await getMe(),patch);');
+        .replace('export const updateMe = unavailable;', 'export const updateMe=async patch=>Object.assign(profilePatch,patch);');
     }
     if (path.endsWith('/src/pages/home/HomePage.jsx')) return code.replace("window.location.pathname === '/'", 'true');
     if (path.endsWith('/src/App.jsx')) return code.replaceAll('BrowserRouter', 'HashRouter');
@@ -136,6 +137,7 @@ try {
     await page.evaluate(()=>document.fonts.ready);
     await wait(320);
     const overflow=await page.evaluate(()=>[...document.querySelectorAll('html,dialog[open]')].some(x=>x.scrollWidth>x.clientWidth+1));
+    if(overflow)report('Overflow details '+JSON.stringify(await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(x=>x.getBoundingClientRect().right>innerWidth+1).slice(0,7).map(x=>[x.tagName,x.className,x.getBoundingClientRect().right]))));
     if(overflow)errors.push('overflow '+name+' '+width);
     if(!capture)return;
     const data=await page.screenshot({type:'jpeg',quality:84,path:join(directory,name+'-'+width+'.jpg'),encoding:'base64'});
@@ -180,6 +182,11 @@ try {
       assert.equal(await page.$('.welcome-dialog[open]'),null);
       await check(name,390);
       report('PASS '+name);
+      if(name==='Preferences'){
+        await page.tap(ready);
+        await page.waitForFunction(()=>document.body.innerText.includes('Preferences saved'));
+        assert.equal(await page.$eval(ready,e=>e.getAttribute('aria-checked')),'false');
+      }
       if(name==='Inbox'){await page.tap(ready);await page.waitForSelector('textarea');await wait(380);}
       if(name==='Thread'){await page.type('textarea','Thank you!');await wait(300);}
     }catch(e){report('FAILED '+name+' '+e.message+' '+(await page.evaluate(()=>document.body.innerText)).slice(0,160));errors.push(name);}
@@ -217,13 +224,18 @@ try {
 
   report('Recording frames '+frames.length);
   }
+  await go('');
+  await page.waitForSelector('.welcome-dialog[open] .welcome-next');
+  await page.tap('.welcome-skip');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('tibu.welcome.v1')), 'done');
+  report('PASS Skip');
   await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
   for(const width of widths){
     await page.setViewport({width,height:width>=768?940:844,isMobile:width<768,hasTouch:true});
     await page.evaluate(()=>localStorage.removeItem('tibu.welcome.v1'));
     await go('');
     await page.waitForSelector('.welcome-dialog[open] .welcome-next');
-    assert.equal(await page.$eval('.welcome-mark img',e=>getComputedStyle(e).animationName),'none');
+    assert.equal(await page.$eval('.welcome-symbol',e=>getComputedStyle(e).animationName),'none');
     if(width===1440)await check('Logo',width);
     await page.keyboard.press('ArrowRight');
     await check('Desserts',width,width===1440);

@@ -44,7 +44,7 @@ export default function Introduction() {
       }}
       onTouchStart={e => {
         const t = e.touches[0];
-        start.current = e.touches.length === 1 && t.clientX > 30 && t.clientX < innerWidth - 30 ? t : null;
+        start.current = e.touches.length === 1 && t.clientX > 30 && t.clientX < window.innerWidth - 30 ? t : null;
       }}
       onTouchCancel={() => { start.current = null; }}
       onTouchEnd={e => {
@@ -62,7 +62,10 @@ export default function Introduction() {
             <img width="192" height="192" src={page[2]} alt="" />
             <p>{page[1]}</p>
           </section> : <div className="welcome-mark">
-            <img width="116" height="116" alt="" src={mark} />
+            <span className="welcome-symbol" aria-hidden="true">
+              <img alt="" src={mark} />
+              <svg viewBox="0 0 654 654"><circle r="29" fill="currentColor" /></svg>
+            </span>
             <strong>TIBU</strong>
             <p>Find Homegrown Businesses<br />Around You</p>
           </div>}

@@ -71,7 +71,7 @@ export default function ForgotPasswordPage() {
             {...register('email')}
           />
           <Button type="submit" size="lg" className="w-full" loading={sendReset.isPending}>
-            Send reset link
+            {sendReset.isPending ? 'Sending link…' : 'Send reset link'}
           </Button>
         </form>
       )}

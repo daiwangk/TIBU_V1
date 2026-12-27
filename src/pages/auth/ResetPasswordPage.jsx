@@ -93,7 +93,7 @@ export default function ResetPasswordPage() {
           {...register('confirmPassword')}
         />
         <Button type="submit" size="lg" className="w-full" loading={update.isPending}>
-          Save password
+          {update.isPending ? 'Saving…' : 'Save password'}
         </Button>
       </form>
     </AuthLayout>

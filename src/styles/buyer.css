@@ -65,3 +65,26 @@
   [data-buyer] :is(li a,button[data-unread]):active { transform: scale(.99); }
 }
 @keyframes buyer-check { from { stroke-dashoffset: 30; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-buyer=preferences] [role=status] svg path { stroke-dasharray: 30; animation: buyer-check var(--motion-standard) var(--ease-ui); }
+  [data-buyer] .ui-switch > span::before { transition-timing-function: cubic-bezier(.24,.86,.35,1.12); }
+  [data-buyer] .ui-action[type=submit][aria-busy=true] svg { animation-duration: .85s; }
+}
+
+[data-buyer] .page-header {
+  height: auto;
+  min-height: 3.5rem;
+  flex-wrap: wrap;
+  padding-block: .375rem;
+}
+[data-buyer] .page-header .page-heading {
+  flex: 1 1 7em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+[data-buyer] .page-header-actions { max-width: 100%; margin-inline-start: auto; flex-wrap: wrap; }
+[data-buyer] .page-header-actions .ui-action { max-width: 100%; white-space: normal; }
+[data-buyer=updates] main button > div > div { flex-wrap: wrap; }
+[data-buyer=updates] main button > div:first-child { flex-shrink: 1; }
+[data-buyer=identity] section.flex p { white-space: normal; overflow-wrap: anywhere; }
