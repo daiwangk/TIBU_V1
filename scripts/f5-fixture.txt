@@ -1,0 +1,105 @@
+// Appended only to the isolated review's mock adapter by review-seller.mjs.
+import yarn from '../../assets/onboarding/handmade.webp';
+import cakes from '../../assets/onboarding/desserts.webp';
+import linen from '../../assets/onboarding/fashion.webp';
+const scenario = new URLSearchParams(location.search).get('case');
+let role = scenario === 'admin' ? 'admin' : scenario === 'register' ? 'customer' : 'seller';
+const now = new Date().toISOString();
+const picture = (url, id) => ({ url, id, sortOrder: 0 });
+const stock = ['Crochet gift set','Handmade basket'].map((name,i)=>({
+  id:'item'+i, name, price: i ? 690 : 950, categorySlug:'crochet', description:'Made to order in small batches.',
+  images:[picture(yarn,'photo'+i)], imageUrl:yarn, details:[], isActive:!i, availableToday:false,
+  createdAt:now, deliveryOverride:null, businessId:'studio', sortOrder:i
+}));
+let shop = {id:'studio',name:'Rosewood Studio',slug:'rosewood-studio',logoUrl:yarn,bannerUrl:null,
+  description:'Small batches of handmade crochet gifts and baskets.', categorySlug:'crochet', categoryName:'Crochet',
+  locality:'Bandra West', city:'Mumbai', lat:19.06,lng:72.84,addressText:'',deliveryAvailable:true,pickupAvailable:true,
+  deliveryTime:'2 days',establishedYear:2025,instagramHandle:'sample_studio',availableToday:false,
+  contacts:{phone:'9000000000',whatsapp:'9000000000'},status:['draft','pending','rejected','unpublished','save','submit'].includes(scenario)?(['save','submit'].includes(scenario)?'draft':scenario):'approved',
+  rejectionReason:scenario==='rejected'?'Please include a clear product photo.':null,submittedAt:now,
+  products:scenario==='empty'?[]:stock, images:[],videos:[],rating:0,reviewCount:0};
+const applications=['pending','approved','rejected','unpublished'].map((status,i)=>{
+  const business={...shop,id:'shop'+i,name:['Rosewood Studio','Cocoa Table','Lila Textiles','Knot Studio'][i],logoUrl:[yarn,cakes,linen,yarn][i],status,
+    rejectionReason:i>1?'Please confirm the current address.':null};
+  return {business,row:{businessId:business.id,name:business.name,slug:business.slug,status,categoryName:business.categoryName,
+    ownerName:'Sample seller',ownerEmail:'seller@example.invalid',locality:shop.locality,submittedAt:now,productCount:stock.length},
+    history:[]};
+});
+if(scenario==='register')shop={...shop,name:'',description:'',status:'draft',categorySlug:'',contacts:null,instagramHandle:'',lat:null,lng:null,locality:'',products:[],logoUrl:null};
+const copy=value=>structuredClone(value);
+let serial=0;
+const failures=new Set();
+async function attempt(kind){
+  await delay();
+  if(scenario===kind && !failures.has(kind)){
+    failures.add(kind);
+    throw new AppError('config','Sample interruption. Try again.');
+  }
+}
+export const getMe=async()=>({id:'review',fullName:'Sample account',email:'review@example.invalid',role});
+export const becomeSeller=async()=>{role='seller';return getMe()};
+export const getUnreadCounts=async()=>({notifications:0,enquiries:0});
+export const getSavedIds=async()=>({productIds:[],businessIds:[]});
+export const getMyBusiness=async()=>{
+  if(scenario==='loading')return new Promise(()=>{});
+  await attempt('error');
+  return copy(shop);
+};
+export const saveMyBusiness=async patch=>{await attempt('save');shop={...shop,...patch};return copy(shop)};
+export const saveMyContacts=async contacts=>{shop.contacts=contacts};
+export const getMyStats=async()=>null;
+export const listMyProducts=async()=>copy(shop.products);
+export const saveProduct=async patch=>{
+  await attempt('product');
+  let row=shop.products.find(p=>p.id===patch.id);
+  if(!row){row={id:'new'+(++serial),images:[],createdAt:now,sortOrder:0};shop.products.push(row)}
+  const id=row.id;
+  Object.assign(row,patch,{id});
+  return copy(row);
+};
+export const deleteProduct=async id=>{shop.products=shop.products.filter(p=>p.id!==id)};
+export const setAvailableToday=async({kind,id,value})=>{
+  await attempt('toggle');
+  const item=kind==='business'?shop:shop.products.find(p=>p.id===id);
+  item.availableToday=value;
+};
+export const uploadProductImage=async(id,file)=>{
+  await attempt('upload');
+  const row=shop.products.find(p=>p.id===id);
+  const img=picture(URL.createObjectURL(file),'img'+(++serial));
+  row.images.push(img);row.imageUrl=row.images[0].url;return img;
+};
+export const removeProductImage=async id=>{for(const p of shop.products){p.images=p.images.filter(i=>i.id!==id);p.imageUrl=p.images[0]?.url??null}};
+export const uploadBusinessImage=async({kind,file})=>{
+  await delay();
+  const img=picture(URL.createObjectURL(file),'image'+(++serial));
+  if(kind==='gallery')shop.images.push(img);else shop[kind+'Url']=img.url;
+  return img;
+};
+export const removeBusinessImage=async id=>{shop.images=shop.images.filter(i=>i.id!==id)};
+export const addVideo=async input=>{const row={...input,id:'video'+(++serial)};shop.videos.push(row);return row};
+export const removeVideo=async id=>{shop.videos=shop.videos.filter(v=>v.id!==id)};
+export const getSubmitChecklist=async()=>{
+  const missing=shop.products.some(p=>p.isActive&&p.images.length)?[]:[{key:'product_image',label:'A product with a photo',step:5}];
+  return {ok:!missing.length,missing};
+};
+export const submitForReview=async()=>{await attempt('submit');shop.status='pending';return copy(shop)};
+export const listApplications=async()=>copy(applications.map(a=>a.row));
+export const getApplication=async id=>copy(applications.find(a=>a.business.id===id));
+export const decideApplication=async({businessId,action,reason})=>{
+  const a=applications.find(x=>x.business.id===businessId);
+  const old=a.business.status;
+  const status=action==='reject'?'rejected':action==='unpublish'?'unpublished':'approved';
+  if(!({pending:['approve','reject'],approved:['unpublish'],rejected:['republish'],unpublished:['republish']})[old].includes(action))throw new AppError('conflict');
+  if(['reject','unpublish'].includes(action)&&!(reason?.trim().length>=10))throw new AppError('validation');
+  a.row.status=a.business.status=status;a.business.rejectionReason=reason;
+  a.history.unshift({action:old==='rejected'?'approve':action,adminName:'Sample reviewer',createdAt:now,reason});
+};
+const thread={id:'review',status:'open',businessId:shop.id,businessName:shop.name,businessSlug:shop.slug,businessLogoUrl:yarn,customerName:'Sample customer',productId:stock[0].id,productName:stock[0].name,unreadCount:0,lastMessageAt:now,lastMessagePreview:'Is this available in pink?'};
+const messages=[{id:'a',fromMe:false,body:thread.lastMessagePreview,createdAt:now}];
+export const listMyThreads=async()=>[copy(thread)];
+export const getThread=async()=>copy({thread,messages});
+export const sendMessage=async({body})=>{await attempt('reply');const createdAt=new Date().toISOString();const msg={id:String(++serial),fromMe:true,body,createdAt};messages.push(msg);Object.assign(thread,{lastMessagePreview:body,lastMessageAt:createdAt,lastMessageFromMe:true});return msg};
+export const markThreadRead=async()=>{};
+export const listNotifications=async()=>[{id:'notice',type:'enquiry_new',title:'New enquiry',body:thread.lastMessagePreview,createdAt:now,readAt:now,link:'/seller/enquiries/review'}];
+export const markNotificationsRead=async()=>{};

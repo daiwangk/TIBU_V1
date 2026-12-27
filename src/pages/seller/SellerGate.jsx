@@ -1,3 +1,4 @@
+import './seller.css';
 import { useQueryClient } from '@tanstack/react-query';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { RequireRole } from '../../app/guards';

@@ -35,7 +35,7 @@ export default function ReviewStep({ business, onBack, onGoTo, onSubmitted }) {
     return (
       <div className="flex flex-col gap-5">
         <FormAlert tone="success">Your changes are saved. Customers see them once your shop is live.</FormAlert>
-        <div className="flex gap-3">
+        <div className="seller-actions">
           {onBack && <Button type="button" variant="secondary" size="lg" className="flex-1" onClick={onBack}>Back</Button>}
           <Button type="button" size="lg" className="flex-[2]" onClick={onSubmitted}>Done</Button>
         </div>
@@ -76,6 +76,17 @@ export default function ReviewStep({ business, onBack, onGoTo, onSubmitted }) {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+      <section className="rounded-card border border-border bg-surface p-4" aria-label="Application summary">
+        <h3 className="seller-title text-2xl font-bold text-primary">{business.name}</h3>
+        <p className="mt-1 text-sm text-body">{business.locality} · {business.products.length} product{business.products.length === 1 ? '' : 's'}</p>
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {['Basics', 'Location', 'Contact', 'Branding', 'Products', 'Videos'].map((label, i) => (
+            <Button key={label} type="button" variant="secondary" disabled={submit.isPending} onClick={() => onGoTo(i + 1)}>
+              Edit {label.toLowerCase()}
+            </Button>
+          ))}
+        </div>
+      </section>
       {business.status === 'rejected' && <RejectionReason reason={business.rejectionReason} />}
       {failure && <FormAlert>{userMessage(failure)}</FormAlert>}
 

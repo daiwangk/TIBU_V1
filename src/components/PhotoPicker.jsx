@@ -1,3 +1,4 @@
+import { toast } from 'sonner';
 import { useRef } from 'react';
 import Button from './ui/Button';
 
@@ -20,7 +21,10 @@ export default function PhotoPicker({ label, onPick, multiple = false, disabled 
     const files = Array.from(e.target.files ?? []);
     // Clear it so choosing the same photo again still fires a change.
     e.target.value = '';
-    if (!disabled && files.length > 0) onPick(files);
+    if (disabled) return;
+    const valid = files.filter(file => file.type.startsWith('image/') && file.size > 0 && file.size <= 10 * 1024 * 1024);
+    if (valid.length !== files.length) toast.error('Some files were skipped. Choose non-empty images up to 10 MB each.');
+    if (valid.length) onPick(valid);
   }
 
   return (

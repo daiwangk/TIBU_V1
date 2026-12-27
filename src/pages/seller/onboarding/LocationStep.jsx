@@ -1,8 +1,9 @@
+import useSellerGuard from '../useSellerGuard';
 import { useId, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Switch from '../../../components/ui/Switch';
-import { shouldToast, userMessage } from '../../../lib/errors';
+import { userMessage } from '../../../lib/errors';
 import { useSaveMyBusiness } from '../../../queries/seller';
 import FormAlert from '../../auth/FormAlert';
 import TextField from '../../auth/TextField';
@@ -28,7 +29,8 @@ export default function LocationStep({ business, onBack, onSaved, submitLabel = 
     handleSubmit,
     setValue,
     control,
-    formState: { errors, isSubmitting },
+    reset,
+    formState: { errors, isSubmitting, isDirty },
   } = useForm({
     resolver: zodResolver(locationSchema),
     defaultValues: {
@@ -51,6 +53,8 @@ export default function LocationStep({ business, onBack, onSaved, submitLabel = 
     for (const key of ['locality', 'lat', 'lng']) setValue(key, next[key], { shouldDirty: true, shouldValidate: true });
   }
 
+  useSellerGuard(isDirty || isSubmitting);
+
   async function onValid(values) {
     setFailure(null);
     try {
@@ -65,16 +69,17 @@ export default function LocationStep({ business, onBack, onSaved, submitLabel = 
         pickupAvailable: values.pickupAvailable,
         deliveryTime: values.deliveryAvailable && values.deliveryTime !== '' ? values.deliveryTime : null,
       });
+      reset(values);
       onSaved();
     } catch (err) {
-      // Network / unknown errors already raise the global toast; show the rest here.
-      if (!shouldToast(err)) setFailure(err);
+      setFailure(err);
     }
   }
 
   return (
     <form onSubmit={handleSubmit(onValid)} noValidate className="flex flex-col gap-5">
-      {failure && <FormAlert>{userMessage(failure)}</FormAlert>}
+      {failure && <FormAlert>{userMessage(failure)} Your entries are still here. Try saving again.</FormAlert>}
+      {isDirty && <p className="text-sm font-semibold text-primary" role="status">Unsaved changes</p>}
 
       <div className="flex flex-col gap-2">
         <LocationField value={{ locality, lat, lng }} onChange={setPlace} error={errors.locality?.message ?? errors.lat?.message ?? errors.lng?.message} />

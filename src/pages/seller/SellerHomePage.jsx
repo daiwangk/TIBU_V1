@@ -1,4 +1,4 @@
-import { ChevronRight, Clapperboard, ExternalLink, MessageCircle, Package, Pencil, Star } from 'lucide-react';
+import { Bell, ChevronRight, Clapperboard, ExternalLink, MessageCircle, Package, Pencil, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import Button from '../../components/ui/Button';
@@ -24,7 +24,10 @@ function AvailableTodayCard({ business }) {
   function handleChange(value) {
     setAvailable.mutate(
       { kind: 'business', id: business.id, value },
-      { onError: (err) => !shouldToast(err) && toast.error(userMessage(err)) },
+      {
+        onSuccess: () => toast.success(value ? 'Your shop is available today' : 'Removed from Available today'),
+        onError: (err) => !shouldToast(err) && toast.error(userMessage(err)),
+      },
     );
   }
 
@@ -38,7 +41,10 @@ function AvailableTodayCard({ business }) {
         disabled={setAvailable.isPending}
         onChange={handleChange}
       />
-      <p className="pb-3 font-body text-xs text-muted">Shows you in “Available today” on Home. Resets at midnight.</p>
+      <p role="status" className="pb-3 font-body text-sm text-body">
+        {setAvailable.isPending ? 'Updating availability…' : setAvailable.isError
+          ? 'Could not save. Check the switch and try again.' : 'Shows your shop in Available today on Home. Resets at midnight.'}
+      </p>
     </section>
   );
 }
@@ -57,12 +63,15 @@ function QuickLinks({ business }) {
     { to: '/seller/videos', label: 'Videos', Icon: Clapperboard },
     { to: '/seller/business', label: 'Edit business', Icon: Pencil },
     { to: '/seller/enquiries', label: 'Messages', Icon: MessageCircle, count: unreadCount },
+    { to: '/notifications', label: 'Notifications', Icon: Bell },
+    { to: '/notifications/settings', label: 'Notification settings', Icon: Bell },
     { to: '/seller/reviews', label: 'Reviews', Icon: Star },
   ];
   if (business.status === 'approved') links.push({ to: `/b/${business.slug}`, label: 'View public page', Icon: ExternalLink });
 
   return (
     <nav aria-label="Seller sections" className="flex flex-col gap-3">
+      <h2 className="seller-title text-2xl font-bold text-primary">Manage your shop</h2>
       {nextAction && <Button to={nextAction.to}>{nextAction.label}</Button>}
       <ul className="overflow-hidden rounded-card border border-border bg-surface">
         {links.map(({ to, label, Icon, count }) => (
@@ -93,7 +102,14 @@ export default function SellerHomePage() {
     <SellerPage title="Seller home" backTo="/profile">
       {(business) => (
         <>
-          <h2 className="font-heading text-2xl font-bold text-ink">{business.name}</h2>
+          <div className="flex items-center gap-4">
+            {business.logoUrl && <img className="size-16 shrink-0 rounded-card bg-blush object-contain" src={business.logoUrl} alt="" />}
+            <div className="min-w-0">
+              <p className="seller-kicker">Seller studio</p>
+              <h2 className="seller-title text-3xl font-bold text-primary">{business.name}</h2>
+              <p className="mt-1 text-sm text-body">{[business.categoryName, business.locality].filter(Boolean).join(' · ')}</p>
+            </div>
+          </div>
           <SellerStatusBanner business={business} />
           {/* Home only lists approved shops, so the switch means nothing for any other status. */}
           {business.status === 'approved' && <AvailableTodayCard business={business} />}
@@ -102,8 +118,10 @@ export default function SellerHomePage() {
               <PreparationCard businessId={business.id} />
             </Suspense>
           )}
-          <QuickLinks business={business} />
-          <SellerStats />
+          <div className="grid items-start gap-6 lg:grid-cols-2">
+            <QuickLinks business={business} />
+            <SellerStats />
+          </div>
         </>
       )}
     </SellerPage>

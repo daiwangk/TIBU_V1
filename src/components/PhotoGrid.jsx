@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import ConfirmDialog from './ConfirmDialog';
 import { X } from 'lucide-react';
 import { toast } from 'sonner';
 import { fileToObjectUrl } from '../lib/image';
@@ -25,6 +26,7 @@ import IconButton from './ui/IconButton';
 export default function PhotoGrid({ images, max, upload, remove, noun = 'photo', disabled = false, onBusyChange }) {
   const [pending, setPending] = useState([]);
   const [statuses, setStatuses] = useState({}); // pending key -> 'waiting' | 'uploading' | 'error'
+  const [confirmId, setConfirmId] = useState(null);
   const [removingId, setRemovingId] = useState(null);
   const nextKey = useRef(0);
   const pendingRef = useRef([]);
@@ -48,7 +50,8 @@ export default function PhotoGrid({ images, max, upload, remove, noun = 'photo',
   function handlePick(files) {
     const taken = files.slice(0, Math.max(room, 0));
     if (taken.length < files.length) toast.error(`You can add up to ${max} ${noun}s`);
-    setPending((list) => [...list, ...taken.map((file) => ({ key: nextKey.current++, file, preview: fileToObjectUrl(file) }))]);
+    const additions = taken.map(file => ({ key: nextKey.current++, file, preview: fileToObjectUrl(file) }));
+    setPending(list => [...list, ...additions]);
   }
 
   async function handleRemove(id) {
@@ -56,11 +59,13 @@ export default function PhotoGrid({ images, max, upload, remove, noun = 'photo',
     setRemovingId(id);
     try {
       await remove(id);
+      toast.success('Photo removed');
     } catch (err) {
       // Network / forbidden / unknown errors already raise the global toast.
       if (!shouldToast(err)) toast.error(userMessage(err));
     } finally {
       setRemovingId(null);
+      setConfirmId(null);
     }
   }
 
@@ -80,11 +85,11 @@ export default function PhotoGrid({ images, max, upload, remove, noun = 'photo',
         <ul className="grid grid-cols-3 gap-2">
           {images.map((image, i) => (
             <li key={image.id} className="relative aspect-square overflow-hidden rounded-card bg-lavender">
-              <img src={image.url} alt={`${noun[0].toUpperCase()}${noun.slice(1)} ${i + 1}`} className="h-full w-full object-cover" />
+              <img src={image.url} alt={`${noun[0].toUpperCase()}${noun.slice(1)} ${i + 1}`} className="h-full w-full object-contain" />
               <IconButton
                 label={`Remove ${noun} ${i + 1}`}
                 disabled={disabled || busy}
-                onClick={() => handleRemove(image.id)}
+                onClick={() => setConfirmId(image.id)}
                 className="absolute right-0.5 top-0.5 bg-surface/90"
               >
                 <X size={18} aria-hidden="true" />
@@ -93,6 +98,9 @@ export default function PhotoGrid({ images, max, upload, remove, noun = 'photo',
           ))}
         </ul>
       )}
+      <ConfirmDialog open={confirmId !== null} title="Remove this photo?"
+        text="This photo will be removed from the listing." confirmLabel="Remove"
+        loading={removingId !== null} onCancel={() => setConfirmId(null)} onConfirm={() => handleRemove(confirmId)} />
       {pending.length > 0 && (
         <ul className="flex flex-col gap-2">
           {pending.map((p) => (
@@ -111,10 +119,11 @@ export default function PhotoGrid({ images, max, upload, remove, noun = 'photo',
           ))}
         </ul>
       )}
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <PhotoPicker label={`Add ${noun}s`} multiple disabled={disabled || removingId !== null || room <= 0} onPick={handlePick} />
         <p role="status" className="font-body text-sm text-muted">
           {images.length} of {max} uploaded
+          {pending.length > 0 && <> · {pending.filter(p => statuses[p.key] !== 'error').length} in progress · {pending.filter(p => statuses[p.key] === 'error').length} failed</>}
         </p>
       </div>
     </div>

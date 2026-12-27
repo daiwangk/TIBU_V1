@@ -4,7 +4,7 @@ import EmptyState from '../../components/ui/EmptyState';
 import StateArt from '../../components/decor/StateArt';
 import { byCreated } from './product/productModel';
 import SellerPage from './SellerPage';
-import SellerProductRow from './SellerProductRow';
+import Inventory from './Inventory';
 
 /** /seller/products — every product (inactive ones too) with its Available today and Active switches. */
 export default function SellerProductsPage() {
@@ -28,11 +28,7 @@ export default function SellerProductsPage() {
               <Plus size={18} aria-hidden="true" />
               Add product
             </Button>
-            <ul className="flex flex-col gap-3">
-              {products.map((p) => (
-                <SellerProductRow key={p.id} product={p} business={business} />
-              ))}
-            </ul>
+            <Inventory products={products} business={business} />
           </>
         );
       }}

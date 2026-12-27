@@ -14,13 +14,13 @@ export default function ProductRow({ product, onEdit }) {
     <li className="flex items-center gap-3 rounded-card border border-border bg-surface p-3">
       <div className="h-16 w-16 flex-shrink-0 overflow-hidden rounded-card">
         {cover ? (
-          <img src={cover} alt={product.name} className="h-full w-full object-cover" />
+          <img src={cover} alt={product.name} className="h-full w-full object-contain" />
         ) : (
           <ImagePlaceholder aspect="1/1" className="h-full" />
         )}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <p className="truncate font-body text-sm font-semibold text-ink">{product.name}</p>
+        <p className="break-words font-body text-sm font-semibold text-ink">{product.name}</p>
         <p className="font-body text-sm text-body">{formatPrice(product.price)}</p>
         <div className="flex flex-wrap gap-1">
           {!cover && <Badge tone="warning">Needs a photo</Badge>}

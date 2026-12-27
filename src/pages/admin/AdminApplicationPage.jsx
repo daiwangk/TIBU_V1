@@ -1,3 +1,4 @@
+import './admin.css';
 import { useRef } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { useParams } from 'react-router-dom';
@@ -55,7 +56,7 @@ export default function AdminApplicationPage() {
   return (
     <div className="min-h-svh bg-bg">
       <PageHeader title="Application" fallbackTo="/admin" />
-      <main className="mx-auto flex w-full lg:max-w-4xl flex-col gap-6 px-screen pt-6 pb-10">
+      <main className="admin-work mx-auto flex w-full lg:max-w-6xl flex-col gap-6 px-screen pt-6 pb-10">
         {isLoading && (
           <div className="flex flex-col gap-4" role="status" aria-label="Loading">
             <Skeleton className="aspect-video w-full" />
@@ -74,13 +75,19 @@ export default function AdminApplicationPage() {
           />
         )}
         {data && (
-          <>
-            <ApplicationProfile business={data.business} />
-            <StatusCard business={data.business} row={data.row} />
-            <ApplicationContact business={data.business} row={data.row} />
-            <ApplicationMedia business={data.business} />
-            <ApplicationHistory history={data.history} />
-          </>
+          <div className="admin-review">
+            <div className="admin-profile flex min-w-0 flex-col gap-5">
+              <ApplicationProfile business={data.business} />
+            </div>
+            <aside className="admin-decision flex min-w-0 flex-col gap-5" aria-label="Review decision">
+              <StatusCard business={data.business} row={data.row} />
+              <ApplicationHistory history={data.history} />
+            </aside>
+            <div className="flex min-w-0 flex-col gap-5">
+              <ApplicationContact business={data.business} row={data.row} />
+              <ApplicationMedia business={data.business} />
+            </div>
+          </div>
         )}
       </main>
     </div>

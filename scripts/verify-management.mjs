@@ -187,7 +187,7 @@ async function retryUpload(page, submitLabel) {
 async function verifyProducts(context, origin) {
   for (const id of ['new', product.id]) {
     await withFixture(context, origin, editor + id, {
-      role: 'seller', shop, methods: ['uploadProductImage', 'saveProduct'],
+      role: 'seller', shop, methods: ['uploadProductImage', 'saveProduct', 'removeProductImage'],
     }, async (page) => {
       const input = 'input[name=name]';
       const draft = ' Edited draft';
@@ -220,8 +220,19 @@ async function verifyProducts(context, origin) {
 
       const remove = 'button[aria-label="Remove photo ' + (id === 'new' ? '1' : '2') + '"]';
       await page.waitForSelector(remove + ':not(:disabled)');
+      const dialog = 'dialog[open]';
+      const removed = await calls(page, 'removeProductImage');
       await page.click(remove);
+      await waitText(page, 'Remove this photo?', dialog);
+      await (await button(page, 'Keep it', dialog)).click();
+      await page.waitForSelector(dialog, { hidden: true });
+      assert.equal(await calls(page, 'removeProductImage'), removed);
+      assert.ok(await page.$(remove));
+      await page.click(remove);
+      await page.waitForSelector(dialog);
+      await (await button(page, 'Remove', dialog)).click();
       await page.waitForSelector(remove, { hidden: true });
+      assert.equal(await calls(page, 'removeProductImage'), removed + 1);
       await pickPhoto(page, file, 'replacement-photo.png');
       await page.waitForSelector(remove + ':not(:disabled)');
       assert.equal(await page.$eval(input, (field) => field.value), name);

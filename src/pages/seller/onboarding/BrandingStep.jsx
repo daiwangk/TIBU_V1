@@ -1,3 +1,4 @@
+import useSellerGuard from '../useSellerGuard';
 import { useState } from 'react';
 import ImageSlot from '../../../components/ImageSlot';
 import PhotoGrid from '../../../components/PhotoGrid';
@@ -20,6 +21,7 @@ export default function BrandingStep({ business, onBack, onSaved, showFooter = t
   const [galleryBusy, setGalleryBusy] = useState(false);
   const [missingLogo, setMissingLogo] = useState(false);
   const busy = logoBusy || bannerBusy || galleryBusy;
+  useSellerGuard(busy);
 
   function handleSubmit(e) {
     e.preventDefault();

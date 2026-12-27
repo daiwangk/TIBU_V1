@@ -5,7 +5,7 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 ## Now
 - Week: 5 (26–30 Oct 2026) · Target: Notifications UI, push, reviews, production on the client's domain. Week 4 is closed (all build tasks merged and hand-verified on `tibu-dev`; only the M2 demo + invoice remains, owner A).
 - Data source on preview: `supabase` · Production URL: `https://thetibu.in`
-- Last verified application release on main: `ee55c3e7` (#121, 27 Dec 2026). Initial JS limit 217,006 gzip B and 217,224 B combined. See release log for unavailable live checks.
+- Last verified application release on main: `cf2c4745` (#122, 27 Dec 2026). Initial JS limit 216,833 gzip B and 217,053 B combined. Cloudflare e768f20d and main CI passed. Both domains verified as guests. Signed-in production data, email, push and physical devices were not exercised.
 - Database: linked CLI project is `tibu-dev` (ref `lxsnktdqjwgiymlakwem`); `npx supabase migration list` on 18 Oct 2026 shows migrations 0001–0010 applied on the remote, including 0008, 0009 and 0010. R1 SQL checks (5 rows · 18 tables · 0 rows without RLS) passed on 19 Oct 2026 and `docs/kit/rpc-signatures.txt` is current (see Log).
 - Merged this week: A3.1 auth and profile services, auth store, route guards (#21) · B3.1 auth pages (#26, includes the contract commit `023e5d6` — `resendConfirmation`, CONTRACT v1.2.2, D39) · B3.2 login sheet (#27) · B3.3 contact buttons live (#28) · B3.4 profile and edit profile (#29) · B3.5 saved / recently viewed / previously connected (#30) · gitlink removal (#31) · gitlink guard in `npm run check` (#32) · saved-products fix (#33: `products` has `category_id`, not `category_slug`) · edit-profile phone-error fix (#34) · Week 3 close in PROGRESS (#35) · A3.5 profile home area → default search location (#36) · client design references (#37)
 - Week 4: A4.1 seller services + R3 (#44) · A4.2 image pipeline (#45) · A4.3 admin services (#46); subsequent PRs added seller and admin UI and query hooks.
@@ -21,6 +21,36 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-27 — F5 · management regression coverage
+
+- The production-style management harness still expected immediate photo deletion. Exercise Keep it and assert zero calls, then confirm and assert exactly one removal before the original replacement and draft checks. Preserve the existing desktop width constraint at 1024 and all checks.
+
+### 2026-12-27 — F5 · review handoff on draft #123
+
+- Application build 8966b8b7 passed npm run check (65 files, 645 passing, one skipped) and check:size. Tighten initial and combined budgets from 216,833 / 217,053 to 216,754 / 216,974 gzip bytes. No package changes. Keep release on hold pending review.
+- Chromium run 52126902517 covered 15 views × 15 widths including 200% text at 320, reduced motion and safe insets. Fixed overflow in branding, business and messages. Includes two walkthroughs, seller status rollback, save, upload and message retries, all moderation transitions and keyboard focus. Fixtures do not exercise hosted authentication, push or storage. No real users or customer data.
+- Actions artifacts on this public repository are not access-controlled to the owner. Stop further artifact uploads and screenshot logging. Keep final regression runs in temporary runner directories only. Owner-only Site publication remains blocked. See draft for final paired performance evidence. No changes to #113, #118, #120 or F6.
+
+### 2026-12-27 — F5 · accessibility and release verification
+
+- First four interactive milestones passed their focused browser journeys. The F5H review adds the 15-width matrix, 200% at 320, safe insets, reduced motion, keyboard and touch, interrupted draft and product recovery, and two Chromium recordings. CI and paired performance remain required on the final head. Use only fictional data. Owner-only site checkout blocked at the Git host, existing versions preserved. Rollback before release is to close the draft without merging.
+
+### 2026-12-27 — F5 · enquiries, notifications and moderation
+
+- Link the seller inbox and dashboard to existing notification settings. Preserve opt-in and non-real-time messaging. Add scoped admin search and desktop decision/history panel, full-frame media and named confirmations. Rejected → Approve uses republish in the adapter, which sends approved. Migration 0004 logs approve for rejected and republish only for unpublished. Preserve existing mapping and test the alias. No permission changes.
+
+### 2026-12-27 — F5 · products and photography
+
+- F5A–B and F5C review jobs 52124850479 and 52125131649 passed. Initial import map exceeded the budget by 32 B at the first checkpoint. Shorter hashed studio chunk names retained lazy imports and restored headroom. Inventory counts and filters use seller listings. Upload feedback uses completed images and per-file states because storage.upload exposes no byte progress. Test individual retry after subsequent success. Owner-only version 6 preserved. Site Git connection failed.
+
+### 2026-12-27 — F5 · dashboard and business management
+
+- Shop identity, approval banner, quick links and actual open enquiry count. Editable section shortcuts, individual save confirmations and elastic switches with service error feedback. Exercise all dashboard states and toggle rollback in isolated Chromium.
+
+### 2026-12-27 — F5 · seller registration and onboarding
+
+- Based on verified cf2c4745. Preserve the seven saved steps, role gates and consent. Add seller photography, progress, editable review summary, unsaved-change warnings and retry feedback. Draft only. Frozen #113, #118 and #120 untouched. F6 held.
+
 ### 2026-12-27 — #122 first paint after F4 visual approval
 
 - Reproduced Home painting from the HTML template with app code held in a fresh 390×844 Chromium context. The offline preview bypasses this template. On pristine direct Home visits show the approved opening artwork through the lazy dialog handoff, without a startup timer. Keep stored state, query/hash, callback and deep routes on the original native path. Reuse the route hint templates within the combined script budget.

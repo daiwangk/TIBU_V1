@@ -26,7 +26,7 @@ export default function SellerStats() {
 
   return (
     <section aria-labelledby="seller-stats" className="flex flex-col gap-3">
-      <h2 id="seller-stats" className="font-heading text-lg font-bold text-ink">Your shop in numbers</h2>
+      <h2 id="seller-stats" className="seller-title text-2xl font-bold text-primary">Your shop in numbers</h2>
       {isLoading && (
         <div className="grid grid-cols-2 gap-3" role="status" aria-label="Loading figures">
           {Array.from({ length: 6 }, (_, i) => (
@@ -35,15 +35,15 @@ export default function SellerStats() {
         </div>
       )}
       {isError && !stats && <ErrorState error={error} onRetry={() => refetch()} className="py-4" />}
-      {!isLoading && !isError && !stats && <EmptyState title="No figures available yet" className="py-4" />}
+      {!isLoading && !isError && !stats && <EmptyState title="No figures available yet" text="Contacts, saves and reviews appear here when available." className="py-4" />}
       {stats && (
         <ul className="grid grid-cols-2 gap-3">
           <StatCard label="Contacts · 30 days" note={`${stats.contacts7d} in the last 7 days`}>{stats.contacts30d}</StatCard>
           <StatCard label="WhatsApp taps · 30 days">{stats.whatsapp30d}</StatCard>
           <StatCard label="Calls · 30 days">{stats.calls30d}</StatCard>
           <StatCard label="Saves">{stats.saves}</StatCard>
-          <StatCard label="Enquiries" note={unreadCount > 0 ? `${unreadCount} unread` : `${stats.openEnquiries} open`}>
-            {unreadCount}
+          <StatCard label="Open enquiries" note={threads ? `${unreadCount} unread messages` : undefined}>
+            {stats.openEnquiries}
           </StatCard>
           <StatCard label="Rating" note={stats.reviewCount === 0 ? 'No reviews yet' : undefined}>
             {stats.reviewCount === 0 ? '—' : <Rating rating={stats.rating} reviewCount={stats.reviewCount} />}
