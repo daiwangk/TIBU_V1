@@ -1,6 +1,6 @@
 /**
  * Admin adapter — CONTRACT §6, §7.
- * All three functions require an active admin session; the DB RPCs and RLS
+ * Application actions require an active admin session; the DB RPCs and RLS
  * enforce is_admin() independently — any non-admin call returns `forbidden`.
  */
 
@@ -267,4 +267,13 @@ export async function decideApplication({ businessId, action, reason }) {
   } catch (err) {
     throw mapSupabaseError(err);
   }
+}
+
+/** RLS limits this count to the current recipient and current administrators. */
+export async function countUnreadApplications() {
+  const { count, error } = await getSupabase().from('notifications')
+    .select('id', { count: 'exact', head: true })
+    .eq('type', 'system').like('link', '/admin/applications/%').is('read_at', null);
+  if (error) throw mapSupabaseError(error);
+  return count;
 }

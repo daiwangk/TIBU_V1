@@ -1,5 +1,9 @@
 import '../../styles/buyer.css';
-import { useNavigate } from 'react-router-dom';
+import DigestPage from './DigestPage';
+import { useMe } from '../../queries/me';
+import { useUnreadCounts } from '../../queries/notifications';
+import { isReview, notificationDestination } from './notificationsModel';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Bell } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader';
 import Button from '../../components/ui/Button';
@@ -13,7 +17,16 @@ import { useInfiniteNotifications, useMarkNotificationsRead, usePendingNotificat
 const PAGE_SIZE = 20;
 
 export default function NotificationsPage() {
+  const [params] = useSearchParams();
+  const token = params.get('digest');
+  if (/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(token ?? '')) return <DigestPage token={token} />;
+  return <Inbox />;
+}
+
+function Inbox() {
   const navigate = useNavigate();
+  const { data: profile, isError: profileError } = useMe();
+  const { data: unread } = useUnreadCounts();
   const readIds = usePendingNotificationReads();
 
   const {
@@ -28,6 +41,7 @@ export default function NotificationsPage() {
   const seen = new Set();
   const items = rawItems
     .filter((n) => {
+      if (isReview(n) && (profile?.role !== 'admin' || profileError || isError)) return false;
       if (seen.has(n.id)) return false;
       seen.add(n.id);
       return true;
@@ -40,7 +54,7 @@ export default function NotificationsPage() {
           : item.readAt,
     }));
 
-  const hasUnread = items.some((item) => !item.readAt);
+  const hasUnread = items.some((item) => !item.readAt) || (hasNextPage && unread?.notifications > 0);
 
   const handleMarkAllRead = () => {
     markReadMutation.mutate('all');
@@ -50,9 +64,8 @@ export default function NotificationsPage() {
     if (!item.readAt) {
       markReadMutation.mutate([item.id]);
     }
-    if (item.link) {
-      navigate(item.link);
-    }
+    const destination = notificationDestination(item);
+    if (destination) navigate(destination);
   };
 
   const { today, earlier } = groupNotificationsByDay(items);
@@ -74,6 +87,13 @@ export default function NotificationsPage() {
       <PageHeader title="Notifications" fallbackTo="/" actions={headerActions} />
 
       <main className="mx-auto w-full max-w-2xl px-screen pt-4">
+        {!profileError && profile?.role === 'admin' && (
+          <Button to="/admin" variant="secondary" className="mb-4">Review pending applications</Button>
+        )}
+        {markReadMutation.isError && (
+          <ErrorState message="Couldn’t mark as read. Your updates are still here."
+            onRetry={() => markReadMutation.mutate(markReadMutation.variables)} />
+        )}
         {isPending && items.length === 0 && (
           <div className="flex flex-col gap-3" aria-busy="true">
             {Array.from({ length: 4 }).map((_, i) => (
@@ -98,7 +118,7 @@ export default function NotificationsPage() {
           <EmptyState
             icon={<Bell size={32} strokeWidth={1.75} aria-hidden="true" />}
             title="No notifications yet"
-            text="Updates about your enquiries, reviews and shop will show up here."
+            text="Enquiries, shop decisions and nearby updates will appear here."
           />
         )}
 

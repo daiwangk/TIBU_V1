@@ -110,7 +110,7 @@ export default defineConfig({
       output: {
         // Route filenames are embedded in the initial import map. Keep each lazy
         // boundary and content hash, without repeating long seller/admin labels.
-        chunkFileNames: chunk => /^(Seller|SellLanding|Onboarding|Admin)/.test(chunk.name)
+        chunkFileNames: chunk => /^(Seller|SellLanding|Onboarding|Admin|Notification)/.test(chunk.name)
           ? 'assets/studio-[hash].js' : 'assets/[name]-[hash].js',
         codeSplitting: {
           groups: [{
@@ -122,7 +122,7 @@ export default defineConfig({
             // Keep only modules already on the shell's static import graph here.
             // In particular, leave seller, admin and auth forms route-lazy.
             name: 'services',
-            test: id => /\/src\/(?:services\/(?:index|supabase\/(?:auth|me|details|mappers|selects|catalog|contact|saved|activity|push|notifications|reviews|index))|lib\/(?:storage|siteUrl|format)|stores\/(?:auth|loginGate)|queries\/keys)\.js$/.test(id.replaceAll('\\', '/')),
+            test: id => /\/src\/(?:services\/(?:index|supabase\/(?:auth|me|details|mappers|selects|catalog|contact|saved|activity|push|unread|reviews|index))|lib\/(?:storage|siteUrl|format)|stores\/(?:auth|loginGate)|queries\/keys)\.js$/.test(id.replaceAll('\\', '/')),
             includeDependenciesRecursively: false,
           }, {
             // These shared controls already load with the shell. Keep their

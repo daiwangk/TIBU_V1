@@ -60,17 +60,9 @@ export async function markNotificationsRead(ids) {
   if (error) throw mapSupabaseError(error);
 }
 
-/**
- * Unread in-app notifications plus unread enquiry messages (both roles).
- *
- * @returns {Promise<{ notifications: number, enquiries: number }>}
- */
-export async function getUnreadCounts() {
-  const { data, error } = await getSupabase().rpc('unread_counts');
+/** Authenticated recipient only. The RPC rechecks visibility at navigation time. */
+export async function listDigestShops(token) {
+  const { data, error } = await getSupabase().rpc('nearby_digest_shops', { p_token: token });
   if (error) throw mapSupabaseError(error);
-  const row = Array.isArray(data) ? data[0] : data;
-  return {
-    notifications: Number(row?.notifications ?? 0),
-    enquiries: Number(row?.enquiries ?? 0),
-  };
+  return (data ?? []).map(({ slug, name, locality }) => ({ slug, name, locality }));
 }

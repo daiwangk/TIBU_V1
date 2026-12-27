@@ -21,6 +21,18 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-27 — F5I · review gates and handoff
+
+- Dev rollback tests also covered unique-event rejection, failed batch rollback, delayed delivery, hidden shops, role revocation and private queue isolation. The three internal tables intentionally have RLS with no client policies or grants. Only owner functions process them. Dev cron remains active. No production operations.
+- Browser coverage adds separate application unread / pending counts, recipient-safe digest navigation, visible and hidden intervals, correction routes and failed-read retry. Compatibility fixture validates the exact admin HEAD count request. Offline review uses fictional accounts only. 647 tests passing and one skipped on the UI revision. Ratchet initial / combined gzip bytes from 216,754 / 216,974 to 216,727 / 216,947. Final workflow evidence belongs to draft #124.
+- Keep #123 and #124 unmerged. Before any later release require independent production approval, migration rehearsal and a private review. To roll back a future release, restore UI first and use a reviewed forward migration retaining unprocessed approvals and notification rows. Keep the existing seller decision generator and scheduler.
+
+### 2026-12-27 — F5I · dev verification and inbox
+
+- Development project lxsnktdqjwgiymlakwem only. Both new migrations rehearsed, applied and tested again inside rollback. Keep connector-assigned migration versions. Confirmed two admins, independent reads, rejection and resubmission, revoked role, delayed digest, opt-out and public destination. Existing missing-field RPC raises 22P02 for incomplete data but creates no alert. No change to that seller generator or the 05:00 UTC schedule. Site source checkout failed at git.chatgpt-team.site port 443. No public review uploads.
+
+### 2026-12-27 — F5I · dependent on #123 at 3de8efdb\n\n- Isolated in-app work only. Reuse consent RPC row locking and seller decision generator. Fan out one generic application event per active admin, restrict historical access and purge alerts on demotion. No email, browser push or production release.
+
 ### 2026-12-27 — F5 · management regression coverage
 
 - The production-style management harness still expected immediate photo deletion. Exercise Keep it and assert zero calls, then confirm and assert exactly one removal before the original replacement and draft checks. Preserve the existing desktop width constraint at 1024 and all checks.

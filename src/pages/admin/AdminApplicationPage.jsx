@@ -51,7 +51,8 @@ function StatusCard({ business, row }) {
 /** /admin/applications/:businessId — everything needed to verify a seller, and the decision buttons. */
 export default function AdminApplicationPage() {
   const { businessId } = useParams();
-  const { data, isLoading, isError, error, refetch } = useApplication(businessId);
+  const { data: result, isLoading, isError, error, refetch } = useApplication(businessId);
+  const data = isError ? undefined : result;
 
   return (
     <div className="min-h-svh bg-bg">

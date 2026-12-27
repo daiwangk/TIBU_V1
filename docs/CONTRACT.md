@@ -322,7 +322,9 @@ Filtering by a parent slug includes its children.
 | | `getThread(threadId, { as })` | `ThreadDetail\|null` | participant | ❌ |
 | | `sendMessage({ threadId, body })` — seller replies (direct insert under RLS) | `EnquiryMessage` | participant | ❌ |
 | | `markThreadRead(threadId)` (`mark_enquiry_read`; also clears that thread's notifications) | `void` | participant | ❌ |
-| notifications | `listNotifications({ limit, offset })` | `Notification[]` | user | ❌ |
+| notifications | `countUnreadApplications()` | number of unread application alerts belonging to the current admin, independent of pending queue size | admin UI, recipient RLS | ❌ |
+| | `listDigestShops(token)` (`nearby_digest_shops`) | `Array<{slug:string,name:string,locality:string|null}>` in digest order, empty when unavailable | authenticated recipient | ❌ |
+| | `listNotifications({ limit, offset })` | `Notification[]` | user | ❌ |
 | | `markNotificationsRead(ids \| 'all')` (only `read_at` is writable) | `void` | user | ❌ |
 | | `getUnreadCounts()` (`unread_counts`) | `{ notifications: number, enquiries: number }` — enquiries counts both roles | user | ❌ |
 | push | `savePushSubscription({ endpoint, p256dh, auth })` → `rpc('save_push_subscription', { p_endpoint, p_p256dh, p_auth, p_user_agent: navigator.userAgent })` | `void` | user | ❌ |
@@ -464,4 +466,8 @@ The business row must exist (draft is fine) before any upload — the policy che
 
 ## 14. In-app routes the database writes into notifications (must exist exactly)
 
-`/seller` (approval/rejection/unpublish) · `/seller/reviews` (new review) · `/seller/enquiries/<id>` (new enquiry) · `/enquiries/<id>` (seller replied) · `/search?tab=businesses&sort=newest` (digest).
+`/seller` (approval/rejection/unpublish) · `/seller/reviews` (new review) · `/seller/enquiries/<id>` (new enquiry) · `/enquiries/<id>` (seller replied) · `/search?tab=businesses&sort=newest` (legacy digest).
+
+F5I uses `system` with a generic label and `/admin/applications/<businessId>` for each completed submission. The internal payload identifies a unique application event and whether this is a resubmission. Only the recipient who still has the admin role can retrieve it. Reading does not decide a case. The existing seller generator still writes `/seller`. Rejection and unpublishing open the current status in `/seller/onboarding` so only a currently rejected shop offers Fix and resubmit.
+
+New grouped updates link to `/notifications?digest=<uuid>`. Resolve only the exact delivered shops still approved within 5 km of the recipient's saved area, with the preference still on. The token alone never authorizes access. Coordinates, contacts and private review material are excluded.

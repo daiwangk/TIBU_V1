@@ -1,10 +1,10 @@
 /**
- * Admin hooks — src/queries/admin.js. One hook per admin service (CONTRACT §7). The list is loaded once
+ * Admin hooks — src/queries/admin.js. One hook per admin service (CONTRACT §7). The list is loaded together
  * for every status and grouped on the client.
  */
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { decideApplication, getApplication, listApplications } from '../services/index.js';
+import { countUnreadApplications, decideApplication, getApplication, listApplications } from '../services/index.js';
 import { useAuthStore } from '../stores/auth.js';
 import { qk } from './keys.js';
 
@@ -13,10 +13,21 @@ function useAdminQuery(queryKey, queryFn) {
   return useQuery({
     // Admin screens render their own loading and error states.
     meta: { silent: true },
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: 'always',
+    refetchOnMount: 'always',
+    gcTime: 0,
+    retry: false,
     queryKey,
     queryFn,
     enabled: status === 'authenticated',
   });
+}
+
+/** Read independently of the queue. Invalidation of qk.unread includes this count. */
+export function useUnreadApplications() {
+  return useAdminQuery(qk.applicationAlerts, countUnreadApplications);
 }
 
 /** Every application, all statuses (`listApplications({ status: null })`). */
