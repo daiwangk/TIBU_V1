@@ -93,7 +93,7 @@ main .category-banner { display:grid; grid-template-columns:46% 54%; padding:0; 
 .category-banner > div:first-child { padding: .375rem; }
 .category-banner .category-banner-title { font:600 clamp(19px,6vw,36px)/1.1 var(--font-editorial); letter-spacing:-.025em; }
 .category-banner .category-banner-tagline { font-size:clamp(13px,.875rem,4vw); line-height:1.22; }
-.collection-art { display:flex; overflow:hidden; height:100%; gap:2px; border-radius:28% var(--radius-field) var(--radius-field) 14%; justify-content:center; align-items:center; }
+.collection-art { display:flex; overflow:hidden; height:100%; border-radius:28% var(--radius-field) var(--radius-field) 14%; justify-content:center; align-items:center; }
 .collection-art > img { width:auto; height:88%; border-radius:24%; }
 /* The curved edge belongs to the tinted surround, not to the photograph.
    Reserve the full media column even before the results arrive. */

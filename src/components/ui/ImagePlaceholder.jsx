@@ -52,13 +52,13 @@ export default function ImagePlaceholder({
   }[aspect] ?? 'aspect-square';
 
   return (
-    <span className={`relative flex w-full items-center justify-center text-muted ${bgClass} ${aspectClass} ${className}`}>
+    <span className={`media-slot ${bgClass} ${aspectClass} ${className}`}>
       {src && failed !== src ? (
         <img
           key={src}
           src={src}
           alt={alt}
-          className="absolute inset-0 size-full object-cover"
+          className="media-fit"
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"
           {...imageProps}

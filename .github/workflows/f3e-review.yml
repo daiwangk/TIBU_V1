@@ -32,6 +32,7 @@ jobs:
       - name: Compare previous F3E components with F3E on the same local data
         run: |
           (cd baseline && npm ci && node scripts/review-shell.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/before" marketplace)
+          node scripts/verify-photo-fit.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/before" "$RUNNER_TEMP/review"
           node scripts/capture-marketplace.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/review" "$RUNNER_TEMP/before" f3e
           cp docs/F3_MARKETPLACE.md "$RUNNER_TEMP/review/"
           mv "$RUNNER_TEMP/review/Tibu-F3.html" "$RUNNER_TEMP/review/Tibu-F3E.html"
