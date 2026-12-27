@@ -10,7 +10,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import {
-  getNotificationIcon,
+  getNotificationIcon, isReview, notificationDestination, notificationAction,
   isToday,
   groupNotificationsByDay,
   formatBadgeCount,
@@ -101,5 +101,24 @@ describe('formatBadgeCount', () => {
   it('caps at "9+" for counts greater than 9', () => {
     expect(formatBadgeCount(10)).toBe('9+');
     expect(formatBadgeCount(99)).toBe('9+');
+  });
+});
+
+describe('notification actions', () => {
+  it('recognizes only application alerts with an internal detail route', () => {
+    const item = { type: 'system', link: '/admin/applications/shop-2' };
+    expect(isReview(item)).toBe(true);
+    expect(notificationDestination(item)).toBe(item.link);
+    expect(notificationAction(item)).toBe('Review application');
+    for (const link of ['//example.invalid','/\\\\outside','/admin/applications/a/../b','https://example.invalid','/admin']) {
+      expect(notificationDestination({ ...item, link })).toBeNull();
+    }
+  });
+  it('opens current status before a correction and preserves scoped digests', () => {
+    expect(notificationDestination({type:'business_rejected',link:'/seller'})).toBe('/seller/onboarding');
+    expect(notificationDestination({type:'business_unpublished',link:'/seller'})).toBe('/seller/onboarding');
+    expect(notificationDestination({type:'business_approved',link:'/seller'})).toBe('/seller');
+    const link='/notifications?digest=sample';
+    expect(notificationDestination({type:'digest_new_businesses',link})).toBe(link);
   });
 });

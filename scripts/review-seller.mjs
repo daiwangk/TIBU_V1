@@ -60,6 +60,10 @@ await writeFile(file, `<!doctype html><html lang="en-IN"><head><meta charset="ut
 <script type="module">${js.replaceAll('</script', '<\\/script')}</script></body></html>`);
 
 const journeys = [
+  ['New applications','admin','/notifications'],['Resubmission','admin&again=1','/notifications'],
+  ['Approval','approved','/notifications'],['Corrections','rejected','/notifications'],
+  ['Unpublished shop','unpublished','/notifications'],['Nearby digest','buyer','/notifications'],
+  ['Read retry','readerror','/notifications'],['Empty alerts','noalerts','/notifications'],
   ['Registration','guest','/sell'],['Start a shop','register','/sell'],
   ...Array.from({length:7},(_,i)=>['Step '+(i+1),'draft','/seller/onboarding?step='+(i+1)]),
   ['Seller home','seller','/seller'],['Edit business','seller','/seller/business'],
@@ -240,6 +244,9 @@ try {
     ['Inventory','seller','/seller/products','input[type=search]'],
     ['Editor','seller','/seller/products/item0','input[name=name]'],
     ['Messages','seller','/seller/enquiries','main a'],
+    ['Alerts','admin','/notifications','button[data-unread]'],
+    ['Seller-alerts','rejected','/notifications','button[data-unread]'],
+    ['Nearby-alerts','buyer','/notifications','button[data-unread]'],
     ['Queue','admin','/admin','input[type=search]'],
     ['Decision','admin',application+0,'.admin-decision button'],
   ];
@@ -380,6 +387,50 @@ try {
     await page.tap(confirm);
     await textIs('Approved by Sample reviewer');
   });
+  const alertButton='main button[data-unread]';
+  await go('admin','/notifications',alertButton);
+  await shot('Admin-alerts');
+  await page.focus(alertButton);
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('.admin-decision button');
+  await textIs('Rosewood Studio');
+  await page.goBack();
+  await page.waitForFunction(()=>document.querySelectorAll('main button[data-unread]').length===1);
+  await clickText('Mark all as read');
+  await page.waitForSelector(alertButton,{hidden:true});
+  await go('admin&again=1','/notifications',alertButton);
+  await textIs('Seller application resubmitted');
+  await page.tap(alertButton);
+  await page.waitForSelector('.admin-decision button');
+  await textIs('Lila Textiles');
+  await clickText('Approve');
+  await page.waitForSelector(confirm);
+  await page.click(confirm);
+  await textIs('Approved by Sample reviewer');
+  await go('rejected','/notifications',alertButton);
+  await page.tap(alertButton);
+  await textIs('Fix and resubmit');
+  await clickText('Fix and resubmit');
+  await textIs('Step 1 of 7');
+  await go('approved','/notifications',alertButton);
+  await page.tap(alertButton);
+  await page.waitForSelector('#seller-available-today');
+  await go('unpublished','/notifications',alertButton);
+  await page.tap(alertButton);
+  await textIs('Your shop is unpublished');
+  await go('buyer','/notifications',alertButton);
+  await page.tap(alertButton);
+  await textIs('Aura Candles');
+  await shot('Nearby');
+  await go('noalerts','/notifications','main');
+  await textIs('No notifications yet');
+  await go('readerror','/notifications',alertButton);
+  await clickText('Mark all as read');
+  await textIs('Couldn’t mark as read');
+  await page.waitForSelector(alertButton);
+  await clickText('Try again');
+  await page.waitForSelector(alertButton,{hidden:true});
+  report('PASS F5I admin read isolation, resubmitted approval, seller decisions, buyer scope and read retry');
   assert.deepEqual(failures,[]);
   assert.deepEqual(errors,[]);
   report('PASS registration, role transition and all seven steps');

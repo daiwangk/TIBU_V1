@@ -93,7 +93,7 @@ export function notificationAction(item) {
 
 export function notificationDestination(item) {
   if (item.type === 'business_rejected' || item.type === 'business_unpublished') return '/seller/onboarding';
-  if (!item.link || !/^\/(?![\/\\])/.test(item.link)) return null;
+  if (!item.link || !/^\/(?![/\\])/.test(item.link)) return null;
   if (item.link.startsWith('/admin') && !isReview(item)) return null;
   return item.link;
 }

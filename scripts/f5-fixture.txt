@@ -3,7 +3,7 @@ import yarn from '../../assets/onboarding/handmade.webp';
 import cakes from '../../assets/onboarding/desserts.webp';
 import linen from '../../assets/onboarding/fashion.webp';
 const scenario = new URLSearchParams(location.search).get('case');
-let role = scenario === 'admin' ? 'admin' : scenario === 'register' ? 'customer' : 'seller';
+let role = scenario === 'admin' ? 'admin' : ['register','buyer','readerror'].includes(scenario) ? 'customer' : 'seller';
 const now = new Date().toISOString();
 const picture = (url, id) => ({ url, id, sortOrder: 0 });
 const stock = ['Crochet gift set','Handmade basket'].map((name,i)=>({
@@ -38,7 +38,7 @@ async function attempt(kind){
 }
 export const getMe=async()=>({id:'review',fullName:'Sample account',email:'review@example.invalid',role});
 export const becomeSeller=async()=>{role='seller';return getMe()};
-export const getUnreadCounts=async()=>({notifications:0,enquiries:0});
+export const getUnreadCounts=async()=>({notifications:alerts.filter(n=>!n.readAt).length,enquiries:0});
 export const getSavedIds=async()=>({productIds:[],businessIds:[]});
 export const getMyBusiness=async()=>{
   if(scenario==='loading')return new Promise(()=>{});
@@ -101,5 +101,30 @@ export const listMyThreads=async()=>[copy(thread)];
 export const getThread=async()=>copy({thread,messages});
 export const sendMessage=async({body})=>{await attempt('reply');const createdAt=new Date().toISOString();const msg={id:String(++serial),fromMe:true,body,createdAt};messages.push(msg);Object.assign(thread,{lastMessagePreview:body,lastMessageAt:createdAt,lastMessageFromMe:true});return msg};
 export const markThreadRead=async()=>{};
-export const listNotifications=async()=>[{id:'notice',type:'enquiry_new',title:'New enquiry',body:thread.lastMessagePreview,createdAt:now,readAt:now,link:'/seller/enquiries/review'}];
-export const markNotificationsRead=async()=>{};
+const token='87654321-4321-4000-8000-123456789abc';
+const notice=(id,type,title,body,link)=>({id,type,title,body,link,createdAt:now,readAt:null});
+const approval=notice('live','business_approved','Rosewood Studio is live on Tibu','Your shop is now public.','/seller');
+const alerts=({
+  admin:[
+    notice('new','system','New seller application','Open the application to review the shop.','/admin/applications/shop0'),
+    notice('again','system','Seller application resubmitted','Open the application to review the shop.','/admin/applications/shop2')
+  ],
+  rejected:[notice('changes','business_rejected','Your application needs changes',shop.rejectionReason,'/seller')],
+  unpublished:[notice('hidden','business_unpublished','Your shop has been unpublished','Please confirm your service area.','/seller')],
+  approved:[approval],
+  buyer:[notice('near','digest_new_businesses','1 new business nearby','Within 5 km of your saved area.','/notifications?digest='+token)],
+  readerror:[notice('sample','system','Sample update','Try marking all as read twice.',null)],
+  noalerts:[]
+})[scenario]??[notice('notice','enquiry_new','New enquiry',thread.lastMessagePreview,'/seller/enquiries/review')];
+if(scenario==='admin'&&location.search.includes('again=1')){
+  applications[2].row.status=applications[2].business.status='pending';
+  applications[2].business.rejectionReason=null;
+  alerts.shift();
+}
+export const listNotifications=async()=>copy(alerts);
+export const markNotificationsRead=async ids=>{
+  await attempt('readerror');
+  for(const n of alerts)if(ids==='all'||ids.includes(n.id))n.readAt=now;
+};
+export const listDigestShops=async value=>value===token&&scenario==='buyer'
+  ? [{slug:'aura-candles',name:'Aura Candles',locality:'Bandra West'}]:[];
