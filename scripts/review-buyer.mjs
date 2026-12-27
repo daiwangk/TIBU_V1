@@ -188,7 +188,7 @@ try {
       await check(name,390);
       report('PASS '+name);
       if(name==='Products'||name==='Businesses'){
-        const count=await page.$eval(ready,x=>x.length);
+        const count=await page.$$eval(ready,x=>x.length);
         const card=await page.$('article');
         const rect=await card.boundingBox();
         if(name==='Products'){
@@ -201,7 +201,7 @@ try {
           await page.keyboard.press('Enter');
         }
         await page.waitForFunction(()=>[...document.querySelectorAll('[data-sonner-toast] button')].some(b=>b.textContent==='Undo'));
-        assert.equal(await page.$eval(ready,x=>x.length),count-1);
+        assert.equal(await page.$$eval(ready,x=>x.length),count-1);
         await page.evaluate(()=>[...document.querySelectorAll('[data-sonner-toast] button')].find(b=>b.textContent==='Undo').click());
         await page.waitForFunction((s,n)=>document.querySelectorAll(s).length===n,{},ready,count);
         report('PASS removal and Undo '+name);
