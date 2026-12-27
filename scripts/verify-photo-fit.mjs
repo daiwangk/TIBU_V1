@@ -81,17 +81,20 @@ try {
         img.loading='eager';img.src=urls[i];await img.decode();
       }));
     },urls);
-    for(const w of [390,768,1440]) {
+    for(const w of check?widths:[390,768,1440]) {
       await size(w);
+      await inspect('.hero-market img,.home-row .card-media-inner > img');
+      if(![390,768,1440].includes(w))continue;
+      await shot('.home-row:has(.product-link)','product-row-'+w);
       await shot('.home-hero','hero-'+w);
       await shot('.home-row:has(.business-link)','business-'+w);
-      await inspect('.hero-market img,.home-row .card-media-inner > img');
     }
     await open('/search?tab=products&sort=newest','.marketplace-search .product-link');
     await substitute('.marketplace-search .product-media img',media);
-    for(const w of [390,1440]) {
+    for(const w of check?widths:[390,1440]) {
       await size(w);
       await inspect('.marketplace-search .product-media img');
+      if(![390,1440].includes(w))continue;
       await page.evaluate(()=>scrollTo(0,0));
       const label='ratios-'+w;
       await page.screenshot({type:'jpeg',quality:90,path:join(after,version+'-'+label+'.jpg')});
@@ -109,10 +112,15 @@ try {
     await shot('.zoom-stage','zoom');
     await inspect('.zoom-stage img');
     await open('/b/berry-bakes','.business-banner-media img');
-    for(const w of [390,768,1440]){
+    for(const w of check?widths:[390,768,1440]){
       await size(w);
-      await shot('.business-banner','cover-'+w);
       await inspect('.business-banner-media > img');
+      if([390,768,1440].includes(w))await shot('.business-banner','cover-'+w);
+    }
+    for(const [i,label] of [[1,'portrait'],[3,'panorama']]){
+      await substitute('.business-banner-media img',[media[i]]);
+      await inspect('.business-banner-media > img');
+      await shot('.business-banner','cover-'+label);
     }
     await open('/category/desserts','.collection-art > span > img');
     const sample=await page.$eval('.collection-art > span',n=>{const el=n.cloneNode(true);el.querySelector('img').removeAttribute('src');return el.outerHTML;});

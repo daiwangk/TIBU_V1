@@ -9,11 +9,15 @@ const { launch } = await import(req.resolve('puppeteer-core'));
 const browser = await launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'] });
 const log = (...args) => process.stdout.write(args.join(' ') + '\n');
 try {
-  const page = await browser.newPage();
-  page.setDefaultTimeout(5500);
   const errors = [];
-  page.on('pageerror', e => errors.push(e.message.slice(0, 100)));
-  page.on('request', r => { if (/^https?:/.test(r.url())) errors.push('Network request'); });
+  const newPage = async () => {
+    const page = await browser.newPage();
+    page.setDefaultTimeout(5500);
+    page.on('pageerror', e => errors.push(e.message.slice(0, 100)));
+    page.on('request', r => { if (/^https?:/.test(r.url())) errors.push('Network request'); });
+    return page;
+  };
+  let page = await newPage();
   const file = pathToFileURL(join(folder, 'Tibu-F3.html')).href;
   const client = await page.createCDPSession();
   const touch = (type, points = []) => client.send('Input.dispatchTouchEvent', {
@@ -131,6 +135,13 @@ try {
     if(r.left<tile.left-1||r.right>tile.right+1) throw Error('Artwork escaped');
   });
   log('PASS interrupted flight on rotation, landscape geometry, category art');
+  // Isolate the network-idle accounting from cancelled photo navigations.
+  // Keep the same touch viewport, insets, error collection and idle assertion.
+  await page.close();
+  page = await newPage();
+  await page.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
+  const searchClient = await page.createCDPSession();
+  await searchClient.send('Emulation.setSafeAreaInsetsOverride',{insets:{bottom:34,left:6,right:6,top:8}});
   await open('/search?tab=products');
   await page.tap('[aria-label^="Open filters"]');
   await wait('#sort');

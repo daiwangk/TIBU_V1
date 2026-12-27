@@ -45,12 +45,26 @@ jobs:
           retention-days: 14
 
   photos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: photos
+            reference: c795b0bb360c85b06cc5daa9cc8f4909ad0587b8
+            heavy: '1'
+          - label: fit-photos
+            reference: 710fa3f711ad9a0fd7b196c332ec06060feffd20
+            heavy: '1'
+          - label: fit-standard
+            reference: 710fa3f711ad9a0fd7b196c332ec06060feffd20
+            heavy: '0'
+    name: ${{ matrix.label }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: c795b0bb360c85b06cc5daa9cc8f4909ad0587b8
+          ref: ${{ matrix.reference }}
           path: base
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -67,5 +81,7 @@ jobs:
           echo '{"private":true,"overrides":{"@sentry/node":"11.28.0"}}' > "$RUNNER_TEMP/lh/package.json"
           npm install --prefix "$RUNNER_TEMP/lh" --ignore-scripts --no-audit --no-fund lighthouse@13.6.0
 
-      - run: TIBU_PHOTO_PAIRS=1 node head/scripts/measure-lighthouse.mjs "$RUNNER_TEMP/lh" base head
+      - run: node head/scripts/measure-lighthouse.mjs "$RUNNER_TEMP/lh" base head
+        env:
+          TIBU_PHOTO_PAIRS: ${{ matrix.heavy }}
 
