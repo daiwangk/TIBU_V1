@@ -1,4 +1,4 @@
-import { ChevronRight, Clapperboard, ExternalLink, MessageCircle, Package, Pencil, Star } from 'lucide-react';
+import { Bell, ChevronRight, Clapperboard, ExternalLink, MessageCircle, Package, Pencil, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import Button from '../../components/ui/Button';
@@ -63,6 +63,8 @@ function QuickLinks({ business }) {
     { to: '/seller/videos', label: 'Videos', Icon: Clapperboard },
     { to: '/seller/business', label: 'Edit business', Icon: Pencil },
     { to: '/seller/enquiries', label: 'Messages', Icon: MessageCircle, count: unreadCount },
+    { to: '/notifications', label: 'Notifications', Icon: Bell },
+    { to: '/notifications/settings', label: 'Notification settings', Icon: Bell },
     { to: '/seller/reviews', label: 'Reviews', Icon: Star },
   ];
   if (business.status === 'approved') links.push({ to: `/b/${business.slug}`, label: 'View public page', Icon: ExternalLink });

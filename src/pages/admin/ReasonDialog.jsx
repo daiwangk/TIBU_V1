@@ -36,7 +36,7 @@ function DecisionForm({ confirmLabel, description, needsReason, onConfirm, onCan
           ref={reasonField}
           id={id}
           label="Reason"
-          hint={`The seller sees this. At least ${REASON_MIN} characters.`}
+          hint={`At least ${REASON_MIN} characters · ${reason.trim().length} entered`}
           error={error ?? undefined}
           value={reason}
           disabled={loading}

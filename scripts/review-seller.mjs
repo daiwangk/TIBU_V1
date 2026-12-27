@@ -56,6 +56,7 @@ await writeFile(file, `<!doctype html><html lang="en-IN"><head><meta charset="ut
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' data:; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'">
 <title>Tibu · ${name}</title>${geometry}<style>${css}</style></head><body>${sprite}<div id="root"></div>
+<script>document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(a&&!a.getAttribute('href').startsWith('#'))e.preventDefault()},true)</script>
 <script type="module">${js.replaceAll('</script', '<\\/script')}</script></body></html>`);
 
 const journeys = [
@@ -66,6 +67,10 @@ const journeys = [
   ['Inventory','seller','/seller/products'],['New product','seller','/seller/products/new'],
   ['Failed upload','upload','/seller/products/item0'],['Save retry','product','/seller/products/item0'],
   ['Photos','seller','/seller/business'],['Videos','seller','/seller/videos'],['Empty inventory','empty','/seller/products'],
+  ['Inbox','seller','/seller/enquiries'],['Reply retry','reply','/seller/enquiries/review'],
+  ['Notifications','seller','/notifications'],['Preferences','seller','/notifications/settings'],
+  ['Admin queue','admin','/admin'],...['Pending','Live','Rejected','Unpublished'].map((label,i)=>[label+' application','admin','/admin/applications/shop'+i]),
+  ['Loading','loading','/seller'],['Error recovery','error','/seller'],['Draft retry','save','/seller/onboarding?step=1'],
   ['Rejected shop','rejected','/seller/onboarding'],['Submission retry','submit','/seller/onboarding?step=7'],
 ];
 await writeFile(join(directory,'Review.html'), `<!doctype html><html lang="en"><meta charset="utf-8">
@@ -162,6 +167,67 @@ try {
   await textIs('3 of 5 uploaded');
   assert.equal(await page.$$eval('button[aria-label^="Remove photo "]',nodes=>nodes.length),3);
   report('PASS inventory filters, empty state, one failed file, later success and individual retry');
+  await go('admin','/admin','input[type=search]');
+  await textIs('Rosewood Studio');
+  await shot('Admin');
+  await page.type('input[type=search]','absent');
+  await clickText('Clear search');
+  await textIs('Rosewood Studio');
+  const application='/admin/applications/shop';
+  const confirm='dialog[open] button[type=submit]';
+  for(const [id,action,result] of [[2,'Approve','Approved'],[0,'Reject','Rejected'],[1,'Unpublish','Unpublished'],[3,'Republish','Republished']]){
+    await go('admin',application+id,'.admin-decision button');
+    if(!id) await shot('Application');
+    await clickText(action);
+    await page.waitForSelector(confirm);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector(confirm,{hidden:true});
+    assert.equal(await page.evaluate(()=>document.activeElement.innerText.trim()),action);
+    await page.keyboard.press('Enter');
+    await page.waitForSelector(confirm);
+    if(id<2){
+      await page.click(confirm);
+      await page.waitForSelector('dialog[open] textarea:focus');
+      await page.type('dialog textarea','Please check the shop address.');
+      if(!id) await shot('Reason');
+    }
+    await page.click(confirm);
+    await textIs(result+' by Sample reviewer');
+    report('PASS '+result+' for shop '+id);
+  }
+  await go('seller','/seller/enquiries','main');
+  await textIs('Sample customer');
+  await shot('Inbox');
+  const composer='textarea[aria-label="Message text"]';
+  await go('reply','/seller/enquiries/review',composer);
+  const reply='Yes, we have pink.';
+  await page.type(composer,reply);
+  await page.tap('button[aria-label="Send message"]');
+  await textIs('Retry');
+  assert.equal(await page.$eval(composer,n=>n.value),reply);
+  await shot('Reply-retry');
+  await clickText('Retry');
+  await page.waitForFunction(s=>document.querySelector(s).value==='',{},composer);
+  await textIs(reply);
+  await go('seller','/notifications','main');
+  await textIs('New enquiry');
+  await shot('Updates');
+  report('PASS failed reply retained, sent on retry, notification list');
+  await go('product','/seller/products/item0','input[name=name]');
+  await page.type('input[name=name]',' pink');
+  await consent();
+  await clickText('Save changes');
+  await textIs('Your entries are still here');
+  assert((await page.$eval('input[name=name]',n=>n.value)).includes('pink'));
+  await clickText('Save changes');
+  await textIs('Saved.');
+  await go('submit','/seller/onboarding?step=7','form button[type=submit]');
+  await consent();
+  await page.click('form button[type=submit]:enabled');
+  await page.waitForSelector('form button[type=submit]:enabled');
+  await page.click('form button[type=submit]:enabled');
+  await page.waitForSelector('#seller-status');
+  report('PASS interrupted product edit and application submission recovery');
   assert.deepEqual(errors,[]);
   report('PASS registration, role transition and all seven steps');
 } finally { await browser.close(); }

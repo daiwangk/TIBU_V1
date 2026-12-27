@@ -71,7 +71,9 @@ export default function AdminActions({ business, focusFallback }) {
       <ReasonDialog
         open={asking !== null}
         title={asking ? DIALOG_TITLES[asking.action] ?? `${asking.label} shop` : ''}
-        description={asking?.needsReason ? undefined : 'This makes the shop visible to customers.'}
+        description={asking?.needsReason
+          ? `Explain the change needed for ${business.name}. This reason will be shared with the seller.`
+          : `${business.name} will be visible to customers on Tibu.`}
         needsReason={asking?.needsReason}
         confirmLabel={asking?.label ?? ''}
         onConfirm={run}

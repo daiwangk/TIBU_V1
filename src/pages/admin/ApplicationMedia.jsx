@@ -30,7 +30,7 @@ function ProductItem({ product }) {
         ) : (
           images.map((image, i) => (
             <li key={image.id} className="shrink-0">
-              <img src={image.url} alt={`${product.name} photo ${i + 1}`} className="size-16 rounded-btn object-cover" />
+              <img src={image.url} alt={`${product.name} photo ${i + 1}`} className="size-16 rounded-btn bg-lavender object-contain" />
             </li>
           ))
         )}
@@ -55,7 +55,7 @@ export default function ApplicationMedia({ business }) {
           <ul className="grid grid-cols-3 gap-2">
             {images.map((image, i) => (
               <li key={image.id}>
-                <img src={image.url} alt={`${business.name} photo ${i + 1}`} className="aspect-square w-full rounded-btn object-cover" />
+                <img src={image.url} alt={`${business.name} photo ${i + 1}`} className="aspect-square w-full rounded-btn bg-lavender object-contain" />
               </li>
             ))}
           </ul>

@@ -10,6 +10,11 @@ describe('validateTransition', () => {
   // -----------------------------------------------------------------------
   // Allowed transitions (should NOT throw)
   // -----------------------------------------------------------------------
+  it('requires the adapter republish action for a previously rejected shop', () => {
+    expect(() => validateTransition('rejected', 'approve', null)).toThrow(expect.objectContaining({ code: 'conflict' }));
+    expect(() => validateTransition('rejected', 'republish', null)).not.toThrow();
+  });
+
   describe('allowed transitions', () => {
     it('pending → approve (no reason required)', () => {
       expect(() => validateTransition('pending', 'approve', null)).not.toThrow();

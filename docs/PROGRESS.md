@@ -21,6 +21,10 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-27 — F5 · enquiries, notifications and moderation
+
+- Link the seller inbox and dashboard to existing notification settings. Preserve opt-in and non-real-time messaging. Add scoped admin search and desktop decision/history panel, full-frame media and named confirmations. Rejected → Approve uses republish in the adapter, which sends approved. Migration 0004 logs approve for rejected and republish only for unpublished. Preserve existing mapping and test the alias. No permission changes.
+
 ### 2026-12-27 — F5 · products and photography
 
 - F5A–B and F5C review jobs 52124850479 and 52125131649 passed. Initial import map exceeded the budget by 32 B at the first checkpoint. Shorter hashed studio chunk names retained lazy imports and restored headroom. Inventory counts and filters use seller listings. Upload feedback uses completed images and per-file states because storage.upload exposes no byte progress. Test individual retry after subsequent success. Owner-only version 6 preserved. Site Git connection failed.

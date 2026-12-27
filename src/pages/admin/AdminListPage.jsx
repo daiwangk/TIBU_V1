@@ -1,6 +1,6 @@
 import StateArt from '../../components/decor/StateArt';
 import './admin.css';
-import { useId, useMemo } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import EmptyState from '../../components/ui/EmptyState';
 import Button from '../../components/ui/Button';
@@ -27,22 +27,34 @@ export default function AdminListPage() {
     value: t.status,
     label: data ? `${t.label} (${groups[t.status].length})` : t.label,
   }));
-  const rows = groups[status];
+  const [search, setSearch] = useState('');
+  const query = search.trim().toLowerCase();
+  const rows = groups[status].filter(row => [row.name, row.locality, row.categoryName, row.ownerName]
+    .some(value => (value ?? '').toLowerCase().includes(query)));
   const showError = isError && data === undefined;
 
   return (
-    <div className="min-h-svh bg-bg">
+    <div className="admin-work min-h-svh bg-bg">
       <PageHeader title="Admin" fallbackTo="/profile" actions={grievance
         ? <Button to="/admin/complaints" variant="secondary">Complaints</Button> : undefined} />
+      <div className="mx-auto grid w-full max-w-5xl items-center gap-4 px-screen py-5 md:grid-cols-2">
+        <div>
+          <h2 className="admin-title">Shop applications</h2>
+          <p className="mt-1 text-sm text-body" role="status">{data && `${groups.pending.length} pending review`}</p>
+        </div>
+        <input type="search" aria-label="Search applications" placeholder="Shop, seller, category or area"
+          className="control-focus min-h-12 min-w-0 rounded-card border border-border bg-surface px-4"
+          value={search} onChange={e => setSearch(e.target.value)} />
+      </div>
       <Tabs
         id={tabsId}
         label="Application status"
         value={status}
-        onChange={(value) => setParams({ status: value }, { replace: true })}
+        onChange={(value) => { setSearch(''); setParams({ status: value }, { replace: true }); }}
         items={items}
-        className="admin-status-tabs mx-auto w-full lg:max-w-4xl px-screen"
+        className="admin-status-tabs mx-auto w-full lg:max-w-5xl px-screen"
       />
-      <main className="mx-auto w-full lg:max-w-4xl">
+      <main className="mx-auto w-full lg:max-w-5xl">
         <section id={`${tabsId}-panel-${status}`} role="tabpanel" aria-labelledby={`${tabsId}-tab-${status}`} className="px-screen pt-4 pb-10" tabIndex={0}>
           {isLoading && (
             <div className="flex flex-col gap-3" role="status" aria-label="Loading">
@@ -53,7 +65,8 @@ export default function AdminListPage() {
           )}
           {showError && <ErrorState error={error} onRetry={() => refetch()} />}
           {!isLoading && !showError && rows.length === 0 && (
-            <EmptyState illustration={<StateArt kind="results" />} title={tab.emptyTitle} text={tab.emptyText} />
+            <EmptyState illustration={<StateArt kind="results" />} title={query ? 'No matching applications' : tab.emptyTitle} text={query ? 'Try another shop name or area.' : tab.emptyText}
+              action={query ? { label: 'Clear search', onClick: () => setSearch('') } : undefined} />
           )}
           {data && rows.length > 0 && (
             <ul className="overflow-hidden rounded-card border border-border bg-surface">

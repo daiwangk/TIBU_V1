@@ -1,3 +1,4 @@
+import useSellerGuard from './useSellerGuard';
 import { useId, useImperativeHandle, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -37,7 +38,7 @@ export default function VideosManager({ videos, ref }) {
     reset,
     setError,
     getValues,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isDirty },
   } = useForm({ resolver: zodResolver(videoSchema), defaultValues: { instagramUrl: '', caption: '' } });
 
   // A new reel link typed but not added would be lost silently (a duplicate or a non-reel can't be added anyway).
@@ -45,6 +46,7 @@ export default function VideosManager({ videos, ref }) {
     const typed = parseInstagramShortcode(getValues('instagramUrl'));
     return Boolean(typed) && !videos.some((v) => v.shortcode === typed);
   };
+  useSellerGuard(isDirty || isSubmitting);
   useImperativeHandle(ref, () => ({
     hasUnaddedLink: unadded,
     flagUnaddedLink: () => setError('instagramUrl', { message: 'Tap "Add video" to keep this link, or clear it' }),

@@ -103,6 +103,12 @@ export default function InboxPage({ as = 'customer' }) {
       )}
       <main className="mx-auto w-full max-w-3xl pb-8">
         <section {...(hasShopTab ? { role: 'tabpanel', id: `${tabsId}-panel-${tab}`, 'aria-labelledby': `${tabsId}-tab-${tab}`, tabIndex: 0 } : {})}>
+        {isSeller && (
+          <div className="flex flex-wrap items-center justify-between gap-2 px-screen py-3">
+            <h2 className="font-heading text-lg font-bold text-primary">Customer enquiries</h2>
+            <Link className="control-focus inline-flex min-h-11 items-center text-sm font-semibold text-primary underline" to="/notifications/settings">Notification settings</Link>
+          </div>
+        )}
         {isLoading && <InboxSkeleton />}
 
         {isError && (

@@ -12,13 +12,13 @@ export default function ApplicationProfile({ business }) {
     <>
       <div className="flex flex-col gap-3">
         {business.bannerUrl ? (
-          <img src={business.bannerUrl} alt={`${business.name} banner`} className="aspect-video w-full rounded-card object-cover" />
+          <img src={business.bannerUrl} alt={`${business.name} banner`} className="aspect-video w-full rounded-card bg-lavender object-contain" />
         ) : (
           <ImagePlaceholder aspect="16/9" className="rounded-card" />
         )}
         <div className="flex items-center gap-3">
           {business.logoUrl ? (
-            <img src={business.logoUrl} alt={`${business.name} logo`} className="size-16 shrink-0 rounded-card border border-border object-cover" />
+            <img src={business.logoUrl} alt={`${business.name} logo`} className="size-16 shrink-0 rounded-card border border-border bg-lavender object-contain" />
           ) : (
             <div className="size-16 shrink-0 overflow-hidden rounded-card">
               <ImagePlaceholder aspect="1/1" iconSize={24} />
