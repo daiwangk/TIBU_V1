@@ -15,7 +15,7 @@ let shop = {id:'studio',name:'Rosewood Studio',slug:'rosewood-studio',logoUrl:ya
   description:'Small batches of handmade crochet gifts and baskets.', categorySlug:'crochet', categoryName:'Crochet',
   locality:'Bandra West', city:'Mumbai', lat:19.06,lng:72.84,addressText:'',deliveryAvailable:true,pickupAvailable:true,
   deliveryTime:'2 days',establishedYear:2025,instagramHandle:'sample_studio',availableToday:false,
-  contacts:{phone:'9000000000',whatsapp:'9000000000'},status:['draft','pending','rejected','unpublished','submit'].includes(scenario)?(scenario==='submit'?'draft':scenario):'approved',
+  contacts:{phone:'9000000000',whatsapp:'9000000000'},status:['draft','pending','rejected','unpublished','save','submit'].includes(scenario)?(['save','submit'].includes(scenario)?'draft':scenario):'approved',
   rejectionReason:scenario==='rejected'?'Please include a clear product photo.':null,submittedAt:now,
   products:scenario==='empty'?[]:stock, images:[],videos:[],rating:0,reviewCount:0};
 const applications=['pending','approved','rejected','unpublished'].map((status,i)=>{

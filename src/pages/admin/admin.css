@@ -27,4 +27,4 @@
 }
 @media (max-height: 36rem) { .admin-decision { position: static; max-height: none; } }
 
-.admin-work :is(button, a) { max-width: 100%; white-space: normal; height: auto; min-height: 2.75rem; }
+.admin-work .ui-action { max-width: 100%; white-space: normal; height: auto; min-height: 2.75rem; }

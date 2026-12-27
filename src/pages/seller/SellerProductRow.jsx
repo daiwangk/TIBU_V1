@@ -27,6 +27,8 @@ export default function SellerProductRow({ product, business }) {
   // Both writes touch the same product row (Active saves every field), so never run them at once.
   const busy = setAvailable.isPending || saveProduct.isPending;
 
+  const lastChange = setAvailable.submittedAt > saveProduct.submittedAt ? setAvailable : saveProduct;
+
   return (
     <li className="flex flex-col rounded-card border border-border bg-surface">
       <div className="flex flex-wrap items-center gap-3 p-3">
@@ -60,8 +62,8 @@ export default function SellerProductRow({ product, business }) {
           onChange={(value) => saveProduct.mutate(productWithActive(product, business, value), { onError })}
         />
         <p className="text-sm text-body" role="status">
-          {busy ? 'Saving…' : setAvailable.isError || saveProduct.isError
-            ? 'Change failed. Check the switches and try again.' : setAvailable.isSuccess || saveProduct.isSuccess ? 'Saved' : null}
+          {busy ? 'Saving…' : lastChange.isError
+            ? 'Change failed. Check the switches and try again.' : lastChange.isSuccess ? 'Saved' : null}
         </p>
       </div>
     </li>
