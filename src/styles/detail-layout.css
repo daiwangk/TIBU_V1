@@ -158,8 +158,8 @@
 .business-banner-media > img,
 .business-banner img.business-banner-logo { object-fit:contain; }
 .business-banner-media { background:color-mix(in srgb,var(--color-blush) 55%,var(--color-editorial-cream)); }
-.business-banner-media > img { width:auto; max-width:100%; margin:auto; border-radius:var(--radius-field); }
-.business-banner img.business-banner-logo { background:var(--color-surface); padding:12px; }
+.business-banner-media > img { width:auto; height:auto; max-width:100%; max-height:100%; margin:auto; border-radius:var(--radius-field); }
+.business-banner img.business-banner-logo { background:var(--color-surface); padding:14px; }
 .product-detail .gallery-track > div > span { background:var(--color-editorial-cream); }
 .business-info h1 { color:var(--color-primary); }
 .business-banner .business-banner-logo { width:clamp(76px,22vw,98px); height:auto; aspect-ratio:1; inset-block-end:-2rem; }

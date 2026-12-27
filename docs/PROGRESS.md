@@ -21,6 +21,13 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-27 — F3E responsive photography · draft #121
+
+- Pre-correction reference 710fa3f7. At 1440px the 657 × 224 Desserts slot displayed only about 34% of a square seller photo. Storefront covers, Home artwork, discovery rows and thumbnails also cropped centred subjects.
+- Keep the default cover mode. Use shared CSS slots with context-specific fitting for complete product frames, artwork, seller marks, storefronts and category banners. Preserve existing sources, dimensions, priorities, gallery sampling and motion. No new fetch, processing, dependency or data changes. Third-party Instagram embeds own their internal framing.
+- Review with [PR #121](https://github.com/daiwangk/TIBU_V1/pull/121). Open Photography.html for paired component captures and Compare.html for five route pairs at two sizes. The offline ratio audit uses local pictures and controlled slots, including test-only portrait and panoramic inputs. [Initial audit](https://github.com/daiwangk/TIBU_V1/actions/runs/52071794683) passed 270 category checks across 15 widths, one to three photos and all six categories. The subsequent pass also checks thumbnails. Final job links, budgets and Lighthouse medians are tracked on the draft.
+- No merge or production publication. Confirm the private version and physical-device review separately. Revert only the photography commits to restore 710fa3f7 behaviour.
+
 ### 2026-12-27 — F3E marketplace motion · draft #121
 
 - Based on c795b0bb. [Adoption ledger](F3_MARKETPLACE.md) tracks 38 decisions. This candidate changes 09, 10, 27, 29, 30, 32, 33, 34 and 35 only. F4–F6 remain on hold. #113, #118, #120 remain references.

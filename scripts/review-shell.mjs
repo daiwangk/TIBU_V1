@@ -54,6 +54,12 @@ const fixtures = {
         Object.assign(product, { imageUrl: url, images: [{ id, url, position: 0 }], name, price,
           createdAt: new Date(BASE_DATE + (4 - index) * 60000).toISOString() });
       }
+      // Browser-only ratio fixtures for the offline gallery audit.
+      if (globalThis.__reviewGallery) {
+        const product = products.find(p => p.id === featured[0][0]);
+        product.images = globalThis.__reviewGallery.map((url,position) => ({ id:'review-'+position, url, position }));
+        product.imageUrl = product.images[0].url;
+      }
       products.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     `;
   },

@@ -113,16 +113,26 @@ main .category-banner { display:grid; grid-template-columns:46% 54%; padding:0; 
 .collection-art > span > img {
   width:auto;
   max-width:100%;
-  height:100%;
+  height:auto;
+  max-height:100%;
   margin:auto;
   object-fit:contain;
-  border-radius:var(--radius-field);
+  border-radius:min(9%,var(--radius-field));
 }
 .collection-art:has(> span:nth-child(2)) {
   padding-inline:5% 1%;
   border-start-start-radius:14%;
 }
 .collection-art > span:first-child:nth-last-child(3) { flex-grow:1.35; }
+@media (width < 64rem) {
+  /* Give the lead photo both rows, with a pair of smaller supporting shots. */
+  .collection-art:has(> span:nth-child(3)) {
+    display:grid;
+    grid-template-columns:3fr 2fr;
+    grid-template-rows:repeat(2,minmax(0,1fr));
+  }
+  .collection-art > span:first-child:nth-last-child(3) { grid-row:span 2; }
+}
 @media (width >= 48rem) {
   .collection-art:has(> span:only-child) {
     background:linear-gradient(105deg,color-mix(in srgb,var(--tint) 66%,white),var(--tint) 50%,color-mix(in srgb,var(--tint) 64%,var(--color-editorial-cream)));

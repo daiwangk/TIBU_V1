@@ -36,7 +36,7 @@ try {
       const data=await el.screenshot({type:'jpeg',quality:89,encoding:'base64',path:join(after,version+'-'+label+'.jpg')});
       if(check) {
         pairs.push(label);
-        if(label.startsWith('banner-')||label.startsWith('ratios-')) {
+        if(!label.startsWith('business-')) {
           for(let i=0;i<data.length;i+=5400)log('Fit '+label+' '+data.slice(i,i+5400));
         }
       }
@@ -46,11 +46,18 @@ try {
     // Derive stress inputs from local seller photos, never from hosted records.
     const media=await page.evaluate(async()=>{
       const imgs=[...document.querySelectorAll('.home-row .product-media img')].slice(0,4);
+      await Promise.all(imgs.map(img=>{img.loading='eager';return img.decode();}));
       return Promise.all(imgs.map(async(img,i)=>{
         img.loading="eager";await img.decode();
         const c=document.createElement('canvas');
         c.width=[480,300,620,840][i];
         c.height=[480,520,400,240][i];
+        // Repeat complete subjects across panoramic inputs, so CSS crops
+        // are distinguishable from a seller's existing composition.
+        if(i===3) {
+          for (let n=0;n<4;n++) c.getContext('2d').drawImage(imgs[n],n*210,15,210,210);
+          return c.toDataURL('image/png');
+        }
         const k=Math.max(c.width/img.naturalWidth,c.height/img.naturalHeight);
         const w=img.naturalWidth*k,h=img.naturalHeight*k;
         c.getContext('2d').drawImage(img,(c.width-w)/2,(c.height-h)/2,w,h);
@@ -90,8 +97,11 @@ try {
       await page.screenshot({type:'jpeg',quality:90,path:join(after,version+'-'+label+'.jpg')});
       if(check)pairs.push(label);
     }
+    const hook = await page.evaluateOnNewDocument(series=>{window.__reviewGallery=series;},[media[1],media[2],media[3],media[0]]);
     await open('/p/berry-bakes-strawberry-cupcakes','.gallery-track img');
-    await substitute('.gallery-track img',[media[1]]);
+    await page.removeScriptToEvaluateOnNewDocument(hook.identifier);
+    await shot('.gallery-thumbnails','gallery-thumbnails');
+    await inspect('.gallery-thumbnails img');
     await shot('.gallery-track','portrait-gallery');
     await inspect('.gallery-track img');
     await page.click('[aria-label="Enlarge photo"]');

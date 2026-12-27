@@ -137,6 +137,8 @@ try {
   await page.select('#sort','newest');
   await page.tap('[form="filters-form"]');
   await wait('[data-filter="sort"]');
+  await page.waitForSelector('dialog[open]',{hidden:true});
+  await page.waitForSelector('.marketplace-search .product-link');
   await page.waitForNetworkIdle();
   await page.focus('.marketplace-search input');
   for (const [y,compact] of [[170,true],[164,true],[172,true],[120,false]]) {
