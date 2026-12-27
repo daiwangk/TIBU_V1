@@ -21,6 +21,8 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-27 — F5I · dependent on #123 at 3de8efdb\n\n- Isolated in-app work only. Reuse consent RPC row locking and seller decision generator. Fan out one generic application event per active admin, restrict historical access and purge alerts on demotion. No email, browser push or production release.
+
 ### 2026-12-27 — F5 · management regression coverage
 
 - The production-style management harness still expected immediate photo deletion. Exercise Keep it and assert zero calls, then confirm and assert exactly one removal before the original replacement and draft checks. Preserve the existing desktop width constraint at 1024 and all checks.
