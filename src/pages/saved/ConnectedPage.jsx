@@ -1,3 +1,4 @@
+import '../../styles/buyer.css';
 import { MessageCircle } from 'lucide-react';
 import EmptyState from '../../components/ui/EmptyState';
 import ErrorState from '../../components/ui/ErrorState';
@@ -42,7 +43,7 @@ export default function ConnectedPage() {
   }
 
   return (
-    <div className="min-h-svh bg-bg">
+    <div data-buyer="history" className="min-h-svh bg-bg">
       <PageHeader title="Previously connected" fallbackTo="/profile" />
       <main className="px-screen pt-4 pb-8">{body}</main>
     </div>

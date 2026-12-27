@@ -304,6 +304,60 @@ async function checkCategoryLayout(page, origin, widths) {
   console.log('Home, Search and Crochet passed reduced-motion checks at all widths with default and large text.');
 }
 
+// Exercise the built HTML on HTTP, which the single-file buyer preview bypasses.
+async function verifyFirstPaint(browser, origin) {
+  const context = await browser.createBrowserContext();
+  try {
+    const page = await context.newPage();
+    await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+    await page.setRequestInterception(true);
+    const held = [];
+    let hold = true;
+    page.on('request', request => {
+      if (hold && request.resourceType() === 'script') held.push(request);
+      else void request.continue();
+    });
+    const navigation = page.goto(origin);
+    await page.waitForSelector('.intro-frame', { visible: true, timeout: 8000 });
+    await page.evaluate(() => {
+      window.homeExposed = false;
+      function inspect() {
+        if (document.querySelector('.welcome-dialog[open]')) return;
+        const shell = document.querySelector('.app-shell');
+        const cover = document.querySelector('.intro-frame');
+        const bounds = cover.getBoundingClientRect();
+        const covered = bounds.width >= innerWidth && bounds.height >= innerHeight &&
+          getComputedStyle(cover).backgroundColor === 'rgb(255, 252, 250)' &&
+          [[1, 1], [innerWidth / 2, innerHeight / 2], [innerWidth - 1, innerHeight - 1]]
+            .every(([x, y]) => cover.contains(document.elementFromPoint(x, y)));
+        if (shell) {
+          const style = getComputedStyle(shell);
+          const blocked = style.visibility === 'hidden' || style.interactivity === 'inert';
+          if (!blocked || !covered) window.homeExposed = true;
+        }
+        requestAnimationFrame(inspect);
+      }
+      inspect();
+      document.querySelector('.hero-action').focus();
+      if (document.activeElement !== document.body) throw Error('Covered Home accepted focus');
+    });
+    hold = false;
+    await Promise.all(held.map(request => request.continue()));
+    await navigation;
+    await page.waitForSelector('.welcome-dialog[open]', { visible: true, timeout: 8000 });
+    if (await page.evaluate(() => window.homeExposed || !!document.querySelector('#root.intro'))) {
+      throw Error('Home exposed before welcome or startup cover still mounted');
+    }
+    await page.tap('.welcome-skip');
+    await page.waitForSelector('.hero-action', { visible: true });
+    await page.reload({ waitUntil: 'networkidle0' });
+    if (await page.$('#root.intro, .welcome-dialog[open]')) throw Error('Welcome repeated after Skip');
+    console.log('First paint, dialog handoff, Skip and returning Home passed at 390x844.');
+  } finally {
+    await context.close();
+  }
+}
+
 async function smokeTest(server, chrome) {
   const browser = await connect({ browserURL: `http://127.0.0.1:${chrome.port}` });
   const context = await browser.createBrowserContext();
@@ -396,6 +450,7 @@ try {
     await smokeTest(headServer, chrome);
     const browser = await connect({ browserURL: `http://127.0.0.1:${chrome.port}` });
     try {
+      await verifyFirstPaint(browser, `http://127.0.0.1:${headServer.address().port}/`);
       if (process.env.TIBU_DISCOVERY_SCREENSHOTS) {
         const photoBefore = join(scratch, 'photo-before');
         const photoAfter = join(scratch, 'photo-after');

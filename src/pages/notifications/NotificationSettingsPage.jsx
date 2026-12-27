@@ -1,3 +1,5 @@
+import { Check } from 'lucide-react';
+import '../../styles/buyer.css';
 import { useMe, useUpdateMe } from '../../queries/me';
 import PageHeader from '../../components/ui/PageHeader';
 import Switch from '../../components/ui/Switch';
@@ -13,7 +15,7 @@ export default function NotificationSettingsPage() {
   const updateMeMutation = useUpdateMe();
 
   return (
-    <div className="min-h-screen bg-bg pb-12">
+    <div data-buyer="preferences" className="min-h-screen bg-bg pb-12">
       <PageHeader title="Notification settings" fallbackTo="/notifications" />
 
       <main className="mx-auto w-full max-w-xl px-screen pt-4">
@@ -44,11 +46,21 @@ export default function NotificationSettingsPage() {
               <Switch
                 id="digest-notifications-switch"
                 label="Grouped updates about new businesses near me"
-                checked={profile.notifyDigest !== false}
+                checked={updateMeMutation.isPending ? updateMeMutation.variables.notifyDigest : profile.notifyDigest !== false}
                 disabled={updateMeMutation.isPending}
                 onChange={(checked) => updateMeMutation.mutate({ notifyDigest: checked })}
                 className="flex-1"
               />
+            </div>
+            <div role="status" className="flex min-h-11 items-center gap-2 px-2 text-sm text-body">
+              {updateMeMutation.isPending && 'Saving…'}
+              {updateMeMutation.isSuccess && <><Check size={18} aria-hidden="true" /> Preferences saved</>}
+              {updateMeMutation.isError && (
+                <button type="button" className="control-focus min-h-11 text-primary underline"
+                  onClick={() => updateMeMutation.mutate(updateMeMutation.variables)}>
+                  Couldn&apos;t save. Try again
+                </button>
+              )}
             </div>
           </div>
         )}

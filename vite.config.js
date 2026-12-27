@@ -39,7 +39,7 @@ export default defineConfig({
             hints.push(`<template id="start-${path}">${css}${links}</template>`)
           }
           return html.replace('</head>', hints.join('') +
-            '<script>{const p=location.pathname.split("/");if(p[2]&&(p[1]==="category"||p[1]==="p")){const t=document.getElementById("start-"+p[1]);if(t)document.head.append(t.content)}}</script></head>')
+            `<script>{let [,r,i]=l.pathname.split('/'),t=i&&document.getElementById('start-'+r);if(t)document.head.append(t.content)}</script></head>`)
         },
       },
     },

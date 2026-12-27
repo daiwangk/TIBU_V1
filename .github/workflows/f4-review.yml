@@ -1,0 +1,31 @@
+name: F4 buyer review
+on:
+  push:
+    branches: [feat/f4-buyer-experience]
+permissions:
+  contents: read
+jobs:
+  buyer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: Prepare existing isolated audit tooling
+        run: |
+          mkdir -p "$RUNNER_TEMP/lh"
+          echo '{"private":true,"overrides":{"@sentry/node":"11.28.0"}}' > "$RUNNER_TEMP/lh/package.json"
+          npm install --prefix "$RUNNER_TEMP/lh" --ignore-scripts --no-audit --no-fund lighthouse@13.6.0
+      - run: node scripts/review-buyer.mjs "$RUNNER_TEMP/lh" "$RUNNER_TEMP/buyer"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Tibu-F4
+          path: ${{ runner.temp }}/buyer
+          retention-days: 14

@@ -95,7 +95,7 @@ export default function LoginForm({ defaultEmail = '', onSubmitStart, onSuccess 
         {...register('password')}
       />
       <Button type="submit" size="lg" className="w-full" loading={signIn.isPending}>
-        Log in
+        {signIn.isPending ? 'Logging in…' : 'Log in'}
       </Button>
     </form>
   );

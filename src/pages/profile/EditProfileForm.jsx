@@ -104,7 +104,7 @@ export default function EditProfileForm({ profile }) {
       </div>
 
       <Button type="submit" size="lg" className="w-full" loading={isSubmitting}>
-        Save
+        {isSubmitting ? 'Saving…' : 'Save'}
       </Button>
     </form>
   );

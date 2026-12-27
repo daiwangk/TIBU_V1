@@ -31,8 +31,10 @@ export default function SaveButton({ kind, id, onCommit, overlay = false, classN
     }
     const version = useAuthStore.getState().sessionVersion;
     const change = { kind, id, saved: !saved };
-    if (onCommit) toggle.mutate(change, { onSuccess: () => onCommit(!saved, toggle.mutate, version) });
-    else toggle.mutate(change);
+    // Optimistic removal can unmount this card before the write completes.
+    // The mutation handles rollback and failure feedback even after unmount.
+    if (!onCommit) return toggle.mutate(change);
+    toggle.mutateAsync(change).then(() => onCommit(!saved, toggle.mutate, version), () => {});
   }
 
   return (

@@ -10,11 +10,11 @@
       content="tibu — discover homegrown local businesses near you. Handmade, desserts, fashion, jewellery and more."
     />
     <!-- Keep the responsive image hint inert on every route except Home. -->
-    <template>
+    <template id="market">
       <link rel="preload" as="image" fetchpriority="high" media="(width < 768px)" href="/src/assets/market-320.webp" />
       <link rel="preload" as="image" fetchpriority="high" media="(width >= 768px)" href="/src/assets/market-768.webp" />
     </template>
-    <script>if(location.pathname==='/')document.head.append(document.currentScript.previousElementSibling.content)</script>
+    <script>const l=location,h=l.pathname=='/';if(h)document.head.append(market.content)</script>
     <style data-home-geometry>
 .home-start-header {
   height: 8rem;
@@ -338,14 +338,52 @@ html [data-sonner-toaster][data-y-position="top"] {
   }
 }
 </style>
+    <style>
+      /* Match the approved opening frame without waiting for the lazy dialog or its CSS. */
+      /* Keep the shell non-interactive while it renders behind the opaque cover.
+         Scope to the shell so the error boundary always remains operable. */
+      #root.intro > .app-shell { interactivity: inert; }
+      @supports not (interactivity: inert) {
+        #root.intro > .app-shell { visibility: hidden; }
+      }
+      .intro-frame { display: none; }
+      #root.intro:has(> .app-shell) + .intro-frame {
+        display: grid;
+        z-index: 1000;
+        place-content: center;
+        position: fixed;
+        inset: 0;
+        padding-bottom: 7.5rem;
+        text-align: center;
+        color: #3a1631;
+        background: radial-gradient(ellipse at 90% 4%, #ffccae, transparent 35%),
+          radial-gradient(circle at 10% 76%, #c5ddcb, transparent 35%),
+          radial-gradient(circle at 95% 62%, #efe3ff, transparent 30%), #fffcfa;
+      }
+      .intro-frame::before {
+        content: "";
+        width: 116px;
+        height: 116px;
+        margin-inline: auto;
+        border-radius: 21%;
+        background: url("/src/assets/logo.png") center -25.5px / 191% auto no-repeat;
+      }
+      .intro-frame strong { font: bold 3rem/1.5 Georgia, serif; color: #5A2348; }
+      .intro-frame span { font-size: 1.125rem; line-height: 1.5; }
+      body:has(#root.intro > .app-shell) { overflow: hidden; }
+    </style>
     <title>tibu — local homegrown businesses</title>
     <!-- Fonts are self-hosted via Fontsource (src/index.css, D40). -->
   </head>
   <body>
     <div id="root"></div>
+    <div class="intro-frame" aria-hidden="true">
+      <strong>TIBU</strong>
+      <span>Find Homegrown Businesses<br />Around You</span>
+    </div>
     <!-- This fragment is inert on deep links. Home can display its real editorial
          content and follow the native browse link while the app downloads. -->
-    <template id="home-start">
+    <template id="homeStart">
       <div class="app-shell">
         <div class="shell-body">
           <div class="home-start-header" aria-hidden="true"><span class="wordmark-name">TIBU</span></div>
@@ -365,7 +403,9 @@ html [data-sonner-toaster][data-y-position="top"] {
         </div>
       </div>
     </template>
-    <script>if(location.pathname==='/')document.getElementById('root').append(document.getElementById('home-start').content)</script>
+    <!-- On pristine direct visits, cover both static and React Home until the dialog mounts.
+         A blocked store, existing browser state, queries and callback hashes keep native Home. -->
+    <script>if(h){try{if(!l.search&&!l.hash&&!localStorage.length)root.className='intro'}catch{}root.append(homeStart.content)}</script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

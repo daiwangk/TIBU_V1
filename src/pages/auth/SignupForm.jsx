@@ -85,7 +85,7 @@ export default function SignupForm({ signupAs, onSubmitStart, onDone }) {
         {...register('confirmPassword')}
       />
       <Button type="submit" size="lg" className="w-full" loading={signUp.isPending}>
-        {signupAs === 'seller' ? 'Create seller account' : 'Create account'}
+        {signUp.isPending ? 'Creating account…' : (signupAs === 'seller' ? 'Create seller account' : 'Create account')}
       </Button>
     </form>
   );

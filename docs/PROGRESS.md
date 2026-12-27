@@ -5,7 +5,7 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 ## Now
 - Week: 5 (26–30 Oct 2026) · Target: Notifications UI, push, reviews, production on the client's domain. Week 4 is closed (all build tasks merged and hand-verified on `tibu-dev`; only the M2 demo + invoice remains, owner A).
 - Data source on preview: `supabase` · Production URL: `https://thetibu.in`
-- Last verified application release on main: `c795b0bb` (#119, 27 Dec 2026). Initial JS limit 217,544 gzip B and 217,762 B combined. See release log for unavailable live checks.
+- Last verified application release on main: `ee55c3e7` (#121, 27 Dec 2026). Initial JS limit 217,006 gzip B and 217,224 B combined. See release log for unavailable live checks.
 - Database: linked CLI project is `tibu-dev` (ref `lxsnktdqjwgiymlakwem`); `npx supabase migration list` on 18 Oct 2026 shows migrations 0001–0010 applied on the remote, including 0008, 0009 and 0010. R1 SQL checks (5 rows · 18 tables · 0 rows without RLS) passed on 19 Oct 2026 and `docs/kit/rpc-signatures.txt` is current (see Log).
 - Merged this week: A3.1 auth and profile services, auth store, route guards (#21) · B3.1 auth pages (#26, includes the contract commit `023e5d6` — `resendConfirmation`, CONTRACT v1.2.2, D39) · B3.2 login sheet (#27) · B3.3 contact buttons live (#28) · B3.4 profile and edit profile (#29) · B3.5 saved / recently viewed / previously connected (#30) · gitlink removal (#31) · gitlink guard in `npm run check` (#32) · saved-products fix (#33: `products` has `category_id`, not `category_slug`) · edit-profile phone-error fix (#34) · Week 3 close in PROGRESS (#35) · A3.5 profile home area → default search location (#36) · client design references (#37)
 - Week 4: A4.1 seller services + R3 (#44) · A4.2 image pipeline (#45) · A4.3 admin services (#46); subsequent PRs added seller and admin UI and query hooks.
@@ -21,6 +21,31 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-27 — #122 first paint after F4 visual approval
+
+- Reproduced Home painting from the HTML template with app code held in a fresh 390×844 Chromium context. The offline preview bypasses this template. On pristine direct Home visits show the approved opening artwork through the lazy dialog handoff, without a startup timer. Keep stored state, query/hash, callback and deep routes on the original native path. Reuse the route hint templates within the combined script budget.
+- The first version passed CI but delayed Home hero painting behind the dialog (5,425 → 8,310 ms browser-throttled). Use CSS interactivity: inert with a visibility fallback with the opaque opening frame so Home can render underneath. Check full viewport coverage, hit testing and keyboard exclusion while scripts are held, then dialog handoff and Skip.
+- Local HTML checks covered fresh and returning visitors, query/hash, callback, Product and Category. Added a built HTTP first-paint regression in the performance run. Verify final CI, review artifact, Lighthouse and bundle limits on the integration head. No database, contract, flag or hosting change. Roll back via the integrated squash revert if needed.
+
+### 2026-12-27 — F4 onboarding photography · draft #122
+
+- Replaced the three welcome-only category imports with dedicated 248×272 WebPs encoded from TIBU-onboarding-crops.zip (45,188 bytes total). Kept the full frame and the existing contain layout. Marketplace artwork and first-visit behavior are unchanged.
+- Checked the three source images and dimensions. Local checkout is an older branch with pending edits. Verify the draft in CI and the buyer preview, including all three slides at 390×844. No deployment or merge. Revert this commit to restore category artwork.
+
+### 2026-12-27 — F4A–G buyer experience · draft #122
+
+- Original logo and path trace, reduced motion, three first-visit slides, touch and keyboard navigation, Skip, device-local completion. Direct guest Home only. No startup timer. Direct routes, auth callbacks, searches and returning sessions bypass. Category artwork substitutes for missing standalone onboarding photos until the approved originals are available.
+- Refined authentication and recovery, Saved and history shortcuts, confirmed sent indicators, inbox, notification preferences with pending/retry feedback, Profile and account settings. Existing data contracts and production flags unchanged. Split the optional nearby row and location prompt with space reserved for the prompt.
+- Baseline ee55c3e7 measured 217,006 initial and 217,224 combined gzip bytes. Buyer review 7dd4c500 measured 216,841 and 217,059. Ratchet both limits. Added swipe and keyboard removal with session-scoped Undo after success, plus enquiry confirmation after the service returns. [Initial offline verification](https://github.com/daiwangk/TIBU_V1/actions/runs/52078474483) passed 15 widths, 200% text at 320, reduced motion, Skip and completion. F4 verification uses isolated local profiles. The offline account warning cannot delete an account. Extract the buyer artifact and open Review.html to access the two offline guest and buyer builds. Read-only sample content is illustrative and no personal credentials should be entered. [Expanded buyer run](https://github.com/daiwangk/TIBU_V1/actions/runs/52079576086) passed product swipe and business keyboard removal with Undo, invalid login retention, expired reset, deletion warning and cancel, Saved loading, empty and retry. Initial route audit tried to focus the inert Home skip link during first visit. Add keyboard-only onboarding dismissal and focus restoration checks before all existing route assertions. Final CI and performance comparisons are tracked on #122.
+- Outstanding: standalone photography, physical devices, assistive technology, real email/recovery, persistence and push on an approved test environment. Existing owner-only site requires a connected publishing workspace. No deployment or merge of #122. Roll back by closing the draft before integration or reverting the isolated squash after separate release authorization.
+
+### 2026-12-27 — F3E production release and F4 preparation
+
+- Approved #121 head `03edfa38056393c07a981c32d8d86e6b80ef2568` was clean against c795b0bb with six applicable jobs green. Squashed to `ee55c3e709175d1d2bf5457efa56380bb2484891`. Both trees 8f3abf3d. [Cloudflare Pages](https://github.com/daiwangk/TIBU_V1/runs/161024067753) deployment ddd88fa3 and [main CI](https://github.com/daiwangk/TIBU_V1/actions/runs/52076783059) succeeded. Accepted performance debt includes the simulated Home median shift and Category throttling differences documented in #121.
+- [Read-only production Chromium](https://github.com/daiwangk/TIBU_V1/actions/runs/52076958236) verified thetibu.in and tibu-app.pages.dev. Both served index-C0UzcAth.js with matching assets, contained Home hero and six matching illustration hashes. Checked category navigation, dock transitions (120 ms), touch targets, Home restoration 210 → 210 px, rapid navigation, Search filters and history, sticky desktop toolbar, guest Saved/settings/complaints gates and grievance guidance. Expected and observed project srsffetceelvlciscfat. No fixture reads, unexpected request failures or console errors. Writes prevented, analytics suppressed.
+- Limitations: immutable alias behind Access. No genuine products or businesses returned. Unavailable pages passed. Populated seller photography, gallery motion, authenticated save, live contact/reporting, nonzero Search restoration and physical devices remain unverified. No fake data or production mutations.
+- Next: F4 buyer experience on feat/f4-buyer-experience only. No F4 release authorization. F5/F6 on hold.
+
 ### 2026-12-27 — F3E responsive photography · draft #121
 
 - Pre-correction reference 710fa3f7. At 1440px the 657 × 224 Desserts slot displayed only about 34% of a square seller photo. Storefront covers, Home artwork, discovery rows and thumbnails also cropped centred subjects.

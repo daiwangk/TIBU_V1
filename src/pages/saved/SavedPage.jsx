@@ -1,10 +1,12 @@
+import '../../styles/buyer.css';
 import StateArt from '../../components/decor/StateArt';
 import { useId, useLayoutEffect, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import BusinessCard from '../../components/BusinessCard';
 import ProductCard from '../../components/ProductCard';
-import SaveButton from '../../components/SaveButton';
+import ResultGrid from '../../components/ResultGrid';
+import ResultSave from '../../components/ResultSave';
 import EmptyState from '../../components/ui/EmptyState';
 import ErrorState from '../../components/ui/ErrorState';
 import Skeleton from '../../components/ui/Skeleton';
@@ -82,22 +84,22 @@ function SavedListBody({ query, savedIds, kind }) {
     return (
       <>
         {countRow}
-        <div className="discovery-products">
+        <ResultGrid className="discovery-products">
           {items.map((p) => (
-            <ProductCard key={p.id} product={p} variant="grid" action={<SaveButton kind="product" id={p.id} overlay />} />
+            <ProductCard key={p.id} product={p} variant="grid" action={<ResultSave kind="product" id={p.id} overlay />} />
           ))}
-        </div>
+        </ResultGrid>
       </>
     );
   }
   return (
     <>
       {countRow}
-      <div className="discovery-businesses">
+      <ResultGrid className="discovery-businesses">
         {items.map((b) => (
-          <BusinessCard key={b.id} business={b} action={<SaveButton kind="business" id={b.id} />} />
+          <BusinessCard key={b.id} business={b} action={<ResultSave kind="business" id={b.id} />} />
         ))}
-      </div>
+      </ResultGrid>
     </>
   );
 }
@@ -143,7 +145,7 @@ export default function SavedPage() {
   const businesses = useSavedBusinesses();
 
   return (
-    <div className="marketplace-saved min-h-svh bg-bg">
+    <div data-buyer="keeps" className="marketplace-saved min-h-svh bg-bg">
       <MarketplaceStyles />
       <header data-sticky-header className="marketplace-filters route-sticky z-10">
         <h1 className="px-screen pt-5 pb-2 font-heading text-3xl font-extrabold text-primary">Saved</h1>
@@ -160,6 +162,10 @@ export default function SavedPage() {
         />
       </header>
       <main>
+        <nav aria-label="Your activity" className="buyer-history">
+          <Link className="control-focus" to="/recent">Recently viewed</Link>
+          <Link className="control-focus" to="/connected">Previously connected</Link>
+        </nav>
         <section className="marketplace-results px-screen pt-4 pb-8" role="tabpanel" id={`${tabsId}-panel-${tab}`} aria-labelledby={`${tabsId}-tab-${tab}`} tabIndex={0}>
           {tab === 'products' ? (
             <SavedList key="products" query={products} savedIds={savedIds?.productIds} kind="product" />

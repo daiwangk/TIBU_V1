@@ -1,3 +1,4 @@
+import '../../styles/buyer.css';
 import { useNavigate } from 'react-router-dom';
 import { Bell } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader';
@@ -69,7 +70,7 @@ export default function NotificationsPage() {
   );
 
   return (
-    <div className="min-h-screen bg-bg pb-12">
+    <div data-buyer="updates" className="min-h-screen bg-bg pb-12">
       <PageHeader title="Notifications" fallbackTo="/" actions={headerActions} />
 
       <main className="mx-auto w-full max-w-2xl px-screen pt-4">

@@ -1,3 +1,4 @@
+import '../../styles/buyer.css';
 import { UserX } from 'lucide-react';
 import EmptyState from '../../components/ui/EmptyState';
 import ErrorState from '../../components/ui/ErrorState';
@@ -42,7 +43,7 @@ export default function EditProfilePage() {
   } else body = <EditProfileForm key={profile.id} profile={profile} />;
 
   return (
-    <div className="min-h-svh bg-bg">
+    <div data-buyer="account" className="min-h-svh bg-bg">
       <PageHeader title="Edit profile" fallbackTo="/profile" />
       <main className="mx-auto w-full max-w-xl px-screen pt-5 pb-10">{body}</main>
     </div>

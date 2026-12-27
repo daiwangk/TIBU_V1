@@ -216,6 +216,17 @@ async function verifyLayout(context, origin, strict) {
         const content = document.getElementById('main-content');
         return content.querySelector('h1') && !content.querySelector('[aria-busy=true], [role=status][aria-label^="Loading"]');
       }, { timeout: 4000 }).catch(() => {});
+      if (path === '/') {
+        // The first-visit modal makes the underlying shell inert until dismissed.
+        await page.waitForSelector('.welcome-dialog[open] .welcome-skip', { visible: true });
+        assert(await page.evaluate(() => document.activeElement.matches('.welcome-next')));
+        await page.keyboard.press('Tab');
+        assert(await page.evaluate(() => document.activeElement.matches('.welcome-skip')));
+        await page.keyboard.press('Enter');
+        await page.waitForFunction(() => !document.querySelector('.welcome-dialog[open]'));
+        assert(await page.evaluate(() => document.activeElement.matches('.hero-action')));
+        assert.equal(await page.evaluate(() => localStorage.getItem('tibu.welcome.v1')), 'done');
+      }
       await page.focus('.skip-link');
       if (!await page.$eval('.skip-link', (link) => {
         const { width, height } = link.getBoundingClientRect();

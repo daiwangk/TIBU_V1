@@ -1,3 +1,5 @@
+import './auth-polish.css';
+import '../../styles/buyer.css';
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import Logo from '../../components/brand/Logo';
@@ -24,7 +26,7 @@ export default function AuthLayout({ icon, title, text, children, footer, focusT
   }, [focusTitle, title]);
 
   return (
-    <div className={`mx-auto flex min-h-[calc(100svh-var(--shell-top,0px))] w-full max-w-md flex-col bg-bg px-screen pt-4 pb-10 lg:pt-12 ${className}`}>
+    <div data-buyer="credentials" className={`auth-polish mx-auto flex min-h-[calc(100svh-var(--shell-top,0px))] w-full max-w-md flex-col bg-bg px-screen pt-4 pb-10 lg:pt-12 ${className}`}>
       <Link
         to="/"
         aria-label="Tibu home"

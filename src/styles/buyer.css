@@ -1,0 +1,90 @@
+[data-buyer] {
+  --buyer-line: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
+  --buyer-paper: color-mix(in srgb, var(--color-blush) 45%, var(--color-surface));
+}
+[data-buyer] main { min-width: 0; overflow-wrap: anywhere; }
+[data-buyer] :is(input,textarea,select) { font-size: max(1rem, 16px); }
+[data-buyer] :is(.rounded-card,.rounded-card-lg):not(button),
+[data-buyer=updates] button[data-unread] {
+  border-color: var(--buyer-line);
+  box-shadow: var(--shadow-soft);
+}
+[data-buyer] :is(header,main) h1:not(.sr-only) {
+  font-family: var(--font-editorial);
+  color: var(--color-primary);
+  letter-spacing: -.025em;
+  line-height: 1.18;
+}
+[data-buyer=credentials] .auth-card-heading {
+  background: var(--buyer-paper);
+  padding-block: 1.75rem;
+}
+[data-buyer=credentials] main { border-radius: 1.5rem; }
+[data-buyer=credentials] .ui-action[type=submit] { min-height: 3rem; border-radius: 3rem; }
+[data-buyer=credentials] .ui-action[aria-busy=true] { background: var(--color-primary); color: var(--color-primary-fg); }
+[data-buyer=credentials] [role=alert] { border-inline-start: 3px solid var(--color-error); padding-inline-start: .75rem; }
+[data-buyer=identity] main > section:first-of-type {
+  background: var(--buyer-paper);
+  border: 1px solid var(--buyer-line);
+  border-radius: 1.5rem;
+  padding: clamp(1rem,4vw,1.75rem);
+  flex-wrap: wrap;
+}
+[data-buyer=identity] main > section.flex > div { flex-basis: 9rem; }
+[data-buyer=identity] li a { min-height: 3.5rem; font-weight: 600; }
+[data-buyer=identity] li a > svg:first-child {
+  background: var(--color-lavender);
+  width: 2.125rem;
+  height: 2.125rem;
+  padding: .4375rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+[data-buyer=account] main > section { padding: clamp(1rem,4vw,1.5rem); }
+[data-buyer=account] main > section h2 { color: var(--color-primary); }
+[data-buyer=history] main { max-width: 44rem; margin-inline: auto; }
+[data-buyer=history] li a { padding: .875rem; }
+[data-buyer=history] li a .truncate { white-space: normal; overflow-wrap: anywhere; }
+.buyer-history { display:flex; flex-wrap:wrap; padding-inline:var(--spacing-screen,1rem); gap:.25rem 1.25rem; }
+.buyer-history a { display:inline-flex; align-items:center; min-height:44px; font-size:.875rem; font-weight:700; color:var(--color-primary); text-decoration:underline; text-underline-offset:.22em; }
+[data-buyer=inbox] main section > ul { margin: 1rem; background: var(--color-surface); border-radius: 1.25rem; box-shadow: var(--shadow-soft); }
+[data-buyer=inbox] li a { border-radius: 1rem; flex-wrap: wrap; }
+[data-buyer=inbox] li a:has([aria-label="Unread message"]) { background: var(--buyer-paper); }
+[data-buyer=inbox] li a .truncate { max-width: 100%; }
+[data-buyer=conversation] > header { box-shadow: var(--shadow-soft); }
+[data-buyer=conversation] footer textarea { border-radius: 1.375rem; background: var(--color-bg); }
+[data-buyer=conversation] .whitespace-pre-wrap { overflow-wrap: anywhere; }
+[data-buyer=conversation] .message-sent { color: var(--color-primary); }
+[data-buyer=updates] main h2 { color: var(--color-primary); }
+[data-buyer=updates] [data-unread] { background: var(--buyer-paper); border-inline-start: .2rem solid var(--color-primary); }
+[data-buyer=preferences] label { line-height: 1.5; font-weight: 600; }
+[data-buyer=preferences] .ui-switch { flex-shrink: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-buyer=conversation] .message-sent path { stroke-dasharray: 30; animation: buyer-check var(--motion-standard) var(--ease-ui); }
+  [data-buyer] :is(li a,button[data-unread]) { transition: transform var(--motion-fast) var(--ease-ui); }
+  [data-buyer] :is(li a,button[data-unread]):active { transform: scale(.99); }
+}
+@keyframes buyer-check { from { stroke-dashoffset: 30; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-buyer=preferences] [role=status] svg path { stroke-dasharray: 30; animation: buyer-check var(--motion-standard) var(--ease-ui); }
+  [data-buyer] .ui-switch > span::before { transition-timing-function: cubic-bezier(.24,.86,.35,1.12); }
+  [data-buyer] .ui-action[type=submit][aria-busy=true] svg { animation-duration: .85s; }
+}
+
+[data-buyer] .page-header {
+  height: auto;
+  min-height: 3.5rem;
+  flex-wrap: wrap;
+  padding-block: .375rem;
+}
+[data-buyer] .page-header .page-heading {
+  flex: 1 1 7em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+[data-buyer] .page-header-actions { max-width: 100%; margin-inline-start: auto; flex-wrap: wrap; }
+[data-buyer] .page-header-actions .ui-action { max-width: 100%; white-space: normal; }
+[data-buyer=updates] main button > div > div { flex-wrap: wrap; }
+[data-buyer=updates] main button > div:first-child { flex-shrink: 1; }
+[data-buyer=identity] section.flex p { white-space: normal; overflow-wrap: anywhere; }
