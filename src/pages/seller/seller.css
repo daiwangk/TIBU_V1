@@ -29,3 +29,10 @@
   .seller-step { animation: seller-enter var(--motion-standard) var(--ease-ui); }
 }
 @keyframes seller-enter { from { opacity: .4; transform: translateY(.375rem); } }
+.seller-section h2 { scroll-margin-top: calc(var(--shell-top, 4rem) + 2rem); }
+.seller-work .ui-switch { touch-action: manipulation; }
+@media (prefers-reduced-motion: no-preference) {
+  .seller-work .ui-switch > span::before {
+    transition: transform var(--motion-standard) cubic-bezier(.22, 1.65, .45, 1);
+  }
+}

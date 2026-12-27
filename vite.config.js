@@ -108,6 +108,10 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       output: {
+        // Route filenames are embedded in the initial import map. Keep each lazy
+        // boundary and content hash, without repeating long seller/admin labels.
+        chunkFileNames: chunk => /^(Seller|SellLanding|Onboarding|Admin)/.test(chunk.name)
+          ? 'assets/studio-[hash].js' : 'assets/[name]-[hash].js',
         codeSplitting: {
           groups: [{
             // The query provider, hooks and cache are shared by every screen.

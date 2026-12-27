@@ -21,6 +21,10 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-27 — F5 · dashboard and business management
+
+- Shop identity, approval banner, quick links and actual open enquiry count. Editable section shortcuts, individual save confirmations and elastic switches with service error feedback. Exercise all dashboard states and toggle rollback in isolated Chromium.
+
 ### 2026-12-27 — F5 · seller registration and onboarding
 
 - Based on verified cf2c4745. Preserve the seven saved steps, role gates and consent. Add seller photography, progress, editable review summary, unsaved-change warnings and retry feedback. Draft only. Frozen #113, #118 and #120 untouched. F6 held.

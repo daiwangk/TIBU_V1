@@ -61,6 +61,8 @@ await writeFile(file, `<!doctype html><html lang="en-IN"><head><meta charset="ut
 const journeys = [
   ['Registration','guest','/sell'],['Start a shop','register','/sell'],
   ...Array.from({length:7},(_,i)=>['Step '+(i+1),'draft','/seller/onboarding?step='+(i+1)]),
+  ['Seller home','seller','/seller'],['Edit business','seller','/seller/business'],
+  ['Pending','pending','/seller'],['Unpublished','unpublished','/seller'],['Availability retry','toggle','/seller'],
   ['Rejected shop','rejected','/seller/onboarding'],['Submission retry','submit','/seller/onboarding?step=7'],
 ];
 await writeFile(join(directory,'Review.html'), `<!doctype html><html lang="en"><meta charset="utf-8">
@@ -90,6 +92,10 @@ try {
     await wait(350);
     await page.screenshot({path:join(directory,label+'.jpg'),type:'jpeg',quality:85,fullPage:true});
     report('Captured '+label);
+    if (['Registration','Step-1','Dashboard-seller','Inventory','Admin','Application','Product'].includes(label)) {
+      const preview=await page.screenshot({type:'jpeg',quality:55,encoding:'base64'});
+      report('F5shot '+label+' '+preview);
+    }
   }
   const viewport=width=>page.setViewport({width,height:844,isMobile:true,hasTouch:true});
   await viewport(390);
@@ -105,6 +111,20 @@ try {
     assert((await page.$eval('.seller-progress',n=>n.textContent)).includes('Step '+step+' of 7'));
     await shot('Step-'+step);
   }
+  for(const mode of ['seller','pending','rejected','unpublished']){
+    await go(mode,'/seller','#seller-status');
+    assert.equal(Boolean(await page.$('#seller-available-today')),mode==='seller');
+    await shot('Dashboard-'+mode);
+  }
+  await go('seller','/seller/business','#edit-basics');
+  await shot('Business');
+  await go('toggle','/seller','#seller-available-today');
+  await page.tap('#seller-available-today');
+  await page.waitForFunction(()=>document.body.innerText.includes('Could not save'));
+  assert.equal(await page.$eval('#seller-available-today',n=>n.getAttribute('aria-checked')),'false');
+  await page.tap('#seller-available-today');
+  await page.waitForSelector('#seller-available-today[aria-checked="true"]:enabled');
+  report('PASS dashboard states, availability rollback and retry');
   assert.deepEqual(errors,[]);
   report('PASS registration, role transition and all seven steps');
 } finally { await browser.close(); }
