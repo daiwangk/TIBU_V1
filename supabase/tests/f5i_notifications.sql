@@ -7,6 +7,9 @@ declare
  no_area uuid:=gen_random_uuid(); shop uuid:=gen_random_uuid(); actor uuid; token uuid;
  url text:='/admin/applications/'||shop; version_text text;
 begin
+ assert pg_get_functiondef('public.submit_business_for_review(text)'::regprocedure) ilike '%for update%';
+ assert not has_function_privilege('authenticated','public.submit_business_for_review_unchecked()','execute');
+ assert not has_table_privilege('authenticated','tibu_alerts.approvals','select');
  foreach actor in array array[a,z,seller,buyer,off_user,far_user,no_area] loop
    insert into auth.users(id,email) values(actor,actor||'@example.invalid');
  end loop;
@@ -38,6 +41,12 @@ begin
  exception when others then if sqlerrm not like 'invalid_status:%' then raise; end if;
  end;
  assert (select count(*) from public.notifications where link=url)=(select count(*) from public.profiles where role='admin');
+ begin
+   insert into public.notifications(user_id,type,title,link,payload)
+     select user_id,type,title,link,payload from public.notifications where link=url and user_id=a;
+   raise exception 'event delivered twice';
+ exception when unique_violation then null;
+ end;
  assert not exists(select from public.notifications where link=url and (body like '%900000%' or title like '%Fixture%'));
  perform set_config('request.jwt.claim.sub',a::text,true);
  set local role authenticated;
@@ -64,6 +73,13 @@ begin
  delete from tibu_alerts.runs where day=(clock_timestamp() at time zone 'Asia/Kolkata')::date;
  delete from tibu_alerts.approvals where business_id<>shop;
  update tibu_alerts.approvals set approved_at=now()-interval '3 days' where business_id=shop;
+ begin
+   perform public.job_new_business_digest(5);
+   raise exception 'simulate failed delivery' using errcode='P9998';
+ exception when sqlstate 'P9998' then null;
+ end;
+ assert exists(select from tibu_alerts.approvals where business_id=shop);
+ assert not exists(select from public.notifications where user_id=buyer);
  perform public.job_new_business_digest(5);
  assert public.job_new_business_digest(5)=0;
  assert (select count(*) from public.notifications where user_id=buyer and type='digest_new_businesses')=1;
@@ -80,6 +96,10 @@ begin
  perform set_config('request.jwt.claim.sub',buyer::text,true);
  assert not exists(select from public.nearby_digest_shops(token));
  assert exists(select from public.notifications where user_id=seller and type='business_unpublished');
+ insert into tibu_alerts.approvals values(shop,now());
+ delete from tibu_alerts.runs where day=(clock_timestamp() at time zone 'Asia/Kolkata')::date;
+ assert public.job_new_business_digest(5)=0;
+ assert (select count(*) from public.notifications where user_id=buyer)=1;
  assert not exists(select from public.notifications where link=url and user_id=z);
 end $test$;
 select 'F5I application and digest checks passed' as result;

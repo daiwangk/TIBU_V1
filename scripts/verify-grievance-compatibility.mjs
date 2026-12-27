@@ -94,6 +94,13 @@ async function backendResponse(req) {
     return messages;
   }
   if (path === 'rpc/my_enquiries') return [{ enquiry_id: threadId, customer_name: 'Fixture Buyer', unread: 0, last_message_at: date }];
+  if (path === 'notifications' && method === 'HEAD' && role === 'admin') {
+    assert.deepEqual(Object.fromEntries(url.searchParams), {
+      select: 'id', type: 'eq.system', link: 'like./admin/applications/%', read_at: 'is.null',
+    });
+    assert.equal(req.headers.prefer, 'count=exact');
+    return null;
+  }
   if (path === 'rpc/unread_counts') return [{ notifications: 0, enquiries: 0 }];
   if (path === 'rpc/search_products') return products.slice(0, 1).map((item) => ({
     id: item.id, name: item.name, price_paise: item.price_paise, image_url: '/favicon.svg',
@@ -110,12 +117,16 @@ async function backendResponse(req) {
 
 const backend = createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, POST, PATCH, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', req.headers['access-control-request-headers'] || '*');
   if (req.method === 'OPTIONS') return res.writeHead(204).end();
   try {
     const result = await backendResponse(req);
     if (result === undefined) return res.writeHead(404, { 'Content-Type': 'application/json' }).end('{"code":"PGRST202"}');
+    if (req.method === 'HEAD') {
+      res.setHeader('Access-Control-Expose-Headers', 'Content-Range');
+      res.setHeader('Content-Range', '0-1/2');
+    }
     res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(result));
   } catch (error) {
     unexpected.push(String(error));
@@ -235,6 +246,8 @@ try {
     await page.goto(origin + '/admin/complaints');
     await page.waitForFunction(() => location.pathname === '/admin');
     assert.equal(await page.$('a[href="/admin/complaints"]'), null);
+    await waitForText(page, '2 unread application alerts');
+    await waitForText(page, '0 pending review');
     assert.deepEqual(legacyWrites, ['submit seller application', 'insert product', 'update product', 'send seller reply', 'send buyer reply']);
     assert.deepEqual(quoteRequests, []);
     assert.deepEqual(unexpected, []);

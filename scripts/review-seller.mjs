@@ -392,14 +392,14 @@ try {
   await shot('Admin-alerts');
   await page.evaluate(()=>{
     Object.defineProperty(document,'visibilityState',{configurable:true,value:'hidden'});
-    document.dispatchEvent(new Event('visibilitychange'));
+    document.dispatchEvent(new Event('visibilitychange',{bubbles:true}));
   });
   const reads=await page.evaluate(()=>window.reviewInboxReads);
   await wait(61000);
   assert.equal(await page.evaluate(()=>window.reviewInboxReads),reads);
   await page.evaluate(()=>{
     delete document.visibilityState;
-    document.dispatchEvent(new Event('visibilitychange'));
+    document.dispatchEvent(new Event('visibilitychange',{bubbles:true}));
   });
   await page.waitForFunction(n=>window.reviewInboxReads>n,{},reads);
   const resumed=await page.evaluate(()=>window.reviewInboxReads);
