@@ -1,3 +1,4 @@
+import useSellerGuard from '../useSellerGuard';
 import { useId, useMemo, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -73,6 +74,7 @@ export default function ProductForm({ business, productId, onClose }) {
   const { groups, singles } = useMemo(() => groupLeafCategories(categories.data ?? []), [categories.data]);
   const set = (name, value) => setValue(name, value, { shouldDirty: true, shouldValidate: true });
 
+  useSellerGuard(isDirty || photosBusy || isSubmitting);
   function requestClose() {
     if (photosBusy || isSubmitting || deleteProduct.isPending) return;
     if (isDirty) setConfirmLeave(true);
@@ -90,11 +92,9 @@ export default function ProductForm({ business, productId, onClose }) {
       setJustSaved(true);
       reset(values);
     } catch (err) {
-      // Network / unknown errors already raise the global toast; show the rest here.
-      if (!shouldToast(err)) setFailure(err);
+      setFailure(err);
     }
   }
-
   async function handleDelete() {
     try {
       await deleteProduct.mutateAsync(currentId);
@@ -119,10 +119,11 @@ export default function ProductForm({ business, productId, onClose }) {
           <ChevronLeft size={18} aria-hidden="true" />
           Products
         </Button>
-        <h3 className="font-heading text-lg font-bold text-ink">{currentId ? 'Edit product' : 'Add product'}</h3>
+        <h3 className="seller-title text-2xl font-bold text-primary">{currentId ? 'Edit product' : 'Add product'}</h3>
       </div>
 
-      {failure && <FormAlert>{userMessage(failure)}</FormAlert>}
+      {isDirty && <p role="status" className="text-sm font-semibold text-primary">Unsaved changes</p>}
+      {failure && <FormAlert>{userMessage(failure)} Your entries are still here. Try saving again.</FormAlert>}
       {justSaved && !isDirty && !failure && (
         <FormAlert tone="success">
           Saved.{(product?.images.length ?? 0) === 0 ? ' Now add at least one photo.' : ''}
@@ -178,7 +179,7 @@ export default function ProductForm({ business, productId, onClose }) {
             onBusyChange={setPhotosBusy}
           />
         ) : (
-          <p className="font-body text-sm text-muted">Save the product first, then add its photos.</p>
+          <p className="font-body text-sm text-muted">Save your product to unlock photos. Add at least one for shop review.</p>
         )}
       </div>
 
@@ -207,7 +208,7 @@ export default function ProductForm({ business, productId, onClose }) {
 
       <ContentConsent config={config} checked={Boolean(version && accepted === version)}
         onChange={(checked) => setAccepted(checked ? version : null)} />
-      <div className="flex gap-3">
+      <div className="seller-actions">
         <Button type="submit" size="lg" className="flex-[2]" loading={isSubmitting} disabled={!canConfirm || photosBusy || deleteProduct.isPending}>
           {currentId ? 'Save changes' : 'Save product'}
         </Button>

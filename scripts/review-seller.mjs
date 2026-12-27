@@ -63,6 +63,9 @@ const journeys = [
   ...Array.from({length:7},(_,i)=>['Step '+(i+1),'draft','/seller/onboarding?step='+(i+1)]),
   ['Seller home','seller','/seller'],['Edit business','seller','/seller/business'],
   ['Pending','pending','/seller'],['Unpublished','unpublished','/seller'],['Availability retry','toggle','/seller'],
+  ['Inventory','seller','/seller/products'],['New product','seller','/seller/products/new'],
+  ['Failed upload','upload','/seller/products/item0'],['Save retry','product','/seller/products/item0'],
+  ['Photos','seller','/seller/business'],['Videos','seller','/seller/videos'],['Empty inventory','empty','/seller/products'],
   ['Rejected shop','rejected','/seller/onboarding'],['Submission retry','submit','/seller/onboarding?step=7'],
 ];
 await writeFile(join(directory,'Review.html'), `<!doctype html><html lang="en"><meta charset="utf-8">
@@ -125,6 +128,40 @@ try {
   await page.tap('#seller-available-today');
   await page.waitForSelector('#seller-available-today[aria-checked="true"]:enabled');
   report('PASS dashboard states, availability rollback and retry');
+  const textIs=async text=>page.waitForFunction(t=>document.body.innerText.includes(t),{},text);
+  const clickText=async text=>{
+    const found=await page.evaluate(t=>[...document.querySelectorAll('button')].find(b=>b.innerText.trim()===t)?.outerHTML,text);
+    assert(found,'Missing '+text);
+    await page.evaluate(t=>[...document.querySelectorAll('button')].find(b=>b.innerText.trim()===t).click(),text);
+  };
+  await go('seller','/seller/products','input[aria-label="Search your products"]');
+  await shot('Inventory');
+  await page.type('input[aria-label="Search your products"]','missing item');
+  await textIs('No matching products');
+  await clickText('Clear filters');
+  await textIs('Crochet gift set');
+  await go('empty','/seller/products','main');
+  await textIs('Add your first product');
+  await shot('Empty');
+  await go('upload','/seller/products/item0','input[name=name]');
+  await shot('Product');
+  const consent=async()=>{
+    const check=await page.$('form input[type=checkbox][required]:not(:checked)');
+    if(check)await check.click();
+  };
+  await consent();
+  await page.waitForSelector('form button[type=submit]:enabled');
+  await clickText('Save changes');
+  await textIs('Saved.');
+  const input=await page.waitForSelector('input[type=file]:enabled');
+  await input.uploadFile(resolve('src/assets/onboarding/handmade.webp'),resolve('src/assets/onboarding/desserts.webp'));
+  await textIs('Photo failed to upload');
+  await textIs('2 of 5 uploaded');
+  await shot('Upload-recovery');
+  await clickText('Retry');
+  await textIs('3 of 5 uploaded');
+  assert.equal(await page.$eval('button[aria-label^="Remove photo "]',nodes=>nodes.length),3);
+  report('PASS inventory filters, empty state, one failed file, later success and individual retry');
   assert.deepEqual(errors,[]);
   report('PASS registration, role transition and all seven steps');
 } finally { await browser.close(); }

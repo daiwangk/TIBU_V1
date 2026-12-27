@@ -21,6 +21,10 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-27 — F5 · products and photography
+
+- F5A–B and F5C review jobs 52124850479 and 52125131649 passed. Initial import map exceeded the budget by 32 B at the first checkpoint. Shorter hashed studio chunk names retained lazy imports and restored headroom. Inventory counts and filters use seller listings. Upload feedback uses completed images and per-file states because storage.upload exposes no byte progress. Test individual retry after subsequent success. Owner-only version 6 preserved. Site Git connection failed.
+
 ### 2026-12-27 — F5 · dashboard and business management
 
 - Shop identity, approval banner, quick links and actual open enquiry count. Editable section shortcuts, individual save confirmations and elastic switches with service error feedback. Exercise all dashboard states and toggle rollback in isolated Chromium.

@@ -29,12 +29,12 @@ export default function SellerProductRow({ product, business }) {
 
   return (
     <li className="flex flex-col rounded-card border border-border bg-surface">
-      <div className="flex items-center gap-3 p-3">
-        <div className="h-16 w-16 flex-shrink-0 overflow-hidden rounded-card">
-          {cover ? <img src={cover} alt={product.name} className="h-full w-full object-cover" /> : <ImagePlaceholder aspect="1/1" className="h-full" />}
+      <div className="flex flex-wrap items-center gap-3 p-3">
+        <div className="size-20 shrink-0 bg-blush overflow-hidden rounded-card">
+          {cover ? <img src={cover} alt={product.name} className="h-full w-full object-contain" /> : <ImagePlaceholder aspect="1/1" className="h-full" />}
         </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <p className="truncate font-body text-sm font-semibold text-ink">{product.name}</p>
+        <div className="flex min-w-0 basis-28 grow flex-col gap-0.5">
+          <p className="font-body font-bold text-primary">{product.name}</p>
           <p className="font-body text-sm text-body">{formatPrice(product.price)}</p>
           {!cover && <p className="font-body text-xs text-error">Needs a photo</p>}
         </div>
@@ -59,6 +59,10 @@ export default function SellerProductRow({ product, business }) {
           disabled={busy}
           onChange={(value) => saveProduct.mutate(productWithActive(product, business, value), { onError })}
         />
+        <p className="text-sm text-body" role="status">
+          {busy ? 'Saving…' : setAvailable.isError || saveProduct.isError
+            ? 'Change failed. Check the switches and try again.' : setAvailable.isSuccess || saveProduct.isSuccess ? 'Saved' : null}
+        </p>
       </div>
     </li>
   );

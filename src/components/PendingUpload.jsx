@@ -66,14 +66,15 @@ export default function PendingUpload({ file, preview, upload, onDone, onDismiss
   return (
     <div className={`flex items-center gap-3 rounded-card border border-border bg-surface p-2 ${className}`}>
       <div className="h-16 w-16 flex-shrink-0 overflow-hidden rounded-card bg-lavender">
-        {preview && <img src={preview} alt="Photo being uploaded" className="h-full w-full object-cover" />}
+        {preview && <img src={preview} alt="Photo being uploaded" className="h-full w-full object-contain" />}
       </div>
       <div aria-live="polite" className="flex min-w-0 flex-1 flex-col items-start gap-1 font-body text-sm text-ink">
+        <span className="max-w-full truncate font-semibold" title={file.name}>{file.name}</span>
         {status === 'waiting' && <span>In upload queue</span>}
         {status === 'uploading' && (
-          <span className="flex items-center gap-2">
+          <span role="status" className="flex items-center gap-2">
             <Spinner />
-            Uploading…
+            Preparing and uploading…
           </span>
         )}
         {status === 'error' && (

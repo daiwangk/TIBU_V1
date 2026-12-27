@@ -63,7 +63,7 @@ export default function ImageSlot({ label, hint, imageUrl, alt, photoName, shape
         {picked ? (
           <PendingUpload key={picked.key} file={picked.file} preview={picked.preview} upload={upload} onStatusChange={(status) => setFailed(status === 'error')} onDone={clear} onDismiss={clear} />
         ) : imageUrl ? (
-          <img src={imageUrl} alt={alt} className={`${aspect} w-full rounded-card border border-border object-cover`} />
+          <img src={imageUrl} alt={alt} className={`${aspect} w-full rounded-card border border-border object-contain`} />
         ) : (
           <ImagePlaceholder aspect={shape === 'video' ? '16/9' : '1/1'} className={`rounded-card border ${error ? 'border-error' : 'border-border'}`} iconSize={28} />
         )}
