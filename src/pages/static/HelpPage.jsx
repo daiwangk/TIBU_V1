@@ -32,7 +32,7 @@ function SupportMessage({ address }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <h2 className="font-heading text-lg font-bold text-ink">Send Us a Message</h2>
+      <h2 className="font-heading text-xl font-bold text-primary">Send Us a Message</h2>
       <Textarea
         id="help-message"
         label="Your message"

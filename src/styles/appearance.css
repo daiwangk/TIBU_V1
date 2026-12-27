@@ -28,7 +28,7 @@
   }
 }
 /* Brand artwork and saturated photo overlays retain their original ink. */
-.hero-copy, .hero-market {
+.home-hero, .hero-copy, .hero-market {
   --color-primary: #5a2348;
   --color-primary-fg: #fff;
   --color-ink: #3a1631;
@@ -44,4 +44,48 @@
 @media (forced-colors: active) {
   :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
   button[aria-pressed="true"] { border: 2px solid Highlight; }
+}
+
+/* Category art is composed on white using multiply. Keep that canvas local. */
+.category-mark { background-color: #fff; }
+:is(.category-mark, .category-disc) { --color-surface: #fff; }
+:root[data-keyboard] :is(input, textarea, select) { scroll-margin-bottom: 1.5rem; }
+@media (max-height: 32rem) and (orientation: landscape) {
+  [data-buyer=conversation] > header { max-height: 34dvh; overflow: auto; }
+}
+@media (max-width: 767px) {
+  :where(input:not([type=checkbox],[type=radio]), select, textarea) { font-size: max(16px, 1rem); }
+}
+
+.seller-photo .media-fit { object-fit: contain; }
+.seller-photo.media-slot { background: var(--color-bg); }
+
+/* Leave room for enlarged headings before wrapping the action group. */
+.page-header {
+  height: auto;
+  min-height: var(--spacing-page-header);
+  flex-wrap: wrap;
+  row-gap: .25rem;
+}
+.page-header .page-heading { flex-basis: min(5rem, 48%); }
+.page-header-actions {
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-inline-start: auto;
+}
+.page-header-actions > * { max-width: 100%; }
+@media (max-width: 359px) {
+  .page-header { padding-inline: .5rem; }
+  .page-header-actions { gap: .125rem; }
+  .page-header .page-heading { white-space: normal; }
+}
+
+.bottom-nav { container-type: inline-size; }
+@container (width < 13rem) {
+  .dock-track { grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 1rem; }
+  .dock-track .bottom-nav-link { min-height: 44px; flex-direction: row; gap: 6px; }
+}
+@media (max-height: 420px) {
+  .bottom-nav { position: static; }
 }

@@ -24,11 +24,11 @@ export default function GrievancePage() {
   const { data: config } = useGrievanceConfig();
   return (
     <StaticPage title="Grievance Redressal" sections={sections(Boolean(config))}>
-      <section className="flex flex-col gap-2">
+      <section className="flex flex-col gap-2 rounded-card-lg border border-border bg-lavender p-5">
         <h2 className="font-heading text-lg font-bold text-ink">Grievance Officer</h2>
         <p>{grievanceOfficer.name}</p>
         <p>{grievanceOfficer.designation}</p>
-        <a className="control-focus flex min-h-11 w-fit items-center text-primary underline" href={`mailto:${supportEmail}`}>{supportEmail}</a>
+        <a className="control-focus flex min-h-11 w-fit max-w-full items-center text-primary underline" href={`mailto:${supportEmail}`}>{supportEmail}</a>
       </section>
       {signedIn && config && <Button to="/profile/complaints" variant="secondary">My complaints</Button>}
     </StaticPage>

@@ -48,7 +48,7 @@ export default function StaticPage({ title, intro, draft = false, lastUpdated, s
               </p>
             ))}
             {section.list && (
-              <ul className="list-disc pl-5 font-body text-base leading-relaxed text-body">
+              <ul className="list-disc pl-5 [overflow-wrap:anywhere] font-body text-base leading-relaxed text-body">
                 {section.list.map((item) => (
                   <li key={item}>{item}</li>
                 ))}

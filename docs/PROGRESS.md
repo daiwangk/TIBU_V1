@@ -24,7 +24,9 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 ### F6 — Dedicated treatments and appearance
 
 - Draft based on #125 at 406e2565. Review the five informational routes, two complaint roles, auth callback, seller conversation and reviews. Shared legal layout only, no content changes. Profile offers System, Light and Dark. Login sheet content loads on demand. Preserve #123–125, existing flags and production.
-- In progress. Track fixture, performance and device evidence in the F6 draft. No email or new motion studies.
+- F6B–G. Reused seller photo placeholders on failed media. Improved gallery direction changes and interruption, appearance contrast, narrow headers, short landscape and enlarged text. Added CI coverage for appearance and narrow reading. No experimental motion or email.
+- Controlled Chromium fixture exercised all 40 named treatments in light and dark, at 15 widths (200% at 320, short landscape at 767). Fixed five overflowing routes. Repeat recorded zero document overflow in 1,200 combinations and 447 named controls on 390px dark screens. These are emulated checks. Full physical-device, screen-reader and production verification are outstanding.
+- Connected review simulation covered application, correction request, resubmission, approval, enquiry and reply. Review HTML and fictional state remain separate from production. Existing owner-only site source unavailable here. No public fallback. Final measurements and limitations in #126 and docs/F6_RELEASE.md.
 
 ### 2026-12-27 — F5I · permanent development correction and F6 planning
 
