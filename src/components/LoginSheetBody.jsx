@@ -1,9 +1,12 @@
 import { useNavigate } from 'react-router-dom';
 import { signupHref } from '../lib/gateTitle';
+import { useLoginGateStore } from '../stores/loginGate';
 import LoginForm from '../pages/auth/LoginForm';
 import Button from './ui/Button';
 
-export default function LoginSheetBody({ close, pending }) {
+export default function LoginSheetBody() {
+  const close = useLoginGateStore(s => s.close);
+  const pending = useLoginGateStore(s => s.pending);
   const navigate = useNavigate();
 
   function createAccount() {

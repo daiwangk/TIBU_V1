@@ -3,7 +3,6 @@ import { gateTitle } from '../lib/gateTitle';
 import { useAuthStore } from '../stores/auth';
 import { handlePendingStorageEvent, useLoginGateStore } from '../stores/loginGate';
 import Sheet from './ui/Sheet';
-import Spinner from './ui/Spinner';
 
 // The form (react-hook-form + zod) downloads the first time the sheet opens, not with the app.
 const LoginSheetBody = lazy(() => import('./LoginSheetBody'));
@@ -16,7 +15,6 @@ export default function LoginSheet() {
   const open = useLoginGateStore((s) => s.open);
   const pending = useLoginGateStore((s) => s.pending);
   const cancel = useLoginGateStore((s) => s.cancel);
-  const close = useLoginGateStore((s) => s.close);
   const status = useAuthStore((s) => s.status);
 
   // Another tab took or cancelled the action: close this tab's sheet instead of leaving it stale.
@@ -32,8 +30,8 @@ export default function LoginSheet() {
   return (
     <Sheet open={visible} onClose={cancel} title={title}>
       {visible && (
-        <Suspense fallback={<div className="flex justify-center py-10" role="status" aria-label="Loading"><Spinner size={28} /></div>}>
-          <LoginSheetBody close={close} pending={pending} />
+        <Suspense fallback={<p className="p-4 text-center text-body" role="status">Loading sign-in…</p>}>
+          <LoginSheetBody />
         </Suspense>
       )}
     </Sheet>
