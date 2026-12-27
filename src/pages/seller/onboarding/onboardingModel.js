@@ -141,3 +141,18 @@ export function missingFromError(error) {
     return { key, label: item?.label ?? key, step: item?.step ?? 1 };
   });
 }
+
+const nextActions = {
+  category: 'Choose a category for your shop.',
+  description: 'Describe what you make or sell.',
+  logo: 'Add your shop logo.',
+  location: 'Choose the area where your shop is based.',
+  instagram_handle: 'Add your Instagram handle.',
+  contacts: 'Save your phone and WhatsApp numbers.',
+  at_least_one_product: 'Add a product and turn on Show this product to customers.',
+  product_image: 'Add a photo to a product shown to customers.',
+};
+
+export function checklistAction(key) {
+  return Object.hasOwn(nextActions, key) ? nextActions[key] : 'Review your shop details and save this step.';
+}

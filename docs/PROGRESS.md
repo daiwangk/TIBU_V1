@@ -21,6 +21,17 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-27 — F5I · permanent development correction and F6 planning
+
+- Applied fix_application_checklist on verified tibu-dev lxsnktdqjwgiymlakwem only. Matched the repository filename to hosted version 20261227180144 without changing SQL. No policy changes. Authenticated callers retain the consent wrapper and both client roles lack direct access to its helper.
+- Post-install f5i_notifications and grievances_consent rollback suites passed. Checked incomplete draft and rejected preservation, submit, per-admin reads, demotion, digest delay and deduplication. First race diagnostic was too long for its fixture. Repeated with compact diagnostics. Concurrent draft sessions 1513976/1513977 and rejection retry 1513982/1513983 each showed actual lock contention, one pending change, one event and two receipts, then invalid_status:pending with none. Removed alerts before commit. Verified cleanup of disposable account, profile, business, products, alerts, consent rows and temporary jobs.
+- The active daily 05:00 UTC cron last succeeded 27 Dec before the digest replacement. Existing day marker is not evidence of a natural post-install execution. Check 28 Dec after 10:30 IST. See #125 for final checks. F6 and consolidated private review remain plans. No merge, production operations, email or DNS.
+
+### 2026-12-27 — F5I follow-up · development verification and validation candidate
+
+- Base #124 at 959854fa. Two overlapping dev sessions on a disposable seller, repeated for draft and rejected. Each winner confirmed actual lock contention via pg_blocking_pids, one event and two recipient rows. Each second request returned invalid_status:pending and zero new rows. Removed fixture alerts before commit. Confirmed zero fixture jobs, accounts, shops and alerts after cleanup.
+- Replace ambiguous text array concatenation with array_append. Preserve consent, row lock, grants, status and all seven eligibility tests. Rollback rehearsal included incomplete draft and rejected shop, admin isolation, rejection and approval, digest retry and opt-out. UI step links give actionable instructions. See draft for final test status and migration gate.
+- The 27 December natural digest preceded installation. Its copied marker is not proof of a post-install run. Read-only follow-up scheduled after 10:30 IST on 28 December. F5J templates and F6 audit are private planning artifacts only. No production, email, push, DNS or paid changes.
 ### 2026-12-27 — F5I · review gates and handoff
 
 - Dev rollback tests also covered unique-event rejection, failed batch rollback, delayed delivery, hidden shops, role revocation and private queue isolation. The three internal tables intentionally have RLS with no client policies or grants. Only owner functions process them. Dev cron remains active. No production operations.

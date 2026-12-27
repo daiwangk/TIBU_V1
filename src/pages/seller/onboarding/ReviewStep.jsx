@@ -7,7 +7,7 @@ import { useSubmitChecklist, useSubmitForReview } from '../../../queries/seller'
 import { useGrievanceConfig } from '../../../queries/grievance';
 import FormAlert from '../../auth/FormAlert';
 import ContentConsent from '../ContentConsent';
-import { missingFromError } from './onboardingModel';
+import { checklistAction, missingFromError } from './onboardingModel';
 import RejectionReason from './RejectionReason';
 
 /**
@@ -97,11 +97,12 @@ export default function ReviewStep({ business, onBack, onGoTo, onSubmitted }) {
       ) : (
         <section aria-labelledby="still-to-do" className="flex flex-col gap-3">
           <h3 id="still-to-do" className="font-heading text-lg font-bold text-ink">Still to do</h3>
+          <p role="alert" className="text-sm text-body">Your draft is saved. Complete these steps before submitting.</p>
           <ul className="flex flex-col gap-2">
             {missing.map((item) => (
-              <li key={item.key} className="flex items-center justify-between gap-3 rounded-card border border-border bg-surface p-3">
-                <span className="font-body text-sm text-ink">{item.label}</span>
-                <Button type="button" variant="secondary" onClick={() => onGoTo(item.step)} aria-label={`${item.label}: go to step ${item.step}`}>
+              <li key={item.key} className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-surface p-3">
+                <span className="font-body text-sm text-ink">{checklistAction(item.key)}</span>
+                <Button type="button" variant="secondary" onClick={() => onGoTo(item.step)} aria-label={`Go to step ${item.step} · ${item.label}`}>
                   Go to step {item.step}
                 </Button>
               </li>

@@ -228,6 +228,16 @@ try {
   assert((await page.$eval('input[name=name]',n=>n.value)).includes('pink'));
   await clickText('Save changes');
   await textIs('Saved.');
+  await go('incomplete','/seller/onboarding?step=7','form button[type=submit]');
+  await consent();
+  await page.click('form button[type=submit]:enabled');
+  await textIs('Save your phone and WhatsApp numbers.');
+  await textIs('Add your shop logo.');
+  assert(await page.$('form button[type=submit]:disabled'));
+  await clickText('Go to step 3');
+  await textIs('Step 3 of 7');
+  assert.equal(await page.$eval('input[name=phone]',field=>field.value.replace(/\D/g,'').slice(-10)),'9000000000');
+  report('PASS incomplete submission recovery and saved contact step');
   await go('submit','/seller/onboarding?step=7','form button[type=submit]');
   await consent();
   await page.click('form button[type=submit]:enabled');
