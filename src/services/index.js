@@ -71,6 +71,7 @@ export const {
   submitForReview,
   setAvailableToday,
   getMyStats,
+  countUnreadApplications,
   listApplications,
   getApplication,
   decideApplication,

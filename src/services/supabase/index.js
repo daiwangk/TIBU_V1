@@ -61,6 +61,7 @@ export const setAvailableToday = loadSellerMethod('setAvailableToday');
 export const submitForReview = loadSellerMethod('submitForReview');
 export const uploadBusinessImage = loadSellerMethod('uploadBusinessImage');
 export const uploadProductImage = loadSellerMethod('uploadProductImage');
+export const countUnreadApplications = loadAdminMethod('countUnreadApplications');
 export const listApplications = loadAdminMethod('listApplications');
 export const getApplication = loadAdminMethod('getApplication');
 export const decideApplication = loadAdminMethod('decideApplication');

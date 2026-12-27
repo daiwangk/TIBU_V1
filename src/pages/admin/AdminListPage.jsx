@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { useUnreadCounts } from '../../queries/notifications';
 import StateArt from '../../components/decor/StateArt';
 import './admin.css';
 import { useId, useMemo, useState } from 'react';
@@ -10,7 +9,7 @@ import ErrorState from '../../components/ui/ErrorState';
 import PageHeader from '../../components/ui/PageHeader';
 import Skeleton from '../../components/ui/Skeleton';
 import Tabs from '../../components/ui/Tabs';
-import { useApplications } from '../../queries/admin';
+import { useApplications, useUnreadApplications } from '../../queries/admin';
 import { useGrievanceConfig } from '../../queries/grievance';
 import { ADMIN_TABS, groupByStatus, parseStatusParam } from './adminModel';
 import ApplicationRow from './ApplicationRow';
@@ -20,7 +19,7 @@ export default function AdminListPage() {
   const [params, setParams] = useSearchParams();
   const tabsId = useId();
   const status = parseStatusParam(params.get('status'));
-  const { data: unread } = useUnreadCounts();
+  const { data: unread, isError: unreadError } = useUnreadApplications();
   const { data: result, isLoading, isError, error, refetch } = useApplications();
   const data = isError ? undefined : result;
   const { data: grievance } = useGrievanceConfig();
@@ -47,7 +46,7 @@ export default function AdminListPage() {
           <p className="mt-1 text-sm text-body" role="status">{data && `${groups.pending.length} pending review`}</p>
           <Link to="/notifications" className="control-focus inline-flex min-h-11 items-center gap-2 font-semibold text-primary">
             Notifications
-            {unread && <span className="rounded-full bg-lavender px-3 py-1 text-sm" role="status">{unread.notifications} unread</span>}
+            {!unreadError && unread != null && <span className="rounded-full bg-lavender px-3 py-1 text-sm" role="status">{unread} unread application alerts</span>}
           </Link>
         </div>
         <input type="search" aria-label="Search applications" placeholder="Shop, seller, category or area"

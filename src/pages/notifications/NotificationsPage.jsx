@@ -25,7 +25,7 @@ export default function NotificationsPage() {
 
 function Inbox() {
   const navigate = useNavigate();
-  const { data: profile } = useMe();
+  const { data: profile, isError: profileError } = useMe();
   const { data: unread } = useUnreadCounts();
   const readIds = usePendingNotificationReads();
 
@@ -41,7 +41,7 @@ function Inbox() {
   const seen = new Set();
   const items = rawItems
     .filter((n) => {
-      if (isReview(n) && (profile?.role !== 'admin' || isError)) return false;
+      if (isReview(n) && (profile?.role !== 'admin' || profileError || isError)) return false;
       if (seen.has(n.id)) return false;
       seen.add(n.id);
       return true;
@@ -87,7 +87,7 @@ function Inbox() {
       <PageHeader title="Notifications" fallbackTo="/" actions={headerActions} />
 
       <main className="mx-auto w-full max-w-2xl px-screen pt-4">
-        {profile?.role === 'admin' && (
+        {!profileError && profile?.role === 'admin' && (
           <Button to="/admin" variant="secondary" className="mb-4">Review pending applications</Button>
         )}
         {markReadMutation.isError && (

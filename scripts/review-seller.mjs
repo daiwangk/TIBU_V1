@@ -390,6 +390,21 @@ try {
   const alertButton='main button[data-unread]';
   await go('admin','/notifications',alertButton);
   await shot('Admin-alerts');
+  await page.evaluate(()=>{
+    Object.defineProperty(document,'visibilityState',{configurable:true,value:'hidden'});
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  const reads=await page.evaluate(()=>window.reviewInboxReads);
+  await wait(61000);
+  assert.equal(await page.evaluate(()=>window.reviewInboxReads),reads);
+  await page.evaluate(()=>{
+    delete document.visibilityState;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.waitForFunction(n=>window.reviewInboxReads>n,{},reads);
+  const resumed=await page.evaluate(()=>window.reviewInboxReads);
+  await page.waitForFunction(n=>window.reviewInboxReads>n,{timeout:67000},resumed);
+  report('PASS hidden inbox paused, immediate foreground refresh, visible 60s polling');
   await page.focus(alertButton);
   await page.keyboard.press('Enter');
   await page.waitForSelector('.admin-decision button');
@@ -398,6 +413,10 @@ try {
   await page.waitForFunction(()=>document.querySelectorAll('main button[data-unread]').length===1);
   await clickText('Mark all as read');
   await page.waitForSelector(alertButton,{hidden:true});
+  await page.waitForFunction(()=>[...document.querySelectorAll('a')].some(a=>a.textContent==='Review pending applications'));
+  await page.click('main a[href="#/admin"]');
+  await textIs('0 unread application alerts');
+  await textIs('1 pending review');
   await go('admin&again=1','/notifications',alertButton);
   await textIs('Seller application resubmitted');
   await page.tap(alertButton);

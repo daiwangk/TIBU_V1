@@ -340,6 +340,7 @@ export const getSubmitChecklist = unavailable;
 export const submitForReview = unavailable;
 export const setAvailableToday = unavailable;
 export const getMyStats = unavailable;
+export const countUnreadApplications = unavailable;
 export const listApplications = unavailable;
 export const getApplication = unavailable;
 export const decideApplication = unavailable;

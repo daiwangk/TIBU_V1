@@ -277,6 +277,7 @@ export const FUNCTION_NAMES = [
   'submitForReview',
   'setAvailableToday',
   'getMyStats',
+  'countUnreadApplications',
   'listApplications',
   'getApplication',
   'decideApplication',

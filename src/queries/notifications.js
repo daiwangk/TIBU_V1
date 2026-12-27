@@ -31,6 +31,8 @@ export function useInfiniteNotifications({ limit = 20 } = {}) {
     refetchInterval: 60_000,
     refetchOnWindowFocus: 'always',
     refetchIntervalInBackground: false,
+    gcTime: 0,
+    refetchOnMount: 'always',
     initialPageParam: 0,
     getNextPageParam: (lastPage, pages) =>
       lastPage.length === limit ? pages.length * limit : undefined,

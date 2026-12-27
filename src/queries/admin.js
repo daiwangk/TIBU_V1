@@ -4,7 +4,7 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { decideApplication, getApplication, listApplications } from '../services/index.js';
+import { countUnreadApplications, decideApplication, getApplication, listApplications } from '../services/index.js';
 import { useAuthStore } from '../stores/auth.js';
 import { qk } from './keys.js';
 
@@ -23,6 +23,11 @@ function useAdminQuery(queryKey, queryFn) {
     queryFn,
     enabled: status === 'authenticated',
   });
+}
+
+/** Read independently of the queue. Invalidation of qk.unread includes this count. */
+export function useUnreadApplications() {
+  return useAdminQuery(qk.applicationAlerts, countUnreadApplications);
 }
 
 /** Every application, all statuses (`listApplications({ status: null })`). */

@@ -84,6 +84,7 @@ export const getSubmitChecklist=async()=>{
   return {ok:!missing.length,missing};
 };
 export const submitForReview=async()=>{await attempt('submit');shop.status='pending';return copy(shop)};
+export const countUnreadApplications=async()=>alerts.filter(n=>n.type==='system'&&!n.readAt).length;
 export const listApplications=async()=>copy(applications.map(a=>a.row));
 export const getApplication=async id=>copy(applications.find(a=>a.business.id===id));
 export const decideApplication=async({businessId,action,reason})=>{
@@ -121,7 +122,10 @@ if(scenario==='admin'&&location.search.includes('again=1')){
   applications[2].business.rejectionReason=null;
   alerts.shift();
 }
-export const listNotifications=async()=>copy(alerts);
+export const listNotifications=async()=>{
+  window.reviewInboxReads=(window.reviewInboxReads??0)+1;
+  return copy(alerts);
+};
 export const markNotificationsRead=async ids=>{
   await attempt('readerror');
   for(const n of alerts)if(ids==='all'||ids.includes(n.id))n.readAt=now;
