@@ -85,3 +85,24 @@ Initial JS: 216383 gzip bytes across 11 chunks (ceiling: 216383).
 ```
 
 The CORS suite conditionally limits one invalid-complaint test to submit-complaint. The production dependency audit is advisory in CI. Inspect its actual output on every new candidate.
+
+## Controlled-window preflight · 28 December
+
+**Hold before enabling.** The prior authenticated 404 proves only that the server value differed from the literal true. The public readiness RPC is a constant true. Neither reveals whether the setting was absent or explicitly set. Exact rollback means removing a newly added setting only if originally absent, or restoring the identical prior value if present. Record only the state and verification outcome in the report. Use a trusted operator with dev configuration access and a separate interruption recovery mechanism. The service-role credential used for disposable fixtures does not manage project secrets.
+
+At 18:04 UTC zero session updates were observed over 30 minutes, with 22 Auth records outside the five reserved digest identities. No exclusive window or test-account restriction was established. Do not infer inactivity from this metric. Confirm a coordinated dev pause before opening this project-wide switch. Stay clear of scheduled jobs. Recheck queue identities before and after. No new accounts should be left waiting for an uncertain window.
+
+### Why the previous cleanup step was red
+
+The first runner captured one avatar, one business object, one seller profile and one shop **before** fallback. The cleanup script removed both objects, deleted the enquiry and fixtures, verified empty object prefixes and absent identities, profiles, listing and thread, and removed the runner fixture file. It then asserted that the earlier counts were already zero. That assertion failed as expected after a disabled deletion. See [the final check](https://github.com/daiwangk/TIBU_V1/blob/af15bf2617aa968b28531e864cd928f1ad2f9ab3/validation/cleanup.mjs). A later green fallback cannot count as automatic Storage deletion. The independent database recheck found no matching users or shops and no pending deletion jobs.
+
+### Rerun and restoration requirements
+
+1. Prepare disposable seller and buyer, distinct tabs and media before enabling. Verify the expected shop, retained reply and one object per bucket. Keep recovery identifiers private. Arm a separate reset before changing the switch. Abort on target drift, unverified original state or loss of reset coverage.
+2. Reject an incorrect password without mutation, retry correctly, record the function result and immediately restore the original setting when endpoint testing ends, including on exceptions or cancellation. Check fresh management metadata and independently confirm the disabled response with a surviving disposable session and a non-destructive request. Never submit a valid delete for a real account.
+3. Check all four seller tabs, stale access and refresh denial, public visibility, buyer history and read-only composer in the four original buyer documents. Inspect both Storage prefixes before fallback. Rehearse interrupted recovery only with a separate disposable fixture and controlled failure point.
+4. Inspect the successful request window for sensitive values privately. Retain only counts. Record app assertions separately from unconditional cleanup and verify zero residues. Leave digest identities, queue and markers intact.
+
+### Auth checks without email
+
+Eleven assertions against the F6 helper source passed covering five auth-loop destinations, saved-item return, unconfirmed-account recognition, expired hash and query links, generic link error and clean callback. Confirmation and resend target /auth/callback and recovery uses /reset-password. These checks cannot establish configured SMTP, allowed redirect origins, real template behavior or delivery.

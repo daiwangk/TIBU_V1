@@ -21,6 +21,13 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-28 — Dev deletion preflight and cleanup diagnosis
+
+- tibu-dev lxsnktdqjwgiymlakwem only. At 18:04 UTC the digest had its five reserved identities, one intended queued approval and active 05:00 UTC job. Both 10:40 IST observations remained scheduled. No residual account or business from either prior test and zero deletion jobs. There were 22 other Auth records and zero sessions updated in the preceding 30 minutes. This cannot establish exclusive access.
+- The deployed v7 handler still matches F6. Its project-wide switch gates every caller. SQL availability still returns true. Previous 404 responses establish only that the effective switch was disabled. Without confirming absence versus an exact prior value, reliable reset on interruption and a quiet window, keep the gate closed. No new fixture or switch write during this preflight.
+- [Run 52346118196](https://github.com/daiwangk/TIBU_V1/actions/runs/52346118196) failed the final automatic-removal assertion after verifying successful fallback cleanup. [Run 52346471040](https://github.com/daiwangk/TIBU_V1/actions/runs/52346471040) also needed two fallback object removals. The harness must report automatic removal separately from final residue. See the [evidence](FINAL_PRE_INTEGRATION_AUDIT.md).
+- Eleven isolated no-send Auth helper assertions passed on the F6 source. Routes and redirect construction checked. Delivery, sender and hosted redirect readiness remain separate. No merge, deployment or app change.
+
 ### 2026-12-28 — Hosted F6 recheck · dev deletion switch blocked
 
 - [Actions 52346118196](https://github.com/daiwangk/TIBU_V1/actions/runs/52346118196) and [52346471040](https://github.com/daiwangk/TIBU_V1/actions/runs/52346471040) received the dev secret correctly. Both failed after opening four seller and four buyer tabs against 1b4e490d. Dev delete-account v7 returned 404 unavailable before password verification while account_deletion_available() returned true. No server setting changed. Session invalidation, listing removal, history retention, automatic media cleanup, retry and successful deletion log checks remain open.
