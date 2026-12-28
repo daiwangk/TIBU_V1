@@ -39,6 +39,28 @@ Treat these as missing evidence unless a more recent written decision exists. Re
 
 Signed Rev2 §6 already confirms guest browsing/search, gated contact, per-product custom fields and simple average ratings. No new vote is needed on those. Seller video links are distinct from the excluded Discover feed. Check older project-log reminders against written decisions before reopening them.
 
+## Physical-device session sheet · F6 1b4e490d
+
+Use this alongside the checklist below. Keep completed sheets private. Use a trusted, existing HTTPS dev build or an isolated build on a trusted network served to the test phone. Verify the build revision, Supabase mode and only lxsnktdqjwgiymlakwem before signing in. No hosted preview is supplied or authorized by this document. Stop if the build points elsewhere. A local network address without secure context cannot certify browser features requiring HTTPS.
+
+Record device model, OS, browser version, viewport, zoom, accessibility mode, date, build SHA and tester. For each row record Pass / Fail / Blocked, observed result and redacted evidence. Avoid real user data. Do not use the scheduled digest accounts or the CI fixtures, which are reserved for automation.
+
+| Session | Steps | Pass condition |
+|---|---|---|
+| Android Chrome + TalkBack | Guest / → /search → populated listing → Save → cancel → Back. Rotate and repeat with enlarged text. | Logical focus order, announced actions, no clipped control, original list position and no private contacts. |
+| iPhone Safari + VoiceOver | Change appearance at /profile, reload, use gallery, open keyboard in /enquiries, background and return. | No trapped focus or cut-off input. Theme persists, draft survives interruption and refresh does not duplicate messages. |
+| Tablet + physical keyboard | Open /seller then /seller/onboarding, restore a saved draft. With a separate test admin open /admin, inspect a synthetic application and cancel a decision with Escape. | Tab order is predictable, dialog returns focus and Cancel performs no write. |
+| Buyer and seller on separate devices | Test synthetic enquiry and reply. Reconnect after airplane mode. Open /notifications and /notifications/preferences. | One reply, recipient-only read state, no unsolicited push prompt. Never contact a real seller. |
+| Account safety | Open /profile/settings and cancel the warning. Open /profile/complaints and verify role separation. | Cancellation preserves the account. Never run destructive actions against a personal account. |
+
+For auth testing use only preconfirmed disposable identities. Do not submit signup, resend or forgot-password forms during the no-send period. Inspect invalid-link handling at /auth/callback and /reset-password without pasting real tokens. Record separately whether the keyboard covers the action button, focus returns after a modal, 200% text remains usable and a screen reader announces errors. Never attach unredacted recordings to GitHub.
+
+## Authentication readiness · dev only
+
+Dev Auth settings report email enabled, signup allowed and automatic confirmation disabled. The hosted test signs in preconfirmed disposable identities. In the candidate, signup and resend use /auth/callback and recovery uses /reset-password. The site origin uses VITE_SITE_URL or the page origin. Check the authorized dev URL allowlist for both exact destinations, especially when a phone accesses a different origin. Keep dev links separate from production.
+
+Before clearing email readiness, obtain confirmation of sender ownership, monitored reply mailbox, SMTP configuration, quota, template links and redirect allowlist. With separate send approval verify one confirmation, one recovery, expiry, replay rejection, password reset and return to the intended action on a real phone. Record delivery separately from provider acceptance. No F5J dependency or evidence of actual delivery is implied.
+
 ## Real-device test card
 
 Use a verified dev build, disposable identities and synthetic listings only. Never submit a real complaint, call a seller, send WhatsApp, request real mail or delete an actual account. Use cancel at external handoff. Controlled destructive or delivery tests need their own approval.

@@ -21,6 +21,12 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-28 — Hosted F6 recheck · dev deletion switch blocked
+
+- [Actions 52346118196](https://github.com/daiwangk/TIBU_V1/actions/runs/52346118196) and [52346471040](https://github.com/daiwangk/TIBU_V1/actions/runs/52346471040) received the dev secret correctly. Both failed after opening four seller and four buyer tabs against 1b4e490d. Dev delete-account v7 returned 404 unavailable before password verification while account_deletion_available() returned true. No server setting changed. Session invalidation, listing removal, history retention, automatic media cleanup, retry and successful deletion log checks remain open.
+- Verified fallback cleanup of both disposable test sets and four uploaded objects. Aggregate log pattern scan covered 191 rows around the two attempts. No credential-pattern hits. See [audit](FINAL_PRE_INTEGRATION_AUDIT.md). Auth email provider on, signup permitted and auto-confirm off. No mail sent. Added [device session sheet](LAUNCH_READINESS.md) and auth verification steps. Preserve the five digest identities through 29 and 30 Dec observations at 10:40 IST.
+- NO-GO. Next coordinate a time-limited dev deletion test with the original switch state recorded and restored. No application change, merge, deployment, production operation, DNS, F5J or paid action.
+
 ### 2026-12-28 — Development validation in progress · release held
 
 - Target tibu-dev lxsnktdqjwgiymlakwem only. Frozen #126 1b4e490d still matches. Documentation #127 at 85d02558 passed CI and performance. The temporary validation branch was returned to the exact #126 tree after testing. No application, deployment, production or mail changes.

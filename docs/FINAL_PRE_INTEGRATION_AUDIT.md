@@ -4,6 +4,18 @@
 
 [Release procedure](PRODUCTION_DEPLOYMENT_AND_ROLLBACK.md) · [Launch and device checklist](LAUNCH_READINESS.md) · [Separate email proposal](F5J_TRANSACTIONAL_EMAIL_PLAN.md)
 
+## 28 December · Hosted deletion gate remains blocked
+
+The temporary GitHub secret was present, masked and accepted by the fixture validator for tibu-dev lxsnktdqjwgiymlakwem. Both [first attempt](https://github.com/daiwangk/TIBU_V1/actions/runs/52346118196) and [correct-password confirmation](https://github.com/daiwangk/TIBU_V1/actions/runs/52346471040) used the frozen 1b4e490d application, four seller settings tabs in an isolated browser context and four signed-in buyer tabs on Home, Search, Business and the enquiry thread. Both reached the confirmation submit after the buyer listing and earlier reply appeared. Both were failed runs.
+
+**High · launch blocker.** The SQL availability function returned true, but the deployed delete-account v7 handler returned HTTP 404 with code unavailable to the authenticated correct-password request. The deployed source matched the candidate. The disabled branch authenticates first and exits before checking the password. The tested runtime setting ACCOUNT_DELETION_ENABLED was therefore not the literal true. A missing setting and another value are indistinguishable here. The wrong-password attempt could not exercise retry. No password failure or key replacement is indicated.
+
+- Each run uploaded one avatar and one business image (HTTP 200). Both objects, the seller profile and the listing remained before fallback cleanup. No deletion, invalidated seller sessions, rejected refresh, listing disappearance, retained buyer history after deletion, automatic Storage cleanup or hosted recovery pass can be claimed.
+- Explicit cleanup removed both object pairs, users, profiles, listings and threads. The runner verified their absence. Dev SQL confirmed zero matching users/listings, zero pending deletion jobs and only the intended digest approval queued. Retain normal platform audit records. No trace or fixture artifact published.
+- For 17:20:14–24 and 17:22:24–36 UTC, aggregate scans of event messages and attributes covered 73 and 118 rows. No fixture email, complete JWT, Supabase key pattern or long password/token field match. Gateway data included two OPTIONS 204 and two POST 404. This is pattern screening of failed attempts. Repeat private exact-value verification on an actual successful deletion.
+- The service-role credential is unnecessary for digest observations. Remove the temporary repository secret outside an approved test window. Restore only for a controlled rerun. Do not rotate project keys for this failure.
+- Before retry obtain dev-only authority to temporarily enable deletion for the project, record its previous state, control other access and restore it afterward. Verify an invalid password is rejected, then retry with the correct password and check seller tabs, stale tokens, four buyer views and Storage before fallback cleanup. Verify interrupted cleanup separately. Reconcile UI and server readiness under a separately approved correction if the mismatch remains.
+
 ## What was actually verified
 
 GitHub comparison from main `cf2c474592a5748ad06493b2a492f4fbe1f92214` to #126 returned 25 ahead and zero behind. Every child was zero behind its named parent. All four are open drafts reported mergeable. Each row links to successful Actions runs. The seller column uses the separate review workflow. Mergeability is a snapshot, not release authorization.
