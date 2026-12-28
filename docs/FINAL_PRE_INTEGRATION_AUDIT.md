@@ -1,0 +1,75 @@
+# TIBU 2.0 pre-integration audit · 28 December 2026 IST
+
+**NO-GO for production or a merge to main. GO for isolated rehearsal.** The owner approved F6 visually. Freeze all approved interactions, styling and motion. Keep the seven experimental interactions, push, F5J and reference branches outside this release. No product changes were made in this audit.
+
+[Release procedure](PRODUCTION_DEPLOYMENT_AND_ROLLBACK.md) · [Launch and device checklist](LAUNCH_READINESS.md) · [Separate email proposal](F5J_TRANSACTIONAL_EMAIL_PLAN.md)
+
+## What was actually verified
+
+GitHub comparison from main `cf2c474592a5748ad06493b2a492f4fbe1f92214` to #126 returned 25 ahead and zero behind. Every child was zero behind its named parent. All four are open drafts reported mergeable. Each row links to successful Actions runs. The seller column uses the separate review workflow. Mergeability is a snapshot, not release authorization.
+
+| PR and base | Final head | Ahead | CI | Seller / buyer | Lighthouse |
+|---|---|---:|---|---|---|
+| [#123](https://github.com/daiwangk/TIBU_V1/pull/123) ← main | `3de8efdb9219e67a3a452b1bf9a585190742906a` | 12 | [52128285528](https://github.com/daiwangk/TIBU_V1/actions/runs/52128285528) | [52128281373](https://github.com/daiwangk/TIBU_V1/actions/runs/52128281373) | [52128285444](https://github.com/daiwangk/TIBU_V1/actions/runs/52128285444) |
+| [#124](https://github.com/daiwangk/TIBU_V1/pull/124) ← #123 | `959854fa860a18386c6d1c2300f7fee16ffbed6b` | 5 | [52140488389](https://github.com/daiwangk/TIBU_V1/actions/runs/52140488389) | [52140481679](https://github.com/daiwangk/TIBU_V1/actions/runs/52140481679) | [52140488276](https://github.com/daiwangk/TIBU_V1/actions/runs/52140488276) |
+| [#125](https://github.com/daiwangk/TIBU_V1/pull/125) ← #124 | `406e25656f51104af9caf0dab664ba59d280a3c6` | 2 | [52149943869](https://github.com/daiwangk/TIBU_V1/actions/runs/52149943869) | [52149938069](https://github.com/daiwangk/TIBU_V1/actions/runs/52149938069) | [52149943852](https://github.com/daiwangk/TIBU_V1/actions/runs/52149943852) |
+| [#126](https://github.com/daiwangk/TIBU_V1/pull/126) ← #125 | `1b4e490d0069c8955c5902f0b6bed830567ea8af` | 6 | [52155365407](https://github.com/daiwangk/TIBU_V1/actions/runs/52155365407) | [52155360508](https://github.com/daiwangk/TIBU_V1/actions/runs/52155360508) | [52155365446](https://github.com/daiwangk/TIBU_V1/actions/runs/52155365446) |
+
+The combined application was reviewed through the final source, migration texts, workflow definitions, GitHub job outputs and read-only dev queries. CI checked the synthetic merge 6b7ce20 of #126 into #125. Seller and performance logs identify 1b4e490d directly. The stale local G0 checkout lacks this commit and outbound Git failed. No local rerun or new live browser session is claimed. No production query or change. Hosted deletion and dev complaint HTTP workflows were skipped on all four heads. Conditional shell/component jobs were skipped on #126. No Pages deployment is established by these results.
+
+### Daily digest · scheduled execution passed, positive delivery open
+
+At tibu-dev lxsnktdqjwgiymlakwem, active job 2 invokes job_new_business_digest(5) daily at 05:00 UTC. On 28 Dec run 424 succeeded naturally from 05:00:00.237864 to 05:00:00.740388 UTC (10:30 IST). The new 28 Dec IST marker exists alongside the copied 27 Dec marker. Cron's “1 row” describes the SQL result, not a recipient. At inspection there were zero businesses with approval timestamps in the interval, zero queued approvals, zero retained in-app digest rows for that IST day, zero recipients and zero read markers. This is consistent with an empty batch. Rows can be deleted, so it cannot prove historical receipt or opening. No manual invocation, email or push.
+
+To close this gate, authorize isolated dev fixtures before the next scheduled run. Save an opted-in buyer area before first approval, use one nearby new shop, an opted-out control and an out-of-radius control. Record queue counts before 10:30 IST, then cron result, one day marker, drained batch, one matching notification per eligible buyer, zero controls, correct shop count, inbox visibility after refresh, protected link and read state across relogin. Verify a different account sees nothing and unpublished shops disappear. Check no repeat next day without new approvals. Remove only test records under agreed cleanup authority. Keep identifiers and screenshots private.
+
+## Findings and disposition
+
+| Severity | Launch gate | Finding and closure |
+|---|---|---|
+| Critical | Block | Production schema, active flags, function versions, backups and compatible recovery build are unverified. An intermediate deploy could expose broken seller writes or unsupported notification links. Rehearse the complete sequence before approval. |
+| High | Block | Build explicitly warns that Privacy, Terms and Laiba's Help, Privacy and Terms additions are incomplete. Require approved copy, dates and explicit disposition of additions, then recheck the build. |
+| High | Block | Positive scheduled delivery remains unproven. Close the controlled test above. |
+| High | Block | Confirm signup, recovery, contact handoff, populated listings, seller uploads, complaints and deletion against the intended configuration. Fixture passes cannot establish hosted identity, storage or cross-account authorization. |
+| High | Block | Physical phone, tablet and assistive technology evidence is missing. Complete the checklist and resolve any inaccessible core path. |
+| High | Decision | All five simulated LCP medians exceed 2.5 s. Require explicit acceptance or separate remediation and retest before launch. |
+| Medium | Before integration | CONTRACT §7 allows rejected → approved. Adapter accepts republish for that transition and rejects direct approve. Existing UI maps correctly. Verify all callers and agree the contract wording before changing any caller. |
+| Medium | Before integration | Historical benchmark 6957f835 uses an install reporting six moderate and one critical advisory. Isolate or replace that benchmark under review. Candidate full install reported six moderate, production-only audit zero. Triage development dependencies and recheck before release. |
+| Low | Follow-up | #126 reports 453 named controls while PROGRESS recorded 447. Reconcile fixture revisions on the next sweep. Action runtime deprecation warnings also need maintenance. |
+
+No critical application exploit was established. Severity reflects release risk. Keep any unresolved access or data-loss finding as a hard stop.
+
+## Security and regression evidence
+
+- All 32 regular public dev tables had RLS enabled. Notifications allow recipient read, update and delete, with only read_at granted for member updates. Application alerts additionally require current admin role. Demotion removes those alerts. The consent submission wrapper is member callable, its unchecked helper and alert triggers are closed to both browser roles. Digest job execution is denied to both. The recipient lookup uses invoker rights, current approval, preference and 5 km checks.
+- Contact policies restrict direct access to owners. The reveal RPC is executable by anon but checks auth.uid() first and raises login_required. It checks approval, product association and a per-user hourly limit. Storage policies include owner writes and active-account guards. Policy inspection alone cannot verify every denial. Repeat with separate disposable roles, including revoked admin, stale session and non-owner media operations.
+- The 27 Dec log records rollback suites and concurrent draft/rejection submissions with one pending event under contention. Historical #100 deletion and log evidence predates this stack. Repeat the hosted four-tab test, complaint origin checks and private exact-value log review for release. Retain only counts and outcome, never raw identifiers, credentials or messages.
+- Final seller job passed registration, seven steps, saved contact recovery, interrupted edits, retries, photo failure, availability rollback, moderation, isolated reads, seller decisions, scoped digests, foreground polling, appearance persistence and account cancellation. Performance job also passed 405 route/width combinations, 46 discovery states, nine protected-link denials, keyboard focus, overlay cleanup and management state coverage. Test fixtures simulate network responses. Deletion cancellation is not deletion.
+- Reviewed login sheet focus restoration, callback failure handling, complaint retry and empty paths, digest loading and empty states, theme storage fallback and the notification adapter. The prior F6 sweep reports 40 routes × 15 widths × two themes without document overflow. Widths include 360, 390, 430, 767, 768, 1023, 1024, 1280 and 1440 px. Emulated 200% text, reduced motion and safe insets passed. No full contrast, 44 px target or screen-reader certification.
+
+## Performance
+
+Initial / combined gzip bytes fell from 216,833 / 217,053 on main through 216,754 / 216,974 (#123), 216,727 / 216,947 (#124 and #125) to 216,383 / 216,632 (#126). Both final budgets have zero headroom. Five cold simulated mobile medians per route, #125 → #126, fixture data. Separate runs use different conditions and should not be chained as a field trend.
+
+| Surface | LCP ms | CLS | TBT ms |
+|---|---:|---:|---:|
+| Home | 3811 → 3759 | 0 → 0 | 2 → 1 |
+| Search | 3992 → 3994 | 0 → 0 | 0 → 0 |
+| Category | 4281 → 4282 | 0 → 0 | 8 → 8 |
+| Storefront | 4100 → 4099 | .002 → .002 | 0 → 0 |
+| Product | 3823 → 3831 | .002 → .002 | 0 → 0 |
+
+Prioritize cold Home hero and Category banner loading, then render-blocking styles, fonts and route/data timing. Preserve photography and design. Do not infer a cause from tiny paired differences.
+
+Selected final CI lines from job 161275684221, with timestamps removed
+
+```text
+check-guards: OK (420 source files, 0 legacy allowlist entries)
+Tests  648 passed | 1 skipped (649)
+✓ built in 857ms
+Scanned 220 production files, including lazy chunks. No server credential markers or source maps.
+Inline JS inside HTML: 249 gzip bytes. Including entry chunks: 216632 gzip bytes.
+Initial JS: 216383 gzip bytes across 11 chunks (ceiling: 216383).
+```
+
+The CORS suite conditionally limits one invalid-complaint test to submit-complaint. The production dependency audit is advisory in CI. Inspect its actual output on every new candidate.

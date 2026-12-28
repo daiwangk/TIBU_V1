@@ -21,6 +21,13 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-28 — F6 freeze and pre-integration verification
+
+- Owner approved F6 visuals and interactions. Freeze design. [Audit](FINAL_PRE_INTEGRATION_AUDIT.md), [release and recovery](PRODUCTION_DEPLOYMENT_AND_ROLLBACK.md), [launch and real-device checks](LAUNCH_READINESS.md), [F5J proposal](F5J_TRANSACTIONAL_EMAIL_PLAN.md).
+- GitHub main cf2c4745 → #123 3de8efdb → #124 959854fa → #125 406e2565 → #126 1b4e490d. Four drafts. Combined CI 648 passed, one conditional skip. Seller/buyer and Lighthouse passed. Initial / combined gzip 216,383 / 216,632 B. Hosted deletion and complaint HTTP workflows skipped. Used existing Actions evidence because local Git could not reach the combined revision.
+- Dev only, read-only. All 23 migration filenames accounted for and three stack SQL texts matched. Natural digest run 424 succeeded at 10:30 IST with a fresh day marker, zero retained deliveries and no matching approval interval activity. Positive recipient proof remains open.
+- NO-GO. Next arrange authorized dev delivery and hosted tests, physical accessibility review, client policy content, performance disposition and isolated release rehearsal. One coordinated publication only after separate authority. No app change, merge, deployment, production access, DNS, email or charge.
+
 ### F6 — Dedicated treatments and appearance
 
 - Draft based on #125 at 406e2565. Review the five informational routes, two complaint roles, auth callback, seller conversation and reviews. Shared legal layout only, no content changes. Profile offers System, Light and Dark. Login sheet content loads on demand. Preserve #123–125, existing flags and production.
