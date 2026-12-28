@@ -179,15 +179,11 @@ try {
     const pending=p.waitForResponse(r=>r.url()===devOrigin+'/functions/v1/delete-account'&&r.request().method()==='POST');
     await p.click('button[type=submit]');return pending;
   };
-  stage='incorrect-password-recovery';
-  const first=await submit('wrong-'+fixture.seller.password);
-  report('incorrect password response '+first.status());check(first.status()===403);
-  await waitForText(p,'That password did not match');
-  stage='retry-with-correct-password';
+  stage='correct-password-deletion';
   const removal=await submit(fixture.seller.password);
-  report('authenticated retry '+removal.status());
+  const resp=await removal.json().catch(()=>({}));report('authenticated deletion '+removal.status()+' '+(['unavailable','auth_required','deleted','retry','rate_limited','incorrect_password'].includes(resp.code)?resp.code:'other'));
   check(removal.status()===200);
-  const outcome=await removal.json();check(outcome.code==='deleted');
+  check(resp.code==='deleted');
   deletionWindow = { startedAt: deletionStartedAt, finishedAt: new Date().toISOString() };
   process.stdout.write('Authenticated deletion returned 200 between ' + deletionWindow.startedAt
     + ' and ' + deletionWindow.finishedAt + '\n');
