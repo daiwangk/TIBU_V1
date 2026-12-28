@@ -21,6 +21,13 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+
+### 2026-12-29 — Reserved tibu-dev deletion window
+
+- [F6 run 52376097243](https://github.com/daiwangk/TIBU_V1/actions/runs/52376097243) passed on 1b4e490. Wrong password 403, authenticated retry 200, separate interrupted job resumed 200. Four seller tabs signed out and four buyer tabs stayed signed in. History remained read-only, public listing disappeared and both seller media objects were removed automatically.
+- Restored the absent switch after each attempt. Fresh dashboard and final authenticated 404 confirmed. Verified zero fixture residue, 27 original users and one reserved approval. Test branch restored to F6 tree. Remove the temporary GitHub service-role secret now.
+- See [audit](FINAL_PRE_INTEGRATION_AUDIT.md) for first attempt, sensitive Auth logs and outstanding exact credential comparison. Production remains on hold. No changes to the frozen app.
+
 ### 2026-12-28 — Signed-in dev dashboard and deletion preflight
 
 - Verified ACCOUNT_DELETION_ENABLED absent on tibu-dev. Exact restoration is removal. No interruption-safe reset or exclusive window was confirmed, so no setting changed. [Run 52356772477](https://github.com/daiwangk/TIBU_V1/actions/runs/52356772477) opened four seller and four buyer tabs, confirmed disabled behavior and timed out without issuing a deletion POST. Fallback cleanup succeeded. Separate SQL verification found zero matching users or shops, no deletion jobs and only the expected digest approval with five reserved identities. Temporary harness retired.
