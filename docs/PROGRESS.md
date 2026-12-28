@@ -21,6 +21,15 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-28 — Development validation in progress · release held
+
+- Target tibu-dev lxsnktdqjwgiymlakwem only. Frozen #126 1b4e490d still matches. Documentation #127 at 85d02558 passed CI and performance. The temporary validation branch was returned to the exact #126 tree after testing. No application, deployment, production or mail changes.
+- [Hosted run 1](https://github.com/daiwangk/TIBU_V1/actions/runs/52243684256) and [hosted run 2](https://github.com/daiwangk/TIBU_V1/actions/runs/52244321097) both had a green disposable complaint job and failed four-tab setup. The runner received no dev service-role secret. No deletion browser assertions ran. No artifacts uploaded. Verified all 40 synthetic complaints and associated limits/history removed and zero runner fixture accounts. Request/function log attributes showed no test address or token pattern in the inspected window. A Postgres test-address match was a fixture SQL statement. A deletion-window exact-value scan still needs an actual run.
+- Transactional checks passed for grievances/consent, contact/enquiry integrity, notification isolation, submission recovery, admin demotion, digest failure recovery, exclusion and retry, and account deletion permissions, history, retry and audit. Scoped the digest test to isolate this run's queue entry after an initial isolation assertion. Skipped the deletion test portion that demotes unrelated admins. The last-admin guard was inspected only. Additional role tests denied guest reveals, buyer moderation, cross-user reads and edits, and recipient title edits. RLS enabled on all 35 regular public and alert tables.
+- Replayed the three new migration bodies with schema references isolated inside one dev transaction using empty table copies. Supplied the synthetic home geography directly because LIKE excludes triggers. Verified fan-out, queue, one delivery, same-day suppression, grants and savepoint recovery. Both scratch schemas absent afterwards. A full restored baseline, external Storage recovery and Pages rollback remain untested.
+- Five disposable accounts, one synthetic listing and one first-approval queue entry staged. One qualifying buyer, one distant, one opted out, one no area, seller excluded. Scheduled checks 29 and 30 Dec at 10:40 IST for natural delivery and no repeat. Preserve through both observations, verify recipient access and clean only those fixtures afterward. No natural delivery claim yet.
+- NO-GO. Next close hosted authenticated browser and log checks, natural observations, recovery rehearsal, physical-device testing, client decisions and performance disposition. Follow [launch checklist](LAUNCH_READINESS.md).
+
 ### 2026-12-28 — F6 freeze and pre-integration verification
 
 - Owner approved F6 visuals and interactions. Freeze design. [Audit](FINAL_PRE_INTEGRATION_AUDIT.md), [release and recovery](PRODUCTION_DEPLOYMENT_AND_ROLLBACK.md), [launch and real-device checks](LAUNCH_READINESS.md), [F5J proposal](F5J_TRANSACTIONAL_EMAIL_PLAN.md).
