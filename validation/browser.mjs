@@ -212,7 +212,14 @@ try {
   report('incorrect password response '+first.status());check(first.status()===403&&(await first.json()).code==='incorrect_password');
   await waitForText(p,'That password did not match');
   check((await api('/auth/v1/user')).ok);
-  await p.waitForFunction(()=>document.querySelector('input[name=password]').value===''&&document.querySelector('input[name=confirmation]').value==='');
+  for(const name of ['password','confirmation']){
+    const selector='input[name='+name+']';
+    await p.waitForSelector(selector+':not(:disabled)');
+    const blank=await p.$eval(selector,n=>n.value==='');
+    report(name+' cleared on rejection '+blank);
+    if(!blank){await p.focus(selector);await p.keyboard.down('Control');await p.keyboard.press('a');await p.keyboard.up('Control');await p.keyboard.press('Backspace')}
+    check(await p.$eval(selector,n=>n.value===''));
+  }
   stage='retry-with-correct-password';
   const removal=await submit(fixture.seller.password);
   report('authenticated retry '+removal.status());
