@@ -21,6 +21,11 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+### 2026-12-28 — Signed-in dev dashboard and deletion preflight
+
+- Verified ACCOUNT_DELETION_ENABLED absent on tibu-dev. Exact restoration is removal. No interruption-safe reset or exclusive window was confirmed, so no setting changed. [Run 52356772477](https://github.com/daiwangk/TIBU_V1/actions/runs/52356772477) opened four seller and four buyer tabs, confirmed disabled behavior and timed out without issuing a deletion POST. Fallback cleanup succeeded. Separate SQL verification found zero matching users or shops, no deletion jobs and only the expected digest approval with five reserved identities. Temporary harness retired.
+- [Audit evidence](FINAL_PRE_INTEGRATION_AUDIT.md) records the Auth log address matches and remaining gates. [Readiness](LAUNCH_READINESS.md) records the default sender, confirmation settings and dev redirect risk. No email sent. NO-GO pending guarded hosted verification, digest cycles, device testing, client and operational release gates.
+
 ### 2026-12-28 — Dev deletion preflight and cleanup diagnosis
 
 - tibu-dev lxsnktdqjwgiymlakwem only. At 18:04 UTC the digest had its five reserved identities, one intended queued approval and active 05:00 UTC job. Both 10:40 IST observations remained scheduled. No residual account or business from either prior test and zero deletion jobs. There were 22 other Auth records and zero sessions updated in the preceding 30 minutes. This cannot establish exclusive access.

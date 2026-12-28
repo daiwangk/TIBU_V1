@@ -106,3 +106,17 @@ The first runner captured one avatar, one business object, one seller profile an
 ### Auth checks without email
 
 Eleven assertions against the F6 helper source passed covering five auth-loop destinations, saved-item return, unconfirmed-account recognition, expired hash and query links, generic link error and clean callback. Confirmation and resend target /auth/callback and recovery uses /reset-password. These checks cannot establish configured SMTP, allowed redirect origins, real template behavior or delivery.
+
+### 28 December · Signed-in baseline and controlled dry run
+
+The tibu-dev dashboard showed only the two CORS settings under custom secrets. ACCOUNT_DELETION_ENABLED was absent. Exact restoration means **remove only the temporary key**, never leave an explicit false value. The disabled-state probe is an authenticated GET to the dev deletion handler. Expect 404 unavailable when disabled and 405 method_not_allowed when enabled. A 404 by itself cannot establish absence, so verify the dashboard independently. The setting covers the entire project.
+
+The preflight found 22 non-digest Auth records and 39 sessions without an elapsed not-after time, no other session updates over the preceding 24 hours, and no other sign-ins associated with those sessions in seven days. Session counts do not prove active browser use or reserve the project. No action was taken on any of those identities.
+
+[Controlled run 52356772477](https://github.com/daiwangk/TIBU_V1/actions/runs/52356772477) used a fixed F6 checkout and separate runner-only checks. Two preconfirmed disposable identities, one approved shop, an enquiry with an earlier reply, an avatar, a shop image and four tabs per identity were prepared. The runner required a disabled baseline and bounded its wait for the test window. The revised harness reports automatic removal separately from unconditional cleanup. No fixture credentials or screenshots are attached.
+
+The job failed at the bounded wait for activation. The setting was never written. The authenticated preflight and end-of-wait probes returned 404 unavailable. The dashboard offered no automatic expiration and an independent operator or reset capability was not confirmed. No restoration was required or tested. No deletion POST was issued. Wrong-password handling, correct deletion, four-tab invalidation, public delisting, retained buyer history after deletion, service-driven Storage cleanup and hosted retry remain unverified.
+
+The runner removed both uploaded objects and verified zero test users, profiles, listings, threads and media. A separate SQL check found no test accounts or shops, no pending deletion jobs, five digest accounts and one approval belonging to the reserved digest fixture. The temporary branch was returned to the F6 tree. The temporary service-role repository secret can be removed while awaiting a reserved window.
+
+Between 18:20:56 and 18:23:48 UTC the log scan covered 287 records, including 40 function GETs returning 404. No complete JWT, Supabase key or long credential-field pattern matched. Over the wider fixture lifecycle (18:20:29–18:24:05 UTC), exact synthetic addresses matched six Auth audit records and six Auth log records, with no such matches in other sources. Treat those logs as sensitive. These results cannot clear the successful deletion log gate.

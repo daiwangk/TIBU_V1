@@ -61,6 +61,12 @@ Dev Auth settings report email enabled, signup allowed and automatic confirmatio
 
 Before clearing email readiness, obtain confirmation of sender ownership, monitored reply mailbox, SMTP configuration, quota, template links and redirect allowlist. With separate send approval verify one confirmation, one recovery, expiry, replay rejection, password reset and return to the intended action on a real phone. Record delivery separately from provider acceptance. No F5J dependency or evidence of actual delivery is implied.
 
+### Signed-in dashboard verification · dev only
+
+Email signup and Confirm email are enabled. Custom SMTP is off and the dashboard shows default templates. The documented [Supabase default sender](https://supabase.com/docs/guides/auth/auth-smtp) is restricted to team recipients and has a documented limit of two messages per hour at review time. This is a provider default, not a measured quota. Treat external signup and recovery delivery as unverified.
+
+The dev Site URL is https://tibu-app.pages.dev. Its allowlist includes http://localhost:5173, http://localhost:5173/**, https://tibu-app.pages.dev/** and https://*.tibu-app.pages.dev/**. The configured fallback points at a live site. An arbitrary phone LAN address and the test runner's random loopback port are not listed. Before any future send verify that the exact return origin belongs to a dev-only build with both /auth/callback and /reset-password covered. Never follow a dev token to a live host. No redirect change or mail was authorized here.
+
 ## Real-device test card
 
 Use a verified dev build, disposable identities and synthetic listings only. Never submit a real complaint, call a seller, send WhatsApp, request real mail or delete an actual account. Use cancel at external handoff. Controlled destructive or delivery tests need their own approval.
