@@ -21,6 +21,59 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+
+### 2026-12-29 — Controlled migration and recovery validation
+
+- [Compatibility matrix and recovery evidence](MIGRATION_RECONCILIATION.md). Replayed the 19 and 23 version baselines and verified only the three approved changes on a restored synthetic database. Both clean recoveries passed. No hosted writes in this phase.
+- First natural digest passed. Second observation pending. Provider sign-in, real recovery proof, ledger handling and release gates remain open. **NO-GO**.
+
+
+### 2026-12-29 — Read-only compatibility review and Auth preparation
+
+- [Review](RELEASE_REVIEW_29_DEC.md) and [Laiba’s checklist](LAIBA_CHECKLIST.md). Hold release pending migration reconciliation, recovery, real-device, Auth, scheduled delivery, policy and performance gates. First and second digest windows remain scheduled. No manual trigger or fixture teardown.
+- [Isolated F6 checks](https://github.com/daiwangk/TIBU_V1/actions/runs/52438245262) passed synthetic log controls and both invalid-link routes on localhost. Harness retired to the F6 tree. Prepared offline email copy and templates. No destructive replay, provider edits, production changes, application changes or sends.
+
+
+### 2026-12-29 — Reserved tibu-dev deletion window
+
+- [F6 run 52376097243](https://github.com/daiwangk/TIBU_V1/actions/runs/52376097243) passed on 1b4e490. Wrong password 403, authenticated retry 200, separate interrupted job resumed 200. Four seller tabs signed out and four buyer tabs stayed signed in. History remained read-only, public listing disappeared and both seller media objects were removed automatically.
+- Restored the absent switch after each attempt. Fresh dashboard and final authenticated 404 confirmed. Verified zero fixture residue, 27 original users and one reserved approval. Test branch restored to F6 tree. Remove the temporary GitHub service-role secret now.
+- See [audit](FINAL_PRE_INTEGRATION_AUDIT.md) for first attempt, sensitive Auth logs and outstanding exact credential comparison. Production remains on hold. No changes to the frozen app.
+
+### 2026-12-28 — Signed-in dev dashboard and deletion preflight
+
+- Verified ACCOUNT_DELETION_ENABLED absent on tibu-dev. Exact restoration is removal. No interruption-safe reset or exclusive window was confirmed, so no setting changed. [Run 52356772477](https://github.com/daiwangk/TIBU_V1/actions/runs/52356772477) opened four seller and four buyer tabs, confirmed disabled behavior and timed out without issuing a deletion POST. Fallback cleanup succeeded. Separate SQL verification found zero matching users or shops, no deletion jobs and only the expected digest approval with five reserved identities. Temporary harness retired.
+- [Audit evidence](FINAL_PRE_INTEGRATION_AUDIT.md) records the Auth log address matches and remaining gates. [Readiness](LAUNCH_READINESS.md) records the default sender, confirmation settings and dev redirect risk. No email sent. NO-GO pending guarded hosted verification, digest cycles, device testing, client and operational release gates.
+
+### 2026-12-28 — Dev deletion preflight and cleanup diagnosis
+
+- tibu-dev lxsnktdqjwgiymlakwem only. At 18:04 UTC the digest had its five reserved identities, one intended queued approval and active 05:00 UTC job. Both 10:40 IST observations remained scheduled. No residual account or business from either prior test and zero deletion jobs. There were 22 other Auth records and zero sessions updated in the preceding 30 minutes. This cannot establish exclusive access.
+- The deployed v7 handler still matches F6. Its project-wide switch gates every caller. SQL availability still returns true. Previous 404 responses establish only that the effective switch was disabled. Without confirming absence versus an exact prior value, reliable reset on interruption and a quiet window, keep the gate closed. No new fixture or switch write during this preflight.
+- [Run 52346118196](https://github.com/daiwangk/TIBU_V1/actions/runs/52346118196) failed the final automatic-removal assertion after verifying successful fallback cleanup. [Run 52346471040](https://github.com/daiwangk/TIBU_V1/actions/runs/52346471040) also needed two fallback object removals. The harness must report automatic removal separately from final residue. See the [evidence](FINAL_PRE_INTEGRATION_AUDIT.md).
+- Eleven isolated no-send Auth helper assertions passed on the F6 source. Routes and redirect construction checked. Delivery, sender and hosted redirect readiness remain separate. No merge, deployment or app change.
+
+### 2026-12-28 — Hosted F6 recheck · dev deletion switch blocked
+
+- [Actions 52346118196](https://github.com/daiwangk/TIBU_V1/actions/runs/52346118196) and [52346471040](https://github.com/daiwangk/TIBU_V1/actions/runs/52346471040) received the dev secret correctly. Both failed after opening four seller and four buyer tabs against 1b4e490d. Dev delete-account v7 returned 404 unavailable before password verification while account_deletion_available() returned true. No server setting changed. Session invalidation, listing removal, history retention, automatic media cleanup, retry and successful deletion log checks remain open.
+- Verified fallback cleanup of both disposable test sets and four uploaded objects. Aggregate log pattern scan covered 191 rows around the two attempts. No credential-pattern hits. See [audit](FINAL_PRE_INTEGRATION_AUDIT.md). Auth email provider on, signup permitted and auto-confirm off. No mail sent. Added [device session sheet](LAUNCH_READINESS.md) and auth verification steps. Preserve the five digest identities through 29 and 30 Dec observations at 10:40 IST.
+- NO-GO. Next coordinate a time-limited dev deletion test with the original switch state recorded and restored. No application change, merge, deployment, production operation, DNS, F5J or paid action.
+
+### 2026-12-28 — Development validation in progress · release held
+
+- Target tibu-dev lxsnktdqjwgiymlakwem only. Frozen #126 1b4e490d still matches. Documentation #127 at 85d02558 passed CI and performance. The temporary validation branch was returned to the exact #126 tree after testing. No application, deployment, production or mail changes.
+- [Hosted run 1](https://github.com/daiwangk/TIBU_V1/actions/runs/52243684256) and [hosted run 2](https://github.com/daiwangk/TIBU_V1/actions/runs/52244321097) both had a green disposable complaint job and failed four-tab setup. The runner received no dev service-role secret. No deletion browser assertions ran. No artifacts uploaded. Verified all 40 synthetic complaints and associated limits/history removed and zero runner fixture accounts. Request/function log attributes showed no test address or token pattern in the inspected window. A Postgres test-address match was a fixture SQL statement. A deletion-window exact-value scan still needs an actual run.
+- Transactional checks passed for grievances/consent, contact/enquiry integrity, notification isolation, submission recovery, admin demotion, digest failure recovery, exclusion and retry, and account deletion permissions, history, retry and audit. Scoped the digest test to isolate this run's queue entry after an initial isolation assertion. Skipped the deletion test portion that demotes unrelated admins. The last-admin guard was inspected only. Additional role tests denied guest reveals, buyer moderation, cross-user reads and edits, and recipient title edits. RLS enabled on all 35 regular public and alert tables.
+- Replayed the three new migration bodies with schema references isolated inside one dev transaction using empty table copies. Supplied the synthetic home geography directly because LIKE excludes triggers. Verified fan-out, queue, one delivery, same-day suppression, grants and savepoint recovery. Both scratch schemas absent afterwards. A full restored baseline, external Storage recovery and Pages rollback remain untested.
+- Five disposable accounts, one synthetic listing and one first-approval queue entry staged. One qualifying buyer, one distant, one opted out, one no area, seller excluded. Scheduled checks 29 and 30 Dec at 10:40 IST for natural delivery and no repeat. Preserve through both observations, verify recipient access and clean only those fixtures afterward. No natural delivery claim yet.
+- NO-GO. Next close hosted authenticated browser and log checks, natural observations, recovery rehearsal, physical-device testing, client decisions and performance disposition. Follow [launch checklist](LAUNCH_READINESS.md).
+
+### 2026-12-28 — F6 freeze and pre-integration verification
+
+- Owner approved F6 visuals and interactions. Freeze design. [Audit](FINAL_PRE_INTEGRATION_AUDIT.md), [release and recovery](PRODUCTION_DEPLOYMENT_AND_ROLLBACK.md), [launch and real-device checks](LAUNCH_READINESS.md), [F5J proposal](F5J_TRANSACTIONAL_EMAIL_PLAN.md).
+- GitHub main cf2c4745 → #123 3de8efdb → #124 959854fa → #125 406e2565 → #126 1b4e490d. Four drafts. Combined CI 648 passed, one conditional skip. Seller/buyer and Lighthouse passed. Initial / combined gzip 216,383 / 216,632 B. Hosted deletion and complaint HTTP workflows skipped. Used existing Actions evidence because local Git could not reach the combined revision.
+- Dev only, read-only. All 23 migration filenames accounted for and three stack SQL texts matched. Natural digest run 424 succeeded at 10:30 IST with a fresh day marker, zero retained deliveries and no matching approval interval activity. Positive recipient proof remains open.
+- NO-GO. Next arrange authorized dev delivery and hosted tests, physical accessibility review, client policy content, performance disposition and isolated release rehearsal. One coordinated publication only after separate authority. No app change, merge, deployment, production access, DNS, email or charge.
+
 ### F6 — Dedicated treatments and appearance
 
 - Draft based on #125 at 406e2565. Review the five informational routes, two complaint roles, auth callback, seller conversation and reviews. Shared legal layout only, no content changes. Profile offers System, Light and Dark. Login sheet content loads on demand. Preserve #123–125, existing flags and production.
