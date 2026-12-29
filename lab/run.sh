@@ -57,11 +57,11 @@ SQL
 manifest baseline > "$RUNNER_TEMP/before"
 sql baseline <<'SQL'
 begin;
-do $declare code text;begin
+do $$declare code text;begin
 perform set_config('request.jwt.claim.sub',(select owner_id::text from businesses where slug='other-shop'),true);
 begin perform submit_business_for_review('2026-12-07-v1');exception when others then code:=sqlstate;end;
 assert code is not distinct from '22P02';
-end$;
+end$$;
 rollback;
 SQL
 echo 'PASS reproduced legacy 22P02 without retained writes'
@@ -82,9 +82,9 @@ restoredb(){ docker exec -i lab pg_restore -U postgres -d "$1" --exit-on-error <
 restoredb interrupted
 applyfile interrupted "$M"/20261227163230*.sql
 sql interrupted <<'SQL'
-do $begin
+do $$begin
 assert to_regprocedure('public.notify_application_review()') is not null and to_regclass('tibu_alerts.runs') is null;
-end$;
+end$$;
 SQL
 echo 'PASS interrupted state recognized after first migration, hold traffic'
 restoredb restored
