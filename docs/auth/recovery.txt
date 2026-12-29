@@ -1,0 +1,12 @@
+Subject — Reset your TIBU password
+
+Choose a new password
+
+We received a request to reset your TIBU password. Use the button below to choose a new one.
+
+Reset my password
+{{ .ConfirmationURL }}
+
+This link is private and expires. Please don’t forward it. If it has expired, request a new link in TIBU.
+
+If you didn’t request this, you can ignore this email. Your password won’t change unless you reset it. For help, open Help in TIBU.

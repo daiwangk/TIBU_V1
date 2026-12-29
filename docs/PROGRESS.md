@@ -22,6 +22,12 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-29 — Read-only compatibility review and Auth preparation
+
+- [Review](RELEASE_REVIEW_29_DEC.md) and [Laiba’s checklist](LAIBA_CHECKLIST.md). Hold release pending migration reconciliation, recovery, real-device, Auth, scheduled delivery, policy and performance gates. First and second digest windows remain scheduled. No manual trigger or fixture teardown.
+- [Isolated F6 checks](https://github.com/daiwangk/TIBU_V1/actions/runs/52438245262) passed synthetic log controls and both invalid-link routes on localhost. Harness retired to the F6 tree. Prepared offline email copy and templates. No destructive replay, provider edits, production changes, application changes or sends.
+
+
 ### 2026-12-29 — Reserved tibu-dev deletion window
 
 - [F6 run 52376097243](https://github.com/daiwangk/TIBU_V1/actions/runs/52376097243) passed on 1b4e490. Wrong password 403, authenticated retry 200, separate interrupted job resumed 200. Four seller tabs signed out and four buyer tabs stayed signed in. History remained read-only, public listing disappeared and both seller media objects were removed automatically.

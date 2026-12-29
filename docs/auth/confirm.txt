@@ -1,0 +1,12 @@
+Subject — Confirm your TIBU email
+
+Welcome to TIBU
+
+Confirm your email address to finish setting up your account and discover local businesses near you.
+
+Confirm my email
+{{ .ConfirmationURL }}
+
+This link is private and expires. Please don’t forward it. If it has expired, request a new link in TIBU.
+
+If you didn’t create a TIBU account, you can ignore this email. For help, open Help in TIBU.
