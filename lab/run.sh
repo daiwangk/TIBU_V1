@@ -36,10 +36,10 @@ applyfile baseline lab/seed.sql
 applyfile baseline lab/verify.sql
 manifest(){
  sql "$1" <<'SQL'
-select md5(string_agg(record,',' order by record)) from (
+select split_part(record,':',1),count(*),md5(string_agg(record,',' order by record)) from (
 select 'role:'||rolname||':'||rolconfig::text as record from pg_roles where rolname='authenticator'
 union all select 'policy:'||row_to_json(p)::text from pg_policies p where schemaname in ('public','storage')
-union all select 'fn:'||pg_get_functiondef(oid)||coalesce(proacl::text,'') from pg_proc p where pronamespace='public'::regnamespace and prokind='f'
+union all select 'fn:'||pg_get_functiondef(oid)||coalesce((select string_agg(a::text,',' order by a::text) from unnest(proacl) a),'') from pg_proc p where pronamespace='public'::regnamespace and prokind='f'
 union all select 'trigger:'||pg_get_triggerdef(oid) from pg_trigger where not tgisinternal
 union all select 'grants:'||row_to_json(g)::text from information_schema.role_table_grants g where table_schema in ('public','storage','auth')
 union all select 'auth:'||row_to_json(u)::text from auth.users u
@@ -51,7 +51,7 @@ union all select 'business:'||row_to_json(b)::text from businesses b
 union all select 'enquiry:'||row_to_json(e)::text from enquiries e
 union all select 'complaint:'||row_to_json(c)::text from complaints c
 union all select 'consent:'||row_to_json(c)::text from content_consent_versions c
-) details;
+) details group by 1 order by 1;
 SQL
 }
 manifest baseline > "$RUNNER_TEMP/before"
@@ -89,7 +89,7 @@ SQL
 echo 'PASS interrupted state recognized after first migration, hold traffic'
 restoredb restored
 manifest restored > "$RUNNER_TEMP/after"
-cmp "$RUNNER_TEMP/before" "$RUNNER_TEMP/after"
+diff -u "$RUNNER_TEMP/before" "$RUNNER_TEMP/after"
 echo 'PASS restored synthetic manifest comparison'
 for m in "$M"/20261227*.sql; do applyfile restored "$m"; done
 applyfile restored lab/privacy.sql
