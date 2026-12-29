@@ -19,6 +19,7 @@ assert (select count(*)=2 from enquiry_messages);
 assert (select user_id is null and body not like '%Synthetic2%' and body not like '%@%' from reviews);
 assert not exists(select from notifications where type='review_new' and body like '%@%');
 perform begin_account_deletion(buyer);
+assert exists(select from enquiries where customer_id is null and business_id is null);
 assert (select reporter_id is null and details='[removed]' and admin_note not like '%Synthetic2%' and admin_note not like '%@%' and reply not like '%Synthetic statement%' from complaints);
 assert (select count(*)>=2 and bool_and(admin_note not like '%@%' and reply not like '%Synthetic statement%') from complaint_history);
 end$$;
