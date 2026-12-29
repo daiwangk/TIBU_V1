@@ -22,6 +22,12 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-29 — Controlled migration and recovery validation
+
+- [Compatibility matrix and recovery evidence](MIGRATION_RECONCILIATION.md). Replayed the 19 and 23 version baselines and verified only the three approved changes on a restored synthetic database. Both clean recoveries passed. No hosted writes in this phase.
+- First natural digest passed. Second observation pending. Provider sign-in, real recovery proof, ledger handling and release gates remain open. **NO-GO**.
+
+
 ### 2026-12-29 — Read-only compatibility review and Auth preparation
 
 - [Review](RELEASE_REVIEW_29_DEC.md) and [Laiba’s checklist](LAIBA_CHECKLIST.md). Hold release pending migration reconciliation, recovery, real-device, Auth, scheduled delivery, policy and performance gates. First and second digest windows remain scheduled. No manual trigger or fixture teardown.

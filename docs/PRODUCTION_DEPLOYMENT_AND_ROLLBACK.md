@@ -14,6 +14,8 @@ Planning only. No operational authority. Use the [audit](FINAL_PRE_INTEGRATION_A
 
 ## Migration ledger
 
+**29 December correction.** This table covers development only. F6 contains 25 files across both histories. Preserve both December 13 protections, exclude all three December 9 files and follow the [selective matrix and recovery gates](MIGRATION_RECONCILIATION.md).
+
 Read-only dev ledger, 23 versions. Each corresponding filename was found in the combined tree. Only the final three were compared in full against stored SQL and all matched exactly. No production baseline inferred.
 
 | Order | Repository migration | Scope |
