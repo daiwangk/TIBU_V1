@@ -41,7 +41,7 @@ select 'role:'||rolname||':'||rolconfig::text as record from pg_roles where roln
 union all select 'policy:'||row_to_json(p)::text from pg_policies p where schemaname in ('public','storage')
 union all select 'fn:'||pg_get_functiondef(oid)||coalesce((select string_agg(a::text,',' order by a::text) from unnest(proacl) a),'') from pg_proc p where pronamespace='public'::regnamespace and prokind='f'
 union all select 'trigger:'||pg_get_triggerdef(oid) from pg_trigger where not tgisinternal
-union all select 'grants:'||row_to_json(g)::text from information_schema.role_table_grants g where table_schema in ('public','storage','auth')
+union all select 'grants:'||(to_jsonb(g)-'table_catalog')::text from information_schema.role_table_grants g where table_schema in ('public','storage','auth')
 union all select 'auth:'||row_to_json(u)::text from auth.users u
 union all select 'identity:'||row_to_json(i)::text from auth.identities i
 union all select 'object:'||row_to_json(o)::text from storage.objects o
