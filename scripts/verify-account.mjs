@@ -254,7 +254,7 @@ export default async function verifyAccount(context, origin) {
       ['/notifications', 'main section[aria-labelledby] button'],
       ['/notifications/settings', '[role="switch"]'],
       ['/notifications/preferences', '[role="switch"]'],
-      ['/reset-password', 'input[autocomplete="new-password"]'],
+      ['/reset-password', 'main a[href="/forgot-password"]'],
     ]);
 
     for (const path of ['/profile/edit', '/notifications/settings', '/notifications/preferences']) {
@@ -262,16 +262,26 @@ export default async function verifyAccount(context, origin) {
       await verifySwitch(page);
     }
     await page.goto(origin + '/auth/callback');
-    await expectText(page, 'Email confirmed');
+    await expectText(page, 'Link not valid');
     await page.goto(origin + '/reset-password');
-    await page.waitForSelector('input[autocomplete="new-password"]');
+    await expectText(page, 'Link not valid');
+    assert.equal(await page.$('input[autocomplete="new-password"]'), null);
+
+    await verifySaved(page, origin);
+    await verifyThread(page, origin);
+  });
+  // A restored login cannot stand in for the provider's link event.
+  const linked = (kind) => ({ session, profile, link: { kind, userId: session.userId, until: Date.now() + 300000 } });
+  await fixturePage(context, linked('SIGNED_IN'), async (page) => {
+    await page.goto(origin + '/auth/callback');
+    await expectText(page, 'Email confirmed');
+  });
+  await fixturePage(context, linked('PASSWORD_RECOVERY'), async (page) => {
+    await checkWidths(page, origin, [['/reset-password', 'input[autocomplete="new-password"]']]);
     await page.type('input[name="password"]', password);
     await page.type('input[name="confirmPassword"]', password);
     await clickText(page, 'Save password');
     await expectText(page, 'Password updated');
-
-    await verifySaved(page, origin);
-    await verifyThread(page, origin);
   });
   await verifyPushUnavailable(context, origin, { session, profile });
   console.log('G5 auth, profile, Saved, messages and notifications passed across nine widths, including keyboard, focus and thread scroll.');
