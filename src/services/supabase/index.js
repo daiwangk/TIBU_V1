@@ -18,7 +18,10 @@ import {
   updatePassword,
   resendConfirmation,
 } from './auth.js';
-import { getMe, updateMe, uploadAvatar } from './me.js';
+const loadProfile = (name) => async (...args) => (await import('./me.js'))[name](...args);
+const getMe = loadProfile('getMe');
+const updateMe = loadProfile('updateMe');
+const uploadAvatar = loadProfile('uploadAvatar');
 const loadContact = (name) => async (...args) => (await import('./contact.js'))[name](...args);
 const revealContact = loadContact('revealContact');
 const loadSaved = (name) => async (...args) => (await import('./saved.js'))[name](...args);

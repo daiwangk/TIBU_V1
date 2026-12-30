@@ -1,3 +1,4 @@
+import process from 'node:process';
 import { expect, it, vi } from 'vitest';
 import { createClient } from '@supabase/supabase-js';
 import * as service from '../../src/services/supabase/index.js';

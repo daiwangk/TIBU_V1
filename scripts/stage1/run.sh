@@ -148,15 +148,16 @@ delete from products where name='Test object';
 update businesses set status='rejected' where slug='other-shop';
 alter role authenticator login;
 grant authenticated to authenticator;
-create function public.lab_actor() returns void language plpgsql as $$
-begin
- perform set_config('request.jwt.claim.sub',
-   (current_setting('request.headers')::json->>'x-fixture')::uuid::text,true);
-end$$;
+create or replace function auth.uid() returns uuid language sql stable as $$
+ select (current_setting('request.headers')::json->>'x-fixture')::uuid
+$$;
+create or replace function auth.role() returns text language sql stable as $$
+ select current_setting('request.jwt.claims')::json->>'role'
+$$;
 SQL
 docker run -d --name lab-api --network container:lab \
  -e PGRST_DB_URI=postgres://authenticator@127.0.0.1:5432/restored \
- -e PGRST_DB_ANON_ROLE=authenticated -e PGRST_DB_PRE_REQUEST=public.lab_actor \
+ -e PGRST_DB_ANON_ROLE=authenticated \
  postgrest/postgrest:v12.2.3 >/dev/null
 trap 'docker rm -f lab-api lab >/dev/null' EXIT
 docker run --rm --network container:lab -v "$GITHUB_WORKSPACE:/work" -w /work \

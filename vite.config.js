@@ -125,7 +125,7 @@ export default defineConfig({
             // Keep only modules already on the shell's static import graph here.
             // In particular, leave seller, admin and auth forms route-lazy.
             name: 'services',
-            test: id => /\/src\/(?:services\/(?:index|supabase\/(?:auth|me|details|mappers|selects|catalog|unread|index))|lib\/(?:storage|siteUrl|format)|stores\/(?:auth|loginGate)|queries\/keys)\.js$/.test(id.replaceAll('\\', '/')),
+            test: id => /\/src\/(?:services\/(?:index|supabase\/(?:auth|details|mappers|selects|catalog|unread|index))|lib\/(?:storage|siteUrl|format)|stores\/(?:auth|loginGate)|queries\/keys)\.js$/.test(id.replaceAll('\\', '/')),
             includeDependenciesRecursively: false,
           }, {
             // These shared controls already load with the shell. Keep their
