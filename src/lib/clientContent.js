@@ -30,10 +30,9 @@ export const clientContent = {
     terms: termsContent,
   },
   additions: {
-    // Paste Laiba's extra sections here, or use [] when she confirms a page needs none.
-    help: null,
-    privacy: null,
-    terms: null,
+    help: [],
+    privacy: [],
+    terms: [],
   },
 };
 

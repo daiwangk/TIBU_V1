@@ -1,8 +1,7 @@
 /** @type {import('./clientContent.js').PolicyContent} */
 const termsContent = {
-  draft: true,
-  lastUpdated: '',
-  intro: "Final draft for advocate review",
+  draft: false,
+  lastUpdated: '2026-12-30',
   sections: [
     {
       heading: "About Tibu",

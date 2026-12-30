@@ -22,6 +22,11 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 
 ## Log
 
+### 2026-12-30 - Isolated development candidate
+- Applied approved legal dates and no additions. Preserved consent and anonymisation. 228 available tests passed, one skipped. Initial JS lowered to 215685 gzip bytes.
+- tibu-dev only. Both v13 preflights allowed the exact development site and denied a lookalike. Seven simulated F5J variants passed rollback checks. The private scheduler has no live mail transport.
+- Private Pages package d2c128b35843bb3b. Keep full QA on hold until hosted role and Auth validation. No production publication.
+
 ### 2026-12-30 — Stage 1 completion candidate
 - Based on #126. Integrated supplied policies with Terms publication held. Bound auth callbacks to link sessions, added share fallback, stable notification cursors, deferred services and parallel category discovery.
 - Local focused regression and build passed. Full checks, synthetic restore and performance comparisons tracked on the candidate PR. No shared database changes. Hosted auth, email and physical devices remain gated.
