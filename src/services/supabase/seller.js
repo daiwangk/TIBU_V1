@@ -1,5 +1,5 @@
 /**
- * Seller adapter — CONTRACT §5 / §7. Uploads are A4.2 (still stubs on the index).
+ * Seller adapter — CONTRACT §5 / §7.
  */
 
 import { parseInstagramShortcode } from '../../lib/instagram.js';

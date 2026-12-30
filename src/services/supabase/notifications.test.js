@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { markNotificationsRead } from './notifications.js';
+import { markNotificationsRead, listNotifications } from './notifications.js';
 
 const { getSupabase } = vi.hoisted(() => ({ getSupabase: vi.fn() }));
 vi.mock('./client.js', () => ({ getSupabase }));
@@ -64,4 +64,15 @@ describe('notification read boundaries', () => {
     expect(selected.maybeSingle).not.toHaveBeenCalled();
     expect(updated.in).toHaveBeenCalledWith('id', ['2']);
   });
+});
+
+it('uses an exclusive timestamp and ID cursor across tied and shifting pages', async () => {
+  selected.or = vi.fn().mockReturnThis();
+  selected.range = vi.fn(async () => ({ data: [], error: null }));
+  const createdAt = '2026-12-30T10:00:00.123456+00:00';
+  await listNotifications({ before: { createdAt, id: '32' } });
+  expect(selected.order.mock.calls).toEqual([['created_at', { ascending: false }], ['id', { ascending: false }]]);
+  expect(selected.or).toHaveBeenCalledWith(`created_at.lt.${createdAt},and(created_at.eq.${createdAt},id.lt.32)`);
+  expect(selected.range).toHaveBeenCalledWith(0, 19);
+  await expect(listNotifications({ before: { createdAt, id: 'x' } })).rejects.toThrow('Invalid notification cursor');
 });

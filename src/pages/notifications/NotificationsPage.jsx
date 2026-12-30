@@ -31,7 +31,7 @@ function Inbox() {
 
   const {
     data, isPending, isError, refetch, fetchNextPage,
-    hasNextPage, isFetchingNextPage, isFetchNextPageError,
+    hasNextPage, isFetching, isFetchingNextPage, isFetchNextPageError,
   } = useInfiniteNotifications({ limit: PAGE_SIZE });
 
   const markReadMutation = useMarkNotificationsRead();
@@ -159,7 +159,7 @@ function Inbox() {
             {isFetchNextPageError && (
               <ErrorState
                 message="We couldn't load more notifications. Please try again."
-                onRetry={() => fetchNextPage()}
+                onRetry={() => fetchNextPage({ cancelRefetch: false })}
               />
             )}
 
@@ -167,9 +167,9 @@ function Inbox() {
               <div className="mt-2 flex justify-center">
                 <Button
                   variant="secondary"
-                  disabled={isFetchingNextPage}
+                  disabled={isFetching}
                   loading={isFetchingNextPage}
-                  onClick={() => fetchNextPage()}
+                  onClick={() => fetchNextPage({ cancelRefetch: false })}
                 >
                   Load more
                 </Button>

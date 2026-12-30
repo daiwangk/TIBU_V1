@@ -20,14 +20,14 @@ export default function StaticPage({ title, intro, draft = false, lastUpdated, s
       <PageHeader title={title} fallbackTo="/profile" />
 
       <div className="mx-auto flex w-full max-w-[70ch] flex-col gap-5 px-screen pt-6 pb-12 md:pt-10">
-        {intro && <p className="font-editorial text-2xl leading-snug text-primary md:text-3xl">{intro}</p>}
+        {intro && <p className="[overflow-wrap:anywhere] font-editorial text-2xl leading-snug text-primary md:text-3xl">{intro}</p>}
 
         {draft && (
           <p
             role="note"
             className="rounded-card border border-border bg-lavender px-4 py-3 font-body text-sm font-semibold text-ink"
           >
-            Draft — final text from Tibu
+            Draft — pending publication
           </p>
         )}
 
@@ -40,7 +40,7 @@ export default function StaticPage({ title, intro, draft = false, lastUpdated, s
         {missingMessage && <p className="font-body text-base text-body">{missingMessage}</p>}
 
         {[...sections, ...(Array.isArray(additions) ? additions : [])].map((section, index) => (
-          <section key={`${section.heading}-${index}`} className="flex flex-col gap-3 rounded-card-lg border border-border bg-surface p-5 shadow-soft md:p-7">
+          <section key={`${section.heading}-${index}`} className="flex flex-col gap-3 [overflow-wrap:anywhere] rounded-card-lg border border-border bg-surface p-5 shadow-soft md:p-7">
             <h2 className="font-heading text-xl font-bold text-primary">{section.heading}</h2>
             {section.paragraphs?.map((text) => (
               <p key={text} className="font-body text-base leading-relaxed text-body">

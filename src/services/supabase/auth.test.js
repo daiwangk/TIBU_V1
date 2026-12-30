@@ -100,10 +100,10 @@ describe('sign in, out, reset', () => {
     await expect(resendConfirmation('a@b.co')).rejects.toMatchObject({ code: 'rate_limited' });
   });
 
-  it('updatePassword sends the new password', async () => {
-    auth.updateUser.mockResolvedValue({ error: null });
-    await updatePassword('new-secret');
-    expect(auth.updateUser).toHaveBeenCalledWith({ password: 'new-secret' });
+  it('rejects an ordinary session for password recovery', async () => {
+    auth.getSession.mockResolvedValueOnce({ data: { session: { user: { id: 'u1' } } } });
+    await expect(updatePassword('new-secret')).rejects.toMatchObject({ code: 'validation' });
+    expect(auth.updateUser).not.toHaveBeenCalled();
   });
 });
 

@@ -1,0 +1,13 @@
+name: Synthetic release rehearsal
+on:
+  pull_request:
+    branches: [feat/f6-frontend-completion]
+permissions:
+  contents: read
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/stage1/run.sh

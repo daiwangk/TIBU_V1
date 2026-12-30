@@ -3,7 +3,7 @@ import { CircleCheck, Unlink } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
-import { useAuthStore } from '../../stores/auth';
+import useEmailLink from './useEmailLink';
 import { useHasPendingAction } from '../../stores/loginGate';
 import AuthLayout from './AuthLayout';
 import { linkErrorMessage, safeNextPath } from './authHelpers';
@@ -27,7 +27,7 @@ function Waiting({ label }) {
  *   open links in their own browser) and needs to go back there.
  */
 export default function AuthCallbackPage() {
-  const status = useAuthStore((s) => s.status);
+  const status = useEmailLink('SIGNED_IN');
   const [params] = useSearchParams();
   const next = safeNextPath(params.get('next'));
   const [linkError] = useState(() => linkErrorMessage(window.location.hash, window.location.search));
@@ -35,7 +35,7 @@ export default function AuthCallbackPage() {
   // of waiting for a navigation that will never come.
   const hasPending = useHasPendingAction();
 
-  if (linkError || status === 'guest') {
+  if (linkError || status === 'invalid') {
     return (
       <AuthLayout
         icon={<Unlink size={26} aria-hidden="true" />}

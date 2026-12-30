@@ -1,7 +1,20 @@
+import { authLink } from './authLink.js';
 import { siteUrl } from '../../lib/siteUrl.js';
 import { AppError } from '../errors.js';
 import { getSupabase } from './client.js';
 import { mapSupabaseError } from './errors.js';
+
+// A shared preview must never ask Auth for a production return URL.
+function authOrigin() {
+  const origin = siteUrl();
+  const here = globalThis.location?.origin;
+  if (here && (origin !== here && !(here === 'https://tibu-app.pages.dev' && origin === 'https://thetibu.in')
+    || (import.meta.env.VITE_SUPABASE_URL?.includes('lxsnktdqjwgiymlakwem')
+      && !/^https:\/\/dev\.thetibu\.in$|^http:\/\/localhost:5173$/.test(origin)))) {
+    throw new AppError('config', 'Check the authentication return address.');
+  }
+  return origin;
+}
 
 /**
  * supabase-js session → contract `Session`.
@@ -26,12 +39,12 @@ export async function getSession() {
  * (e.g. 'SIGNED_OUT') is what lets the app clear cached data. Keep the callback synchronous: supabase-js
  * can deadlock if it awaits another auth call from inside this listener.
  *
- * @param {(session: import('../contract.js').Session, event: string) => void} callback
+ * @param {(session: import('../contract.js').Session, event: string, link: object|null) => void} callback
  * @returns {() => void} unsubscribe
  */
 export function onAuthChange(callback) {
   const { data } = getSupabase().auth.onAuthStateChange((event, session) => {
-    callback(toSession(session), event);
+    callback(toSession(session), event, authLink.observe(session, event));
   });
   return () => data.subscription.unsubscribe();
 }
@@ -49,7 +62,7 @@ export async function signUp({ email, password, fullName, signupAs = 'customer' 
     password,
     options: {
       data: { full_name: fullName, signup_as: signupAs === 'seller' ? 'seller' : 'customer' },
-      emailRedirectTo: `${siteUrl()}/auth/callback`,
+      emailRedirectTo: `${authOrigin()}/auth/callback`,
     },
   });
   if (error) throw mapSupabaseError(error);
@@ -82,7 +95,7 @@ export async function signOut() {
  */
 export async function sendPasswordReset(email) {
   const { error } = await getSupabase().auth.resetPasswordForEmail(email, {
-    redirectTo: `${siteUrl()}/reset-password`,
+    redirectTo: `${authOrigin()}/reset-password`,
   });
   if (error) throw mapSupabaseError(error);
 }
@@ -96,7 +109,7 @@ export async function resendConfirmation(email) {
   const { error } = await getSupabase().auth.resend({
     type: 'signup',
     email,
-    options: { emailRedirectTo: `${siteUrl()}/auth/callback` },
+    options: { emailRedirectTo: `${authOrigin()}/auth/callback` },
   });
   if (error) throw mapSupabaseError(error);
 }
@@ -106,6 +119,12 @@ export async function resendConfirmation(email) {
  * @returns {Promise<void>}
  */
 export async function updatePassword(newPassword) {
-  const { error } = await getSupabase().auth.updateUser({ password: newPassword });
+  const auth = getSupabase().auth;
+  const { data, error: readError } = await auth.getSession();
+  if (readError || !authLink.permits(data?.session)) {
+    throw new AppError('validation', 'Please open a fresh password reset link.');
+  }
+  const { error } = await auth.updateUser({ password: newPassword });
   if (error) throw mapSupabaseError(error);
+  authLink.clear();
 }

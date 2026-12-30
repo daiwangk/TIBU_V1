@@ -3,7 +3,7 @@ import termsContent from './termsContent.js';
 
 /**
  * @typedef {{ heading: string, paragraphs?: string[], list?: string[] }} ContentSection
- * @typedef {{ draft: boolean, lastUpdated: string, sections: ContentSection[] }} PolicyContent
+ * @typedef {{ draft: boolean, intro?: string, lastUpdated: string, sections: ContentSection[] }} PolicyContent
  * @typedef {{
  *   supportEmail: string|null,
  *   grievanceOfficer: { name: string, designation: string },

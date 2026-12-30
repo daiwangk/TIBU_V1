@@ -20,7 +20,7 @@ export default defineConfig({
           const chunks = Object.values(bundle ?? {}).filter(file => file.type === 'chunk')
           const shared = new Set(chunks.filter(file => file.isEntry).flatMap(file => file.imports))
           const hints = []
-          for (const [path, page] of [['category','CategoryPage'], ['p','ProductPage']]) {
+          for (const [path, page] of [['category','CategoryPage'], ['p','ProductPage'], ['b','BusinessPage'], ['search','SearchPage']]) {
             const route = chunks.find(file => file.isDynamicEntry && file.name === page)
             if (!route) continue
             const files = new Set([route.fileName])
@@ -39,7 +39,7 @@ export default defineConfig({
             hints.push(`<template id="start-${path}">${css}${links}</template>`)
           }
           return html.replace('</head>', hints.join('') +
-            `<script>{let [,r,i]=l.pathname.split('/'),t=i&&document.getElementById('start-'+r);if(t)document.head.append(t.content)}</script></head>`)
+            `<script>{let [,r,i]=l.pathname.split('/'),t=(i||r=='search')&&document.getElementById('start-'+r);if(t)document.head.append(t.content)}</script></head>`)
         },
       },
     },
@@ -99,6 +99,9 @@ export default defineConfig({
       apply: 'build',
       buildStart() {
         const missing = missingClientContent()
+        if (env.CF_PAGES_BRANCH === 'main' && missing.includes('Terms copy')) {
+          this.error('Publication blocked until the Terms review heading and date are approved.')
+        }
         if (missing.length) {
           this.warn(`CLIENT CONTENT NOT CONFIGURED: ${missing.join(', ')}. Add approved copy in src/lib/privacyContent.js and src/lib/termsContent.js, and complete additions in src/lib/clientContent.js before launch.`)
         }
@@ -122,7 +125,7 @@ export default defineConfig({
             // Keep only modules already on the shell's static import graph here.
             // In particular, leave seller, admin and auth forms route-lazy.
             name: 'services',
-            test: id => /\/src\/(?:services\/(?:index|supabase\/(?:auth|me|details|mappers|selects|catalog|contact|saved|activity|push|unread|reviews|index))|lib\/(?:storage|siteUrl|format)|stores\/(?:auth|loginGate)|queries\/keys)\.js$/.test(id.replaceAll('\\', '/')),
+            test: id => /\/src\/(?:services\/(?:index|supabase\/(?:auth|me|details|mappers|selects|catalog|unread|index))|lib\/(?:storage|siteUrl|format)|stores\/(?:auth|loginGate)|queries\/keys)\.js$/.test(id.replaceAll('\\', '/')),
             includeDependenciesRecursively: false,
           }, {
             // These shared controls already load with the shell. Keep their

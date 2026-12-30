@@ -2,16 +2,24 @@ import { toast } from 'sonner';
 import { siteUrl } from './siteUrl';
 
 /** @param {string} name */
-export function shareListing(name) {
+export async function shareListing(name) {
   const url = siteUrl() + window.location.pathname;
   if (navigator.share) {
-    navigator.share({ title: name, text: `Check out ${name} on Tibu!`, url }).catch(() => {});
-  } else if (navigator.clipboard?.writeText) {
-    navigator.clipboard.writeText(url).then(
-      () => toast('Link copied to clipboard'),
-      () => toast("Couldn't copy the link"),
-    );
-  } else {
-    toast("Couldn't copy the link — copy it from the address bar");
+    try {
+      await navigator.share({ title: name, text: `Check out ${name} on Tibu!`, url });
+      return;
+    } catch (error) {
+      if (error?.name === 'AbortError') return;
+    }
   }
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(url);
+      toast('Link copied to clipboard');
+      return;
+    }
+  } catch {
+    // Some browsers withdraw clipboard permission after the native dialog.
+  }
+  toast("Couldn't copy the link — copy it from the address bar");
 }

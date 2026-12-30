@@ -13,18 +13,20 @@ export const useAuthStore = create((set, get) => ({
   status: 'loading',
   session: null,
   sessionVersion: 0,
+  link: null,
 
   /** @param {import('../services/contract.js').Session|null} session */
-  setSession: (session) => {
+  setSession: (session, link = null) => {
     const { session: current, status, sessionVersion } = get();
     // Token refreshes re-send the same user; keep the object so subscribers don't re-render.
     if (session && current && current.userId === session.userId && current.email === session.email) {
-      if (status !== 'authenticated') set({ status: 'authenticated' });
+      if (status !== 'authenticated' || get().link !== link) set({ status: 'authenticated', link });
       return;
     }
     const identityChanged = (current?.userId ?? null) !== (session?.userId ?? null);
     set({
       session: session ?? null,
+      link: session ? link : null,
       status: session ? 'authenticated' : 'guest',
       sessionVersion: status !== 'loading' && identityChanged ? sessionVersion + 1 : sessionVersion,
     });

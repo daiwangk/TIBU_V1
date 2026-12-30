@@ -286,7 +286,7 @@ Filtering by a parent slug includes its children.
 | | `saveMyReview({ businessId, rating, body })` | `Review` | user | ❌ |
 | | `deleteMyReview(businessId)` | `void` | user | ❌ |
 | auth | `getSession()` | `Session` | — | ❌ |
-| | `onAuthChange(callback(session))` | `unsubscribe()` | — | ❌ |
+| | `onAuthChange(callback(session, event, link))` — link is transient metadata only (pending or validated kind, userId and expiry), never credentials. Password updates require a matching recovery session. | `unsubscribe()` | — | ❌ |
 | | `signUp({ email, password, fullName, signupAs })` | `{ needsEmailConfirmation: boolean }` | — | ❌ |
 | | `signIn({ email, password })` | `Session` | — | ❌ |
 | | `signOut()` · `sendPasswordReset(email)` · `updatePassword(newPassword)` | `void` | — / user | ❌ |
@@ -315,7 +315,7 @@ Filtering by a parent slug includes its children.
 | | `getMyStats()` | `SellerStats` | seller | ❌ |
 | admin | `listApplications({ status })` (`null` = all; no pagination) | `ApplicationRow[]` | admin | ❌ |
 | | `getApplication(businessId)` | `ApplicationDetail\|null` | admin | ❌ |
-| | `decideApplication({ businessId, action: 'approve'\|'reject'\|'unpublish'\|'republish', reason })` → `admin_set_business_status` with approve/republish → `approved`, reject → `rejected`, unpublish → `unpublished`. Allowed: pending→approved/rejected, approved→unpublished, unpublished→approved, rejected→approved. Reason required for reject/unpublish | `void` | admin | ❌ |
+| | `decideApplication({ businessId, action: 'approve'\|'reject'\|'unpublish'\|'republish', reason })` → `admin_set_business_status` with approve/republish → `approved`, reject → `rejected`, unpublish → `unpublished`. Allowed: pending→approved/rejected, approved→unpublished, unpublished→approved, rejected→approved. Use republish for both transitions back to approved. Reason required for reject/unpublish | `void` | admin | ❌ |
 | enquiries | `sendEnquiry({ businessId, productId, body })` — customer's first message and follow-ups (`send_enquiry`: creates or reuses the one thread per customer+business, rate-limited) | `string` (threadId) | customer | ❌ |
 | | `findMyThread(businessId)` | `string\|null` (threadId) | customer | ❌ |
 | | `listMyThreads({ as: 'customer'\|'seller' })` | `EnquiryThread[]` | user | ❌ |
@@ -324,7 +324,7 @@ Filtering by a parent slug includes its children.
 | | `markThreadRead(threadId)` (`mark_enquiry_read`; also clears that thread's notifications) | `void` | participant | ❌ |
 | notifications | `countUnreadApplications()` | number of unread application alerts belonging to the current admin, independent of pending queue size | admin UI, recipient RLS | ❌ |
 | | `listDigestShops(token)` (`nearby_digest_shops`) | `Array<{slug:string,name:string,locality:string|null}>` in digest order, empty when unavailable | authenticated recipient | ❌ |
-| | `listNotifications({ limit, offset })` | `Notification[]` | user | ❌ |
+| | `listNotifications({ limit, offset, before? })` — optional exclusive `{ createdAt, id }` cursor, newest first with descending ID ties. Infinite lists use the last row and zero offset. | `Notification[]` | user | ❌ |
 | | `markNotificationsRead(ids \| 'all')` (only `read_at` is writable) | `void` | user | ❌ |
 | | `getUnreadCounts()` (`unread_counts`) | `{ notifications: number, enquiries: number }` — enquiries counts both roles | user | ❌ |
 | push | `savePushSubscription({ endpoint, p256dh, auth })` → `rpc('save_push_subscription', { p_endpoint, p_p256dh, p_auth, p_user_agent: navigator.userAgent })` | `void` | user | ❌ |
