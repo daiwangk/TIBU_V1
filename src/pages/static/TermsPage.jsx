@@ -8,6 +8,7 @@ export default function TermsPage() {
     <StaticPage
       title="Terms & Conditions"
       draft={!isPublishedPolicy(policy)}
+      intro={policy.intro}
       sections={policy.sections}
       lastUpdated={policy.lastUpdated}
       additions={clientContent.additions.terms}

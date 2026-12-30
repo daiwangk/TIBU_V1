@@ -1,0 +1,34 @@
+begin;
+do $$declare seller uuid; buyer uuid; begin
+select owner_id into strict seller from businesses where slug='lab-shop';
+select customer_id into strict buyer from enquiries;
+delete from products where name='Test object';
+assert (select product_removed and product_id is null from enquiries);
+assert exists(select from notifications where type='enquiry_new' and payload->>'product_unavailable'='true');
+insert into enquiry_messages(enquiry_id,sender_id,body) select id,seller,'Reply after product removal' from enquiries;
+assert exists(select from notifications where type='enquiry_reply' and payload->>'product_unavailable'='true');
+perform set_config('request.jwt.claim.sub',buyer::text,true);
+assert exists(select from my_enquiries('customer') where product_name='Product no longer available');
+perform set_config('request.jwt.claim.sub','',true);
+perform begin_account_deletion(seller);
+perform begin_account_deletion(seller);
+assert (select count(*)=1 from account_deletion_jobs);
+assert (select count(*)=2 from account_deletion_objects(seller));
+assert (select business_id is null and customer_id=buyer from enquiries);
+assert (select count(*)=2 from enquiry_messages);
+assert (select user_id is null and body not like '%Synthetic2%' and body not like '%@%' from reviews);
+assert not exists(select from notifications where type='review_new' and body like '%@%');
+perform begin_account_deletion(buyer);
+assert exists(select from enquiries where customer_id is null and business_id is null);
+assert (select reporter_id is null and details='[removed]' and admin_note not like '%Synthetic2%' and admin_note not like '%@%' and reply not like '%Synthetic statement%' from complaints);
+assert (select count(*)>=2 and bool_and(admin_note not like '%@%' and reply not like '%Synthetic statement%') from complaint_history);
+end$$;
+rollback;
+begin;
+do $$declare s uuid;begin
+select owner_id into strict s from businesses where slug='lab-shop';
+perform begin_account_deletion(s);
+assert (select product_removed and business_id is null and product_id is null from enquiries);
+assert (select count(*)=1 from enquiry_messages);
+end$$;
+rollback;

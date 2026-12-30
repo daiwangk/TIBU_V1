@@ -18,13 +18,29 @@ import {
   updatePassword,
   resendConfirmation,
 } from './auth.js';
-import { getMe, updateMe, uploadAvatar } from './me.js';
-import { revealContact } from './contact.js';
-import { getSavedIds, listSavedBusinesses, listSavedProducts, setSaved } from './saved.js';
-import { trackView, listRecent, listConnected } from './activity.js';
-import { deletePushSubscription, savePushSubscription } from './push.js';
+const loadProfile = (name) => async (...args) => (await import('./me.js'))[name](...args);
+const getMe = loadProfile('getMe');
+const updateMe = loadProfile('updateMe');
+const uploadAvatar = loadProfile('uploadAvatar');
+const loadContact = (name) => async (...args) => (await import('./contact.js'))[name](...args);
+const revealContact = loadContact('revealContact');
+const loadSaved = (name) => async (...args) => (await import('./saved.js'))[name](...args);
+const getSavedIds = loadSaved('getSavedIds');
+const listSavedBusinesses = loadSaved('listSavedBusinesses');
+const listSavedProducts = loadSaved('listSavedProducts');
+const setSaved = loadSaved('setSaved');
+const loadActivity = (name) => async (...args) => (await import('./activity.js'))[name](...args);
+const trackView = loadActivity('trackView');
+const listRecent = loadActivity('listRecent');
+const listConnected = loadActivity('listConnected');
+const loadPush = (name) => async (...args) => (await import('./push.js'))[name](...args);
+const deletePushSubscription = loadPush('deletePushSubscription');
+const savePushSubscription = loadPush('savePushSubscription');
 import { getUnreadCounts } from './unread.js';
-import { deleteMyReview, getMyReview, saveMyReview } from './reviews.js';
+const loadReviews = (name) => async (...args) => (await import('./reviews.js'))[name](...args);
+const deleteMyReview = loadReviews('deleteMyReview');
+const getMyReview = loadReviews('getMyReview');
+const saveMyReview = loadReviews('saveMyReview');
 
 export {
   listCategories,

@@ -8,6 +8,7 @@ export default function PrivacyPage() {
     <StaticPage
       title="Privacy & Security"
       draft={!isPublishedPolicy(policy)}
+      intro={policy.intro}
       sections={policy.sections}
       lastUpdated={policy.lastUpdated}
       additions={clientContent.additions.privacy}

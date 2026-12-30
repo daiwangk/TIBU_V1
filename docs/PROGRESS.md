@@ -21,6 +21,10 @@ Every AI session starts by reading **Now** and ends by adding a **Log** entry. W
 - Unavailable evenings this week: —
 
 ## Log
+
+### 2026-12-30 — Stage 1 completion candidate
+- Based on #126. Integrated supplied policies with Terms publication held. Bound auth callbacks to link sessions, added share fallback, stable notification cursors, deferred services and parallel category discovery.
+- Local focused regression and build passed. Full checks, synthetic restore and performance comparisons tracked on the candidate PR. No shared database changes. Hosted auth, email and physical devices remain gated.
 ### F6 — Dedicated treatments and appearance
 
 - Draft based on #125 at 406e2565. Review the five informational routes, two complaint roles, auth callback, seller conversation and reviews. Shared legal layout only, no content changes. Profile offers System, Light and Dark. Login sheet content loads on demand. Preserve #123–125, existing flags and production.

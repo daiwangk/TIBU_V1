@@ -10,7 +10,7 @@ export const discoveryFixture = {
     if (path.endsWith('/src/app/authSync.js')) {
       const guestBranch = /(\bif\s*\(\s*dataSource\s*!==\s*['"]supabase['"]\s*\)\s*\{\s*syncSession\(\s*)null(?=\s*\))/;
       if (!guestBranch.test(source)) throw new Error('Could not inject the discovery test session.');
-      return source.replace(guestBranch, '$1window.discoveryFixture?.session ?? null');
+      return source.replace(guestBranch, '$1window.discoveryFixture?.session ?? null, window.discoveryFixture?.link ?? null');
     }
     if (path.endsWith('/src/services/mock/grievance.js')) {
       return source

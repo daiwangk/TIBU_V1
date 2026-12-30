@@ -13,17 +13,26 @@ const MAX_LIMIT = 50;
 /**
  * Newest-first inbox for the signed-in user.
  *
- * @param {{ limit?: number, offset?: number }} [params]
+ * @param {{ limit?: number, offset?: number, before?: {createdAt: string, id: string} }} [params]
  * @returns {Promise<import('../contract.js').Notification[]>}
  */
-export async function listNotifications({ limit, offset } = {}) {
+export async function listNotifications({ limit, offset, before } = {}) {
   const take = Math.min(limit ?? DEFAULT_LIMIT, MAX_LIMIT);
   const skip = offset ?? 0;
-  const { data, error } = await getSupabase()
+  let query = getSupabase()
     .from('notifications')
     .select('id,type,title,body,link,created_at,read_at,payload')
     .order('created_at', { ascending: false })
-    .range(skip, skip + take - 1);
+    .order('id', { ascending: false });
+  if (before) {
+    const { createdAt, id } = before;
+    // Keep the original Postgres timestamp precision across page boundaries.
+    if (!/^\d+$/.test(id) || !/^[\dT:.+Z-]+$/.test(createdAt) || !Number.isFinite(Date.parse(createdAt))) {
+      throw new TypeError('Invalid notification cursor');
+    }
+    query = query.or(`created_at.lt.${createdAt},and(created_at.eq.${createdAt},id.lt.${id})`);
+  }
+  const { data, error } = await query.range(skip, skip + take - 1);
   if (error) throw mapSupabaseError(error);
   return (data ?? []).map(mapNotification);
 }

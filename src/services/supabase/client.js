@@ -1,3 +1,4 @@
+import { authLink } from './authLink.js';
 import { createClient } from '@supabase/supabase-js';
 import { AppError } from '../errors.js';
 
@@ -53,7 +54,8 @@ export function getSupabase() {
     auth: {
       persistSession: true,
       autoRefreshToken: true,
-      detectSessionInUrl: true,
+      detectSessionInUrl: (url, params) => Boolean(params.access_token || params.error || params.error_code || params.error_description)
+        && authLink.capture(url),
     },
   });
   return client;

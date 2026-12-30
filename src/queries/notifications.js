@@ -22,20 +22,23 @@ export function useNotifications({ limit = 20, offset = 0 } = {}) {
   });
 }
 
-/** Signed-in notification pages, with the next offset derived from fetched pages. */
+/** Signed-in notification pages, with a stable boundary even as new alerts arrive. */
 export function useInfiniteNotifications({ limit = 20 } = {}) {
   const authStatus = useAuthStore((s) => s.status);
   return useInfiniteQuery({
     queryKey: [...qk.notifications, { limit, infinite: true }],
-    queryFn: ({ pageParam }) => listNotifications({ limit, offset: pageParam }),
+    queryFn: ({ pageParam }) => listNotifications({ limit, before: pageParam ?? undefined }),
     refetchInterval: 60_000,
     refetchOnWindowFocus: 'always',
     refetchIntervalInBackground: false,
     gcTime: 0,
     refetchOnMount: 'always',
-    initialPageParam: 0,
-    getNextPageParam: (lastPage, pages) =>
-      lastPage.length === limit ? pages.length * limit : undefined,
+    initialPageParam: null,
+    getNextPageParam: (lastPage) => {
+      if (lastPage.length !== limit) return undefined;
+      const { createdAt, id } = lastPage.at(-1);
+      return { createdAt, id };
+    },
     enabled: authStatus === 'authenticated',
   });
 }

@@ -23,7 +23,7 @@ export function startAuthSync({ dataSource, getSession, onAuthChange, queryClien
   let currentUserId = initialUserId;
   let identityResolved = false;
 
-  function syncSession(session) {
+  function syncSession(session, link = null) {
     const userId = session?.userId ?? null;
     const changed = userId !== currentUserId;
     // Private queries wait for auth. Clearing on a cold restore strands mounted public queries.
@@ -37,7 +37,7 @@ export function startAuthSync({ dataSource, getSession, onAuthChange, queryClien
       useLocationStore.getState().reconcileProfileOwner(userId);
       identityResolved = true;
     }
-    setSession(session);
+    setSession(session, link);
     return changed;
   }
 
@@ -51,10 +51,10 @@ export function startAuthSync({ dataSource, getSession, onAuthChange, queryClien
 
   let unsubscribe = () => {};
   try {
-    unsubscribe = onAuthChange((session, event) => {
+    unsubscribe = onAuthChange((session, event, link) => {
       if (stopped) return;
       eventSeen = true;
-      const changed = syncSession(session);
+      const changed = syncSession(session, link);
       if (!changed && (event === 'SIGNED_IN' || event === 'USER_UPDATED')) {
         queryClient.invalidateQueries({ queryKey: qk.me });
       }

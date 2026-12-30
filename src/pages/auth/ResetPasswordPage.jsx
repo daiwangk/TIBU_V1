@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
 import { useUpdatePassword } from '../../queries/auth';
-import { useAuthStore } from '../../stores/auth';
+import useEmailLink from './useEmailLink';
 import AuthLayout from './AuthLayout';
 import FormAlert from './FormAlert';
 import PasswordField from './PasswordField';
@@ -14,11 +14,11 @@ import { resetPasswordSchema } from './schemas';
 
 /**
  * /reset-password — the e-mail link signs the user in (supabase-js reads the URL), then they choose a
- * new password. No session after loading, or an error on the link → ask for a new link.
+ * new password. No matching recovery event, or an error on the link → ask for a new link.
  */
 export default function ResetPasswordPage() {
   const id = useId();
-  const status = useAuthStore((s) => s.status);
+  const status = useEmailLink('PASSWORD_RECOVERY');
   const update = useUpdatePassword();
   const [failure, setFailure] = useState(null);
   const [complete, setComplete] = useState(false);
@@ -48,7 +48,7 @@ export default function ResetPasswordPage() {
     );
   }
 
-  if (linkError || status !== 'authenticated') {
+  if (!complete && (linkError || status !== 'valid')) {
     return (
       <AuthLayout
         icon={<Unlink size={26} aria-hidden="true" />}
