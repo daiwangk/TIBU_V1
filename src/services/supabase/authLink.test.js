@@ -70,6 +70,15 @@ describe('email links', () => {
     expect(auth.updateUser).toHaveBeenCalledTimes(2);
   });
 
+  it('drops recovery authority on events outside the reset screen', () => {
+    const gate = createAuthLink();
+    gate.capture(url('reset-password', 'recovery'));
+    gate.observe(session, 'PASSWORD_RECOVERY');
+    vi.stubGlobal('location', { pathname: '/' });
+    expect(gate.observe(session, 'SIGNED_IN')).toBeNull();
+    expect(gate.permits(session)).toBe(false);
+  });
+
   it('never initiates a dev email to a production origin', async () => {
     vi.stubEnv('VITE_SUPABASE_URL', 'https://lxsnktdqjwgiymlakwem.supabase.co');
     vi.stubEnv('VITE_SITE_URL', 'https://thetibu.in');

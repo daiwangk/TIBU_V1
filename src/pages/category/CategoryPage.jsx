@@ -48,16 +48,17 @@ export default function CategoryPage() {
   const origin = useSearchOrigin();
 
   useSearchLocationScope(origin, searchParams.has('scope'), setSearchParams);
-  // The rail already requests active categories. Reuse that response for
-  // the heading, retaining direct lookup for hidden slugs and list failures.
-  const { data: allCategories, isPending: categoriesPending } = useCategories();
-  const listed = allCategories?.find(item => item.slug === slug);
-  const direct = useCategory(slug, { enabled: !listed && !categoriesPending });
-  const category = listed ?? direct.data;
-  const catPending = !listed && (categoriesPending || direct.isPending);
-  const catError = !listed && direct.isError;
-  const catRefetch = direct.refetch;
+  // Category data
+  const {
+    data: category,
+    isPending: catPending,
+    isError: catError,
+    refetch: catRefetch,
+  } = useCategory(slug);
   useRouteTitle(category?.name);
+
+  // All categories — to find children of this category
+  const { data: allCategories, isPending: categoriesPending } = useCategories();
 
   // Children of this category
   const children = (allCategories ?? []).filter((c) => c.parentSlug === slug);

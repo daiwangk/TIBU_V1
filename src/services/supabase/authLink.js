@@ -4,6 +4,7 @@ export function createAuthLink() {
   let token;
   let expected;
   let proof;
+  let path;
 
   function clear() {
     token = expected = proof = undefined;
@@ -19,13 +20,14 @@ export function createAuthLink() {
       if ([fragment, url.searchParams].some(params => params.has('error') || params.has('error_code'))) return false;
       if (fragment.getAll('type').length !== 1 || !fragment.get('refresh_token')) return false;
       if (route === '/reset-password' ? type !== 'recovery' : type !== 'signup') return false;
+      path = route;
       token = fragment.get('access_token');
       expected = type === 'recovery' ? 'PASSWORD_RECOVERY' : 'SIGNED_IN';
       return Boolean(token);
     },
     observe(session, event) {
       if (!token) return null;
-      if (!session?.user?.id || session.access_token !== token || !(session.expires_at * 1000 > Date.now())) {
+      if ((globalThis.location?.pathname && location.pathname !== path) || !session?.user?.id || session.access_token !== token || !(session.expires_at * 1000 > Date.now())) {
         clear();
       } else if (event === expected && !proof) {
         proof = { kind: expected, userId: session.user.id, until: session.expires_at * 1000 };
